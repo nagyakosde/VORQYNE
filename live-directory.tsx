@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='LIVE felfedezés' subtitle='Élő közvetítések böngészése' icon='radio'/>}

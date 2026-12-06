@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Követők listája' subtitle='A közösséged és követőid' icon='people'/>}

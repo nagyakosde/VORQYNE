@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Közzététel' subtitle='Leírás, hashtag, láthatóság és feltöltés' icon='cloud-upload'/>}

@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='COIN vásárlás' subtitle='Virtuális pénztárca és vásárlási csomagok' icon='wallet'/>}

@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Adatvédelem és biztonság' subtitle='Fiókvédelem és adatkezelés' icon='lock-closed'/>}

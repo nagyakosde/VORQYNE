@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Alkotói központ' subtitle='Bevételek, statisztikák és kifizetések' icon='stats-chart'/>}

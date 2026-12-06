@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Értesítési központ' subtitle='Minden fontos esemény egy helyen' icon='notifications'/>}

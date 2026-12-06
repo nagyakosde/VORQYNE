@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Üzenetkérelem' subtitle='Új beszélgetések kezelése' icon='mail-unread'/>}

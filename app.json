@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "VORQYNE",
+    "slug": "vorqyne",
+    "scheme": "vorqyne",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": { "backgroundColor": "#090611" },
+    "android": { "package": "com.vorqyne.app", "adaptiveIcon": { "backgroundColor": "#090611" } },
+    "ios": { "bundleIdentifier": "com.vorqyne.app", "supportsTablet": true },
+    "plugins": ["expo-router", "expo-image-picker", "expo-video"]
+  }
+}

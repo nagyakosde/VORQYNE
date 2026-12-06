@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Érdeklődési körök' subtitle='Válaszd ki, mi érdekel, hogy személyre szabott tartalmat kapj' icon='grid'/>}

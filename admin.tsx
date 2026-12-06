@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Adminisztrációs felület' subtitle='Platformfelügyelet és audit' icon='construct'/>}

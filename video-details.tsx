@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Videó részletei' subtitle='Tartalom, hang és interakciók' icon='play-circle'/>}

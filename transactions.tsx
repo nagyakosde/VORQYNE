@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Tranzakciós előzmények' subtitle='Jóváírások, levonások és visszatérítések' icon='receipt'/>}

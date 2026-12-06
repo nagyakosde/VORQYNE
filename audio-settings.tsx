@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Hang- és ajándékbeállítások' subtitle='LIVE hangerő és ajándékhang-keverés' icon='volume-high'/>}

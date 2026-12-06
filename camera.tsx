@@ -1,0 +1,1 @@
+import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Kamera / Felvétel' subtitle='Videó rögzítése és többklipes felvétel' icon='camera'/>}
