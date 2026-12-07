@@ -1,5 +1,5 @@
 export const videos = [
- {id:"v1", user:"@majaliliana", title:"Egy új kaland kezdete ✨", tag:"#VORQYNE #daily", likes:"24,8K", comments:"1 327", shares:"521", tint:"#38205D", symbol:"✦"},
+ {id:"v1", user:"@akos", title:"Üdv a VORQYNE világában! ✨", tag:"#VORQYNE #daily", likes:"24,8K", comments:"1 327", shares:"521", tint:"#38205D", symbol:"✦"},
  {id:"v2", user:"@roadvision", title:"Éjszakai utak, neonfények.", tag:"#cars #nightdrive", likes:"18,2K", comments:"804", shares:"290", tint:"#12394B", symbol:"◈"},
  {id:"v3", user:"@travelmira", title:"A hegyek között minden lelassul.", tag:"#travel #nature", likes:"42,1K", comments:"2 104", shares:"913", tint:"#254C43", symbol:"❋"}
 ];
