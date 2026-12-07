@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView, View, Text, Image, TouchableOpacity, ScrollView, Share, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -8,17 +8,17 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { GlassCard, Stat } from '@/components/PremiumUI';
 
 const portrait = require('./creator-portrait-reference.png');
-
 function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPress?: () => void }) {
   return <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ width: '31%', minHeight: 88, marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: '#59427E', backgroundColor: '#171326', alignItems: 'center', justifyContent: 'center', padding: 9 }}>
-    <LinearGradient colors={['#9D4EDD22', '#42D9F522']} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={icon} size={23} color={C.purple} />
-    </LinearGradient>
+    <LinearGradient colors={['#9D4EDD22', '#42D9F522']} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={23} color={C.purple} /></LinearGradient>
     <Text style={{ color: C.white, fontSize: 11, fontWeight: '700', marginTop: 7, textAlign: 'center' }}>{label}</Text>
   </TouchableOpacity>;
 }
-
 export default function Profile() {
+  async function shareProfile() {
+    try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: @nagyakos' }); }
+    catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
+  }
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 38 }} showsVerticalScrollIndicator={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 18 }}>
@@ -30,31 +30,18 @@ export default function Profile() {
       </View>
       <LinearGradient colors={['#6D28D933', '#0F172A', '#0B1020']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#7650A8', padding: 17, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, shadowColor: C.purple, shadowOpacity: 0.8, shadowRadius: 16 }}>
-            <Image source={portrait} style={{ width: '100%', height: '100%', borderRadius: 55 }} resizeMode="cover" />
-          </View>
+          <View style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, shadowColor: C.purple, shadowOpacity: 0.8, shadowRadius: 16 }}><Image source={portrait} style={{ width: '100%', height: '100%', borderRadius: 55 }} resizeMode="cover" /></View>
           <View style={{ flex: 1, marginLeft: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
-              <Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>Nagy Ákos</Text>
-              <Ionicons name="checkmark-circle" size={19} color={C.purple} style={{ marginLeft: 6 }} />
-            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}><Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>Nagy Ákos</Text><Ionicons name="checkmark-circle" size={19} color={C.purple} style={{ marginLeft: 6 }} /></View>
             <Text style={{ color: '#D8C8F5', fontSize: 13, marginTop: 5 }}>@nagyakos</Text>
-            <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>🇭🇺  VORQYNE alkotó</Text>
+            <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>🇭🇺 VORQYNE alkotó</Text>
           </View>
         </View>
         <Text style={{ color: '#E8E2F2', fontSize: 13, lineHeight: 20, marginTop: 16 }}>Ötletekből közösséget. Közösségből élményt. 🚀</Text>
-        <View style={{ flexDirection: 'row', marginTop: 18, paddingVertical: 13, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}>
-          <Stat value="—" label="Követő" /><Stat value="—" label="Követés" /><Stat value="—" label="Kedvelés" />
-        </View>
+        <View style={{ flexDirection: 'row', marginTop: 18, paddingVertical: 13, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}><Stat value="—" label="Követő" /><Stat value="—" label="Követés" /><Stat value="—" label="Kedvelés" /></View>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <TouchableOpacity onPress={() => router.push('/profile-edit')} style={{ flex: 1 }}>
-            <LinearGradient colors={['#A855F7', '#6D28D9']} style={{ height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
-              <Ionicons name="create-outline" size={18} color="white" /><Text style={{ color: 'white', fontWeight: '900' }}>Profil szerkesztése</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-          <TouchableOpacity style={{ width: 48, height: 46, borderRadius: 14, borderWidth: 1, borderColor: '#8B5CF6', alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="share-social-outline" size={20} color={C.white} />
-          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/profile-edit')} style={{ flex: 1 }}><LinearGradient colors={['#A855F7', '#6D28D9']} style={{ height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}><Ionicons name="create-outline" size={18} color="white" /><Text style={{ color: 'white', fontWeight: '900' }}>Profil szerkesztése</Text></LinearGradient></TouchableOpacity>
+          <TouchableOpacity onPress={shareProfile} style={{ width: 48, height: 46, borderRadius: 14, borderWidth: 1, borderColor: '#8B5CF6', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="share-social-outline" size={20} color={C.white} /></TouchableOpacity>
         </View>
       </LinearGradient>
       <Text style={{ color: C.white, fontSize: 16, fontWeight: '900', marginTop: 23, marginBottom: 12 }}>Alkotói központ</Text>
@@ -66,13 +53,7 @@ export default function Profile() {
         <ActionTile icon="bookmark-outline" label="Mentett" onPress={() => router.push('/saved')} />
         <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/creator-studio')} />
       </View>
-      <GlassCard style={{ marginTop: 5 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Ionicons name="sparkles" size={21} color={C.cyan} />
-          <Text style={{ color: C.white, fontWeight: '900', fontSize: 14, marginLeft: 9 }}>VORQYNE Creator</Text>
-        </View>
-        <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }}>A saját profilod központi helye: tartalmak, élő adások, ajándékok és alkotói eszközök.</Text>
-      </GlassCard>
+      <GlassCard style={{ marginTop: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="sparkles" size={21} color={C.cyan} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 14, marginLeft: 9 }}>VORQYNE Creator</Text></View><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }}>A saját profilod központi helye: tartalmak, élő adások, ajándékok és alkotói eszközök.</Text></GlassCard>
     </ScrollView>
   </SafeAreaView>;
 }
