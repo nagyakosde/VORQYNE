@@ -1,1 +1,1 @@
-export { default } from '../coin';
+export { default } from '../wallet';
