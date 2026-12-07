@@ -82,7 +82,7 @@ export default function Home() {
       <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
         {showFollow && <TouchableOpacity onPress={() => router.push({ pathname: '/creator-profile', params: { userId: authorId! } })}><Ionicons name="person-add" size={26} color="white" /></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => postId ? router.push({ pathname: '/comments', params: { postId } }) : Alert.alert('Kommentek', 'A kommentelés akkor érhető el, ha egy közzétett bejegyzés van megnyitva.')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push(postId ? { pathname: '/comments', params: { postId } } : '/comments')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>
