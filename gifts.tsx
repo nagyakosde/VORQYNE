@@ -1,3 +1,61 @@
-import React from 'react'; import { SafeAreaView,View,Text } from 'react-native'; import { Ionicons } from '@expo/vector-icons'; import { C } from '@/lib/theme'; import { Screen,H,GlassCard,Chip,GlowButton } from '@/components/PremiumUI';
-const gifts=[['rose','Rózsa','10'],['heart','Szív','50'],['diamond','Kristály','100'],['car-sport','Sportautó','1 000'],['rocket','Rakéta','5 000'],['flame','Főnix','10 000'],['planet','Galaxis','50 000']];
-export default function Gifts(){return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen><H title="Ajándékbolt" sub="Küldj egyedi animált ajándékot a LIVE alkotóinak."/><View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:15}}><View style={{width:30,height:30,borderRadius:15,borderWidth:2,borderColor:C.gold,alignItems:"center",justifyContent:"center",backgroundColor:"#2A2112"}}><Text style={{color:C.gold,fontWeight:"900",fontSize:17}}>V</Text></View><Text style={{color:C.white,fontSize:21,fontWeight:'900'}}>5 400 ÉRME</Text><Text style={{color:C.muted,fontSize:11}}>Egyenleg</Text></View><View style={{flexDirection:'row',flexWrap:'wrap'}}>{['Népszerű','Prémium','Epikus','Legendás'].map((x,i)=><Chip key={x} label={x} active={i===0}/>)}</View><View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',marginTop:8}}>{gifts.map(([ic,name,price],i)=><GlassCard key={name} style={{width:'48%',alignItems:'center',minHeight:142,justifyContent:'center'}}><Ionicons name={ic as any} size={37} color={[C.pink,C.pink,C.purple,C.cyan,C.purple,C.gold,C.cyan][i]}/><Text style={{color:C.white,fontWeight:'900',marginTop:9}}>{name}</Text><Text style={{color:C.gold,fontWeight:'900',marginTop:5}}>◉ {price} ÉRME</Text></GlassCard>)}</View><GlowButton title="ÉRME VÁSÁRLÁSA" icon="wallet" onPress={()=>{}}/></Screen></SafeAreaView>}
+import React, { useEffect, useMemo, useState } from 'react';
+import { SafeAreaView, View, Text, Alert, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { C } from '@/lib/theme';
+import { Screen, H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
+import { supabase } from './supabase';
+
+type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
+const fallback: Gift[] = [
+  { id: 'aether', name: 'AETHER', emoji: '🔮', coin_cost: 120, rarity: 'premium' },
+  { id: 'prisma', name: 'PRISMA', emoji: '💠', coin_cost: 250, rarity: 'premium' },
+  { id: 'ignis', name: 'IGNIS', emoji: '🔥', coin_cost: 900, rarity: 'epic' },
+  { id: 'velocity', name: 'VELOCITY', emoji: '✦', coin_cost: 1800, rarity: 'epic' },
+  { id: 'noctis', name: 'NOCTIS', emoji: '🐺', coin_cost: 5000, rarity: 'legendary' },
+  { id: 'nexus', name: 'NEXUS', emoji: '◈', coin_cost: 9000, rarity: 'legendary' },
+];
+const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
+
+export default function Gifts() {
+  const [active, setActive] = useState('all');
+  const [gifts, setGifts] = useState<Gift[]>(fallback);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const visible = useMemo(() => active === 'all' ? gifts : gifts.filter(g => g.rarity === active), [active, gifts]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user) {
+        const { data: wallet } = await supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle();
+        if (alive && wallet) setBalance(Number(wallet.balance));
+      }
+      const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
+      if (alive && !error && data?.length) setGifts(data as Gift[]);
+      if (alive) setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
+    <H title="Ajándékbolt" sub="Egyedi VORQYNE-ajándékok az élő alkotóknak." />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 15 }}>
+      <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2112' }}><Text style={{ color: C.gold, fontWeight: '900', fontSize: 17 }}>V</Text></View>
+      <Text style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
+      <Text style={{ color: C.muted, fontSize: 11 }}>Egyenleg</Text>
+      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginLeft: 'auto' }}><Ionicons name="wallet-outline" size={23} color={C.cyan}/></TouchableOpacity>
+    </View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{tabs.map(t => <Chip key={t.key} label={t.label} active={active === t.key} onPress={() => setActive(t.key)} />)}</View>
+    {loading ? <ActivityIndicator color={C.purple} style={{ margin: 24 }} /> : visible.length === 0 ? <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ebben a kategóriában még nincs elérhető ajándék.</Text></GlassCard> :
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 }}>
+        {visible.map(g => <TouchableOpacity key={g.id} onPress={() => Alert.alert(g.name, g.coin_cost.toLocaleString('hu-HU') + ' COIN értékű VORQYNE-ajándék. LIVE közvetítésből választható ki.')} activeOpacity={0.85} style={{ width: '48%', alignItems: 'center', minHeight: 142, justifyContent: 'center', backgroundColor: '#151B2BCC', borderColor: '#6C5A91', borderWidth: 1, borderRadius: 20, padding: 15, marginBottom: 12 }}>
+          <Text style={{ fontSize: 38 }}>{g.emoji}</Text>
+          <Text style={{ color: C.white, fontWeight: '900', marginTop: 9 }}>{g.name}</Text>
+          <Text style={{ color: C.gold, fontWeight: '900', marginTop: 5 }}>◉ {g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+        </TouchableOpacity>)}
+      </View>}
+    <GlowButton title="COIN TÁRCA" icon="wallet" onPress={() => router.push('/wallet')} />
+  </Screen></SafeAreaView>;
+}
