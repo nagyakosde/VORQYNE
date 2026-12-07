@@ -32,3 +32,9 @@
 
 ## Tesztstátusz
 A Supabase migrációk sikerét, a 11 tábla létezését és az RLS bekapcsolását a Supabase eszközökkel ellenőriztük. A TypeScript típusellenőrzés, automatizált tesztek, Expo Android/iOS build és valós készülékes Auth-próba ebben a munkamenetben még nem futott le. Éles használat előtt ezek szükségesek.
+
+
+## 2026-12-07 – vizuális specifikáció frissítése
+- A részletes, 20 funkciócsoportot lefedő magyar UX/vizuális specifikáció bekerült: `VORQYNE_VISUAL_SPEC_HU.md`.
+- A demó feed alkotófelirata `@NagyAkos`, a hangforrás neve `Nagy Ákos`.
+- A személyes portré optimalizált, 540×960-as változata elkészült. A bináris kép GitHubba cserélése még hátravan; a jelenlegi `creator-portrait-reference.png` fájlt csak a feltöltés után szabad lecseréltnek tekinteni.
