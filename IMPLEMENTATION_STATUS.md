@@ -1,30 +1,34 @@
 # Implementációs státusz – őszinte áttekintés
 
-## Ebben a csomagban szerepel
-- Korábbi VORQYNE kollázs-referenciák és teljes mester-specifikáció.
-- A korábbi szögletes neon V embléma és wordmark komponens.
-- Központi sötét/lila/cián design tokenek és közös prémium UI-komponensek.
-- Belépési, regisztrációs, videófolyam, felfedezés, létrehozás, LIVE, profil és ajándékbolt képernyők.
-- Az 53 képernyős terv útvonaljegyzéke és a további képernyők UI-vázai.
-- Moduláris könyvtárstruktúra előkészítése.
+## Elkészült alapok
+- Prémium sötét/lila/cián VORQYNE arculat, embléma és wordmark.
+- Belépési, regisztrációs, videófolyam, felfedezés, létrehozás, LIVE, profil és ajándékbolt képernyővázak.
+- 2026-12-07: Supabase projekt csatlakoztatva: `VORQYNE` (EU, `hkbebfghjctlymalgcvc`).
+- A Supabase adatbázisba telepítve: profiles, posts, follows, post_likes, post_bookmarks, comments, gifts, coin_wallets, coin_transactions, gift_events, notifications.
+- Mind a 11 public tábla RLS-védelemmel aktív.
+- Két adatbázis-migráció sikeresen lefutott: `initial_social_backend`, `harden_function_privileges`.
+- Atomi COIN-ajándékküldő függvény; a kliens nem írhat közvetlenül COIN-egyenleget vagy tranzakciós naplót.
+- 2026-12-07: Supabase Auth kliens bekötve a mobilkliensbe, tartós session tárolással.
+- E-mail/jelszó regisztráció és bejelentkezés bekötve; a regisztráció a profil-trigger számára átadja a felhasználónevet.
+- A publikus Supabase URL és publishable kulcs a kliensben használható; titkos service-role/secret kulcs nincs a mobilkliensben.
 
 ## Még nem tekinthető késznek / élesnek
-- Valódi Supabase Auth, adatbázis, RLS és storage integráció.
+- A mobilalkalmazás regisztrációs és bejelentkezési folyamatát még nem próbáltuk ki valós készüléken.
+- E-mail megerősítés és jelszó-visszaállítás felhasználói folyamatának teljes ellenőrzése.
+- Google és Apple OAuth szolgáltatók konfigurálása.
+- Storage bucketek és feltöltési RLS-szabályok.
 - Valós videófeltöltés, transzkódolás, feed API és ajánlórendszer.
 - LiveKit/WebRTC élő videó, chat, vendégek, reconnect és terhelési tesztek.
 - Szerveroldali gift event fan-out, esemény-visszajátszás és minden néző közti szinkron.
 - Natív gift audio mixer/ducking és a saját, jogtiszta hanganyagok.
-- Google Play Billing / Apple IAP, nyugtaellenőrzés, COIN ledger, alkotói bevétel és kifizetések.
+- Google Play Billing / Apple IAP, nyugtaellenőrzés, COIN-vásárlás, alkotói bevétel és kifizetések.
 - Teljes moderációs/admin backend, push értesítések és analitika.
 - Minden 53 képernyő részletes, végleges interakciós, loading, empty és error állapota.
-- Teljes automatizált teszt, Android/iOS build és valós készülékes regresszió.
+
+## Biztonsági ellenőrzés
+- A Supabase security advisor a kezdeti telepítés után jelzett túl széles SECURITY DEFINER jogosultságokat; ezeket szűkítettük.
+- A fennmaradó figyelmeztetés az autentikált felhasználók számára engedélyezett `send_gift` RPC-re vonatkozik. Ez szándékos: a függvény a bejelentkezett küldő azonosítóját az `auth.uid()` értékből veszi, ellenőrzi a címzettet és az egyenleget, majd atomi tranzakcióban könyveli az ajándékot.
+- A kliensbe kizárólag publikus publishable kulcs kerülhet. A service-role/secret kulcs soha.
 
 ## Tesztstátusz
-A ZIP létrehozása önmagában nem jelent build- vagy működési tesztet. Ebben a munkamenetben az npm telepítés és a teljes Android/iOS build nem történt meg. Éles használat előtt kötelező a telepítés, típusellenőrzés, tesztek, build és eszközteszt.
-
-## 2026-12-07 – első backend adatbázis-alap felkerült GitHubra
-- Hozzáadva: `supabase/migrations/202612070001_initial_social_backend.sql`.
-- Hozzáadva: `BACKEND_SETUP_HU.md`.
-- A migráció létrehozza a profil, poszt, követés, kedvelés, mentés, komment, ajándék, COIN-tárca, tranzakció, ajándékesemény és értesítés táblákat.
-- RLS-szabályok és atomi `send_gift` adatbázis-függvény kerültek bele.
-- A migrációt még nem futtattuk le Supabase-projekten; az Auth/Storage/LIVE/billing kliensintegráció és a buildteszt továbbra is hátravan.
+A Supabase migrációk sikerét, a 11 tábla létezését és az RLS bekapcsolását a Supabase eszközökkel ellenőriztük. A TypeScript típusellenőrzés, automatizált tesztek, Expo Android/iOS build és valós készülékes Auth-próba ebben a munkamenetben még nem futott le. Éles használat előtt ezek szükségesek.
