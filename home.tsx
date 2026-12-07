@@ -11,6 +11,7 @@ const portrait = require('./creator-portrait-reference.png');
 export default function Home() {
   const [tab, setTab] = useState('Neked');
   const [liked, setLiked] = useState(false);
+  const [following, setFollowing] = useState(false);
   const [postId, setPostId] = useState<string | null>(null);
   const [authorId, setAuthorId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -37,6 +38,10 @@ export default function Home() {
       if (uid) {
         const { data: existing } = await supabase.from('post_likes').select('post_id').eq('post_id', post.id).eq('user_id', uid).maybeSingle();
         if (active) setLiked(!!existing);
+        if (post.user_id !== uid) {
+          const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', uid).eq('following_id', post.user_id).maybeSingle();
+          if (active) setFollowing(!!relation);
+        }
       }
       const { count } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', post.id);
       if (active) setLikeCount(count ?? 0);
@@ -62,6 +67,19 @@ export default function Home() {
     }
   }
 
+  async function toggleFollow() {
+    if (!postId || !authorId || !currentUserId || authorId === currentUserId) return;
+    const next = !following;
+    setFollowing(next);
+    const result = next
+      ? await supabase.from('follows').insert({ follower_id: currentUserId, following_id: authorId })
+      : await supabase.from('follows').delete().eq('follower_id', currentUserId).eq('following_id', authorId);
+    if (result.error) {
+      setFollowing(!next);
+      Alert.alert('Követés', result.error.message);
+    }
+  }
+
   async function sharePost() {
     try { await Share.share({ message: 'Nézd meg a VORQYNE közösségét!' }); }
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
@@ -80,7 +98,7 @@ export default function Home() {
         </View>
       </View>
       <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
-        {showFollow && <TouchableOpacity onPress={() => router.push({ pathname: '/creator-profile', params: { userId: authorId! } })}><Ionicons name="person-add" size={26} color="white" /></TouchableOpacity>}
+        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? "person" : "person-add"} size={26} color={following ? C.cyan : "white"} /><Text style={{ color: "white", fontSize: 9 }}>{following ? "Követed" : "Követés"}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push(postId ? { pathname: '/comments', params: { postId } } : '/comments')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
