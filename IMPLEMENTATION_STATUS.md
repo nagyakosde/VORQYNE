@@ -37,4 +37,11 @@ A Supabase migrációk sikerét, a 11 tábla létezését és az RLS bekapcsolá
 ## 2026-12-07 – vizuális specifikáció frissítése
 - A részletes, 20 funkciócsoportot lefedő magyar UX/vizuális specifikáció bekerült: `VORQYNE_VISUAL_SPEC_HU.md`.
 - A demó feed alkotófelirata `@NagyAkos`, a hangforrás neve `Nagy Ákos`.
-- A személyes portré optimalizált, 540×960-as változata elkészült. A bináris kép GitHubba cserélése még hátravan; a jelenlegi `creator-portrait-reference.png` fájlt csak a feltöltés után szabad lecseréltnek tekinteni.
+- A `creator-portrait-reference.png` személyes portré bináris fájlja a GitHub `main` ágon visszaállítva/frissítve; ellenőrzött méret: 2 441 060 bájt. A főképernyő és a profil ezt a fájlnevet használja.
+
+
+## 2026-12-07 – feed navigáció és portré
+- A `creator-portrait-reference.png` aktuális GitHub blobja 2 441 060 bájt; a korábbi 2 bájtos hibás tartalom helyett a teljes PNG került vissza a `main` ágra.
+- A főoldali videófolyam alsó navigációja mostantól állandóan látható: Kezdőlap, Felfedezés, Létrehozás, LIVE, Profil. A Létrehozás elem kiemelt.
+- A feed alkotói feliratának helyét az alsó navigáció fölé emeltük.
+- A módosítások GitHubra mentve; Expo böngészős és készülékes ellenőrzés, TypeScript-ellenőrzés még szükséges.
