@@ -1,1 +1,75 @@
-import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Alkotói profil' subtitle='Nyilvános profil és tartalom' icon='person-circle'/>}
+import React, { useEffect, useState } from 'react';
+import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, FlatList } from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { C } from '@/lib/theme';
+import { supabase } from './supabase';
+
+type Profile = { id: string; username: string | null; display_name: string; bio: string | null };
+type Post = { id: string; caption: string; media_type: string };
+export default function CreatorProfile() {
+  const { userId } = useLocalSearchParams<{ userId?: string }>();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [following, setFollowing] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const isOwnProfile = !!viewerId && !!userId && viewerId === userId;
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!userId) { setLoading(false); return; }
+      const { data: auth } = await supabase.auth.getUser();
+      const viewer = auth.user?.id ?? null;
+      if (alive) setViewerId(viewer);
+      const [p, content, followers, follows] = await Promise.all([
+        supabase.from('profiles').select('id,username,display_name,bio').eq('id', userId).maybeSingle(),
+        supabase.from('posts').select('id,caption,media_type').eq('user_id', userId).eq('status', 'published').eq('visibility', 'public').order('created_at', { ascending: false }),
+        supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
+        supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
+      ]);
+      if (!alive) return;
+      if (p.data) setProfile(p.data as Profile);
+      setPosts((content.data ?? []) as Post[]);
+      setFollowerCount(followers.count ?? 0);
+      setFollowingCount(follows.count ?? 0);
+      if (viewer && viewer !== userId) {
+        const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', viewer).eq('following_id', userId).maybeSingle();
+        if (alive) setFollowing(!!relation);
+      }
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+
+  async function toggleFollow() {
+    if (!viewerId || !userId || isOwnProfile) return;
+    const next = !following;
+    setFollowing(next);
+    setFollowerCount(n => Math.max(0, n + (next ? 1 : -1)));
+    const result = next
+      ? await supabase.from('follows').insert({ follower_id: viewerId, following_id: userId })
+      : await supabase.from('follows').delete().eq('follower_id', viewerId).eq('following_id', userId);
+    if (result.error) {
+      setFollowing(!next);
+      setFollowerCount(n => Math.max(0, n + (next ? -1 : 1)));
+      Alert.alert('Követés', result.error.message);
+    }
+  }
+
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderColor: C.line }}><TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity><Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginLeft: 12 }}>Alkotói profil</Text></View>
+    {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }} /> : !profile ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.muted }}>A profil nem található.</Text></View> :
+      <FlatList data={posts} numColumns={2} keyExtractor={item => item.id} contentContainerStyle={{ padding: 14 }} ListHeaderComponent={<View style={{ padding: 16, backgroundColor: C.panel, borderRadius: 20, marginBottom: 16 }}>
+        <Text style={{ color: C.white, fontSize: 23, fontWeight: '900' }}>{profile.display_name}</Text>
+        <Text style={{ color: C.muted, marginTop: 4 }}>@{profile.username || 'alkoto'}</Text>
+        {!!profile.bio && <Text style={{ color: C.white, marginTop: 12 }}>{profile.bio}</Text>}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{posts.length} videó</Text></View>
+        {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#352252', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :
+          <TouchableOpacity onPress={toggleFollow} disabled={!viewerId} style={{ padding: 13, borderRadius: 14, backgroundColor: following ? C.panel2 : '#7040B5', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>{!viewerId ? 'Jelentkezz be a követéshez' : following ? 'Követés leállítása' : 'Követés'}</Text></TouchableOpacity>}
+      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }) => <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: item.id } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
+  </SafeAreaView>;
+}
