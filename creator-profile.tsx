@@ -6,7 +6,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 
 type Profile = { id: string; username: string | null; display_name: string; bio: string | null };
-type Post = { id: string; caption: string; media_type: string };
+type Post = { id: string; caption: string; media_type: string; media_url: string };
 export default function CreatorProfile() {
   const { userId } = useLocalSearchParams<{ userId?: string }>();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -27,7 +27,7 @@ export default function CreatorProfile() {
       if (alive) setViewerId(viewer);
       const [p, content, followers, follows] = await Promise.all([
         supabase.from('profiles').select('id,username,display_name,bio').eq('id', userId).maybeSingle(),
-        supabase.from('posts').select('id,caption,media_type').eq('user_id', userId).eq('status', 'published').eq('visibility', 'public').order('created_at', { ascending: false }),
+        supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', userId).eq('status', 'published').eq('visibility', 'public').order('created_at', { ascending: false }),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
       ]);
@@ -70,6 +70,6 @@ export default function CreatorProfile() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{posts.length} videó</Text></View>
         {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#352252', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :
           <TouchableOpacity onPress={toggleFollow} disabled={!viewerId} style={{ padding: 13, borderRadius: 14, backgroundColor: following ? C.panel2 : '#7040B5', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>{!viewerId ? 'Jelentkezz be a követéshez' : following ? 'Követés leállítása' : 'Követés'}</Text></TouchableOpacity>}
-      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }) => <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: item.id } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
+      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }) => <TouchableOpacity onPress={() => router.push({ pathname: '/video-player', params: { url: item.media_url, caption: item.caption || '' } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
   </SafeAreaView>;
 }

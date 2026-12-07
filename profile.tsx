@@ -1,13 +1,15 @@
-import React from 'react';
-import { SafeAreaView, View, Text, Image, TouchableOpacity, ScrollView, Share, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { SafeAreaView, View, Text, Image, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { GlassCard, Stat } from '@/components/PremiumUI';
+import { supabase } from './supabase';
 
 const portrait = require('./creator-portrait-reference.png');
+type Post = { id: string; caption: string; media_type: string; media_url: string };
 function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPress?: () => void }) {
   return <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ width: '31%', minHeight: 88, marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: '#59427E', backgroundColor: '#171326', alignItems: 'center', justifyContent: 'center', padding: 9 }}>
     <LinearGradient colors={['#9D4EDD22', '#42D9F522']} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={23} color={C.purple} /></LinearGradient>
@@ -15,6 +17,24 @@ function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPres
   </TouchableOpacity>;
 }
 export default function Profile() {
+  const [myPosts, setMyPosts] = useState<Post[]>([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) { if (alive) setPostsLoading(false); return; }
+      const { data, error } = await supabase.from('posts').select('id,caption,media_type,media_url')
+        .eq('user_id', auth.user.id).eq('status', 'published')
+        .order('created_at', { ascending: false });
+      if (!alive) return;
+      if (error) Alert.alert('Profil videók', error.message);
+      setMyPosts((data ?? []) as Post[]);
+      setPostsLoading(false);
+    })();
+    return () => { alive = false; };
+  }, []);
+
   async function shareProfile() {
     try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: @nagyakos' }); }
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
@@ -46,13 +66,24 @@ export default function Profile() {
       </LinearGradient>
       <Text style={{ color: C.white, fontSize: 16, fontWeight: '900', marginTop: 23, marginBottom: 12 }}>Alkotói központ</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        <ActionTile icon="videocam-outline" label="Videóim" onPress={() => router.push('/my-videos')} />
         <ActionTile icon="radio-outline" label="Élő adás" onPress={() => router.push('/live')} />
         <ActionTile icon="gift-outline" label="Ajándékok" onPress={() => router.push('/gifts')} />
         <ActionTile icon="wallet-outline" label="COIN tárca" onPress={() => router.push('/wallet')} />
         <ActionTile icon="bookmark-outline" label="Mentett" onPress={() => router.push('/saved')} />
         <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/creator-studio')} />
       </View>
+      <View style={{ marginTop: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>Videóim</Text>
+        <Text style={{ color: C.muted, fontSize: 11 }}>{myPosts.length} videó</Text>
+      </View>
+      {postsLoading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }} /> : myPosts.length === 0 ?
+        <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>A közzétett videóid itt jelennek majd meg az adatlapodon.</Text></GlassCard> :
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {myPosts.map(post => <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/video-player', params: { url: post.media_url, caption: post.caption || '' } })} style={{ width: '48%', minHeight: 145, marginBottom: 12, padding: 12, borderRadius: 16, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}>
+            <Ionicons name={post.media_type === 'video' ? 'play-circle' : 'image'} size={30} color={C.purple} />
+            <Text numberOfLines={3} style={{ color: C.white, fontWeight: '700' }}>{post.caption || 'VORQYNE-tartalom'}</Text>
+          </TouchableOpacity>)}
+        </View>}
       <GlassCard style={{ marginTop: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="sparkles" size={21} color={C.cyan} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 14, marginLeft: 9 }}>VORQYNE Creator</Text></View><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }}>A saját profilod központi helye: tartalmak, élő adások, ajándékok és alkotói eszközök.</Text></GlassCard>
     </ScrollView>
   </SafeAreaView>;
