@@ -21,3 +21,10 @@
 
 ## Tesztstátusz
 A ZIP létrehozása önmagában nem jelent build- vagy működési tesztet. Ebben a munkamenetben az npm telepítés és a teljes Android/iOS build nem történt meg. Éles használat előtt kötelező a telepítés, típusellenőrzés, tesztek, build és eszközteszt.
+
+## 2026-12-07 – első backend adatbázis-alap felkerült GitHubra
+- Hozzáadva: `supabase/migrations/202612070001_initial_social_backend.sql`.
+- Hozzáadva: `BACKEND_SETUP_HU.md`.
+- A migráció létrehozza a profil, poszt, követés, kedvelés, mentés, komment, ajándék, COIN-tárca, tranzakció, ajándékesemény és értesítés táblákat.
+- RLS-szabályok és atomi `send_gift` adatbázis-függvény kerültek bele.
+- A migrációt még nem futtattuk le Supabase-projekten; az Auth/Storage/LIVE/billing kliensintegráció és a buildteszt továbbra is hátravan.
