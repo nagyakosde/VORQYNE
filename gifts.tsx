@@ -42,6 +42,7 @@ export default function Gifts() {
   }, []);
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
+    <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
     <H title="Ajándékbolt" sub="Egyedi VORQYNE-ajándékok az élő alkotóknak." />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 15 }}>
       <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2112' }}><Text style={{ color: C.gold, fontWeight: '900', fontSize: 17 }}>V</Text></View>
