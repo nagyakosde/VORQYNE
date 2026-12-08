@@ -50,7 +50,7 @@ export default function Wallet() {
       <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
         <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
         <Text style={{ color: 'white', fontSize: 30, fontWeight: '900', marginTop: 5 }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text>
-        <TouchableOpacity onPress={() => router.push('/gifts')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN feltöltése / ajándékbolt</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>
       {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : !signedIn ? <GlassCard><Text style={{ color: C.muted, lineHeight: 19 }}>A személyes COIN-egyenleg és tranzakciók megtekintéséhez jelentkezz be.</Text><Text onPress={() => router.replace('/')} style={{ color: '#C4B5FD', fontWeight: '900', marginTop: 10 }}>Bejelentkezés</Text></GlassCard> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
