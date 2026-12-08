@@ -95,12 +95,19 @@ export default function Home() {
 
   useEffect(() => {
     if (post?.media_type === 'video' && post.media_url) {
-      player.replace(post.media_url);
-      player.play();
+      try {
+        player.replace(post.media_url);
+        player.play();
+      } catch (error) {
+        // The native player may already be released during a fast screen transition.
+      }
     } else {
-      player.pause();
+      // Do not pause in the effect cleanup: expo-video releases its native player
+      // when the screen unmounts, and a late pause() can target that released object.
+      try { player.pause(); } catch (error) {
+        // Ignore a stale native-player reference during navigation.
+      }
     }
-    return () => { player.pause(); };
   }, [post?.id, post?.media_url, post?.media_type]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
