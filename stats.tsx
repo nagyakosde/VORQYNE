@@ -1,1 +1,79 @@
-import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Statisztikák és analitika' subtitle='Alkotói és platformteljesítmény' icon='analytics'/>}
+import React, { useEffect, useState } from 'react';
+import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { Stack, router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { C } from '@/lib/theme';
+import { supabase } from './supabase';
+
+type Stats = { posts: number; likes: number; comments: number; lives: number };
+function Metric({ icon, label, value, tint }: { icon: any; label: string; value: number; tint: string }) {
+  return <View style={{ width: '48%', minHeight: 128, padding: 16, marginBottom: 12, borderRadius: 20, backgroundColor: '#141827', borderWidth: 1, borderColor: tint + '66' }}>
+    <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: tint + '22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={21} color={tint}/></View>
+    <Text style={{ color: 'white', fontSize: 25, fontWeight: '900', marginTop: 13 }}>{value.toLocaleString('hu-HU')}</Text>
+    <Text style={{ color: '#A8B0C4', fontSize: 11, marginTop: 3 }}>{label}</Text>
+  </View>;
+}
+export default function StatsScreen() {
+  const [stats, setStats] = useState<Stats>({ posts: 0, likes: 0, comments: 0, lives: 0 });
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) { if (alive) setLoading(false); return; }
+      const uid = auth.user.id;
+      const [posts, lives] = await Promise.all([
+        supabase.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'published'),
+        supabase.from('live_sessions').select('id', { count: 'exact', head: true }).eq('host_id', uid),
+      ]);
+      if (posts.error) throw posts.error;
+      if (lives.error) throw lives.error;
+      const [{ data: postRows }, { count: liveCount }] = await Promise.all([
+        supabase.from('posts').select('id').eq('user_id', uid).eq('status', 'published'),
+        Promise.resolve(lives),
+      ]);
+      const ids = (postRows ?? []).map(row => row.id);
+      let likes = 0, comments = 0;
+      if (ids.length) {
+        const [likeRows, commentRows] = await Promise.all([
+          supabase.from('post_likes').select('post_id', { count: 'exact', head: true }).in('post_id', ids),
+          supabase.from('comments').select('id', { count: 'exact', head: true }).in('post_id', ids),
+        ]);
+        if (likeRows.error) throw likeRows.error;
+        if (commentRows.error) throw commentRows.error;
+        likes = likeRows.count ?? 0; comments = commentRows.count ?? 0;
+      }
+      if (alive) { setStats({ posts: posts.count ?? 0, likes, comments, lives: liveCount ?? 0 }); setLoading(false); }
+    })().catch(error => { if (alive) { setLoading(false); Alert.alert('Statisztikák', error instanceof Error ? error.message : 'Nem sikerült betölteni az adatokat.'); } });
+    return () => { alive = false; };
+  }, []);
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+    <Stack.Screen options={{ headerShown: false }}/>
+    <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
+        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
+        <Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>ALKOTÓI STATISZTIKÁK</Text>
+        <TouchableOpacity onPress={() => router.push('/wallet')} style={{ padding: 8 }}><Ionicons name="wallet-outline" size={23} color={C.cyan}/></TouchableOpacity>
+      </View>
+      <LinearGradient colors={['#28164B', '#111827']} style={{ padding: 20, borderRadius: 22, borderWidth: 1, borderColor: '#8055C8', marginBottom: 18 }}>
+        <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '900', letterSpacing: 1.4 }}>VORQYNE CREATOR</Text>
+        <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', marginTop: 7 }}>Teljesítmény áttekintése</Text>
+        <Text style={{ color: '#B9B2C9', fontSize: 12, marginTop: 6 }}>A közzétett tartalmaidhoz és LIVE-adásaidhoz kapcsolódó összesített adatok.</Text>
+      </LinearGradient>
+      {loading ? <ActivityIndicator color={C.purple} size="large" style={{ marginTop: 35 }}/> : <>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          <Metric icon="videocam-outline" label="Közzétett videók" value={stats.posts} tint="#B78CFF"/>
+          <Metric icon="heart-outline" label="Kedvelések" value={stats.likes} tint="#FB7185"/>
+          <Metric icon="chatbubble-outline" label="Kommentek" value={stats.comments} tint="#67E8F9"/>
+          <Metric icon="radio-outline" label="LIVE-adások" value={stats.lives} tint="#F6C453"/>
+        </View>
+        <Text style={{ color: '#8F98AD', fontSize: 11, lineHeight: 17, marginTop: 4 }}>Az adatok a VORQYNE-ban jelenleg elérhető közzétett tartalmakból és LIVE-rekordokból készülnek. A megtekintési idő és az elérés külön mérési rendszer bekötése után jeleníthető meg.</Text>
+      </>}
+      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginTop: 18, padding: 16, borderRadius: 17, backgroundColor: '#171326', borderWidth: 1, borderColor: '#8055C8', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Ionicons name="wallet" size={23} color="#C4B5FD"/><View style={{ flex: 1 }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN-tranzakciók és bizonylatok</Text><Text style={{ color: '#A8B0C4', fontSize: 11, marginTop: 3 }}>Elköltött és kapott COIN-ok, vásárlási előzmények</Text></View><Ionicons name="chevron-forward" size={19} color="#A78BFA"/>
+      </TouchableOpacity>
+    </ScrollView>
+  </SafeAreaView>;
+}
