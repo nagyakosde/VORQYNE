@@ -98,3 +98,34 @@ begin
     alter publication supabase_realtime add table public.live_chat_messages;
   end if;
 end $$;
+
+-- Keep the ranking inputs current as users chat and send gifts during LIVE.
+create or replace function public.bump_live_activity_from_chat()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  update public.live_sessions
+  set activity_score = activity_score + 1
+  where id = new.live_session_id and status = 'live';
+  return new;
+end;
+$$;
+drop trigger if exists live_chat_activity_score on public.live_chat_messages;
+create trigger live_chat_activity_score
+after insert on public.live_chat_messages
+for each row execute function public.bump_live_activity_from_chat();
+
+create or replace function public.bump_live_gifts_total()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if new.live_session_id is not null then
+    update public.live_sessions
+    set gift_coins_total = gift_coins_total + new.coins_total
+    where id = new.live_session_id and status = 'live';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists live_gift_total_score on public.gift_events;
+create trigger live_gift_total_score
+after insert on public.gift_events
+for each row execute function public.bump_live_gifts_total();
