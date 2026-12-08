@@ -189,6 +189,7 @@ export default function Home() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#C8BBD9', fontWeight: '900' }}>Neked</Text>
           <Text onPress={() => setTab('Követések')} style={{ color: tab === 'Követések' ? C.white : '#C8BBD9', fontWeight: '900' }}>Követések</Text>
+          <Ionicons name="wallet-outline" size={22} color="#67E8F9" onPress={() => router.push('/wallet')} />
           <Ionicons name="search" size={22} color="white" onPress={() => router.push('/explore')} />
           <Ionicons name="notifications-outline" size={22} color="white" onPress={() => router.push('/notifications')} />
         </View>
