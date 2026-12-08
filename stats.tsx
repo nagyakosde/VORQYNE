@@ -17,13 +17,13 @@ function Metric({ icon, label, value, tint }: { icon: any; label: string; value:
 export default function StatsScreen() {
   const [stats, setStats] = useState<Stats>({ posts: 0, likes: 0, comments: 0, lives: 0 });
   const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(true);
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data: auth, error: authError } = await supabase.auth.getUser();
-      if (authError) throw authError;
-      if (!auth.user) { if (alive) setLoading(false); return; }
-      const uid = auth.user.id;
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session?.user) { if (alive) { setSignedIn(false); setLoading(false); } return; }
+      const uid = auth.session.user.id;
       const [posts, lives] = await Promise.all([
         supabase.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'published'),
         supabase.from('live_sessions').select('id', { count: 'exact', head: true }).eq('host_id', uid),
@@ -62,7 +62,7 @@ export default function StatsScreen() {
         <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', marginTop: 7 }}>Teljesítmény áttekintése</Text>
         <Text style={{ color: '#B9B2C9', fontSize: 12, marginTop: 6 }}>A közzétett tartalmaidhoz és LIVE-adásaidhoz kapcsolódó összesített adatok.</Text>
       </LinearGradient>
-      {loading ? <ActivityIndicator color={C.purple} size="large" style={{ marginTop: 35 }}/> : <>
+      {loading ? <ActivityIndicator color={C.purple} size="large" style={{ marginTop: 35 }}/> : !signedIn ? <View style={{ padding: 20, borderRadius: 18, backgroundColor: '#171326', borderWidth: 1, borderColor: '#8055C8' }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Bejelentkezés szükséges</Text><Text style={{ color: '#A8B0C4', marginTop: 7, lineHeight: 19 }}>A személyes alkotói statisztikák megtekintéséhez jelentkezz be a VORQYNE-fiókodba. A demó mód nem tartalmaz személyes adatokat.</Text><TouchableOpacity onPress={() => router.replace('/')} style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#7139C7', alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>Bejelentkezés</Text></TouchableOpacity></View> : <>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
           <Metric icon="videocam-outline" label="Közzétett videók" value={stats.posts} tint="#B78CFF"/>
           <Metric icon="heart-outline" label="Kedvelések" value={stats.likes} tint="#FB7185"/>
