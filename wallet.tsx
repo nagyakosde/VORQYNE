@@ -24,8 +24,9 @@ export default function Wallet() {
     (async () => {
       const { data: auth } = await supabase.auth.getSession();
       if (!auth.session?.user) { if (alive) { setSignedIn(false); setLoading(false); } return; }
+      const uid = auth.session.user.id;
       const [wallet, coinRows, paymentRows] = await Promise.all([
-        supabase.from('coin_wallets').select('balance').eq('user_id', auth.session.user.id).maybeSingle(),
+        supabase.from('coin_wallets').select('balance').eq('user_id', uid).maybeSingle(),
         supabase.from('coin_transactions').select('id,delta,transaction_type,description,created_at').eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(100),
         supabase.from('payment_transactions').select('id,amount_minor,currency,status,provider,description,created_at,receipt_url').eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(100),
       ]);
