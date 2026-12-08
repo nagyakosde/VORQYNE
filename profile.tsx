@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, Image, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -8,7 +8,6 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { GlassCard, Stat } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 
-const portrait = require('./creator-portrait-reference.png');
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPress?: () => void }) {
   return <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ width: '31%', minHeight: 88, marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: '#59427E', backgroundColor: '#171326', alignItems: 'center', justifyContent: 'center', padding: 9 }}>
@@ -19,24 +18,60 @@ function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPres
 export default function Profile() {
   const [myPosts, setMyPosts] = useState<Post[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState('VORQYNE-felhasználó');
+  const [username, setUsername] = useState('@felhasználó');
+  const [bio, setBio] = useState('Üdvözlünk a VORQYNE közösségében!');
+  const [followers, setFollowers] = useState('0');
+  const [following, setFollowing] = useState('0');
+
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) { if (alive) setPostsLoading(false); return; }
-      const { data, error } = await supabase.from('posts').select('id,caption,media_type,media_url')
-        .eq('user_id', auth.user.id).eq('status', 'published')
-        .order('created_at', { ascending: false });
-      if (!alive) return;
-      if (error) Alert.alert('Profil videók', error.message);
-      setMyPosts((data ?? []) as Post[]);
-      setPostsLoading(false);
+      try {
+        const { data: auth, error: authError } = await supabase.auth.getSession();
+        if (authError) throw authError;
+        const user = auth.session?.user;
+        if (!user) {
+          if (alive) {
+            setUserId(null);
+            setDisplayName('Vendég');
+            setUsername('@vendég');
+            setBio('Jelentkezz be, hogy megjelenjen a saját profilod.');
+            setMyPosts([]);
+          }
+          return;
+        }
+        if (alive) setUserId(user.id);
+        const [{ data: profile, error: profileError }, { data: posts, error: postsError }, { count: followerCount }, { count: followingCount }] = await Promise.all([
+          supabase.from('profiles').select('username,display_name').eq('id', user.id).maybeSingle(),
+          supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', user.id).eq('status', 'published').order('created_at', { ascending: false }),
+          supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
+          supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
+        ]);
+        if (profileError) throw profileError;
+        if (postsError) throw postsError;
+        if (!alive) return;
+        const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'VORQYNE-felhasználó';
+        const resolvedUsername = profile?.username || user.email?.split('@')[0] || 'felhasználó';
+        setDisplayName(profile?.display_name || fallbackName);
+        setUsername('@' + String(resolvedUsername).replace(/^@/, ''));
+        setBio(user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
+        setMyPosts((posts ?? []) as Post[]);
+        setFollowers(String(followerCount ?? 0));
+        setFollowing(String(followingCount ?? 0));
+      } catch (error) {
+        if (alive) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
+      } finally {
+        if (alive) { setPostsLoading(false); setProfileLoading(false); }
+      }
     })();
     return () => { alive = false; };
   }, []);
 
   async function shareProfile() {
-    try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: @nagyakos' }); }
+    try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: ' + username }); }
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
   }
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -50,17 +85,19 @@ export default function Profile() {
       </View>
       <LinearGradient colors={['#6D28D933', '#0F172A', '#0B1020']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#7650A8', padding: 17, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, shadowColor: C.purple, shadowOpacity: 0.8, shadowRadius: 16 }}><Image source={portrait} style={{ width: '100%', height: '100%', borderRadius: 55 }} resizeMode="cover" /></View>
+          <LinearGradient colors={['#A855F7', '#312E81', '#0EA5E9']} style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 106, height: 106, borderRadius: 53, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' }}><BrandMark size={57} /></View>
+          </LinearGradient>
           <View style={{ flex: 1, marginLeft: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}><Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>Nagy Ákos</Text><Ionicons name="checkmark-circle" size={19} color={C.purple} style={{ marginLeft: 6 }} /></View>
-            <Text style={{ color: '#D8C8F5', fontSize: 13, marginTop: 5 }}>@nagyakos</Text>
-            <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>🇭🇺 VORQYNE alkotó</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}><Text numberOfLines={2} style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text></View>
+            <Text style={{ color: '#D8C8F5', fontSize: 13, marginTop: 5 }}>{username}</Text>
+            <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>{userId ? 'VORQYNE alkotó' : 'Vendég mód'}</Text>
           </View>
         </View>
-        <Text style={{ color: '#E8E2F2', fontSize: 13, lineHeight: 20, marginTop: 16 }}>Ötletekből közösséget. Közösségből élményt. 🚀</Text>
-        <View style={{ flexDirection: 'row', marginTop: 18, paddingVertical: 13, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}><Stat value="—" label="Követő" /><Stat value="—" label="Követés" /><Stat value="—" label="Kedvelés" /></View>
+        <Text style={{ color: '#E8E2F2', fontSize: 13, lineHeight: 20, marginTop: 16 }}>{bio}</Text>
+        <View style={{ flexDirection: 'row', marginTop: 18, paddingVertical: 13, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}><Stat value={followers} label="Követő" /><Stat value={following} label="Követés" /><Stat value={String(myPosts.length)} label="Bejegyzés" /></View>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <TouchableOpacity onPress={() => router.push('/profile-edit')} style={{ flex: 1 }}><LinearGradient colors={['#A855F7', '#6D28D9']} style={{ height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}><Ionicons name="create-outline" size={18} color="white" /><Text style={{ color: 'white', fontWeight: '900' }}>Profil szerkesztése</Text></LinearGradient></TouchableOpacity>
+          <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} style={{ flex: 1 }}><LinearGradient colors={['#A855F7', '#6D28D9']} style={{ height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}><Ionicons name={userId ? 'create-outline' : 'log-in-outline'} size={18} color="white" /><Text style={{ color: 'white', fontWeight: '900' }}>{userId ? 'Profil szerkesztése' : 'Bejelentkezés'}</Text></LinearGradient></TouchableOpacity>
           <TouchableOpacity onPress={shareProfile} style={{ width: 48, height: 46, borderRadius: 14, borderWidth: 1, borderColor: '#8B5CF6', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="share-social-outline" size={20} color={C.white} /></TouchableOpacity>
         </View>
       </LinearGradient>
@@ -74,7 +111,7 @@ export default function Profile() {
       </View>
       <View style={{ marginTop: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>Videóim</Text>
-        <Text style={{ color: C.muted, fontSize: 11 }}>{myPosts.length} videó</Text>
+        <Text style={{ color: C.muted, fontSize: 11 }}>{myPosts.length} bejegyzés</Text>
       </View>
       {postsLoading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }} /> : myPosts.length === 0 ?
         <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>A közzétett videóid itt jelennek majd meg az adatlapodon.</Text></GlassCard> :
