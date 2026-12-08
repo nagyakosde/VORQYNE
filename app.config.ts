@@ -1,3 +1,36 @@
 import type { ExpoConfig } from "expo/config";
-const config: ExpoConfig = { name:"VORQYNE", slug:"vorqyne", scheme:"vorqyne", version:"0.1.0", orientation:"portrait", userInterfaceStyle:"dark", plugins:["expo-router","expo-image-picker","expo-video"], android:{package:"com.vorqyne.app"}, ios:{bundleIdentifier:"com.vorqyne.app"} };
+
+const config: ExpoConfig = {
+  name: "VORQYNE",
+  slug: "vorqyne",
+  scheme: "vorqyne",
+  version: "0.1.0",
+  orientation: "portrait",
+  userInterfaceStyle: "dark",
+  newArchEnabled: true,
+  plugins: [
+    "expo-router",
+    "expo-image-picker",
+    "expo-video",
+    "@livekit/react-native-expo-plugin",
+    "@config-plugins/react-native-webrtc"
+  ],
+  android: {
+    package: "com.vorqyne.app",
+    permissions: [
+      "android.permission.CAMERA",
+      "android.permission.RECORD_AUDIO",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.BLUETOOTH_CONNECT"
+    ]
+  },
+  ios: {
+    bundleIdentifier: "com.vorqyne.app",
+    infoPlist: {
+      NSCameraUsageDescription: "A VORQYNE LIVE közvetítéshez kamerahozzáférés szükséges.",
+      NSMicrophoneUsageDescription: "A VORQYNE LIVE közvetítéshez mikrofonhozzáférés szükséges."
+    }
+  }
+};
+
 export default config;
