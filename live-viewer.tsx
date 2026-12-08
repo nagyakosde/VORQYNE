@@ -43,7 +43,7 @@ export default function LiveViewer() {
     if (liveError) throw liveError;
     if (chatError) throw chatError;
     setSession(live as LiveSession | null);
-    setMessages((chat ?? []).reverse() as ChatMessage[]);
+    setMessages((chat ?? []) as ChatMessage[]);
     setMyId(auth.user?.id ?? null);
     setLoading(false);
   }, [sessionId]);
@@ -63,7 +63,7 @@ export default function LiveViewer() {
     const channel = supabase.channel('live-chat-' + sessionId)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'live_chat_messages', filter: 'live_session_id=eq.' + sessionId }, payload => {
         const row = payload.new as ChatMessage;
-        setMessages(current => [...current.slice(-79), row]);
+        setMessages(current => [row, ...current.slice(0, 79)]);
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [sessionId]);
