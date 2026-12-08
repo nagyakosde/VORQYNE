@@ -7,9 +7,35 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "splash": { "backgroundColor": "#090611" },
-    "android": { "package": "com.vorqyne.app", "adaptiveIcon": { "backgroundColor": "#090611" } },
-    "ios": { "bundleIdentifier": "com.vorqyne.app", "supportsTablet": true },
-    "plugins": ["expo-router", "expo-image-picker", "expo-video"]
+    "splash": {
+      "backgroundColor": "#090611"
+    },
+    "android": {
+      "package": "com.vorqyne.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#090611"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.vorqyne.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "A VORQYNE LIVE közvetítéshez kamerahozzáférés szükséges.",
+        "NSMicrophoneUsageDescription": "A VORQYNE LIVE közvetítéshez mikrofonhozzáférés szükséges."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image-picker",
+      "expo-video",
+      "@livekit/react-native-expo-plugin",
+      "@config-plugins/react-native-webrtc"
+    ]
   }
 }
