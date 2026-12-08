@@ -96,7 +96,7 @@ export default function Profile() {
           <View style={{ flex: 1, marginLeft: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}><Text numberOfLines={2} style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text></View>
             <Text style={{ color: '#D8C8F5', fontSize: 13, marginTop: 5 }}>{username}</Text>
-            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:8}}>{userId ? <><View style={{width:19,height:19,borderRadius:6,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center'}}><BrandMark size={18}/></View><Text style={{color:'#C4B5FD',fontSize:11,fontWeight:'900'}}>HITelesített VORQYNE-profil</Text></> : <Text style={{ color: C.muted, fontSize: 12 }}>Vendég mód</Text>}</View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:8}}>{userId ? <><View style={{width:19,height:19,borderRadius:6,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center'}}><BrandMark size={18}/></View><Text style={{color:'#C4B5FD',fontSize:11,fontWeight:'900'}}>VORQYNE TAG</Text></> : <Text style={{ color: C.muted, fontSize: 12 }}>Vendég mód</Text>}</View>
             {role === 'owner' && <View style={{alignSelf:'flex-start',marginTop:7,paddingHorizontal:9,paddingVertical:5,borderRadius:9,backgroundColor:'#3B2A13',borderWidth:1,borderColor:'#D6A84F'}}><Text style={{color:'#FCD34D',fontSize:10,fontWeight:'900',letterSpacing:1}}>FŐTULAJDONOS · FŐADMIN</Text></View>}
           </View>
         </View>
@@ -114,6 +114,7 @@ export default function Profile() {
         <ActionTile icon="wallet-outline" label="COIN tárca" onPress={() => router.push('/wallet')} />
         <ActionTile icon="bookmark-outline" label="Mentett" onPress={() => router.push('/saved')} />
         <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/stats')} />
+        {role === 'owner' && <ActionTile icon="shield-checkmark" label="Főadmin panel" onPress={() => router.push('/admin')} />}
       </View>
       <View style={{ marginTop: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>Videóim</Text>
