@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -23,6 +23,8 @@ export default function Profile() {
   const [displayName, setDisplayName] = useState('VORQYNE-felhasználó');
   const [username, setUsername] = useState('@felhasználó');
   const [bio, setBio] = useState('Üdvözlünk a VORQYNE közösségében!');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [role, setRole] = useState('member');
   const [followers, setFollowers] = useState('0');
   const [following, setFollowing] = useState('0');
 
@@ -45,7 +47,7 @@ export default function Profile() {
         }
         if (alive) setUserId(user.id);
         const [{ data: profile, error: profileError }, { data: posts, error: postsError }, { count: followerCount }, { count: followingCount }] = await Promise.all([
-          supabase.from('profiles').select('username,display_name').eq('id', user.id).maybeSingle(),
+          supabase.from('profiles').select('username,display_name,avatar_url,bio,role').eq('id', user.id).maybeSingle(),
           supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', user.id).eq('status', 'published').order('created_at', { ascending: false }),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
@@ -57,7 +59,9 @@ export default function Profile() {
         const resolvedUsername = profile?.username || user.email?.split('@')[0] || 'felhasználó';
         setDisplayName(profile?.display_name || fallbackName);
         setUsername('@' + String(resolvedUsername).replace(/^@/, ''));
-        setBio(user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
+        setBio(profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
+        setAvatarUrl(profile?.avatar_url || null);
+        setRole(profile?.role || 'member');
         setMyPosts((posts ?? []) as Post[]);
         setFollowers(String(followerCount ?? 0));
         setFollowing(String(followingCount ?? 0));
@@ -77,6 +81,7 @@ export default function Profile() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 38 }} showsVerticalScrollIndicator={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 18 }}>
+        <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingRight: 8 }}><Ionicons name="chevron-back" size={22} color={C.white}/></TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><BrandMark size={36} /><Wordmark small /></View>
         <View style={{ flexDirection: 'row', gap: 18 }}>
           <TouchableOpacity onPress={() => router.push('/settings')}><Ionicons name="settings-outline" size={23} color={C.white} /></TouchableOpacity>
@@ -86,12 +91,13 @@ export default function Profile() {
       <LinearGradient colors={['#6D28D933', '#0F172A', '#0B1020']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#7650A8', padding: 17, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <LinearGradient colors={['#A855F7', '#312E81', '#0EA5E9']} style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 106, height: 106, borderRadius: 53, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' }}><BrandMark size={57} /></View>
+            <View style={{ width: 106, height: 106, borderRadius: 53, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 106, height: 106, borderRadius: 53 }} /> : <BrandMark size={57} />}</View>
           </LinearGradient>
           <View style={{ flex: 1, marginLeft: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}><Text numberOfLines={2} style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text></View>
             <Text style={{ color: '#D8C8F5', fontSize: 13, marginTop: 5 }}>{username}</Text>
-            <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>{userId ? 'VORQYNE alkotó' : 'Vendég mód'}</Text>
+            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:8}}>{userId ? <><View style={{width:19,height:19,borderRadius:6,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center'}}><BrandMark size={18}/></View><Text style={{color:'#C4B5FD',fontSize:11,fontWeight:'900'}}>HITelesített VORQYNE-profil</Text></> : <Text style={{ color: C.muted, fontSize: 12 }}>Vendég mód</Text>}</View>
+            {role === 'owner' && <View style={{alignSelf:'flex-start',marginTop:7,paddingHorizontal:9,paddingVertical:5,borderRadius:9,backgroundColor:'#3B2A13',borderWidth:1,borderColor:'#D6A84F'}}><Text style={{color:'#FCD34D',fontSize:10,fontWeight:'900',letterSpacing:1}}>FŐTULAJDONOS · FŐADMIN</Text></View>}
           </View>
         </View>
         <Text style={{ color: '#E8E2F2', fontSize: 13, lineHeight: 20, marginTop: 16 }}>{bio}</Text>
