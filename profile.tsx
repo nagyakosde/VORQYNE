@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { GlassCard, Stat } from '@/components/PremiumUI';
@@ -28,7 +28,7 @@ export default function Profile() {
   const [followers, setFollowers] = useState('0');
   const [following, setFollowing] = useState('0');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let alive = true;
     (async () => {
       try {
@@ -72,7 +72,7 @@ export default function Profile() {
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, []));
 
   async function shareProfile() {
     try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: ' + username }); }
