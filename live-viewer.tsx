@@ -117,6 +117,7 @@ export default function LiveViewer() {
     if (now - lastTap.current < 330) {
       lastTap.current = 0;
       setHeartVisible(true);
+      if (myId && sessionId) void supabase.rpc('send_live_heart', { p_live_session_id: sessionId }).then(({ error }) => { if (error) console.warn('LIVE heart:', error.message); });
       heartScale.setValue(0.35);
       Animated.sequence([
         Animated.spring(heartScale, { toValue: 1.18, useNativeDriver: true, speed: 18 }),
