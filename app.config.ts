@@ -3,6 +3,11 @@ const config = {
   slug: "vorqyne",
   scheme: "vorqyne",
   version: "0.1.0",
+  extra: {
+    eas: {
+      projectId: "a918a5cb-dc9f-4c96-b0aa-fa980ef98e67"
+    }
+  },
   orientation: "portrait",
   userInterfaceStyle: "dark",
   newArchEnabled: true,
