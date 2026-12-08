@@ -17,14 +17,15 @@ export default function Wallet() {
   const [coins, setCoins] = useState<CoinTx[]>([]);
   const [payments, setPayments] = useState<PaymentTx[]>([]);
   const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(true);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) { if (alive) setLoading(false); return; }
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session?.user) { if (alive) { setSignedIn(false); setLoading(false); } return; }
       const [wallet, coinRows, paymentRows] = await Promise.all([
-        supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle(),
+        supabase.from('coin_wallets').select('balance').eq('user_id', auth.session.user.id).maybeSingle(),
         supabase.from('coin_transactions').select('id,delta,transaction_type,description,created_at').eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(100),
         supabase.from('payment_transactions').select('id,amount_minor,currency,status,provider,description,created_at,receipt_url').eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(100),
       ]);
@@ -47,11 +48,11 @@ export default function Wallet() {
       <H title="COIN-pénztárca" sub="Egyenleg, elköltött COIN-ok és pénzügyi bizonylatok." />
       <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
         <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
-        <Text style={{ color: 'white', fontSize: 30, fontWeight: '900', marginTop: 5 }}>{balance.toLocaleString('hu-HU')} COIN</Text>
+        <Text style={{ color: 'white', fontSize: 30, fontWeight: '900', marginTop: 5 }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text>
         <TouchableOpacity onPress={() => router.push('/gifts')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN feltöltése / ajándékbolt</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>
-      {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
+      {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : !signedIn ? <GlassCard><Text style={{ color: C.muted, lineHeight: 19 }}>A személyes COIN-egyenleg és tranzakciók megtekintéséhez jelentkezz be.</Text><Text onPress={() => router.replace('/')} style={{ color: '#C4B5FD', fontWeight: '900', marginTop: 10 }}>Bejelentkezés</Text></GlassCard> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
         <FlatList scrollEnabled={false} data={coins} keyExtractor={item => item.id} renderItem={({item}) =>
           <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
             <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: item.delta < 0 ? '#4B1D36' : '#173C37', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.delta < 0 ? 'arrow-up' : 'arrow-down'} size={18} color={item.delta < 0 ? '#FB7185' : '#5EEAD4'}/></View>
