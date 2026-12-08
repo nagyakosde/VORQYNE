@@ -6,17 +6,9 @@ import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { GiftArtwork } from '@/components/GiftArtwork';
 
 type Gift = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string };
-type GiftStyle = { icon: string; accent: string; deep: string; detail: string };
-const giftStyles: Record<string, GiftStyle> = {
-  aether: { icon: 'aperture', accent: '#D9A7FF', deep: '#542C87', detail: 'sparkles' },
-  prisma: { icon: 'diamond', accent: '#70E8FF', deep: '#145B91', detail: 'flash' },
-  ignis: { icon: 'flame', accent: '#FF8B54', deep: '#8D2E38', detail: 'sunny' },
-  velocity: { icon: 'rocket', accent: '#76D7FF', deep: '#174B82', detail: 'speedometer' },
-  noctis: { icon: 'paw', accent: '#C8B8FF', deep: '#30265F', detail: 'moon' },
-  nexus: { icon: 'planet', accent: '#78F0D3', deep: '#155D60', detail: 'git-network' },
-};
 const fallback: Gift[] = [
   { id: 'aether', name: 'AETHER', coin_cost: 120, rarity: 'premium' },
   { id: 'prisma', name: 'PRISMA', coin_cost: 250, rarity: 'premium' },
@@ -26,17 +18,6 @@ const fallback: Gift[] = [
   { id: 'nexus', name: 'NEXUS', coin_cost: 9000, rarity: 'legendary' },
 ];
 const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
-
-function GiftArtwork({ id }: { id: string }) {
-  const style = giftStyles[id] || { icon: 'sparkles', accent: C.purple, deep: '#34205A', detail: 'star' };
-  return <LinearGradient colors={[style.deep, '#121827', '#0D1020']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 78, height: 78, borderRadius: 25, borderWidth: 1.5, borderColor: style.accent + '99', alignItems: 'center', justifyContent: 'center', shadowColor: style.accent, shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 }}>
-    <View style={{ position: 'absolute', width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: style.accent + '55' }} />
-    <Ionicons name={style.icon as any} size={39} color={style.accent} />
-    <View style={{ position: 'absolute', top: 9, right: 9, width: 21, height: 21, borderRadius: 11, backgroundColor: '#0B0D18', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: style.accent + '88' }}>
-      <Ionicons name={style.detail as any} size={12} color={style.accent} />
-    </View>
-  </LinearGradient>;
-}
 
 export default function Gifts() {
   const [active, setActive] = useState('all');
