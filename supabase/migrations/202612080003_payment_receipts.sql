@@ -62,3 +62,53 @@ end;
 $$;
 revoke all on function public.send_live_heart(uuid) from public;
 grant execute on function public.send_live_heart(uuid) to authenticated;
+
+
+-- Aggregate LIVE hearts so the total can be shown to every viewer.
+alter table public.live_sessions
+  add column if not exists likes_total bigint not null default 0 check (likes_total >= 0);
+
+update public.live_sessions s
+set likes_total = coalesce((
+  select sum(l.like_count) from public.live_likes l
+  where l.live_session_id = s.id
+), 0);
+
+create or replace function public.send_live_heart(p_live_session_id uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_count bigint;
+  v_total bigint;
+begin
+  if v_user is null then raise exception 'Authentication required' using errcode='28000'; end if;
+  if not exists (select 1 from public.live_sessions where id=p_live_session_id and status='live') then
+    raise exception 'LIVE session unavailable' using errcode='22023';
+  end if;
+  insert into public.live_likes(live_session_id,user_id,like_count,updated_at)
+  values(p_live_session_id,v_user,1,now())
+  on conflict(live_session_id,user_id) do update
+    set like_count=public.live_likes.like_count+1, updated_at=now()
+  returning like_count into v_count;
+  update public.live_sessions
+    set activity_score=activity_score+1,
+        likes_total=likes_total+1
+    where id=p_live_session_id
+    returning likes_total into v_total;
+  return v_total;
+end;
+$$;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='live_sessions'
+  ) then
+    alter publication supabase_realtime add table public.live_sessions;
+  end if;
+end $$;
