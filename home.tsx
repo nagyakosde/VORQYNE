@@ -32,9 +32,8 @@ export default function Home() {
     setFollowing(false);
     (async () => {
       try {
-        const { data: auth, error: authError } = await supabase.auth.getUser();
-        if (authError) throw authError;
-        const uid = auth.user?.id ?? null;
+        const { data: auth } = await supabase.auth.getSession();
+        const uid = auth.session?.user?.id ?? null;
         if (active) setCurrentUserId(uid);
 
         let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
