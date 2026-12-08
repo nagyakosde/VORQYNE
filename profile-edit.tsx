@@ -1,1 +1,50 @@
-import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Profil szerkesztése' subtitle='Profilkép, bemutatkozás és hivatkozások' icon='person'/>}
+import React,{useEffect,useState} from 'react';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Image,Alert,ActivityIndicator} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import {router} from 'expo-router';
+import {Ionicons} from '@expo/vector-icons';
+import {LinearGradient} from 'expo-linear-gradient';
+import {C} from '@/lib/theme';
+import {BrandMark} from '@/components/Brand';
+import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
+import {supabase} from './supabase';
+
+const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'#51456B',backgroundColor:'#0C1220',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
+export default function ProfileEdit(){
+ const [userId,setUserId]=useState<string|null>(null);
+ const [username,setUsername]=useState('');
+ const [displayName,setDisplayName]=useState('');
+ const [bio,setBio]=useState('');
+ const [avatarUrl,setAvatarUrl]=useState<string|null>(null);
+ const [avatarUri,setAvatarUri]=useState<string|null>(null);
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ useEffect(()=>{let alive=true;(async()=>{try{const {data,error}=await supabase.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){router.replace('/login');return;}const {data:p,error:pe}=await supabase.from('profiles').select('username,display_name,avatar_url,bio').eq('id',user.id).maybeSingle();if(pe)throw pe;if(!alive)return;setUserId(user.id);setUsername(p?.username||user.user_metadata?.username||'');setDisplayName(p?.display_name||user.user_metadata?.display_name||'');setAvatarUrl(p?.avatar_url||null);setBio(p?.bio||'');}catch(e){Alert.alert('Profil betöltése',e instanceof Error?e.message:'Hiba történt.');}finally{if(alive)setLoading(false);}})();return()=>{alive=false;};},[]);
+ async function chooseAvatar(){const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted){Alert.alert('Engedély szükséges','A profilkép kiválasztásához engedélyezd a galéria elérését.');return;}const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:0.88});if(!result.canceled&&result.assets[0])setAvatarUri(result.assets[0].uri);}
+ async function save(){if(!userId)return;const cleanUser=username.trim().replace(/^@/,'');const cleanName=displayName.trim();if(cleanUser.length<3||cleanUser.length>24||!/^[a-zA-Z0-9_]+$/.test(cleanUser)){Alert.alert('Hibás felhasználónév','3–24 karakter, angol betűk, számok és aláhúzás.');return;}if(cleanName.length<2||cleanName.length>30){Alert.alert('Hibás becenév','2–30 karakter lehet.');return;}if(bio.length>160){Alert.alert('Túl hosszú bemutatkozás','Legfeljebb 160 karaktert írj.');return;}setSaving(true);try{const {data:available,error:availabilityError}=await supabase.rpc('vorqyne_username_available',{p_username:cleanUser,p_user_id:userId});if(availabilityError)throw availabilityError;if(available!==true){Alert.alert('Foglalt felhasználónév','Ez a felhasználónév már másé.');return;}let finalAvatar=avatarUrl;if(avatarUri){const response=await fetch(avatarUri);const buffer=await response.arrayBuffer();const ext=avatarUri.toLowerCase().endsWith('.png')?'png':'jpg';const path=userId+'/'+Date.now()+'.'+ext;const {error:uploadError}=await supabase.storage.from('avatars').upload(path,buffer,{contentType:ext==='png'?'image/png':'image/jpeg',upsert:true});if(uploadError)throw uploadError;const {data:publicData}=supabase.storage.from('avatars').getPublicUrl(path);finalAvatar=publicData.publicUrl;}const {error}=await supabase.from('profiles').update({username:cleanUser,display_name:cleanName,bio:bio.trim(),avatar_url:finalAvatar}).eq('id',userId);if(error)throw error;await supabase.auth.updateUser({data:{username:cleanUser,display_name:cleanName,bio:bio.trim()}});Alert.alert('Mentve','A profilod frissült.');router.back();}catch(e){Alert.alert('Mentés sikertelen',e instanceof Error?e.message:'Ismeretlen hiba.');}finally{setSaving(false);}}
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
+  <TouchableOpacity onPress={()=>router.back()} style={{height:48,flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name="chevron-back" size={24} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza a profilhoz</Text></TouchableOpacity>
+  <H title="Profil szerkesztése" sub="Állítsd be, hogyan jelenj meg a VORQYNE közösségében."/>
+  {loading?<ActivityIndicator color={C.purple}/>:<>
+   <GlassCard>
+    <View style={{alignItems:'center',paddingVertical:8}}>
+     <TouchableOpacity onPress={chooseAvatar} activeOpacity={0.85}>
+      <LinearGradient colors={['#E879F9','#8B5CF6','#22D3EE']} style={{width:132,height:132,borderRadius:66,padding:4,alignItems:'center',justifyContent:'center'}}>
+       {avatarUri||avatarUrl?<Image source={{uri:avatarUri||avatarUrl||undefined}} style={{width:124,height:124,borderRadius:62}}/>:<View style={{width:124,height:124,borderRadius:62,backgroundColor:'#111827',alignItems:'center',justifyContent:'center'}}><BrandMark size={70}/></View>}
+      </LinearGradient>
+      <View style={{position:'absolute',right:0,bottom:0,width:38,height:38,borderRadius:19,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:C.bg}}><Ionicons name="camera" size={18} color="white"/></View>
+     </TouchableOpacity>
+     <Text style={{color:C.cyan,fontWeight:'800',fontSize:12,marginTop:10}}>Profilkép módosítása</Text>
+    </View>
+    <Text style={{color:C.muted,fontSize:11,marginBottom:5}}>Felhasználónév · 3–24 karakter</Text>
+    <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" maxLength={24} style={field}/>
+    <Text style={{color:C.muted,fontSize:11,marginBottom:5}}>Becenév · 2–30 karakter</Text>
+    <TextInput value={displayName} onChangeText={setDisplayName} maxLength={30} style={field}/>
+    <Text style={{color:C.muted,fontSize:11,marginBottom:5}}>Bemutatkozás · legfeljebb 160 karakter</Text>
+    <TextInput value={bio} onChangeText={setBio} multiline maxLength={160} textAlignVertical="top" style={[field,{minHeight:100,paddingTop:12}]}/>
+    <Text style={{color:C.muted,fontSize:10,textAlign:'right',marginTop:-7,marginBottom:10}}>{bio.length}/160</Text>
+    {saving?<ActivityIndicator color={C.purple}/>:<GlowButton title="VÁLTOZTATÁSOK MENTÉSE" onPress={save} icon="checkmark-circle"/>}
+   </GlassCard>
+  </>}
+ </Screen></SafeAreaView>;
+}
