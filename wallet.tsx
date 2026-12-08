@@ -46,6 +46,7 @@ export default function Wallet() {
         <TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={25} color="white"/></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/gifts')}><Ionicons name="gift-outline" size={23} color={C.purple}/></TouchableOpacity>
       </View>
+      <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
       <H title="COIN-pénztárca" sub="Egyenleg, elköltött COIN-ok és pénzügyi bizonylatok." />
       <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
         <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
