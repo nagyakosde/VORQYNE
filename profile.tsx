@@ -70,7 +70,7 @@ export default function Profile() {
         <ActionTile icon="gift-outline" label="Ajándékok" onPress={() => router.push('/gifts')} />
         <ActionTile icon="wallet-outline" label="COIN tárca" onPress={() => router.push('/wallet')} />
         <ActionTile icon="bookmark-outline" label="Mentett" onPress={() => router.push('/saved')} />
-        <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/creator-studio')} />
+        <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/stats')} />
       </View>
       <View style={{ marginTop: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>Videóim</Text>
