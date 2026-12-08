@@ -1,79 +1,127 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ImageBackground, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
 import { supabase } from './supabase';
 
-const portrait = require('./creator-portrait-reference.png');
+type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
 export default function Home() {
-  const [tab, setTab] = useState('Neked');
+  const [tab, setTab] = useState<'Neked' | 'Követések'>('Neked');
   const [liked, setLiked] = useState(false);
   const [following, setFollowing] = useState(false);
-  const [postId, setPostId] = useState<string | null>(null);
-  const [authorId, setAuthorId] = useState<string | null>(null);
+  const [post, setPost] = useState<FeedPost | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [authorName, setAuthorName] = useState('@VORQYNE');
-  const [caption, setCaption] = useState('Fedezd fel a VORQYNE közösségét!');
+  const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
   const [likeCount, setLikeCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const player = useVideoPlayer('', instance => { instance.loop = true; });
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setPost(null);
+    setLiked(false);
+    setFollowing(false);
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!active) return;
-      const uid = auth.user?.id ?? null;
-      setCurrentUserId(uid);
-      const { data: post } = await supabase.from('posts').select('id,user_id,caption')
-        .eq('status', 'published').eq('visibility', 'public')
-        .order('created_at', { ascending: false }).limit(1).maybeSingle();
-      if (!active || !post) return;
-      setPostId(post.id);
-      setAuthorId(post.user_id);
-      setCaption(post.caption || '');
-      const { data: profile } = await supabase.from('profiles').select('username,display_name').eq('id', post.user_id).maybeSingle();
-      if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE');
-      if (uid) {
-        const { data: existing } = await supabase.from('post_likes').select('post_id').eq('post_id', post.id).eq('user_id', uid).maybeSingle();
-        if (active) setLiked(!!existing);
-        if (post.user_id !== uid) {
-          const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', uid).eq('following_id', post.user_id).maybeSingle();
-          if (active) setFollowing(!!relation);
+      try {
+        const { data: auth, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        const uid = auth.user?.id ?? null;
+        if (active) setCurrentUserId(uid);
+
+        let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
+          .eq('status', 'published').eq('visibility', 'public');
+        if (tab === 'Követések') {
+          if (!uid) {
+            if (active) setLoading(false);
+            return;
+          }
+          const { data: relations, error: followError } = await supabase.from('follows')
+            .select('following_id').eq('follower_id', uid);
+          if (followError) throw followError;
+          const ids = (relations ?? []).map(row => row.following_id).filter(id => id !== uid);
+          if (!ids.length) {
+            if (active) setLoading(false);
+            return;
+          }
+          query = query.in('user_id', ids);
         }
+        const { data: posts, error: postError } = await query.order('created_at', { ascending: false }).limit(30);
+        if (postError) throw postError;
+        const selected = (posts?.[0] ?? null) as FeedPost | null;
+        if (!active) return;
+        setPost(selected);
+        if (!selected) return;
+
+        const { data: profile } = await supabase.from('profiles').select('username,display_name')
+          .eq('id', selected.user_id).maybeSingle();
+        if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+
+        if (uid) {
+          const [{ data: existingLike }, { data: relation }, { count }] = await Promise.all([
+            supabase.from('post_likes').select('post_id').eq('post_id', selected.id).eq('user_id', uid).maybeSingle(),
+            selected.user_id !== uid
+              ? supabase.from('follows').select('follower_id').eq('follower_id', uid).eq('following_id', selected.user_id).maybeSingle()
+              : Promise.resolve({ data: null, error: null }),
+            supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', selected.id),
+          ]);
+          if (active) {
+            setLiked(!!existingLike);
+            setFollowing(!!relation);
+            setLikeCount(count ?? 0);
+          }
+        } else {
+          const { count } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', selected.id);
+          if (active) setLikeCount(count ?? 0);
+        }
+      } catch (error) {
+        if (active) Alert.alert('Videófolyam', error instanceof Error ? error.message : 'Nem sikerült betölteni a tartalmakat.');
+      } finally {
+        if (active) setLoading(false);
       }
-      const { count } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', post.id);
-      if (active) setLikeCount(count ?? 0);
     })();
     return () => { active = false; };
-  }, []);
+  }, [tab]);
+
+  useEffect(() => {
+    if (post?.media_type === 'video' && post.media_url) {
+      player.replace(post.media_url);
+      player.play();
+    } else {
+      player.pause();
+    }
+    return () => { player.pause(); };
+  }, [post?.id, post?.media_url, post?.media_type]);
 
   async function toggleLike() {
-    if (!postId || !currentUserId) {
-      Alert.alert('Bejelentkezés szükséges', 'A kedveléshez jelentkezz be, és nyiss meg egy közzétett videót.');
+    if (!post || !currentUserId) {
+      Alert.alert('Bejelentkezés szükséges', 'A kedveléshez jelentkezz be.');
       return;
     }
     const next = !liked;
     setLiked(next);
-    setLikeCount(v => Math.max(0, v + (next ? 1 : -1)));
+    setLikeCount(value => Math.max(0, value + (next ? 1 : -1)));
     const result = next
-      ? await supabase.from('post_likes').insert({ post_id: postId, user_id: currentUserId })
-      : await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUserId);
+      ? await supabase.from('post_likes').insert({ post_id: post.id, user_id: currentUserId })
+      : await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', currentUserId);
     if (result.error) {
       setLiked(!next);
-      setLikeCount(v => Math.max(0, v + (next ? -1 : 1)));
+      setLikeCount(value => Math.max(0, value + (next ? -1 : 1)));
       Alert.alert('Nem sikerült', result.error.message);
     }
   }
 
   async function toggleFollow() {
-    if (!postId || !authorId || !currentUserId || authorId === currentUserId) return;
+    if (!post || !currentUserId || post.user_id === currentUserId) return;
     const next = !following;
     setFollowing(next);
     const result = next
-      ? await supabase.from('follows').insert({ follower_id: currentUserId, following_id: authorId })
-      : await supabase.from('follows').delete().eq('follower_id', currentUserId).eq('following_id', authorId);
+      ? await supabase.from('follows').insert({ follower_id: currentUserId, following_id: post.user_id })
+      : await supabase.from('follows').delete().eq('follower_id', currentUserId).eq('following_id', post.user_id);
     if (result.error) {
       setFollowing(!next);
       Alert.alert('Követés', result.error.message);
@@ -81,34 +129,45 @@ export default function Home() {
   }
 
   async function sharePost() {
-    try { await Share.share({ message: 'Nézd meg a VORQYNE közösségét!' }); }
+    try { await Share.share({ message: post?.caption ? post.caption + '\n\nVORQYNE' : 'Nézd meg a VORQYNE közösségét!' }); }
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
   }
 
-  const showFollow = !!authorId && !!currentUserId && authorId !== currentUserId;
-  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
-    <ImageBackground source={portrait} resizeMode="cover" style={{ flex: 1 }}>
-      <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+  const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
+  return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}><StatusBar hidden />
+    <View style={{ flex: 1, backgroundColor: '#080B16' }}>
+      {post?.media_type === 'image'
+        ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
+        : post?.media_type === 'video'
+          ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35 }}>
+              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#6D28D9' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
+            </View>}
+
+      <View style={{ position: 'absolute', top: 8, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}><BrandMark size={30} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>VORQYNE™</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#C8BBD9', fontWeight: '900' }}>Neked</Text>
           <Text onPress={() => setTab('Követések')} style={{ color: tab === 'Követések' ? C.white : '#C8BBD9', fontWeight: '900' }}>Követések</Text>
           <Ionicons name="search" size={22} color="white" onPress={() => router.push('/explore')} />
           <Ionicons name="notifications-outline" size={22} color="white" onPress={() => router.push('/notifications')} />
         </View>
       </View>
-      <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
-        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? "person" : "person-add"} size={26} color={following ? C.cyan : "white"} /><Text style={{ color: "white", fontSize: 9 }}>{following ? "Követed" : "Követés"}</Text></TouchableOpacity>}
+
+      {!!post && <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
+        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push(postId ? { pathname: '/comments', params: { postId } } : '/comments')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: post.id } })}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
-      </View>
-      <View style={{ position: 'absolute', left: 17, bottom: 100, right: 82 }}>
+        <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
+      </View>}
+
+      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 100, right: 82 }}>
         <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text>
-        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{caption}</Text>
+        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
-      </View>
+      </View>}
+
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 78, paddingBottom: 8, backgroundColor: '#090D18E8', borderTopWidth: 1, borderTopColor: '#8B5CF655', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
         {[[ 'home', 'Kezdőlap', '/home'], ['compass', 'Felfedezés', '/explore'], ['add-circle', 'Létrehozás', '/create'], ['radio', 'LIVE', '/live'], ['person', 'Profil', '/profile']].map(([ic, label, path]) =>
           <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 52, minHeight: 52 }}>
@@ -116,6 +175,6 @@ export default function Home() {
             <Text style={{ color: C.white, fontSize: 9, fontWeight: '700', marginTop: 3 }}>{label}</Text>
           </TouchableOpacity>)}
       </View>
-    </ImageBackground>
+    </View>
   </SafeAreaView>;
 }
