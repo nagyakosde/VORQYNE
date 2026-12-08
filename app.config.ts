@@ -1,6 +1,4 @@
-import type { ExpoConfig } from "expo/config";
-
-const config: ExpoConfig = {
+const config = {
   name: "VORQYNE",
   slug: "vorqyne",
   scheme: "vorqyne",
