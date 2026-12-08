@@ -6,15 +6,27 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { GiftArtwork } from '@/components/GiftArtwork';
+import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
+import { Track } from 'livekit-client';
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
 type LiveSession = { id: string; host_id: string; title: string; stream_url: string | null; current_viewers: number; likes_total: number };
 type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
+type LiveKitConnection = { token: string; serverUrl: string; roomName: string; sessionId: string; canPublish: boolean };
+
+function RemoteLiveVideo(){
+  const tracks = useTracks([Track.Source.Camera]);
+  const remote = tracks.find(track => !track.participant.isLocal);
+  return <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#080B16'}}>
+    {remote ? <VideoTrack trackRef={remote} style={{width:'100%',height:'100%'}}/> : <View style={{flex:1,alignItems:'center',justifyContent:'center'}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800'}}>Kapcsolódás az élő videóhoz…</Text></View>}
+  </View>;
+}
 
 export default function LiveViewer() {
   const params = useLocalSearchParams<{ sessionId?: string }>();
   const sessionId = typeof params.sessionId === 'string' ? params.sessionId : '';
   const [session, setSession] = useState<LiveSession | null>(null);
+  const [liveKitConnection, setLiveKitConnection] = useState<LiveKitConnection | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -53,6 +65,11 @@ export default function LiveViewer() {
     if (liveError) throw liveError;
     if (chatError) throw chatError;
     setSession(live as LiveSession | null);
+    if (live?.status === 'live' && auth.user) {
+      const { data: liveKit, error: tokenError } = await supabase.functions.invoke('livekit-token', { body: { action: 'join', sessionId } });
+      if (!tokenError && liveKit?.token && liveKit?.serverUrl) setLiveKitConnection(liveKit as LiveKitConnection);
+      else if (tokenError) console.warn('LiveKit viewer token:', tokenError.message);
+    }
     setMessages((chat ?? []) as ChatMessage[]);
     setMyId(auth.user?.id ?? null);
     if (auth.user) {
@@ -139,7 +156,7 @@ export default function LiveViewer() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: '#080B16' }} onTouchEnd={handleVideoTap}>
-      {session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
+      {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><Ionicons name="radio" size={58} color={C.live}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 21, marginTop: 16 }}>VORQYNE LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 8 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
