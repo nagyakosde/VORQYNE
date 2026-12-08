@@ -15,7 +15,7 @@ create or replace function public.vorqyne_username_available(p_username text, p_
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = public
 as $$
   select
