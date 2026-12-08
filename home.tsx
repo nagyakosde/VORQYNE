@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -14,6 +14,8 @@ export default function Home() {
   const [liked, setLiked] = useState(false);
   const [following, setFollowing] = useState(false);
   const [post, setPost] = useState<FeedPost | null>(null);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [postIndex, setPostIndex] = useState(0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
   const [likeCount, setLikeCount] = useState(0);
@@ -24,6 +26,8 @@ export default function Home() {
     let active = true;
     setLoading(true);
     setPost(null);
+    setPosts([]);
+    setPostIndex(0);
     setLiked(false);
     setFollowing(false);
     (async () => {
@@ -52,8 +56,11 @@ export default function Home() {
         }
         const { data: posts, error: postError } = await query.order('created_at', { ascending: false }).limit(30);
         if (postError) throw postError;
-        const selected = (posts?.[0] ?? null) as FeedPost | null;
+        const feedItems = (posts ?? []) as FeedPost[];
+        const selected = feedItems[0] ?? null;
         if (!active) return;
+        setPosts(feedItems);
+        setPostIndex(0);
         setPost(selected);
         if (!selected) return;
 
@@ -97,6 +104,39 @@ export default function Home() {
     return () => { player.pause(); };
   }, [post?.id, post?.media_url, post?.media_type]);
 
+  const swipeResponder = React.useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 24 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
+    onPanResponderRelease: (_event, gesture) => {
+      if (Math.abs(gesture.dy) < 45 || posts.length < 2) return;
+      const nextIndex = gesture.dy < 0
+        ? (postIndex + 1) % posts.length
+        : (postIndex - 1 + posts.length) % posts.length;
+      const nextPost = posts[nextIndex];
+      setPostIndex(nextIndex);
+      setPost(nextPost);
+      setLiked(false);
+      setFollowing(false);
+      setLikeCount(0);
+      setAuthorName('@VORQYNE alkotó');
+      void (async () => {
+        const [{ data: profile }, { count }] = await Promise.all([
+          supabase.from('profiles').select('username,display_name').eq('id', nextPost.user_id).maybeSingle(),
+          supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
+        ]);
+        setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+        setLikeCount(count ?? 0);
+        if (currentUserId && currentUserId !== nextPost.user_id) {
+          const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
+          setFollowing(!!relation);
+        }
+        if (currentUserId) {
+          const { data: likedRow } = await supabase.from('post_likes').select('post_id').eq('post_id', nextPost.id).eq('user_id', currentUserId).maybeSingle();
+          setLiked(!!likedRow);
+        }
+      })();
+    },
+  }), [posts, postIndex, currentUserId]);
+
   async function toggleLike() {
     if (!post || !currentUserId) {
       Alert.alert('Bejelentkezés szükséges', 'A kedveléshez jelentkezz be.');
@@ -135,7 +175,7 @@ export default function Home() {
 
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: '#080B16' }}>
+    <View style={{ flex: 1, backgroundColor: '#080B16' }} {...swipeResponder.panHandlers}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
