@@ -47,7 +47,7 @@ export default function Gifts() {
       <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2112' }}><Text style={{ color: C.gold, fontWeight: '900', fontSize: 17 }}>V</Text></View>
       <Text style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
       <Text style={{ color: C.muted, fontSize: 11 }}>Egyenleg</Text>
-      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginLeft: 'auto' }}><Ionicons name="wallet-outline" size={23} color={C.cyan}/></TouchableOpacity>
+      <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, backgroundColor: '#352052' }}><Ionicons name="add-circle-outline" size={18} color={C.cyan}/><Text style={{ color: C.cyan, fontSize: 11, fontWeight: '900' }}>FELTÖLTÉS</Text></TouchableOpacity>
     </View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{tabs.map(t => <Chip key={t.key} label={t.label} active={active === t.key} onPress={() => setActive(t.key)} />)}</View>
     {loading ? <ActivityIndicator color={C.purple} style={{ margin: 24 }} /> : visible.length === 0 ? <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ebben a kategóriában még nincs elérhető ajándék.</Text></GlassCard> :
@@ -58,6 +58,6 @@ export default function Gifts() {
           <Text style={{ color: C.gold, fontWeight: '900', marginTop: 5 }}>◉ {g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
         </TouchableOpacity>)}
       </View>}
-    <GlowButton title="COIN TÁRCA" icon="wallet" onPress={() => router.push('/wallet')} />
+    <GlowButton title="COIN FELTÖLTÉSE" icon="add-circle" onPress={() => router.push('/coin-purchase')} />
   </Screen></SafeAreaView>;
 }
