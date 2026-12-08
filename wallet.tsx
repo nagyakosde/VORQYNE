@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { SafeAreaView, View, Text, FlatList, ActivityIndicator, TouchableOpacity, Linking, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
@@ -69,7 +69,7 @@ export default function Wallet() {
             <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>{item.description || 'VORQYNE COIN-vásárlás'} · {item.provider}</Text>
             <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>{date(item.created_at)}</Text>
             <Text style={{ color: '#C4B5FD', fontSize: 10, marginTop: 5 }}>Bizonylat azonosító: {item.id}</Text>
-            {item.receipt_url ? <Text onPress={() => router.push({ pathname: '/webview', params: { url: item.receipt_url } })} style={{ color: '#C4B5FD', fontWeight: '800', marginTop: 7 }}>Bizonylat megnyitása</Text> : null}
+            {item.receipt_url ? <Text onPress={() => Linking.openURL(item.receipt_url!).catch(() => Alert.alert('Bizonylat', 'A bizonylat most nem nyitható meg.'))} style={{ color: '#C4B5FD', fontWeight: '800', marginTop: 7 }}>Bizonylat megnyitása</Text> : null}
           </GlassCard>} />}
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 12 }}>A pénzes vásárlások adatait a fizetési szolgáltató szerveroldali visszaigazolása rögzíti. A mobilalkalmazás önmagában nem állíthat be sikeres fizetést.</Text>
     </Screen>
