@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import { GiftArtwork } from '@/components/GiftArtwork';
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
 type LiveSession = { id: string; host_id: string; title: string; stream_url: string | null; current_viewers: number; likes_total: number };
@@ -177,7 +178,7 @@ export default function LiveViewer() {
         </View>
         <FlatList horizontal data={gifts} keyExtractor={item => item.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, paddingVertical: 9 }} renderItem={({item}) =>
           <TouchableOpacity onPress={() => setSelectedGift(item)} style={{ width: 88, borderRadius: 13, borderWidth: 1, borderColor: selectedGift?.id === item.id ? '#D8B4FE' : '#FFFFFF26', backgroundColor: selectedGift?.id === item.id ? '#6536A866' : '#FFFFFF0C', alignItems: 'center', justifyContent: 'center', padding: 7 }}>
-            <Text style={{ fontSize: 25 }}>{item.emoji || '🎁'}</Text><Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 3 }}>{item.name}</Text><Text style={{ color: '#F6D77A', fontSize: 10, marginTop: 2 }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+            <GiftArtwork id={item.id} size={48} /><Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 5 }}>{item.name}</Text><Text style={{ color: '#F6D77A', fontSize: 10, marginTop: 2 }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text>
           </TouchableOpacity>} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
           <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderColor: '#A78BFA88', paddingVertical: 10, alignItems: 'center' }}><Text style={{ color: '#D8B4FE', fontWeight: '800', fontSize: 11 }}>COIN feltöltése</Text></TouchableOpacity>
