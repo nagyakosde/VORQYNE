@@ -4,12 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const styles: Record<string, { icon: string; accent: string; deep: string; detail: string }> = {
-  aether: { icon: 'aperture', accent: '#D9A7FF', deep: '#542C87', detail: 'sparkles' },
+  aether: { icon: 'planet', accent: '#D9A7FF', deep: '#542C87', detail: 'sparkles' },
   prisma: { icon: 'diamond', accent: '#70E8FF', deep: '#145B91', detail: 'flash' },
   ignis: { icon: 'flame', accent: '#FF8B54', deep: '#8D2E38', detail: 'sunny' },
   velocity: { icon: 'rocket', accent: '#76D7FF', deep: '#174B82', detail: 'speedometer' },
-  noctis: { icon: 'paw', accent: '#C8B8FF', deep: '#30265F', detail: 'moon' },
-  nexus: { icon: 'planet', accent: '#78F0D3', deep: '#155D60', detail: 'git-network' },
+  noctis: { icon: 'moon', accent: '#C8B8FF', deep: '#30265F', detail: 'paw' },
+  nexus: { icon: 'aperture', accent: '#78F0D3', deep: '#155D60', detail: 'git-network' },
 };
 
 export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
