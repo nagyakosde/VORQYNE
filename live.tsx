@@ -1,30 +1,67 @@
-import React from 'react';
-import { SafeAreaView, View, Text } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { SafeAreaView, View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
-import { Screen, H, GlassCard, GlowButton } from '@/components/PremiumUI';
+import { Screen, H, GlassCard } from '@/components/PremiumUI';
+import { supabase } from './supabase';
+
+type RankedLive = { live_session_id: string; host_id: string; title: string; category: string; current_viewers: number; peak_viewers: number; activity_score: number; gift_coins_total: number; top_score: number };
+type LiveRow = RankedLive & { username?: string | null; display_name?: string | null };
 
 export default function Live() {
+  const [rows, setRows] = useState<LiveRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<'Top' | 'Élő'>('Top');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      setLoading(true);
+      const source = tab === 'Top' ? 'live_top_ranking' : 'live_sessions';
+      const { data, error } = tab === 'Top'
+        ? await supabase.from(source).select('live_session_id,host_id,title,category,current_viewers,peak_viewers,activity_score,gift_coins_total,top_score').limit(50)
+        : await supabase.from(source).select('id,host_id,title,category,current_viewers,peak_viewers,activity_score,gift_coins_total').eq('status','live').order('current_viewers',{ascending:false}).limit(50);
+      if (error) {
+        if (alive) { setRows([]); setLoading(false); }
+        return;
+      }
+      const mapped = (data ?? []).map((r: any) => ({ ...r, live_session_id: r.live_session_id ?? r.id, top_score: r.top_score ?? 0 })) as LiveRow[];
+      const ids = [...new Set(mapped.map(r => r.host_id))];
+      if (ids.length) {
+        const { data: profiles } = await supabase.from('profiles').select('id,username,display_name').in('id', ids);
+        const byId = new Map((profiles ?? []).map(p => [p.id, p]));
+        mapped.forEach(r => { const p = byId.get(r.host_id); r.username = p?.username; r.display_name = p?.display_name; });
+      }
+      if (alive) { setRows(mapped); setLoading(false); }
+    })();
+    return () => { alive = false; };
+  }, [tab]);
+
+  const format = (n: number) => n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n);
+
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
-      <H title="VORQYNE LIVE" sub="Élő közvetítések és alkotói stúdió." />
+      <H title="VORQYNE LIVE" sub="Élő közvetítések és a közösség aktuális rangsora." />
+      <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
+        {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color: 'white', fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
+      </View>
       <GlassCard style={{ backgroundColor: '#241126', borderColor: C.live }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-          <View style={{ backgroundColor: C.live, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 4 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 10 }}>LIVE</Text></View>
-          <Text style={{ color: C.white, fontWeight: '900' }}>Kiemelt bemutató</Text>
-        </View>
-        <Text style={{ fontSize: 22, color: C.white, fontWeight: '900', marginTop: 18 }}>Liora Veyne</Text>
-        <Text style={{ color: C.muted, marginTop: 5 }}>Zene · Közösség · Beszélgetés</Text>
-        <GlowButton title="CSATLAKOZÁS A LIVE-HOZ" onPress={() => router.push('/live-viewer')} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ionicons name="trophy" size={22} color="#F6C85F"/><Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>LIVE TOP</Text></View>
+        <Text style={{ color: C.muted, marginTop: 7, lineHeight: 19 }}>A rangsort a nézettség, a nézői aktivitás és az ajándékok együtt határozzák meg.</Text>
+        <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#7139C7', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
       </GlassCard>
-      <H title="Közvetítői eszközök" />
-      <GlowButton title="LIVE stúdió megnyitása" icon="radio" onPress={() => router.push('/live-studio')} />
-      <H title="Népszerű élő adások" />
-      <GlassCard>
-        <Text style={{ color: C.white, fontWeight: '800' }}>Gaming LIVE</Text>
-        <Text style={{ color: C.muted, marginTop: 4 }}>Autók és technológia</Text>
-      </GlassCard>
+      {loading ? <ActivityIndicator color={C.purple} style={{ marginTop: 28 }}/> : rows.length === 0 ?
+        <GlassCard><Text style={{ color: C.white, fontWeight: '800' }}>Még nincs aktív élő közvetítés</Text><Text style={{ color: C.muted, marginTop: 6 }}>Amint elindulnak az első LIVE adások, itt jelenik meg a rangsor.</Text></GlassCard> :
+        <FlatList scrollEnabled={false} data={rows} keyExtractor={item => item.live_session_id} renderItem={({ item, index }) =>
+          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push({ pathname: '/live-viewer', params: { sessionId: item.live_session_id } })}>
+            <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: index === 0 ? '#C69B46' : C.line }}>
+              <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: index < 3 ? '#553A22' : '#242238', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: index < 3 ? '#F6C85F' : C.white, fontWeight: '900' }}>{index + 1}</Text></View>
+              <View style={{ flex: 1 }}><Text style={{ color: C.white, fontWeight: '900' }}>{item.display_name || (item.username ? '@' + item.username : 'VORQYNE alkotó')}</Text><Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.title} · {item.category}</Text><Text style={{ color: '#C6A7FF', fontSize: 10, marginTop: 5 }}>Nézők {format(item.current_viewers)} · Ajándék {format(item.gift_coins_total)} COIN</Text></View>
+              <View style={{ alignItems: 'center' }}><View style={{ backgroundColor: '#E11D48', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 9 }}>LIVE</Text></View><Text style={{ color: C.white, fontSize: 12, fontWeight: '900', marginTop: 7 }}>{tab === 'Top' ? format(item.top_score) + ' P' : format(item.current_viewers)}</Text></View>
+            </GlassCard>
+          </TouchableOpacity>} />}
+      <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 8 }}>A Top-pontszám súlyozása: nézettség 40%, aktivitás 30%, ajándékok 30%. A pontszámok az aktív LIVE-ok egymáshoz viszonyított értékei.</Text>
     </Screen>
   </SafeAreaView>;
 }
