@@ -7,7 +7,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
-type LiveSession = { id: string; host_id: string; title: string; stream_url: string | null; current_viewers: number };
+type LiveSession = { id: string; host_id: string; title: string; stream_url: string | null; current_viewers: number; likes_total: number };
 type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
 
 export default function LiveViewer() {
@@ -45,7 +45,7 @@ export default function LiveViewer() {
   const load = useCallback(async () => {
     if (!sessionId) { setLoading(false); return; }
     const [{ data: live, error: liveError }, { data: chat, error: chatError }, { data: auth }] = await Promise.all([
-      supabase.from('live_sessions').select('id,host_id,title,stream_url,current_viewers').eq('id', sessionId).maybeSingle(),
+      supabase.from('live_sessions').select('id,host_id,title,stream_url,current_viewers,likes_total').eq('id', sessionId).maybeSingle(),
       supabase.from('live_chat_messages').select('id,user_id,body,created_at').eq('live_session_id', sessionId).order('created_at', { ascending: false }).limit(80),
       supabase.auth.getUser(),
     ]);
@@ -77,7 +77,12 @@ export default function LiveViewer() {
         const row = payload.new as ChatMessage;
         setMessages(current => [row, ...current.slice(0, 79)]);
       }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    const statsChannel = supabase.channel('live-stats-' + sessionId)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId }, payload => {
+        const row = payload.new as Partial<LiveSession>;
+        setSession(current => current ? { ...current, current_viewers: row.current_viewers ?? current.current_viewers, likes_total: row.likes_total ?? current.likes_total } : current);
+      }).subscribe();
+    return () => { void supabase.removeChannel(channel); void supabase.removeChannel(statsChannel); };
   }, [sessionId]);
 
   async function send() {
