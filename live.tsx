@@ -42,6 +42,7 @@ export default function Live() {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
+      <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
       <H title="VORQYNE LIVE" sub="Élő közvetítések és a közösség aktuális rangsora." />
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
         {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color: 'white', fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
