@@ -10,7 +10,7 @@ import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
-type LiveSession = { id: string; host_id: string; title: string; stream_url: string | null; current_viewers: number; likes_total: number };
+type LiveSession = { id: string; host_id: string; title: string; status: string; stream_url: string | null; current_viewers: number; likes_total: number };
 type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
 type LiveKitConnection = { token: string; serverUrl: string; roomName: string; sessionId: string; canPublish: boolean };
 
