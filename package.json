@@ -34,7 +34,8 @@
     "@config-plugins/react-native-webrtc": "13.0.0",
     "livekit-client": "2.26.2",
     "expo-dev-client": "~6.0.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "expo-font": "14.0.12"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
