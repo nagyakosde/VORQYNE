@@ -1,9 +1,7 @@
-import appJson from "./app.json";
+import type { ExpoConfig, ConfigContext } from "expo/config";
 
-const baseConfig = appJson.expo;
-
-const config = {
-  ...baseConfig,
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
   runtimeVersion: {
     policy: "appVersion"
   },
@@ -12,15 +10,14 @@ const config = {
     fallbackToCacheTimeout: 0
   },
   extra: {
-    ...baseConfig.extra,
+    ...config.extra,
     eas: {
+      ...config.extra?.eas,
       projectId: "a918a5cb-dc9f-4c96-b0aa-fa980ef98e67"
     }
   },
   plugins: [
-    ...(baseConfig.plugins ?? []),
+    ...(config.plugins ?? []),
     "expo-updates"
   ]
-};
-
-export default config;
+});
