@@ -14,6 +14,14 @@ export default function ResetPassword(){
   async function acceptUrl(url:string|null){
    if(!url)return;
    try{
+    const parsed=new URL(url);
+    const code=parsed.searchParams.get('code');
+    if(code){
+     const {error}=await supabase.auth.exchangeCodeForSession(code);
+     if(error)throw error;
+     if(active)setReady(true);
+     return;
+    }
     const hash=url.includes('#')?url.split('#')[1]:'';
     const params=new URLSearchParams(hash);
     const access_token=params.get('access_token');const refresh_token=params.get('refresh_token');
