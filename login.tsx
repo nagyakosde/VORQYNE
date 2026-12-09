@@ -18,7 +18,8 @@ export default function Login(){
    <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={field}/>
    <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor={C.muted} secureTextEntry style={field}/>
    {loading?<ActivityIndicator color={C.purple}/>:<GlowButton title="BEJELENTKEZÉS" onPress={signIn} icon="log-in"/>}
-   <Text onPress={()=>router.push('/register')} style={{color:C.cyan,textAlign:'center',paddingTop:20}}>Még nincs fiókod? Regisztráció</Text>
+   <Text onPress={()=>router.push('/forgot-password')} style={{color:C.cyan,textAlign:'center',paddingTop:16}}>Elfelejtetted a jelszavad?</Text>
+   <Text onPress={()=>router.push('/register')} style={{color:C.cyan,textAlign:'center',paddingTop:14}}>Még nincs fiókod? Regisztráció</Text>
   </GlassCard>
  </Screen></SafeAreaView>;
 }
