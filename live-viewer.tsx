@@ -58,7 +58,7 @@ export default function LiveViewer() {
   const load = useCallback(async () => {
     if (!sessionId) { setLoading(false); return; }
     const [{ data: live, error: liveError }, { data: chat, error: chatError }, { data: auth }] = await Promise.all([
-      supabase.from('live_sessions').select('id,host_id,title,stream_url,current_viewers,likes_total').eq('id', sessionId).maybeSingle(),
+      supabase.from('live_sessions').select('id,host_id,title,status,stream_url,current_viewers,likes_total').eq('id', sessionId).maybeSingle(),
       supabase.from('live_chat_messages').select('id,user_id,body,created_at').eq('live_session_id', sessionId).order('created_at', { ascending: false }).limit(80),
       supabase.auth.getUser(),
     ]);
