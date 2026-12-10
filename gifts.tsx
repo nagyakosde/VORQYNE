@@ -60,7 +60,7 @@ export default function Gifts() {
             <Text style={{ color: C.white, fontWeight: '900', marginTop: 10, letterSpacing: 0.7 }}>{g.name}</Text>
             <Text style={{ color: accent, fontSize: 9, fontWeight: '900', letterSpacing: 1, marginTop: 3 }}>{giftRarity(g.id)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
-              <Ionicons name="logo-bitcoin" size={13} color={C.gold}/>
+              <View style={{ width: 17, height: 17, borderRadius: 9, borderWidth: 1.2, borderColor: C.gold, backgroundColor: "#2A2112", alignItems: "center", justifyContent: "center" }}><Text style={{ color: C.gold, fontSize: 10, fontWeight: "900" }}>V</Text></View>
               <Text style={{ color: C.gold, fontWeight: '900', fontSize: 11 }}>{g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
             </View>
           </TouchableOpacity>;
