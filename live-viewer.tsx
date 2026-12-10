@@ -39,6 +39,9 @@ export default function LiveViewer() {
   const [selectedGift, setSelectedGift] = useState<Gift | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [giftSending, setGiftSending] = useState(false);
+  const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
+  const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
+  const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
   const [heartVisible, setHeartVisible] = useState(false);
   const slide = useRef(new Animated.Value(-72)).current;
   const heartScale = useRef(new Animated.Value(0.3)).current;
@@ -125,8 +128,21 @@ export default function LiveViewer() {
     if (error) Alert.alert('Ajándékküldés', error.message);
     else {
       setBalance(value => Math.max(0, (value ?? 0) - selectedGift.coin_cost));
-      Alert.alert('Sikeres küldés', selectedGift.name + ' ajándék elküldve!');
       setGiftOpen(false);
+      setGiftCelebration(selectedGift);
+      giftCelebrationScale.setValue(0.72);
+      giftCelebrationOpacity.setValue(0);
+      Animated.parallel([
+        Animated.spring(giftCelebrationScale, { toValue: 1, useNativeDriver: true, speed: 15, bounciness: 9 }),
+        Animated.timing(giftCelebrationOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+      ]).start();
+      Animated.sequence([
+        Animated.delay(1850),
+        Animated.parallel([
+          Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
+          Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
+        ]),
+      ]).start(({ finished }) => { if (finished) setGiftCelebration(null); });
     }
     setGiftSending(false);
   }
@@ -161,6 +177,15 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><Ionicons name="radio" size={58} color={C.live}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 21, marginTop: 16 }}>VORQYNE LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 8 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
+      {giftCelebration && <Animated.View pointerEvents="none" style={{ position:'absolute',top:'25%',left:20,right:20,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30 }}>
+        <LinearGradient colors={['#40206BEE','#17152DEE','#090D1BEE']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:'100%',maxWidth:300,alignItems:'center',paddingVertical:19,paddingHorizontal:18,borderRadius:26,borderWidth:1.5,borderColor:giftAccent(giftCelebration.id)+'CC',shadowColor:giftAccent(giftCelebration.id),shadowOpacity:.55,shadowRadius:24,elevation:16}}>
+          <Text style={{color:'#E9D5FF',fontSize:9,fontWeight:'900',letterSpacing:2}}>VORQYNE LIVE GIFT</Text>
+          <View style={{marginVertical:12}}><GiftArtwork id={giftCelebration.id} size={112}/></View>
+          <Text style={{color:'white',fontSize:19,fontWeight:'900',letterSpacing:1.2}}>{giftCelebration.name}</Text>
+          <Text style={{color:giftAccent(giftCelebration.id),fontSize:10,fontWeight:'900',letterSpacing:1.4,marginTop:5}}>AJÁNDÉK ELKÜLDVE</Text>
+          <Text style={{color:'#F6D77A',fontSize:11,fontWeight:'900',marginTop:8}}>{giftCelebration.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+        </LinearGradient>
+      </Animated.View>}
       {heartVisible && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '35%', top: '38%', transform: [{ scale: heartScale }] }}><Ionicons name="heart" size={112} color="#C084FC" /></Animated.View>}
       <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
