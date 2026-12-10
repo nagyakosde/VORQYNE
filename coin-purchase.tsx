@@ -6,7 +6,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { CoinMark } from './Brand';
-import { coinPackages } from './coin';
 
 const packages = [
   { id: 'starter', coins: 100, price: '1,19 €', title: 'STARTER', subtitle: 'Első feltöltéshez' },
