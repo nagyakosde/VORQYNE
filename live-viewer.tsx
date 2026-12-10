@@ -7,6 +7,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { CoinMark } from './Brand';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 
@@ -226,7 +227,8 @@ export default function LiveViewer() {
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, letterSpacing: 0.8 }}>VORQYNE AJÁNDÉKOK</Text>
             <Text style={{ color: '#C9B6F4', fontSize: 10, marginTop: 3 }}>Válassz egy különleges LIVE-pillanatot</Text>
           </View>
-          <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A78BFA66', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8 }}>
+          <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A78BFA66', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8, flexDirection:'row', alignItems:'center', gap:5 }}>
+            <CoinMark size={15}/>
             <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
           <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
@@ -257,7 +259,7 @@ export default function LiveViewer() {
               <GiftArtwork id={item.id} size={57} />
               <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 7 }}>{item.name}</Text>
               <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
-              <Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900', marginTop: 3 }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+              <View style={{ flexDirection:'row', alignItems:'center', gap:3, marginTop:3 }}><CoinMark size={12}/><Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900' }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text></View>
             </TouchableOpacity>;
           }}
         />
