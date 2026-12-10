@@ -8,6 +8,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { CoinMark } from './Brand';
+import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 
@@ -124,8 +125,8 @@ export default function LiveViewer() {
   async function sendGift() {
     if (!myId || !session || !selectedGift || giftSending) return;
     if (session.host_id === myId) { Alert.alert('Ajándék', 'Saját magadnak nem küldhetsz ajándékot.'); return; }
-    const totalCost = selectedGift.coin_cost * giftQuantity;
-    if (balance === null || balance < totalCost) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
+    const totalCost = getGiftComboCost(selectedGift.coin_cost, giftQuantity);
+    if (!canAffordGiftCombo(balance, selectedGift.coin_cost, giftQuantity)) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
     setGiftSending(true);
     const { error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: giftQuantity, p_live_session_id: session.id });
     if (error) Alert.alert('Ajándékküldés', error.message);
@@ -221,7 +222,7 @@ export default function LiveViewer() {
         colors={['#21133B', '#111827F5', '#090B16']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '33%', minHeight: 245, maxHeight: 290, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%', minHeight: 280, maxHeight: 340, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
       >
         <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#8B5CF622' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
