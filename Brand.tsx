@@ -18,13 +18,12 @@ export function Wordmark({small=false}:{small?:boolean}) {
 }
 
 export function CoinMark({size=24}:{size?:number}) {
-  return <View style={{
-    width:size,height:size,borderRadius:size/2,
-    alignItems:'center',justifyContent:'center',
-    backgroundColor:'#F7B928',borderWidth:1.5,borderColor:'#FFE7A3',
-    shadowColor:'#F6B82E',shadowOpacity:.45,shadowRadius:size*.25,
-    shadowOffset:{width:0,height:1},elevation:4,
-  }}>
-    <Text style={{color:'#7B3D00',fontSize:size*.68,fontWeight:'900',fontStyle:'italic',lineHeight:size*.8}}>V</Text>
+  return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
+    <LinearGradient colors={['#FFF0A8','#F6BD43','#B97718']} start={{x:0,y:0}} end={{x:1,y:1}}
+      style={{width:size*.78,height:size*.78,borderRadius:size*.2,transform:[{rotate:'45deg'}],
+        borderWidth:1.4,borderColor:'#FFE7A3',shadowColor:'#D99B2B',shadowOpacity:.5,
+        shadowRadius:size*.22,shadowOffset:{width:0,height:1},elevation:4}} />
+    <Text style={{position:'absolute',color:'#542B16',fontSize:size*.62,fontWeight:'900',
+      fontStyle:'italic',lineHeight:size*.75,textShadowColor:'#FFF0A8',textShadowRadius:2}}>V</Text>
   </View>;
 }
