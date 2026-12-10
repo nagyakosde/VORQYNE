@@ -7,7 +7,7 @@ import { BrandMark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 
-const inputStyle = { height: 52, borderRadius: 14, borderWidth: 1, borderColor: '#51456B', backgroundColor: '#0C1220', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
+const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
 export default function Register() {
   const [username,setUsername]=useState('');
