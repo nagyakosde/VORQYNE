@@ -6,7 +6,7 @@ import {C} from '@/lib/theme';
 import {BrandMark} from '@/components/Brand';
 import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
 import {supabase} from './supabase';
-const field={height:52,borderRadius:14,borderWidth:1,borderColor:'#51456B',backgroundColor:'#0C1220',paddingHorizontal:15,color:C.white,marginBottom:11,fontSize:14} as const;
+const field={height:52,borderRadius:17,borderWidth:1,borderColor:'#65458C',backgroundColor:'#090D1B',paddingHorizontal:15,color:C.white,marginBottom:11,fontSize:14} as const;
 export default function Login(){
  const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [loading,setLoading]=useState(false);
  async function signIn(){if(!email.trim()||!password){Alert.alert('Hiányzó adatok','Add meg az e-mail címedet és a jelszavadat.');return;}setLoading(true);try{const {error}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)throw error;router.replace('/home');}catch(e){Alert.alert('Bejelentkezés sikertelen',e instanceof Error?e.message:'Hiba történt.');}finally{setLoading(false);}}
