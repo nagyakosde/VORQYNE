@@ -43,6 +43,7 @@ export default function LiveViewer() {
   const [giftSending, setGiftSending] = useState(false);
   const [giftQuantity, setGiftQuantity] = useState(1);
   const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
+  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);
   const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
   const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
   const [heartVisible, setHeartVisible] = useState(false);
@@ -133,6 +134,7 @@ export default function LiveViewer() {
     else {
       setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
+      setGiftCelebrationQuantity(giftQuantity);
       setGiftCelebration(selectedGift);
       giftCelebrationScale.setValue(0.72);
       giftCelebrationOpacity.setValue(0);
@@ -187,7 +189,8 @@ export default function LiveViewer() {
           <View style={{marginVertical:12}}><GiftArtwork id={giftCelebration.id} size={112}/></View>
           <Text style={{color:'white',fontSize:19,fontWeight:'900',letterSpacing:1.2}}>{giftCelebration.name}</Text>
           <Text style={{color:giftAccent(giftCelebration.id),fontSize:10,fontWeight:'900',letterSpacing:1.4,marginTop:5}}>AJÁNDÉK ELKÜLDVE</Text>
-          <Text style={{color:'#F6D77A',fontSize:11,fontWeight:'900',marginTop:8}}>{giftCelebration.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+          <Text style={{color:'#E9D5FF',fontSize:11,fontWeight:'900',marginTop:7}}>×{giftCelebrationQuantity} AJÁNDÉK</Text>
+          <Text style={{color:'#F6D77A',fontSize:12,fontWeight:'900',marginTop:5}}>{(giftCelebration.coin_cost * giftCelebrationQuantity).toLocaleString('hu-HU')} COIN ÖSSZESEN</Text>
         </LinearGradient>
       </Animated.View>}
       {heartVisible && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '35%', top: '38%', transform: [{ scale: heartScale }] }}><Ionicons name="heart" size={112} color="#C084FC" /></Animated.View>}
