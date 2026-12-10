@@ -40,6 +40,7 @@ export default function LiveViewer() {
   const [selectedGift, setSelectedGift] = useState<Gift | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [giftSending, setGiftSending] = useState(false);
+  const [giftQuantity, setGiftQuantity] = useState(1);
   const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
   const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
   const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
@@ -123,12 +124,13 @@ export default function LiveViewer() {
   async function sendGift() {
     if (!myId || !session || !selectedGift || giftSending) return;
     if (session.host_id === myId) { Alert.alert('Ajándék', 'Saját magadnak nem küldhetsz ajándékot.'); return; }
-    if (balance === null || balance < selectedGift.coin_cost) { Alert.alert('Kevés COIN', 'Nincs elegendő COIN az ajándék elküldéséhez.'); return; }
+    const totalCost = selectedGift.coin_cost * giftQuantity;
+    if (balance === null || balance < totalCost) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
     setGiftSending(true);
-    const { error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: 1, p_live_session_id: session.id });
+    const { error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: giftQuantity, p_live_session_id: session.id });
     if (error) Alert.alert('Ajándékküldés', error.message);
     else {
-      setBalance(value => Math.max(0, (value ?? 0) - selectedGift.coin_cost));
+      setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
       setGiftCelebration(selectedGift);
       giftCelebrationScale.setValue(0.72);
@@ -231,7 +233,7 @@ export default function LiveViewer() {
             <CoinMark size={15}/>
             <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
-          <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
+          <TouchableOpacity onPress={() => { setGiftOpen(false); setGiftQuantity(1); }} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>
         <FlatList
           horizontal
@@ -263,6 +265,12 @@ export default function LiveViewer() {
             </TouchableOpacity>;
           }}
         />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <Text style={{ color: '#C9B6F4', fontSize: 10, fontWeight: '900', letterSpacing: 0.8 }}>AJÁNDÉK-KOMBÓ</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {[1, 3, 5].map(quantity => <TouchableOpacity key={quantity} onPress={() => setGiftQuantity(quantity)} style={{ minWidth: 39, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: giftQuantity === quantity ? '#8B35E8' : '#FFFFFF0C', borderWidth: 1, borderColor: giftQuantity === quantity ? '#E9D5FF' : '#FFFFFF26', alignItems: 'center' }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>×{quantity}</Text></TouchableOpacity>)}
+          </View>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
           <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 0.9, borderRadius: 13, borderWidth: 1, borderColor: '#A78BFA88', backgroundColor: '#FFFFFF08', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
             <Ionicons name="wallet-outline" size={15} color="#D8B4FE"/>
@@ -270,7 +278,7 @@ export default function LiveViewer() {
           </TouchableOpacity>
           <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGift && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
-            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? selectedGift.name + ' · ' + selectedGift.coin_cost.toLocaleString('hu-HU') + ' COIN' : 'Válassz ajándékot'}</Text>
+            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>}
