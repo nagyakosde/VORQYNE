@@ -16,3 +16,15 @@ export function Wordmark({small=false}:{small?:boolean}) {
   {!small&&<Text style={{color:'#B8A7D1',fontSize:10,letterSpacing:2.4,marginTop:5}}>CREATE. CONNECT. INSPIRE.</Text>}
  </View>;
 }
+
+export function CoinMark({size=24}:{size?:number}) {
+  return <View style={{
+    width:size,height:size,borderRadius:size/2,
+    alignItems:'center',justifyContent:'center',
+    backgroundColor:'#F7B928',borderWidth:1.5,borderColor:'#FFE7A3',
+    shadowColor:'#F6B82E',shadowOpacity:.45,shadowRadius:size*.25,
+    shadowOffset:{width:0,height:1},elevation:4,
+  }}>
+    <Text style={{color:'#7B3D00',fontSize:size*.68,fontWeight:'900',fontStyle:'italic',lineHeight:size*.8}}>V</Text>
+  </View>;
+}
