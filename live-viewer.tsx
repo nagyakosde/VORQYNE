@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
-import { GiftArtwork } from '@/components/GiftArtwork';
+import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 
@@ -188,20 +189,64 @@ export default function LiveViewer() {
         <TouchableOpacity onPress={send} disabled={sending || !draft.trim()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#7139C7', alignItems: 'center', justifyContent: 'center' }}>{sending ? <ActivityIndicator color="white"/> : <Ionicons name="send" size={18} color="white"/>}</TouchableOpacity>
         <TouchableOpacity onPress={hideComposer} style={{ padding: 5 }}><Ionicons name="close" size={20} color="#C4B5FD"/></TouchableOpacity>
       </Animated.View>}
-      {giftOpen && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '25%', minHeight: 180, maxHeight: 235, backgroundColor: '#111827F2', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, borderColor: '#9B72D866', paddingHorizontal: 12, paddingTop: 9, paddingBottom: 7 }}>
+      {giftOpen && <LinearGradient
+        colors={['#21133B', '#111827F5', '#090B16']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '33%', minHeight: 245, maxHeight: 290, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
+      >
+        <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#8B5CF622' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View><Text style={{ color: 'white', fontWeight: '900', fontSize: 14 }}>VORQYNE AJÁNDÉKOK</Text><Text style={{ color: '#D7C2FF', fontSize: 11, marginTop: 3 }}>Rendelkezésre áll: {balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text></View>
-          <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFFFFF18', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={22} color="white"/></TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, letterSpacing: 0.8 }}>VORQYNE AJÁNDÉKOK</Text>
+            <Text style={{ color: '#C9B6F4', fontSize: 10, marginTop: 3 }}>Válassz egy különleges LIVE-pillanatot</Text>
+          </View>
+          <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A78BFA66', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8 }}>
+            <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
+          </View>
+          <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>
-        <FlatList horizontal data={gifts} keyExtractor={item => item.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, paddingVertical: 9 }} renderItem={({item}) =>
-          <TouchableOpacity onPress={() => setSelectedGift(item)} style={{ width: 88, borderRadius: 13, borderWidth: 1, borderColor: selectedGift?.id === item.id ? '#D8B4FE' : '#FFFFFF26', backgroundColor: selectedGift?.id === item.id ? '#6536A866' : '#FFFFFF0C', alignItems: 'center', justifyContent: 'center', padding: 7 }}>
-            <GiftArtwork id={item.id} size={48} /><Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 5 }}>{item.name}</Text><Text style={{ color: '#F6D77A', fontSize: 10, marginTop: 2 }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text>
-          </TouchableOpacity>} />
+        <FlatList
+          horizontal
+          data={gifts}
+          keyExtractor={item => item.id}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 9, paddingVertical: 12, paddingHorizontal: 1 }}
+          renderItem={({item}) => {
+            const accent = giftAccent(item.id);
+            const selected = selectedGift?.id === item.id;
+            return <TouchableOpacity
+              onPress={() => setSelectedGift(item)}
+              activeOpacity={0.86}
+              style={{
+                width: 98, minHeight: 137, borderRadius: 17,
+                borderWidth: selected ? 1.8 : 1,
+                borderColor: selected ? accent : '#FFFFFF2B',
+                backgroundColor: selected ? accent + '20' : '#FFFFFF0A',
+                alignItems: 'center', justifyContent: 'center', padding: 8,
+                shadowColor: accent, shadowOpacity: selected ? 0.55 : 0.08,
+                shadowRadius: selected ? 13 : 3, shadowOffset: { width: 0, height: 0 },
+                elevation: selected ? 8 : 2,
+              }}
+            >
+              <GiftArtwork id={item.id} size={57} />
+              <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 7 }}>{item.name}</Text>
+              <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
+              <Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900', marginTop: 3 }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+            </TouchableOpacity>;
+          }}
+        />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-          <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderColor: '#A78BFA88', paddingVertical: 10, alignItems: 'center' }}><Text style={{ color: '#D8B4FE', fontWeight: '800', fontSize: 11 }}>COIN feltöltése</Text></TouchableOpacity>
-          <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending} style={{ flex: 1.2, borderRadius: 12, backgroundColor: selectedGift && !giftSending ? '#7139C7' : '#49415A', paddingVertical: 10, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>{giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={15} color="white"/>}<Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>Küldés</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 0.9, borderRadius: 13, borderWidth: 1, borderColor: '#A78BFA88', backgroundColor: '#FFFFFF08', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
+            <Ionicons name="wallet-outline" size={15} color="#D8B4FE"/>
+            <Text style={{ color: '#D8B4FE', fontWeight: '900', fontSize: 10 }}>COIN</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGift && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+            {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
+            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? selectedGift.name + ' · ' + selectedGift.coin_cost.toLocaleString('hu-HU') + ' COIN' : 'Válassz ajándékot'}</Text>
+          </TouchableOpacity>
         </View>
-      </View>}
+      </LinearGradient>}
     </View>
   </SafeAreaView>;
 }
