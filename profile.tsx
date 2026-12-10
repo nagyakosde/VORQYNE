@@ -123,9 +123,13 @@ export default function Profile() {
       {postsLoading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }} /> : myPosts.length === 0 ?
         <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>A közzétett videóid itt jelennek majd meg az adatlapodon.</Text></GlassCard> :
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          {myPosts.map(post => <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/video-player', params: { url: post.media_url, caption: post.caption || '' } })} style={{ width: '48%', minHeight: 145, marginBottom: 12, padding: 12, borderRadius: 16, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}>
-            <Ionicons name={post.media_type === 'video' ? 'play-circle' : 'image'} size={30} color={C.purple} />
-            <Text numberOfLines={3} style={{ color: C.white, fontWeight: '700' }}>{post.caption || 'VORQYNE-tartalom'}</Text>
+          {myPosts.map(post => <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/video-player', params: { url: post.media_url, caption: post.caption || '' } })} activeOpacity={0.88} style={{ width: '31.5%', height: 154, marginBottom: 9, borderRadius: 13, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
+            {post.media_type === 'image'
+              ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width:'100%',height:'100%' }}/>
+              : <View style={{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#17112A'}}><LinearGradient colors={['#6D28D955','#0B0D1A']} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><Ionicons name="play-circle" size={35} color="#E9D5FF"/></View>}
+            <LinearGradient colors={['transparent','#05040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:62,justifyContent:'flex-end',padding:7}}>
+              <Text numberOfLines={2} style={{ color: 'white', fontWeight: '700', fontSize:10 }}>{post.caption || 'VORQYNE-tartalom'}</Text>
+            </LinearGradient>
           </TouchableOpacity>)}
         </View>}
       <GlassCard style={{ marginTop: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="sparkles" size={21} color={C.cyan} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 14, marginLeft: 9 }}>VORQYNE Creator</Text></View><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }}>A saját profilod központi helye: tartalmak, élő adások, ajándékok és alkotói eszközök.</Text></GlassCard>
