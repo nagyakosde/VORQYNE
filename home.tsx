@@ -180,17 +180,17 @@ export default function Home() {
   }
 
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
-  return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: '#080B16' }} {...swipeResponder.panHandlers}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
+    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35 }}>
-              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#6D28D9' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
+              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
             </View>}
 
-      <View style={{ position: 'absolute', top: 8, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ position: 'absolute', top: 8, left: 12, right: 12, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 19, backgroundColor: '#090B19DD', borderWidth: 1, borderColor: '#A855F766', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}><BrandMark size={30} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>VORQYNE™</Text></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#C8BBD9', fontWeight: '900' }}>Neked</Text>
@@ -215,7 +215,7 @@ export default function Home() {
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
-      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 78, paddingBottom: 8, backgroundColor: '#090D18E8', borderTopWidth: 1, borderTopColor: '#8B5CF655', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
+      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 82, paddingBottom: 8, backgroundColor: '#090B19F5', borderTopWidth: 1, borderTopColor: '#A855F799', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
         {[[ 'home', 'Kezdőlap', '/home'], ['compass', 'Felfedezés', '/explore'], ['add-circle', 'Létrehozás', '/create'], ['radio', 'LIVE', '/live'], ['person', 'Profil', '/profile']].map(([ic, label, path]) =>
           <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 52, minHeight: 52 }}>
             <Ionicons name={ic as any} size={label === 'Létrehozás' ? 30 : 23} color={label === 'Létrehozás' ? C.cyan : label === 'Kezdőlap' ? C.purple : C.white} />
