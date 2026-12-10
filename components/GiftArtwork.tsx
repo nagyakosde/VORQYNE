@@ -25,28 +25,35 @@ export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
   const s = styles[id] || styles.aether;
   const spin = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
+  const sparkle = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const rotation = Animated.loop(Animated.timing(spin, {
       toValue: 1,
-      duration: id === 'velocity' || id === 'nexus' ? 6500 : 11000,
+      duration: id === 'velocity' || id === 'nexus' ? 5200 : 10500,
       easing: Easing.linear,
       useNativeDriver: true,
     }));
     const breathing = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1050, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 1050, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 950, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 950, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
     ]));
-    rotation.start();
-    breathing.start();
-    return () => { rotation.stop(); breathing.stop(); };
-  }, [id, pulse, spin]);
+    const twinkle = Animated.loop(Animated.sequence([
+      Animated.timing(sparkle, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(sparkle, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    ]));
+    rotation.start(); breathing.start(); twinkle.start();
+    return () => { rotation.stop(); breathing.stop(); twinkle.stop(); };
+  }, [id, pulse, spin, sparkle]);
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const reverseRotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['360deg', '0deg'] });
-  const glowScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.08] });
-  const iconScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.04] });
+  const glowScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.12] });
+  const iconScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] });
+  const sparkleOpacity = sparkle.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
   const radius = Math.round(size * 0.32);
+  const orbitWidth = id === 'prisma' ? size * 0.74 : size * 0.91;
+  const orbitHeight = id === 'prisma' ? size * 0.74 : size * 0.56;
 
   return (
     <View
@@ -54,9 +61,9 @@ export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
       style={{
         width: size, height: size, borderRadius: radius,
         alignItems: 'center', justifyContent: 'center',
-        shadowColor: s.halo, shadowOpacity: 0.68,
-        shadowRadius: size * 0.25, shadowOffset: { width: 0, height: 0 },
-        elevation: 10,
+        shadowColor: s.halo, shadowOpacity: 0.76,
+        shadowRadius: size * 0.3, shadowOffset: { width: 0, height: 0 },
+        elevation: 12,
       }}
     >
       <LinearGradient
@@ -65,54 +72,56 @@ export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
         end={{ x: 1, y: 1 }}
         style={{
           position: 'absolute', width: size, height: size, borderRadius: radius,
-          borderWidth: 1.5, borderColor: s.accent + 'DD',
-          overflow: 'hidden',
+          borderWidth: 1.5, borderColor: s.accent + 'EE', overflow: 'hidden',
         }}
       />
       <Animated.View style={{
-        position: 'absolute', width: size * 0.9, height: size * 0.9,
-        borderRadius: size, borderWidth: Math.max(1, size * 0.018),
-        borderColor: s.accent + '88', transform: [{ rotate }],
+        position: 'absolute', width: orbitWidth, height: orbitHeight,
+        borderRadius: size, borderWidth: Math.max(1, size * 0.022),
+        borderColor: s.accent + 'AA', transform: [{ rotate }],
       }}>
         <View style={{
-          position: 'absolute', top: size * 0.02, left: '44%',
-          width: size * 0.12, height: size * 0.12, borderRadius: size,
+          position: 'absolute', top: size * 0.015, left: '44%',
+          width: size * 0.13, height: size * 0.13, borderRadius: size,
           backgroundColor: s.accent, shadowColor: s.accent, shadowOpacity: 1,
-          shadowRadius: size * 0.12, elevation: 5,
+          shadowRadius: size * 0.15, elevation: 6,
         }} />
       </Animated.View>
       <Animated.View style={{
-        position: 'absolute', width: size * 0.68, height: size * 0.68,
-        borderRadius: size, borderWidth: 1, borderColor: '#FFFFFF30',
+        position: 'absolute', width: size * 0.7, height: size * 0.7,
+        borderRadius: size, borderWidth: 1, borderColor: '#FFFFFF42',
         transform: [{ rotate: reverseRotate }, { scale: glowScale }],
       }} />
+      {id === 'prisma' && <View style={{ position:'absolute', width:size*.55, height:size*.55, borderWidth:1.5, borderColor:s.accent+'88', transform:[{rotate:'45deg'}], borderRadius:size*.08 }}/>}
+      {id === 'velocity' && <View pointerEvents="none" style={{position:'absolute',left:size*.08,top:size*.25,width:size*.23,height:1.5,backgroundColor:s.accent,opacity:.8,transform:[{rotate:'-24deg'}]}}/>}
+      {id === 'nexus' && <View pointerEvents="none" style={{position:'absolute',right:size*.1,bottom:size*.22,width:size*.14,height:size*.14,borderRadius:size,borderWidth:1.5,borderColor:s.accent}}/>}
       <Animated.View style={{
         width: size * 0.72, height: size * 0.72, borderRadius: size,
         alignItems: 'center', justifyContent: 'center',
         transform: [{ scale: iconScale }],
       }}>
         <LinearGradient
-          colors={[s.accent + '44', s.deep + '88', '#080B16AA']}
+          colors={[s.accent + '55', s.deep + 'AA', '#080B16DD']}
           style={{
             position: 'absolute', width: '100%', height: '100%',
-            borderRadius: size, borderWidth: 1, borderColor: s.accent + '66',
+            borderRadius: size, borderWidth: 1.2, borderColor: s.accent + '88',
           }}
         />
-        <Ionicons name={s.icon as any} size={size * 0.43} color={s.accent} />
+        <Ionicons name={s.icon as any} size={size * 0.45} color={s.accent} />
       </Animated.View>
-      <View style={{
-        position: 'absolute', top: size * 0.08, right: size * 0.08,
-        width: size * 0.25, height: size * 0.25, borderRadius: size,
-        backgroundColor: '#080B16', borderWidth: 1, borderColor: s.accent + 'CC',
-        alignItems: 'center', justifyContent: 'center',
+      <Animated.View style={{
+        position: 'absolute', top: size * 0.07, right: size * 0.07,
+        width: size * 0.27, height: size * 0.27, borderRadius: size,
+        backgroundColor: '#080B16', borderWidth: 1.2, borderColor: s.accent,
+        alignItems: 'center', justifyContent: 'center', opacity: sparkleOpacity,
       }}>
-        <Ionicons name={s.detail as any} size={size * 0.14} color={s.accent} />
-      </View>
-      <View style={{
-        position: 'absolute', bottom: size * 0.11, left: size * 0.13,
-        width: size * 0.07, height: size * 0.07, borderRadius: size,
-        backgroundColor: '#FFFFFF', opacity: 0.9,
-        shadowColor: s.accent, shadowOpacity: 1, shadowRadius: size * 0.1,
+        <Ionicons name={s.detail as any} size={size * 0.15} color={s.accent} />
+      </Animated.View>
+      <Animated.View style={{
+        position: 'absolute', bottom: size * 0.1, left: size * 0.12,
+        width: size * 0.075, height: size * 0.075, borderRadius: size,
+        backgroundColor: '#FFFFFF', opacity: sparkleOpacity,
+        shadowColor: s.accent, shadowOpacity: 1, shadowRadius: size * 0.12,
       }} />
     </View>
   );
