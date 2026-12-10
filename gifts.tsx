@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { CoinMark } from './Brand';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 
 type Gift = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string };
@@ -45,7 +46,7 @@ export default function Gifts() {
     <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
     <H title="Ajándékbolt" sub="Egyedi VORQYNE-ajándékok az élő alkotóknak." />
     <LinearGradient colors={['#302052', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A78BFA66' }}>
-      <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: C.gold, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2112' }}><Text style={{ color: C.gold, fontWeight: '900', fontSize: 18 }}>V</Text></View>
+      <CoinMark size={34} />
       <View><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető egyenleg</Text></View>
       <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: '#7139C7' }}><Ionicons name="add-circle-outline" size={17} color="white"/><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>FELTÖLTÉS</Text></TouchableOpacity>
     </LinearGradient>
@@ -60,7 +61,7 @@ export default function Gifts() {
             <Text style={{ color: C.white, fontWeight: '900', marginTop: 10, letterSpacing: 0.7 }}>{g.name}</Text>
             <Text style={{ color: accent, fontSize: 9, fontWeight: '900', letterSpacing: 1, marginTop: 3 }}>{giftRarity(g.id)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
-              <View style={{ width: 17, height: 17, borderRadius: 9, borderWidth: 1.2, borderColor: C.gold, backgroundColor: "#2A2112", alignItems: "center", justifyContent: "center" }}><Text style={{ color: C.gold, fontSize: 10, fontWeight: "900" }}>V</Text></View>
+              <CoinMark size={17} />
               <Text style={{ color: C.gold, fontWeight: '900', fontSize: 11 }}>{g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
             </View>
           </TouchableOpacity>;
