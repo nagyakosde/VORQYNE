@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { CoinMark } from './Brand';
 
 type CoinTx = { id: string; delta: number; transaction_type: string; description: string; created_at: string };
 type PaymentTx = { id: string; amount_minor: number; currency: string; status: string; provider: string; description: string; created_at: string; receipt_url?: string | null };
@@ -50,7 +51,7 @@ export default function Wallet() {
       <H title="COIN-pénztárca" sub="Egyenleg, elköltött COIN-ok és pénzügyi bizonylatok." />
       <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
         <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
-        <Text style={{ color: 'white', fontSize: 30, fontWeight: '900', marginTop: 5 }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text>
+        <View style={{ flexDirection:'row', alignItems:'center', gap:10, marginTop:5 }}><CoinMark size={30}/><Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text></View>
         <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>
