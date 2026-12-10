@@ -17,6 +17,7 @@ export default function Register() {
   const [confirmPassword,setConfirmPassword]=useState('');
   const [usernameState,setUsernameState]=useState<'idle'|'checking'|'available'|'taken'>('idle');
   const [loading,setLoading]=useState(false);
+  const [acceptedTerms,setAcceptedTerms]=useState(false);
 
   async function checkUsername(value=username) {
     const clean=value.trim().replace(/^@/,'');
@@ -40,6 +41,7 @@ export default function Register() {
     if(!email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){Alert.alert('Hibás e-mail cím','Ellenőrizd az e-mail címedet.');return;}
     if(password.length<8){Alert.alert('Túl rövid jelszó','A jelszó legalább 8 karakter legyen.');return;}
     if(password!==confirmPassword){Alert.alert('Nem egyeznek a jelszavak','A két jelszó nem ugyanaz.');return;}
+    if(!acceptedTerms){Alert.alert('Elfogadás szükséges','A regisztrációhoz fogadd el a Felhasználási feltételeket és az Adatvédelmi irányelveket.');return;}
     setLoading(true);
     try{
       const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname}}});
@@ -62,7 +64,12 @@ export default function Register() {
       <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle}/>
       <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó (min. 8 karakter)" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Jelszó megerősítése" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
-      <Text style={{color:C.muted,fontSize:11,lineHeight:17,marginBottom:8}}>A felhasználónév egyedi, 3–24 karakteres; a becenév 2–30 karakteres. A regisztrációval elfogadod a Felhasználási feltételeket és az Adatvédelmi irányelveket.</Text>
+      <TouchableOpacity onPress={()=>setAcceptedTerms(value=>!value)} activeOpacity={0.85} style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12,paddingVertical:7}}>
+        <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C77DFF':'#76658D',backgroundColor:acceptedTerms?'#7139C7':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
+          {acceptedTerms&&<Ionicons name="checkmark" size={16} color="white"/>}
+        </View>
+        <Text style={{color:C.muted,fontSize:11,lineHeight:17,flex:1}}>Elfogadom a Felhasználási feltételeket és az Adatvédelmi irányelveket.</Text>
+      </TouchableOpacity>
       {loading?<ActivityIndicator color={C.purple} style={{marginTop:16}}/>:<GlowButton title="REGISZTRÁCIÓ" onPress={signUp}/>}
     </GlassCard>
     <Text style={{color:C.muted,textAlign:'center',marginTop:16}}>Vagy regisztrálj gyorsan</Text>
