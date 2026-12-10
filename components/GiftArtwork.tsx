@@ -19,15 +19,15 @@ const styles: Record<string, { accent: string; rarity: string }> = {
   nexus: { accent: '#D05CFF', rarity: 'LEGENDARY' },
 };
 
-export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
+export function GiftArtwork({ id, size = 96 }: { id: string; size?: number }) {
   const key = artwork[id] ? id : 'aether';
   const style = styles[key];
   const pulse = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1150, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 1150, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 1500, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 1500, useNativeDriver: true }),
     ]));
     animation.start();
     return () => animation.stop();
@@ -40,24 +40,25 @@ export function GiftArtwork({ id, size = 78 }: { id: string; size?: number }) {
       accessibilityRole="image"
       accessibilityLabel={style.rarity + ' VORQYNE ajándék: ' + key}
       style={{
-        width: size, height: size * 0.72,
+        width: size, height: size,
         alignItems: 'center', justifyContent: 'center',
         transform: [{ scale }],
-        shadowColor: style.accent, shadowOpacity: 0.5,
-        shadowRadius: size * 0.18, shadowOffset: { width: 0, height: 0 },
-        elevation: 8,
+        shadowColor: style.accent, shadowOpacity: 0.58,
+        shadowRadius: size * 0.2, shadowOffset: { width: 0, height: 0 },
+        elevation: 10,
       }}
     >
       <Image
         source={artwork[key]}
-        resizeMode="contain"
-        style={{ width: '100%', height: '100%' }}
+        resizeMode="cover"
+        style={{ width: '100%', height: '100%', borderRadius: size * 0.16 }}
       />
       <View
         pointerEvents="none"
         style={{
-          position: 'absolute', left: 3, right: 3, top: 3, bottom: 3,
-          borderRadius: 13, borderWidth: 1, borderColor: style.accent + '38',
+          position: 'absolute', left: 2, right: 2, top: 2, bottom: 2,
+          borderRadius: size * 0.16, borderWidth: 1,
+          borderColor: style.accent + '70',
         }}
       />
     </Animated.View>
