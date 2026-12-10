@@ -29,7 +29,7 @@ export default function GiftDetails(){
    <LinearGradient colors={[giftAccent(id)+'55','#17152D','#090D1B']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:accent+'AA',padding:24,alignItems:'center',marginTop:14,overflow:'hidden'}}>
     <View style={{position:'absolute',top:-70,width:230,height:230,borderRadius:120,backgroundColor:accent+'22'}}/>
     <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:2}}>VORQYNE GIFT STUDIO</Text>
-    <View style={{marginVertical:22}}><GiftArtwork id={id} size={172}/></View>
+    <View style={{marginVertical:22}}><GiftArtwork id={id} size={210}/></View>
     <Text style={{color:C.white,fontSize:25,fontWeight:'900',letterSpacing:2}}>{gift.name}</Text>
     <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginTop:7}}>{giftRarity(id)}</Text>
     <Text style={{color:C.muted,fontSize:13,marginTop:9,textAlign:'center'}}>{gift.tagline}</Text>
