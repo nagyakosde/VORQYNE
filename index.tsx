@@ -45,6 +45,7 @@ export default function Welcome() {
       <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle}/>
       <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       {loading ? <ActivityIndicator color={C.purple} style={{marginTop:16}}/> : <GlowButton title="BEJELENTKEZÉS" icon="log-in" onPress={signIn}/>}
+      <Text onPress={()=>router.push('/forgot-password')} style={{color:C.cyan,textAlign:'center',paddingTop:14,paddingBottom:8,fontWeight:'700'}}>Elfelejtetted a jelszavad?</Text>
       <GlowButton title="FIÓK LÉTREHOZÁSA" icon="person-add" secondary onPress={()=>router.push('/register')}/>
       <Text onPress={()=>router.push('/home')} style={{color:C.cyan,textAlign:'center',padding:15,fontWeight:'800'}}>DEMÓ MEGTEKINTÉSE</Text>
     </GlassCard>
