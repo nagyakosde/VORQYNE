@@ -1,1 +1,50 @@
-import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Ajándék részletei' subtitle='Animáció, hangkarakter és COIN érték' icon='gift'/>}
+import React from 'react';
+import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useLocalSearchParams } from 'expo-router';
+import { C } from '@/lib/theme';
+import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { GlowButton } from '@/components/PremiumUI';
+
+const CATALOG:Record<string,{name:string;coins:number;tagline:string;effect:string;description:string}> = {
+ aether:{name:'AETHER',coins:120,tagline:'Kozmikus energia',effect:'Lassan keringő fénygyűrű és pulzáló lila aura.',description:'Egy elegáns, kozmikus ajándék, amely finom, mégis látványos fényudvarral emeli ki a pillanatot.'},
+ prisma:{name:'PRISMA',coins:250,tagline:'Kristálytiszta ragyogás',effect:'Forgó prizmavonalak és jeges cián csillanások.',description:'Geometrikus kristályforma, hideg fények és gyorsan megcsillanó prizmavonalak.'},
+ ignis:{name:'IGNIS',coins:900,tagline:'A láng ereje',effect:'Forró narancs fényudvar és erőteljes pulzálás.',description:'Tüzes, energikus megjelenés azokhoz a pillanatokhoz, amelyek igazán megérdemlik a figyelmet.'},
+ velocity:{name:'VELOCITY',coins:1800,tagline:'Fénysebesség',effect:'Gyorsuló orbitális pálya és kék fénycsíkok.',description:'Dinamikus, futurisztikus rakéta-hangulat, erőteljes kék fénycsíkokkal.'},
+ noctis:{name:'NOCTIS',coins:5000,tagline:'Éjféli őrző',effect:'Lassú, mélylila holdfény és legendás aura.',description:'Sötét, titokzatos, legendás ajándék, mélylila fényekkel és éjféli hangulattal.'},
+ nexus:{name:'NEXUS',coins:9000,tagline:'A kapcsolódás ereje',effect:'Türkiz energiaháló és forgó fénycsomópontok.',description:'A VORQYNE kollekció csúcsa: összekapcsolódó energiavonalak és ragyogó türkiz aura.'},
+};
+
+export default function GiftDetails(){
+ const params=useLocalSearchParams<{giftId?:string}>();
+ const gift=CATALOG[typeof params.giftId==='string'?params.giftId:'']??CATALOG.aether;
+ const id=typeof params.giftId==='string'&&CATALOG[params.giftId]?params.giftId:'aether';
+ const accent=giftAccent(id);
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
+  <ScrollView contentContainerStyle={{padding:18,paddingBottom:40}} showsVerticalScrollIndicator={false}>
+   <TouchableOpacity onPress={()=>router.back()} style={{height:44,flexDirection:'row',alignItems:'center',gap:7}}>
+    <Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza az ajándékokhoz</Text>
+   </TouchableOpacity>
+   <LinearGradient colors={[giftAccent(id)+'55','#17152D','#090D1B']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:accent+'AA',padding:24,alignItems:'center',marginTop:14,overflow:'hidden'}}>
+    <View style={{position:'absolute',top:-70,width:230,height:230,borderRadius:120,backgroundColor:accent+'22'}}/>
+    <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:2}}>VORQYNE GIFT STUDIO</Text>
+    <View style={{marginVertical:22}}><GiftArtwork id={id} size={172}/></View>
+    <Text style={{color:C.white,fontSize:25,fontWeight:'900',letterSpacing:2}}>{gift.name}</Text>
+    <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginTop:7}}>{giftRarity(id)}</Text>
+    <Text style={{color:C.muted,fontSize:13,marginTop:9,textAlign:'center'}}>{gift.tagline}</Text>
+    <View style={{marginTop:18,backgroundColor:'#080B16AA',borderWidth:1,borderColor:accent+'66',borderRadius:16,paddingHorizontal:18,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}>
+     <Ionicons name="flash" size={17} color={C.gold}/><Text style={{color:C.gold,fontWeight:'900',fontSize:16}}>{gift.coins.toLocaleString('hu-HU')} COIN</Text>
+    </View>
+   </LinearGradient>
+   <View style={{backgroundColor:'#111526',borderRadius:20,borderWidth:1,borderColor:'#51416F',padding:17,marginTop:16}}>
+    <Text style={{color:C.white,fontSize:16,fontWeight:'900'}}>Az ajándék története</Text>
+    <Text style={{color:C.muted,fontSize:13,lineHeight:21,marginTop:8}}>{gift.description}</Text>
+    <View style={{height:1,backgroundColor:'#FFFFFF18',marginVertical:14}}/>
+    <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:1.2}}>VIZUÁLIS EFFEKT</Text>
+    <Text style={{color:C.white,fontSize:13,lineHeight:20,marginTop:6}}>{gift.effect}</Text>
+   </View>
+   <GlowButton title="VISSZA AZ AJÁNDÉKBOLTHOZ" icon="gift" onPress={()=>router.replace('/gifts')}/>
+  </ScrollView>
+ </SafeAreaView>;
+}
