@@ -54,7 +54,7 @@ export default function Gifts() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 }}>
         {visible.map(g => {
           const accent = giftAccent(g.id);
-          return <TouchableOpacity key={g.id} onPress={() => Alert.alert(g.name, g.coin_cost.toLocaleString('hu-HU') + ' COIN értékű VORQYNE-ajándék. LIVE közvetítésből választható ki.')} activeOpacity={0.88} style={{ width: '48%', minHeight: 178, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 14, marginBottom: 12, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
+          return <TouchableOpacity key={g.id} onPress={() => router.push({ pathname: '/gift-details', params: { giftId: g.id } })} activeOpacity={0.88} style={{ width: '48%', minHeight: 178, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 14, marginBottom: 12, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 70, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: accent + '12' }} />
             <GiftArtwork id={g.id} size={86} />
             <Text style={{ color: C.white, fontWeight: '900', marginTop: 10, letterSpacing: 0.7 }}>{g.name}</Text>
@@ -67,5 +67,6 @@ export default function Gifts() {
         })}
       </View>}
     <GlowButton title="COIN FELTÖLTÉSE" icon="add-circle" onPress={() => router.push('/coin-purchase')} />
+    <GlowButton title="AJÁNDÉK EFFEKTEK MEGTEKINTÉSE" icon="sparkles" secondary onPress={() => router.push('/gift-effects')} />
   </Screen></SafeAreaView>;
 }
