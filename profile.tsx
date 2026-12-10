@@ -10,7 +10,7 @@ import { supabase } from './supabase';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPress?: () => void }) {
-  return <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ width: '31%', minHeight: 88, marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: '#59427E', backgroundColor: '#171326', alignItems: 'center', justifyContent: 'center', padding: 9 }}>
+  return <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ width: '31%', minHeight: 88, marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#121629', alignItems: 'center', justifyContent: 'center', padding: 9 }}>
     <LinearGradient colors={['#9D4EDD22', '#42D9F522']} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={23} color={C.purple} /></LinearGradient>
     <Text style={{ color: C.white, fontSize: 11, fontWeight: '700', marginTop: 7, textAlign: 'center' }}>{label}</Text>
   </TouchableOpacity>;
@@ -88,9 +88,9 @@ export default function Profile() {
           <TouchableOpacity onPress={() => router.push('/notifications')}><Ionicons name="notifications-outline" size={23} color={C.white} /></TouchableOpacity>
         </View>
       </View>
-      <LinearGradient colors={['#6D28D933', '#0F172A', '#0B1020']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#7650A8', padding: 17, overflow: 'hidden' }}>
+      <LinearGradient colors={['#421A63', '#111326', '#090D1B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#A855F799', padding: 17, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <LinearGradient colors={['#A855F7', '#312E81', '#0EA5E9']} style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, alignItems: 'center', justifyContent: 'center' }}>
+          <LinearGradient colors={['#E879F9', '#7C3AED', '#22D3EE']} style={{ width: 116, height: 116, borderRadius: 58, padding: 3, borderWidth: 2, borderColor: C.pink, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 106, height: 106, borderRadius: 53, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 106, height: 106, borderRadius: 53 }} /> : <BrandMark size={57} />}</View>
           </LinearGradient>
           <View style={{ flex: 1, marginLeft: 16 }}>
