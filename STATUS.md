@@ -2,32 +2,33 @@
 
 Frissítve: 2026-12-10
 
+## Jóváhagyott vizuális referencia
+- A teljes alkalmazás elsődleges referenciája: a felhasználó által feltöltött VORQYNE teljes app-illusztráció.
+- A LIVE-ajándékok elsődleges referenciája: a felhasználó által feltöltött külön LIVE-ajándék illusztráció.
+- A Bitcoin/BTC arculat nem része a VORQYNE tervének. A COIN saját arany V-jelzést kap.
+
 ## Ebben a fejlesztési körben
-- Egységesebb prémium VORQYNE színrendszer és újrafelhasználható UI-elemek.
-- Frissített gombok, üvegkártyák, címsorok és kategóriachipek.
-- Animált, egyedileg színezett ajándékgrafikák a meglévő katalógushoz.
-- A meglévő hat ajándék neve és COIN-ára változatlan:
-  - AETHER – 120 COIN
-  - PRISMA – 250 COIN
-  - IGNIS – 900 COIN
-  - VELOCITY – 1 800 COIN
-  - NOCTIS – 5 000 COIN
-  - NEXUS – 9 000 COIN
-- Új Ajándék Effektek galéria és ajándékrészletező képernyő.
-- LIVE-ajándékküldés után animált vizuális visszajelzés a küldő képernyőjén.
-- A hiányzó LIVE/chat és fizetési adatbázis-migrációk alkalmazva a Supabase-projektre.
+- Hat különálló ajándékkép került a repositoryba: assets/gifts/aether.jpg, prisma.jpg, ignis.jpg, velocity.jpg, noctis.jpg és nexus.jpg.
+- A GiftArtwork komponens ezeket a képfájlokat használja; nem Ionicons alakzatokból rajzolja újra az ajándékokat.
+- A VORQYNE belépőképernyő átalakítva az elfogadott terv középre rendezett logó + bejelentkezés + regisztráció elrendezésére.
+- Hozzáadva a központi arany V COIN-jelzés, használatban a boltban, a LIVE-ajándékválasztóban és a pénztárcában.
+- A COIN-feltöltő felület csomagjai és megjelenített tervezett árai az illusztrációhoz igazítva: 100 / 550 / 1 200 / 2 500 COIN; 1,19 / 5,49 / 10,99 / 21,99 EUR.
+- A valódi fizetés továbbra sincs bekötve; a felület nem indít valós terhelést és nem ír jóvá COIN-t.
+- A fő videófolyam felső navigációja a referencia „Követed / Neked / Trending / Keresés” elrendezéséhez igazítva.
+- A profil videórácsa háromoszlopos, tényleges médiabélyegképeket használ.
+- A regisztrációhoz bekerült a feltételek elfogadásának kötelező jelölése.
+- A korábbi prémium színrendszer és az animált LIVE-ajándékküldés vizuális visszajelzése megmaradt.
 
-## Ellenőrzött adatbázis-állapot
-- A Supabase projekt aktív.
-- A live_sessions, live_chat_messages, live_likes és payment_transactions táblák létrejöttek.
-- A live_chat_messages és live_sessions táblák bekerültek a supabase_realtime publikációba.
-- A hat VORQYNE-ajándék aktív a katalógusban; a korábbi helyőrző ajándékok inaktívak.
+## Korábban ellenőrzött
+- A korábbi kódállapot npx tsc --noEmit ellenőrzése sikeres volt.
+- A korábbi Node-tesztek eredménye 2 sikeres, 0 sikertelen.
+- Az előző preview OTA-frissítés sikeresen publikálódott, de az a mostani, új referenciához igazított képfájlokat és képernyőmódosításokat még nem tartalmazza.
 
-## Még ellenőrizendő / nincs kész
-- A teljes TypeScript-ellenőrzés és Node-tesztek a Codespaces aktuális munkapéldányán.
-- A friss UI fizikai Android-eszközös ellenőrzése.
-- A LIVE-ajándék animáció minden nézőhöz történő valós idejű továbbítása.
-- A natív hangkeverő és az egyedi ajándékhangok. A jelenlegi giftAudio.ts csak prioritási/ducking szabályokat ír le; valódi hangkeverő nincs bekötve.
-- A LIVE stream, chat, gift és COIN-folyamatok teljes végponttól végpontig tesztje.
-- A fizetési szolgáltató és a szerveroldali fizetési visszaigazolás; jelenleg nincs valódi COIN-vásárlás.
-- A Supabase Security Advisor által jelzett SECURITY DEFINER jogosultságok és a live_top_ranking nézet biztonsági felülvizsgálata.
+## Még hátralévő munka – ne adjuk ki véglegesnek
+- Az összes további képernyő teljes vizuális összehangolása a referencia alapján.
+- Üzenetek és beszélgetések valódi backendje: a jelenlegi Supabase-migrációkban nincs conversations/messages séma, ezért az üzenetlista még nem kész funkció.
+- Értesítések, beállítások és további FeaturePage helyőrzők tényleges képernyőkre cserélése.
+- A LIVE-ajándék esemény valós idejű továbbítása minden nézőnek.
+- Natív ajándékhangok és valódi hangkeverő/ducking.
+- Fizetési szolgáltató és szerveroldali COIN-jóváírás.
+- Teljes TypeScript-ellenőrzés, tesztek és Android-eszközös vizuális ellenőrzés a mostani módosítások után.
