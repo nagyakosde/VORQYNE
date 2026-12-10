@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
+import { CoinMark } from './Brand';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 
 const packages = [
@@ -36,7 +37,7 @@ export default function CoinPurchase() {
       </GlassCard>
       <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginTop: 20, marginBottom: 10 }}>Válassz feltöltési csomagot</Text>
       {packages.map(p => <TouchableOpacity key={p.id} onPress={() => setSelected(p.id)} activeOpacity={0.85} style={{ marginBottom: 10, borderRadius: 18, borderWidth: 1, borderColor: selected === p.id ? C.purple : C.line, backgroundColor: selected === p.id ? '#281A40' : C.panel, padding: 15, flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#38235A', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="flash" size={21} color="#D8B4FE" /></View>
+        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#38235A', alignItems: 'center', justifyContent: 'center' }}><CoinMark size={26} /></View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={{ color: 'white', fontWeight: '900' }}>{p.title}</Text>
           <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{p.subtitle}</Text>
