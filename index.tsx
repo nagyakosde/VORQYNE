@@ -8,8 +8,8 @@ import { GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 
 const inputStyle = {
-  height: 52, borderRadius: 14, borderWidth: 1, borderColor: '#51456B',
-  backgroundColor: '#0C1220', paddingHorizontal: 15, color: C.white,
+  height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C',
+  backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white,
   marginBottom: 11, fontSize: 14,
 } as const;
 
@@ -37,7 +37,7 @@ export default function Welcome() {
     }
   }
 
-  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><LinearGradient colors={['#11182B','#090D18','#17102A']} style={{flex:1,padding:22,justifyContent:'center'}}>
+  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><LinearGradient colors={['#1A1230','#080812','#15102A']} style={{flex:1,padding:22,justifyContent:'center'}}>
     <View style={{alignItems:'center',marginBottom:34}}><BrandMark size={104}/><View style={{marginTop:17}}><Wordmark/></View><Text style={{color:C.muted,textAlign:'center',marginTop:15,fontSize:13}}>A következő generációs közösségi platform</Text><Text style={{color:C.purple,fontSize:11,fontWeight:'800',letterSpacing:2,marginTop:6}}>VIDEÓ · LIVE · ALKOTÓK · KÖZÖSSÉG</Text></View>
     <GlassCard>
       <Text style={{fontSize:23,fontWeight:'900',color:C.white,marginBottom:4}}>Üdvözlünk!</Text>
