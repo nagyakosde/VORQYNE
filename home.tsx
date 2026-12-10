@@ -10,7 +10,7 @@ import { supabase } from './supabase';
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
 export default function Home() {
-  const [tab, setTab] = useState<'Neked' | 'Követések'>('Neked');
+  const [tab, setTab] = useState<'Neked' | 'Követések' | 'Trending'>('Neked');
   const [liked, setLiked] = useState(false);
   const [following, setFollowing] = useState(false);
   const [post, setPost] = useState<FeedPost | null>(null);
@@ -190,15 +190,14 @@ export default function Home() {
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
             </View>}
 
-      <View style={{ position: 'absolute', top: 8, left: 12, right: 12, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 19, backgroundColor: '#090B19DD', borderWidth: 1, borderColor: '#A855F766', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><BrandMark size={30} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>VORQYNE™</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#C8BBD9', fontWeight: '900' }}>Neked</Text>
-          <Text onPress={() => setTab('Követések')} style={{ color: tab === 'Követések' ? C.white : '#C8BBD9', fontWeight: '900' }}>Követések</Text>
-          <Ionicons name="wallet-outline" size={22} color="#67E8F9" onPress={() => router.push('/wallet')} />
-          <Ionicons name="search" size={22} color="white" onPress={() => router.push('/explore')} />
-          <Ionicons name="notifications-outline" size={22} color="white" onPress={() => router.push('/notifications')} />
+      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 10, paddingVertical: 11, borderRadius: 18, backgroundColor: '#090611B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 21 }}>
+        <Text onPress={() => setTab('Követések')} style={{ color: tab === 'Követések' ? C.white : '#B9AEC8', fontWeight: tab === 'Követések' ? '900' : '600', fontSize: 13 }}>Követed</Text>
+        <View style={{alignItems:'center'}}>
+          <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#B9AEC8', fontWeight: '900', fontSize: 14 }}>Neked</Text>
+          {tab === 'Neked' && <View style={{width:24,height:3,borderRadius:2,backgroundColor:'#D65BFF',marginTop:5}}/>}
         </View>
+        <Text onPress={() => setTab('Trending')} style={{ color: tab === 'Trending' ? C.white : '#B9AEC8', fontWeight: tab === 'Trending' ? '900' : '600', fontSize: 13 }}>Trending</Text>
+        <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:4}}><Ionicons name="search" size={22} color="white"/></TouchableOpacity>
       </View>
 
       {!!post && <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
