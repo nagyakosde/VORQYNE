@@ -1,18 +1,26 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, View } from 'react-native';
 
-const atlas = require('../assets/gifts/gift-atlas.jpg');
-const positions: Record<string, { column: number; row: number; accent: string; rarity: string }> = {
-  aether: { column: 0, row: 0, accent: '#C77DFF', rarity: 'PREMIUM' },
-  prisma: { column: 1, row: 0, accent: '#78DFFF', rarity: 'PREMIUM' },
-  ignis: { column: 2, row: 0, accent: '#FF8B42', rarity: 'EPIC' },
-  velocity: { column: 0, row: 1, accent: '#36B8FF', rarity: 'EPIC' },
-  noctis: { column: 1, row: 1, accent: '#A99AFF', rarity: 'LEGENDARY' },
-  nexus: { column: 2, row: 1, accent: '#D05CFF', rarity: 'LEGENDARY' },
+const artwork: Record<string, any> = {
+  aether: require('../assets/gifts/aether.jpg'),
+  prisma: require('../assets/gifts/prisma.jpg'),
+  ignis: require('../assets/gifts/ignis.jpg'),
+  velocity: require('../assets/gifts/velocity.jpg'),
+  noctis: require('../assets/gifts/noctis.jpg'),
+  nexus: require('../assets/gifts/nexus.jpg'),
+};
+
+const positions: Record<string, { accent: string; rarity: string }> = {
+  aether: { accent: '#C77DFF', rarity: 'PREMIUM' },
+  prisma: { accent: '#78DFFF', rarity: 'PREMIUM' },
+  ignis: { accent: '#FF8B42', rarity: 'EPIC' },
+  velocity: { accent: '#36B8FF', rarity: 'EPIC' },
+  noctis: { accent: '#A99AFF', rarity: 'LEGENDARY' },
+  nexus: { accent: '#D05CFF', rarity: 'LEGENDARY' },
 };
 
 export function GiftArtwork({ id, size = 96 }: { id: string; size?: number }) {
-  const key = positions[id] ? id : 'aether';
+  const key = artwork[id] ? id : 'aether';
   const style = positions[key];
   const pulse = useRef(new Animated.Value(0)).current;
 
@@ -40,12 +48,9 @@ export function GiftArtwork({ id, size = 96 }: { id: string; size?: number }) {
       }}
     >
       <Image
-        source={atlas}
-        resizeMode="stretch"
-        style={{
-          position: 'absolute', width: size * 3, height: size * 2,
-          left: -style.column * size, top: -style.row * size,
-        }}
+        source={artwork[key]}
+        resizeMode="contain"
+        style={{ width: size * 0.92, height: size * 0.92 }}
       />
       <View pointerEvents="none" style={{
         position: 'absolute', left: 2, right: 2, top: 2, bottom: 2,
