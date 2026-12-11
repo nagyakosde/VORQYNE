@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { GlassCard, Stat } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 function ActionTile({ icon, label, onPress }: { icon: any; label: string; onPress?: () => void }) {
@@ -93,7 +94,7 @@ export default function Profile() {
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
   }
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 38 }} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 18 }}>
         <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingRight: 8 }}><Ionicons name="chevron-back" size={22} color={C.white}/></TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><BrandMark size={36} /><Wordmark small /></View>
@@ -149,5 +150,6 @@ export default function Profile() {
         </View>}
       <GlassCard style={{ marginTop: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="sparkles" size={21} color={C.cyan} /><Text style={{ color: C.white, fontWeight: '900', fontSize: 14, marginLeft: 9 }}>VORQYNE Creator</Text></View><Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 7 }}>A saját profilod központi helye: tartalmak, élő adások, ajándékok és alkotói eszközök.</Text></GlassCard>
     </ScrollView>
+    <PrimaryNav />
   </SafeAreaView>;
 }
