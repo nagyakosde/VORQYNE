@@ -84,7 +84,7 @@ export default function LiveStudio(){
     {['Közösség','Gaming','Zene','Beszélgetés'].map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:7,backgroundColor:category===item?'#6735A0':'#19172B',borderWidth:1,borderColor:category===item?'#C78CFF':'#40345E'}}><Text style={{color:category===item?C.white:C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
    </View>
    <TextInput value={category} onChangeText={setCategory} maxLength={40} placeholder="Egyedi kategória" placeholderTextColor={C.muted} style={{height:45,borderRadius:13,borderWidth:1,borderColor:C.line,backgroundColor:'#090D1B',paddingHorizontal:13,color:C.white,marginBottom:15,fontSize:12}}/>
-   <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:55,borderRadius:17,overflow:'hidden',opacity:loading||!title.trim()?.55:1}}>
+   <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:55,borderRadius:17,overflow:'hidden',opacity:(loading || !title.trim()) ? 0.55 : 1}}>
     <LinearGradient colors={['#E34EA8','#8B35F2']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>
      {loading?<ActivityIndicator color="white"/>:<Ionicons name="radio" size={20} color="white"/>}
      <Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text>
