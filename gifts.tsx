@@ -47,9 +47,7 @@ export default function Gifts() {
   }, [refreshStore]);
 
   useFocusEffect(useCallback(() => {
-    let active = true;
     void refreshStore().catch(() => undefined);
-    return () => { active = false; };
   }, [refreshStore]));
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
