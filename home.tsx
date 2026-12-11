@@ -12,6 +12,7 @@ type FeedPost = { id: string; user_id: string; caption: string; media_type: 'vid
 export default function Home() {
   const [tab, setTab] = useState<'Neked' | 'Követések'>('Neked');
   const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
   const [post, setPost] = useState<FeedPost | null>(null);
   const [posts, setPosts] = useState<FeedPost[]>([]);
@@ -29,6 +30,7 @@ export default function Home() {
     setPosts([]);
     setPostIndex(0);
     setLiked(false);
+    setSaved(false);
     setFollowing(false);
     (async () => {
       try {
@@ -68,21 +70,23 @@ export default function Home() {
         if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
 
         if (uid) {
-          const [{ data: existingLike }, { data: relation }, { count }] = await Promise.all([
+          const [{ data: existingLike }, { data: relation }, { count }, { data: existingBookmark }] = await Promise.all([
             supabase.from('post_likes').select('post_id').eq('post_id', selected.id).eq('user_id', uid).maybeSingle(),
             selected.user_id !== uid
               ? supabase.from('follows').select('follower_id').eq('follower_id', uid).eq('following_id', selected.user_id).maybeSingle()
               : Promise.resolve({ data: null, error: null }),
             supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', selected.id),
+            supabase.from('post_bookmarks').select('post_id').eq('post_id', selected.id).eq('user_id', uid).maybeSingle(),
           ]);
           if (active) {
             setLiked(!!existingLike);
+            setSaved(!!existingBookmark);
             setFollowing(!!relation);
             setLikeCount(count ?? 0);
           }
         } else {
           const { count } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', selected.id);
-          if (active) setLikeCount(count ?? 0);
+          if (active) { setLikeCount(count ?? 0); setSaved(false); }
         }
       } catch (error) {
         if (active) Alert.alert('Videófolyam', error instanceof Error ? error.message : 'Nem sikerült betölteni a tartalmakat.');
@@ -121,6 +125,7 @@ export default function Home() {
       setPostIndex(nextIndex);
       setPost(nextPost);
       setLiked(false);
+      setSaved(false);
       setFollowing(false);
       setLikeCount(0);
       setAuthorName('@VORQYNE alkotó');
@@ -158,6 +163,22 @@ export default function Home() {
       setLiked(!next);
       setLikeCount(value => Math.max(0, value + (next ? -1 : 1)));
       Alert.alert('Nem sikerült', result.error.message);
+    }
+  }
+
+  async function toggleBookmark() {
+    if (!post || !currentUserId) {
+      Alert.alert('Bejelentkezés szükséges', 'A mentéshez jelentkezz be.');
+      return;
+    }
+    const next = !saved;
+    setSaved(next);
+    const result = next
+      ? await supabase.from('post_bookmarks').insert({ post_id: post.id, user_id: currentUserId })
+      : await supabase.from('post_bookmarks').delete().eq('post_id', post.id).eq('user_id', currentUserId);
+    if (result.error) {
+      setSaved(!next);
+      Alert.alert('Mentés', result.error.message);
     }
   }
 
@@ -202,6 +223,7 @@ export default function Home() {
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: post.id } })}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
+        <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? 'Mentve' : 'Mentés'}</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
