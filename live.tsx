@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
 type RankedLive = { live_session_id: string; host_id: string; title: string; category: string; current_viewers: number; peak_viewers: number; activity_score: number; gift_coins_total: number; top_score: number };
 type LiveRow = RankedLive & { username?: string | null; display_name?: string | null };
@@ -42,6 +43,7 @@ export default function Live() {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
+      <View style={{height:70}}/>
       <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
       <H title="VORQYNE LIVE" sub="Élő közvetítések és a közösség aktuális rangsora." />
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
@@ -64,5 +66,6 @@ export default function Live() {
           </TouchableOpacity>} />}
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 8 }}>A Top-pontszám súlyozása: nézettség 40%, aktivitás 30%, ajándékok 30%. A pontszámok az aktív LIVE-ok egymáshoz viszonyított értékei.</Text>
     </Screen>
+    <PrimaryNav />
   </SafeAreaView>;
 }
