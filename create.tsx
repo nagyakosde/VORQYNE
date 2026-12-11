@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 
 const items = [
@@ -62,23 +63,49 @@ export default function Create() {
     router.push(routes[action]);
   }
 
-  return <SafeAreaView style={{ flex:  1, backgroundColor: C.bg }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
-      <H title="Tartalom létrehozása" sub="Alkosd meg a következő VORQYNE-pillanatot." />
-      {items.map((item, index) => (
-        <TouchableOpacity key={item.action} activeOpacity={0.82} onPress={() => open(item.action)} disabled={busy} accessibilityRole="button" accessibilityLabel={item.title}>
-          <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 15, marginBottom: 10, borderColor: '#7650A8' }}>
-            <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: '#322051', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#8D5BE8' }}>
-              <Ionicons name={item.icon as any} size={27} color={index === 3 ? C.live : C.purple} />
+      <View style={{ paddingTop: 12, paddingBottom: 18 }}>
+        <Text style={{ color: '#C78CFF', fontSize: 10, fontWeight: '900', letterSpacing: 3.5 }}>V O R Q Y N E  /  C R E A T E</Text>
+        <Text style={{ color: C.white, fontSize: 31, fontWeight: '900', letterSpacing: -1, marginTop: 9 }}>Alkoss valami újat.</Text>
+        <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 6 }}>A következő pillanatod itt kezdődik.</Text>
+      </View>
+
+      <TouchableOpacity onPress={() => open('live')} activeOpacity={0.88} disabled={busy} style={{ marginBottom: 18, borderRadius: 23, overflow: 'hidden' }}>
+        <LinearGradient colors={['#9D35C9', '#5426A3', '#20204A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 126, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={{ color: '#FFD4F0', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 }}>VORQYNE LIVE</Text>
+            <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', marginTop: 7 }}>Indíts élő adást</Text>
+            <Text style={{ color: '#E4D6F4', fontSize: 12, marginTop: 5 }}>Kapcsolódj a közösségedhez valós időben.</Text>
+          </View>
+          <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: '#FFFFFF24', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF55' }}>
+            <Ionicons name="radio" size={29} color="white" />
+          </View>
+        </LinearGradient>
+      </TouchableOpacity>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
+        <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>Tartalom létrehozása</Text>
+        <Text style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>VÁLASSZ FORMÁTUMOT</Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+        {items.filter(item => item.action !== 'live').map((item, index) => (
+          <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy}
+            accessibilityRole="button" accessibilityLabel={item.title}
+            style={{ width: '48.2%', minHeight: 145, marginBottom: 11, padding: 15, borderRadius: 21, backgroundColor: '#111528', borderWidth: 1, borderColor: '#51416F', justifyContent: 'space-between' }}>
+            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#F05BB522' : '#9D65F022', borderWidth: 1, borderColor: index === 0 ? '#F05BB577' : '#9D65F066', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={item.icon as any} size={23} color={index === 0 ? '#FF83B8' : '#C78CFF'} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: C.white, fontWeight: '900', fontSize: 16 }}>{item.title}</Text>
-              <Text style={{ color: C.muted, fontSize: 13, marginTop: 5 }}>{item.subtitle}</Text>
+            <View>
+              <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{item.title}</Text>
+              <Text style={{ color: C.muted, fontSize: 10, lineHeight: 15, marginTop: 4 }}>{item.subtitle}</Text>
             </View>
-            {busy && index < 3 ? <ActivityIndicator color={C.purple} /> : <Ionicons name="chevron-forward" color={C.muted} size={22} />}
-          </GlassCard>
-        </TouchableOpacity>
-      ))}
+            {busy && index < 3 ? <ActivityIndicator color={C.purple} style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#A78BC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
+          </TouchableOpacity>
+        ))}
+      </View>
+      <Text style={{ color: '#746A89', fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.</Text>
     </Screen>
   </SafeAreaView>;
 }
