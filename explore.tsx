@@ -5,6 +5,7 @@ import { Screen, H, GlassCard, Chip } from '@/components/PremiumUI';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
 const categories = [
   { icon: 'flame', label: 'Trendek', color: '#FF6B9D' },
@@ -142,5 +143,6 @@ export default function Explore() {
         </GlassCard>}
       </>}
     </Screen>
+    <PrimaryNav />
   </SafeAreaView>;
 }
