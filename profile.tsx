@@ -117,6 +117,7 @@ export default function Profile() {
         <ActionTile icon="wallet-outline" label="COIN tárca" onPress={() => router.push('/wallet')} />
         <ActionTile icon="bookmark-outline" label="Mentett" onPress={() => router.push('/saved')} />
         <ActionTile icon="bar-chart-outline" label="Statisztikák" onPress={() => router.push('/stats')} />
+        <ActionTile icon="analytics-outline" label="Alkotói központ" onPress={() => router.push('/creator-center')} />
         {role === 'owner' && <ActionTile icon="shield-checkmark" label="Főadmin panel" onPress={() => router.push('/admin')} />}
       </View>
       <View style={{ marginTop: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
