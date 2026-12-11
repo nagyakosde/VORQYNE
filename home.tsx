@@ -141,8 +141,12 @@ export default function Home() {
           setFollowing(!!relation);
         }
         if (currentUserId) {
-          const { data: likedRow } = await supabase.from('post_likes').select('post_id').eq('post_id', nextPost.id).eq('user_id', currentUserId).maybeSingle();
+          const [{ data: likedRow }, { data: bookmarkRow }] = await Promise.all([
+            supabase.from('post_likes').select('post_id').eq('post_id', nextPost.id).eq('user_id', currentUserId).maybeSingle(),
+            supabase.from('post_bookmarks').select('post_id').eq('post_id', nextPost.id).eq('user_id', currentUserId).maybeSingle(),
+          ]);
           setLiked(!!likedRow);
+          setSaved(!!bookmarkRow);
         }
       })();
     },
