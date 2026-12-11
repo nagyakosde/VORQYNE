@@ -220,7 +220,7 @@ export default function Home() {
             <Ionicons name={ic as any} size={label === 'Létrehozás' ? 31 : 22} color={label === 'Létrehozás' ? C.cyan : C.white} />
             <Text style={{ color: C.white, fontSize: 9, fontWeight: '800', marginTop: 3 }}>{label}</Text>
           </TouchableOpacity>)}
-      </View>}>
+      </View>}
     </View>
   </SafeAreaView>;
 }
