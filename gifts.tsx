@@ -55,11 +55,11 @@ export default function Gifts() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 }}>
         {visible.map(g => {
           const accent = giftAccent(g.id);
-          return <TouchableOpacity key={g.id} onPress={() => router.push({ pathname: '/gift-details', params: { giftId: g.id } })} activeOpacity={0.88} style={{ width: '48%', minHeight: 202, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 14, marginBottom: 12, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
+          return <TouchableOpacity key={g.id} onPress={() => router.push({ pathname: '/gift-details', params: { giftId: g.id } })} activeOpacity={0.88} style={{ width: '48%', minHeight: 184, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 11, marginBottom: 10, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 70, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: accent + '12' }} />
-            <GiftArtwork id={g.id} size={108} />
-            <Text style={{ color: C.white, fontWeight: '900', marginTop: 10, letterSpacing: 0.7 }}>{g.name}</Text>
-            <Text style={{ color: accent, fontSize: 9, fontWeight: '900', letterSpacing: 1, marginTop: 3 }}>{giftRarity(g.id)}</Text>
+            <GiftArtwork id={g.id} size={88} />
+            <Text style={{ color: C.white, fontWeight: '900', marginTop: 7, letterSpacing: 0.7 }}>{g.name}</Text>
+            <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginTop: 2 }}>{giftRarity(g.id)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
               <CoinMark size={17} />
               <Text style={{ color: C.gold, fontWeight: '900', fontSize: 11 }}>{g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
