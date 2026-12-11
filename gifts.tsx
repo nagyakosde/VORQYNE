@@ -68,6 +68,5 @@ export default function Gifts() {
         })}
       </View>}
     <GlowButton title="COIN FELTÖLTÉSE" icon="add-circle" onPress={() => router.push('/coin-purchase')} />
-    <GlowButton title="AJÁNDÉK EFFEKTEK MEGTEKINTÉSE" icon="sparkles" secondary onPress={() => router.push('/gift-effects')} />
   </Screen></SafeAreaView>;
 }
