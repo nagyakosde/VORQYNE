@@ -10,7 +10,7 @@ import { supabase } from './supabase';
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
 export default function Home() {
-  const [tab, setTab] = useState<'Neked' | 'Követések' | 'Trending'>('Neked');
+  const [tab, setTab] = useState<'Neked' | 'Követések'>('Neked');
   const [liked, setLiked] = useState(false);
   const [following, setFollowing] = useState(false);
   const [post, setPost] = useState<FeedPost | null>(null);
@@ -200,7 +200,7 @@ export default function Home() {
         <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:4}}><Ionicons name="search" size={22} color="white"/></TouchableOpacity>
       </View>
 
-      {!!post && <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
+      {!!post && <View style={{ position: 'absolute', right: 12, bottom: 28, alignItems: 'center', gap: 17 }}>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: post.id } })}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
@@ -208,19 +208,19 @@ export default function Home() {
         <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
 
-      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 100, right: 82 }}>
+      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 24, right: 82 }}>
         <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
-      <View style={{ position: 'absolute', bottom: 10, left: 13, right: 13, height: 70, paddingBottom: 0, paddingHorizontal: 5, backgroundColor: '#090B19E8', borderWidth: 1, borderColor: '#A855F788', borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', shadowColor: '#9B5CFF', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 10 }}>
+      {!post && <View style={{ position: 'absolute', bottom: 12, left: 13, right: 13, height: 70, paddingHorizontal: 5, backgroundColor: '#090B19E8', borderWidth: 1, borderColor: '#A855F788', borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
         {[[ 'home', 'Kezdőlap', '/home'], ['compass', 'Felfedezés', '/explore'], ['add-circle', 'Létrehozás', '/create'], ['radio', 'LIVE', '/live'], ['person', 'Profil', '/profile']].map(([ic, label, path]) =>
-          <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 53, minHeight: 54, paddingHorizontal: 5, borderRadius: 17, backgroundColor: label === 'Kezdőlap' ? '#6D35A833' : 'transparent' }}>
-            <Ionicons name={ic as any} size={label === 'Létrehozás' ? 31 : 22} color={label === 'Létrehozás' ? C.cyan : label === 'Kezdőlap' ? C.purple : C.white} />
+          <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 53, minHeight: 54, paddingHorizontal: 5, borderRadius: 17 }}>
+            <Ionicons name={ic as any} size={label === 'Létrehozás' ? 31 : 22} color={label === 'Létrehozás' ? C.cyan : C.white} />
             <Text style={{ color: C.white, fontSize: 9, fontWeight: '800', marginTop: 3 }}>{label}</Text>
           </TouchableOpacity>)}
-      </View>
+      </View>}>
     </View>
   </SafeAreaView>;
 }
