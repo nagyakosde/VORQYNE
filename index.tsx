@@ -1,7 +1,9 @@
-import React from 'react';
-import { View, Text, SafeAreaView, StatusBar, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, SafeAreaView, StatusBar, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { supabase } from './supabase';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
@@ -15,6 +17,20 @@ const features = [
 ] as const;
 
 export default function Welcome() {
+  const [socialLoading,setSocialLoading] = useState(false);
+  async function socialSignIn(provider:'google'|'apple'|'facebook') {
+    if(socialLoading)return;
+    setSocialLoading(true);
+    try {
+      const redirectTo = Linking.createURL('auth/callback');
+      const {data,error} = await supabase.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:true}});
+      if(error)throw error;
+      if(!data.url)throw new Error('A bejelentkezési hivatkozás nem érkezett meg.');
+      await Linking.openURL(data.url);
+    } catch(error) {
+      Alert.alert('Közösségi bejelentkezés',error instanceof Error?error.message:'A szolgáltató most nem érhető el. Ellenőrizd a Supabase OAuth-beállításait.');
+    } finally {setSocialLoading(false);}
+  }
   return <SafeAreaView style={{flex:1,backgroundColor:'#05030D'}}>
     <StatusBar hidden />
     <LinearGradient colors={['#17102B','#080713','#050610']} locations={[0,.52,1]} style={{flex:1,paddingHorizontal:24,paddingTop:24,paddingBottom:24}}>
@@ -45,7 +61,14 @@ export default function Welcome() {
           <Ionicons name="log-in-outline" size={18} color={C.cyan} style={{marginRight:8}}/>
           <Text style={{color:C.white,fontWeight:'900',fontSize:13,letterSpacing:.5}}>BEJELENTKEZÉS</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={()=>router.replace('/home')} style={{alignItems:'center',paddingTop:15,paddingBottom:5}}>
+        <Text style={{color:'#9F95B3',fontSize:9,fontWeight:'900',letterSpacing:1.6,textAlign:'center',marginTop:14,marginBottom:8}}>VAGY FOLYTASD EZEK EGYIKÉVEL</Text>
+        <View style={{flexDirection:'row',gap:8}}>
+          {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,height:43,borderRadius:14,borderWidth:1,borderColor:'#5B4A73',backgroundColor:'#FFFFFF08',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity: socialLoading ? 0.55 : 1}}>
+            {socialLoading?<ActivityIndicator size="small" color={C.purple}/>:<Ionicons name={item.icon as any} size={17} color={C.white}/>}
+            <Text style={{color:C.white,fontSize:10,fontWeight:'900'}}>{item.label}</Text>
+          </TouchableOpacity>)}
+        </View>
+        <TouchableOpacity onPress={()=>router.replace('/home')} style={{alignItems:'center',paddingTop:12,paddingBottom:5}}>
           <Text style={{color:'#BFA0E8',fontSize:11,fontWeight:'900',letterSpacing:1.2}}>DEMÓ MEGTEKINTÉSE</Text>
         </TouchableOpacity>
       </View>
