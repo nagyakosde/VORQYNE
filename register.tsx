@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, SafeAreaView, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
@@ -17,7 +18,22 @@ export default function Register() {
   const [confirmPassword,setConfirmPassword]=useState('');
   const [usernameState,setUsernameState]=useState<'idle'|'checking'|'available'|'taken'>('idle');
   const [loading,setLoading]=useState(false);
+  const [socialLoading,setSocialLoading]=useState(false);
   const [acceptedTerms,setAcceptedTerms]=useState(false);
+
+  async function socialSignIn(provider:'google'|'apple'|'facebook') {
+    if(socialLoading)return;
+    setSocialLoading(true);
+    try {
+      const redirectTo=Linking.createURL('auth/callback');
+      const {data,error}=await supabase.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:true}});
+      if(error)throw error;
+      if(!data.url)throw new Error('A bejelentkezési hivatkozás nem érkezett meg.');
+      await Linking.openURL(data.url);
+    }catch(error){
+      Alert.alert('Közösségi regisztráció',error instanceof Error?error.message:'A szolgáltató most nem érhető el. Ellenőrizd a Supabase OAuth-beállításait.');
+    }finally{setSocialLoading(false);}
+  }
 
   async function checkUsername(value=username) {
     const clean=value.trim().replace(/^@/,'');
@@ -72,9 +88,13 @@ export default function Register() {
       </TouchableOpacity>
       {loading?<ActivityIndicator color={C.purple} style={{marginTop:16}}/>:<GlowButton title="REGISZTRÁCIÓ" onPress={signUp}/>}
     </GlassCard>
-    <Text style={{color:C.muted,textAlign:'center',marginTop:16}}>Vagy regisztrálj gyorsan</Text>
-    <GlowButton title="Google folytatás" secondary onPress={()=>Alert.alert('Google','A Google OAuth szolgáltatót még be kell állítani a Supabase Auth beállításaiban.')}/>
-    <GlowButton title="Apple folytatás" secondary onPress={()=>Alert.alert('Apple','Az Apple OAuth szolgáltatót még be kell állítani a Supabase Auth beállításaiban.')}/>
+    <Text style={{color:C.muted,textAlign:'center',marginTop:16,marginBottom:8}}>Vagy regisztrálj közösségi fiókkal</Text>
+    <View style={{flexDirection:'row',gap:8}}>
+      {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#65458C',backgroundColor:'#100D1C',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity:socialLoading?0.55:1}}>
+        {socialLoading?<ActivityIndicator size="small" color={C.purple}/>:<Ionicons name={item.icon as any} size={17} color={C.white}/>}
+        <Text style={{color:C.white,fontSize:10,fontWeight:'900'}}>{item.label}</Text>
+      </TouchableOpacity>)}
+    </View>
     <Text onPress={()=>router.back()} style={{color:C.cyan,textAlign:'center',padding:20}}>Már van fiókod? Bejelentkezés</Text>
   </Screen></SafeAreaView>;
 }
