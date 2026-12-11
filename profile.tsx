@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,6 +76,17 @@ export default function Profile() {
     })();
     return () => { alive = false; };
   }, []));
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase.channel('profile-notifications-' + userId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'recipient_id=eq.' + userId }, payload => {
+        const notice = payload.new as { read_at?: string | null };
+        if (!notice.read_at) setUnreadNotifications(count => count + 1);
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId]);
 
   async function shareProfile() {
     try { await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: ' + username }); }
