@@ -27,6 +27,7 @@ export default function Profile() {
   const [role, setRole] = useState('member');
   const [followers, setFollowers] = useState('0');
   const [following, setFollowing] = useState('0');
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useFocusEffect(useCallback(() => {
     let alive = true;
@@ -46,11 +47,12 @@ export default function Profile() {
           return;
         }
         if (alive) setUserId(user.id);
-        const [{ data: profile, error: profileError }, { data: posts, error: postsError }, { count: followerCount }, { count: followingCount }] = await Promise.all([
+        const [{ data: profile, error: profileError }, { data: posts, error: postsError }, { count: followerCount }, { count: followingCount }, { count: unreadCount }] = await Promise.all([
           supabase.from('profiles').select('username,display_name,avatar_url,bio,role').eq('id', user.id).maybeSingle(),
           supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', user.id).eq('status', 'published').order('created_at', { ascending: false }),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
+          supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
         ]);
         if (profileError) throw profileError;
         if (postsError) throw postsError;
@@ -65,6 +67,7 @@ export default function Profile() {
         setMyPosts((posts ?? []) as Post[]);
         setFollowers(String(followerCount ?? 0));
         setFollowing(String(followingCount ?? 0));
+        setUnreadNotifications(unreadCount ?? 0);
       } catch (error) {
         if (alive) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
       } finally {
@@ -85,7 +88,7 @@ export default function Profile() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><BrandMark size={36} /><Wordmark small /></View>
         <View style={{ flexDirection: 'row', gap: 18 }}>
           <TouchableOpacity onPress={() => router.push('/settings')}><Ionicons name="settings-outline" size={23} color={C.white} /></TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/notifications')}><Ionicons name="notifications-outline" size={23} color={C.white} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/notifications')} style={{ position: 'relative', padding: 2 }}><Ionicons name="notifications-outline" size={23} color={C.white} />{unreadNotifications > 0 && <View style={{ position: 'absolute', top: -1, right: -2, minWidth: 9, height: 9, borderRadius: 5, backgroundColor: C.pink, borderWidth: 1, borderColor: C.bg }} />}</TouchableOpacity>
         </View>
       </View>
       <LinearGradient colors={['#421A63', '#111326', '#090D1B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#A855F799', padding: 17, overflow: 'hidden' }}>
