@@ -214,11 +214,11 @@ export default function Home() {
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
-      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 82, paddingBottom: 8, backgroundColor: '#090B19F5', borderTopWidth: 1, borderTopColor: '#A855F799', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
+      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 70, bottom: 10, left: 13, right: 13, paddingBottom: 0, paddingHorizontal: 5, backgroundColor: '#090B19E8', borderWidth: 1, borderColor: '#A855F788', borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', shadowColor: '#9B5CFF', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 10 }}>
         {[[ 'home', 'Kezdőlap', '/home'], ['compass', 'Felfedezés', '/explore'], ['add-circle', 'Létrehozás', '/create'], ['radio', 'LIVE', '/live'], ['person', 'Profil', '/profile']].map(([ic, label, path]) =>
-          <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 52, minHeight: 52 }}>
-            <Ionicons name={ic as any} size={label === 'Létrehozás' ? 30 : 23} color={label === 'Létrehozás' ? C.cyan : label === 'Kezdőlap' ? C.purple : C.white} />
-            <Text style={{ color: C.white, fontSize: 9, fontWeight: '700', marginTop: 3 }}>{label}</Text>
+          <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 53, minHeight: 54, paddingHorizontal: 5, borderRadius: 17, backgroundColor: label === 'Kezdőlap' ? '#6D35A833' : 'transparent' }}>
+            <Ionicons name={ic as any} size={label === 'Létrehozás' ? 31 : 22} color={label === 'Létrehozás' ? C.cyan : label === 'Kezdőlap' ? C.purple : C.white} />
+            <Text style={{ color: C.white, fontSize: 9, fontWeight: '800', marginTop: 3 }}>{label}</Text>
           </TouchableOpacity>)}
       </View>
     </View>
