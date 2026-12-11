@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Screen, H, GlassCard } from '@/components/PremiumUI';
+import { Screen } from '@/components/PremiumUI';
 
 const items = [
   { icon: 'videocam', title: 'Videó rögzítése', subtitle: 'Kamera', action: 'camera' },
