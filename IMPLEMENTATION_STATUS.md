@@ -16,7 +16,7 @@
 - A mobilalkalmazás regisztrációs és bejelentkezési folyamatát még nem próbáltuk ki valós készüléken.
 - E-mail megerősítés és jelszó-visszaállítás felhasználói folyamatának teljes ellenőrzése.
 - Google és Apple OAuth szolgáltatók konfigurálása.
-- A `post-media` Storage bucket és tulajdonoshoz kötött RLS-szabályok migrációs fájlja már a repóban van (`202612080001_media_storage.sql`); az éles Supabase-projektben való alkalmazását és ellenőrzését külön igazolni kell.
+- A `post-media` Storage bucket és tulajdonoshoz kötött RLS-szabályok telepítve és SQL-lekérdezéssel ellenőrizve a Supabase-projektben: nyilvános olvasás, saját mappába feltöltés/módosítás/törlés; 500 MiB fájlméretkorlát és engedélyezett média MIME-típusok.
 - Valós videófeltöltés, transzkódolás, feed API és ajánlórendszer.
 - LiveKit/WebRTC élő videó, chat, vendégek, reconnect és terhelési tesztek.
 - Szerveroldali gift event fan-out, esemény-visszajátszás és minden néző közti szinkron.
@@ -30,6 +30,7 @@
 - A meglévő Expo Image Picker és Expo Video csomagokra épül; új natív függőség nem került a projektbe.
 - **Még nincs kész:** tényleges képkocka-vágás és export, filterek, effektek, felirat/zenesáv beégetése. Ezeket csak a natív videófeldolgozás és export sikeres megvalósítása után lehet késznek jelölni.
 - A módosítás commitja: `1b251773f68c590112cf2403bc5d1e0643ad8406`. GitHub Actions Android bundle + TypeScript ellenőrzés elindult; az eredmény még ellenőrzés alatt.
+- 2026-12-11: a `post-media` bucket migrációja a Supabase `hkbebfghjctlymalgcvc` projektben is lefutott. Ellenőrző SQL-lekérdezés visszaigazolta a bucketet, a 500 MiB limitet, a MIME-listát és mind a négy Storage policy jelenlétét.
 
 ## Biztonsági ellenőrzés
 - A Supabase security advisor a kezdeti telepítés után jelzett túl széles SECURITY DEFINER jogosultságokat; ezeket szűkítettük.
