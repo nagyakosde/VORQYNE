@@ -190,16 +190,14 @@ export default function Home() {
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
             </View>}
 
-      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 10, paddingVertical: 11, borderRadius: 18, backgroundColor: '#090611B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 21 }}>
-        <Text onPress={() => setTab('Követések')} style={{ color: tab === 'Követések' ? C.white : '#B9AEC8', fontWeight: tab === 'Követések' ? '900' : '600', fontSize: 13 }}>Követed</Text>
-        <View style={{alignItems:'center'}}>
-          <Text onPress={() => setTab('Neked')} style={{ color: tab === 'Neked' ? C.white : '#B9AEC8', fontWeight: '900', fontSize: 14 }}>Neked</Text>
-          {tab === 'Neked' && <View style={{width:24,height:3,borderRadius:2,backgroundColor:'#D65BFF',marginTop:5}}/>}
+      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#9B6BCE55', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Text style={{color:'#F8F3FF',fontSize:12,fontWeight:'900',letterSpacing:1.6}}>VORQYNE</Text></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:20}}>
+          <TouchableOpacity onPress={() => setTab('Neked')}><Text style={{color:tab==='Neked'?C.white:'#AFA6C4',fontWeight:'900',fontSize:13}}>Neked</Text>{tab==='Neked'&&<View style={{height:2,backgroundColor:C.cyan,borderRadius:2,marginTop:5}}/>}</TouchableOpacity>
+          <TouchableOpacity onPress={() => setTab('Követések')}><Text style={{color:tab==='Követések'?C.white:'#AFA6C4',fontWeight:'900',fontSize:13}}>Követések</Text>{tab==='Követések'&&<View style={{height:2,backgroundColor:C.cyan,borderRadius:2,marginTop:5}}/>}</TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}}><Ionicons name="search" size={21} color="white"/></TouchableOpacity>
         </View>
-        <Text onPress={() => setTab('Trending')} style={{ color: tab === 'Trending' ? C.white : '#B9AEC8', fontWeight: tab === 'Trending' ? '900' : '600', fontSize: 13 }}>Trending</Text>
-        <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:4}}><Ionicons name="search" size={22} color="white"/></TouchableOpacity>
       </View>
-
       {!!post && <View style={{ position: 'absolute', right: 12, bottom: 28, alignItems: 'center', gap: 17 }}>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
