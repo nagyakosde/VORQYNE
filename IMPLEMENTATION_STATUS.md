@@ -16,7 +16,7 @@
 - A mobilalkalmazás regisztrációs és bejelentkezési folyamatát még nem próbáltuk ki valós készüléken.
 - E-mail megerősítés és jelszó-visszaállítás felhasználói folyamatának teljes ellenőrzése.
 - Google és Apple OAuth szolgáltatók konfigurálása.
-- Storage bucketek és feltöltési RLS-szabályok.
+- A `post-media` Storage bucket és tulajdonoshoz kötött RLS-szabályok migrációs fájlja már a repóban van (`202612080001_media_storage.sql`); az éles Supabase-projektben való alkalmazását és ellenőrzését külön igazolni kell.
 - Valós videófeltöltés, transzkódolás, feed API és ajánlórendszer.
 - LiveKit/WebRTC élő videó, chat, vendégek, reconnect és terhelési tesztek.
 - Szerveroldali gift event fan-out, esemény-visszajátszás és minden néző közti szinkron.
@@ -24,6 +24,12 @@
 - Google Play Billing / Apple IAP, nyugtaellenőrzés, COIN-vásárlás, alkotói bevétel és kifizetések.
 - Teljes moderációs/admin backend, push értesítések és analitika.
 - Minden 53 képernyő részletes, végleges interakciós, loading, empty és error állapota.
+
+## 2026-12-11 – videóstúdió első működő alapja
+- A korábbi `video-editor.tsx` helykitöltő helyett elkészült a videógaléria/kameraválasztás, videóelőnézet, lejátszás/szünet, lejátszási sebesség (0,75×–1,5×), eredeti hang némítása és továbbhaladás a közzétételi képernyőre.
+- A meglévő Expo Image Picker és Expo Video csomagokra épül; új natív függőség nem került a projektbe.
+- **Még nincs kész:** tényleges képkocka-vágás és export, filterek, effektek, felirat/zenesáv beégetése. Ezeket csak a natív videófeldolgozás és export sikeres megvalósítása után lehet késznek jelölni.
+- A módosítás commitja: `1b251773f68c590112cf2403bc5d1e0643ad8406`. GitHub Actions Android bundle + TypeScript ellenőrzés elindult; az eredmény még ellenőrzés alatt.
 
 ## Biztonsági ellenőrzés
 - A Supabase security advisor a kezdeti telepítés után jelzett túl széles SECURITY DEFINER jogosultságokat; ezeket szűkítettük.
