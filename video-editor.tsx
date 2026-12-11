@@ -52,7 +52,7 @@ export default function MediaStudio() {
         <TouchableOpacity onPress={()=>choose('image')} disabled={busy} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:'#19142B',borderWidth:1,borderColor:'#8C5BC0',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7}}><Ionicons name="image-outline" size={19} color={C.purple}/><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>Fotó választása</Text></TouchableOpacity>
       </View>
       {busy&&<ActivityIndicator color={C.purple} style={{marginTop:12}}/>}
-      <TouchableOpacity onPress={continueToPublish} disabled={!asset||busy} style={{marginTop:12,borderRadius:17,overflow:'hidden',opacity:asset&&!busy?1:.45}}>
+      <TouchableOpacity onPress={continueToPublish} disabled={!asset||busy} style={{marginTop:12,borderRadius:17,overflow:'hidden',opacity: asset && !busy ? 1 : 0.45}}>
         <LinearGradient colors={['#D957BC','#7B35EA']} style={{height:56,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}><Ionicons name="arrow-forward-circle" size={21} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.5}}>TOVÁBB A KÖZZÉTÉTELHEZ</Text></LinearGradient>
       </TouchableOpacity>
       <Text style={{color:'#8E879E',fontSize:10,lineHeight:15,textAlign:'center',marginTop:9}}>A közzététel következő lépésében megadhatod a leírást és a láthatóságot. A videóvágás és a videófilterek külön fejlesztési feladatok.</Text>
