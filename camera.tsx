@@ -64,10 +64,10 @@ export default function CameraScreen() {
         <Text style={{color:'#C7BED8',fontSize:12,textAlign:'center',lineHeight:19,marginTop:7}}>A kamera csak a rögzítés indításakor aktiválódik. A felvételt közzététel előtt még ellenőrizheted.</Text>
         <View style={{flexDirection:'row',gap:8,marginTop:18}}>
           <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:12,backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#FFFFFF1C'}}><Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'800'}}>MAX. 180 MP</Text></View>
-          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:12,backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#FFFFFF1C'}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'800'}}>HD FORRÁS</Text></View>
+          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:12,backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#FFFFFF1C'}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'800'}}>GALÉRIA / KAMERA</Text></View>
         </View>
       </LinearGradient>
-      <TouchableOpacity onPress={record} disabled={busy} activeOpacity={.86} style={{height:58,borderRadius:18,overflow:'hidden',marginTop:18,opacity:busy?.65:1}}>
+      <TouchableOpacity onPress={record} disabled={busy} activeOpacity={.86} style={{height:58,borderRadius:18,overflow:'hidden',marginTop:18,opacity:busy ? 0.65 : 1}}>
         <LinearGradient colors={['#E34EA8','#8B35F2']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10}}>
           {busy?<ActivityIndicator color="white"/>:<Ionicons name="radio-button-on" size={22} color="white"/>}
           <Text style={{color:'white',fontWeight:'900',letterSpacing:.7}}>VIDEÓ RÖGZÍTÉSE</Text>
