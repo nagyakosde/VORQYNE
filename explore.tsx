@@ -112,7 +112,7 @@ export default function Explore() {
               <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{profile.display_name}</Text>
               <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>@{profile.username || 'alkoto'}</Text>
             </View>
-            <Ionicons name="arrow-up-right" size={19} color={C.purple}/>
+            <Ionicons name="arrow-up-right-box" size={19} color={C.purple}/>
           </TouchableOpacity>)
         }
       </> : <>
