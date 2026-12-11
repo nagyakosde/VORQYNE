@@ -25,7 +25,10 @@ export default function Welcome() {
         <View style={{marginTop:10}}><Wordmark/></View>
         <Text style={{color:'#E8DFF5',fontSize:15,fontWeight:'700',letterSpacing:2.1,marginTop:12}}>CREATE · CONNECT · INSPIRE</Text>
         <Text style={{color:C.white,fontSize:27,fontWeight:'900',textAlign:'center',letterSpacing:-.7,marginTop:19,lineHeight:34}}>A te világod.{ '\n' }A te történeted.</Text>
-        <Text style={{color:'#B9B0CB',fontSize:13,textAlign:'center',lineHeight:20,marginTop:8,maxWidth:310}}>Oszd meg a pillanataidat, fedezz fel új alkotókat, és kapcsolódj a közösségedhez.</Text>
+        <Text style={{color:'#B9B0CB',fontSize:13,textAlign:'center',lineHeight:20,marginTop:8,maxWidth:310}}>Fedezz fel új alkotókat, és kapcsolódj a közösségedhez.</Text>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,marginTop:15}}>
+          {[0,1,2,3].map((dot)=><View key={dot} style={{width:dot===0?19:6,height:6,borderRadius:4,backgroundColor:dot===0?'#C78CFF':'#6D5B83'}}/>)}
+        </View>
       </View>
       <View style={{marginTop:24,gap:10}}>
         {features.map((item,index)=><View key={item.title} style={{minHeight:62,borderRadius:17,borderWidth:1,borderColor:index===0?'#A56AE966':'#FFFFFF19',backgroundColor:'#FFFFFF08',paddingHorizontal:13,paddingVertical:10,flexDirection:'row',alignItems:'center'}}>
