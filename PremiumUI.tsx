@@ -51,5 +51,5 @@ export function Stat({value,label}:{value:string,label:string}) {
   return <View style={{alignItems:'center',flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:19}}>{value}</Text><Text style={{color:'#B8AECF',fontSize:10,marginTop:4,letterSpacing:.3}}>{label}</Text></View>;
 }
 export function Screen({children}:{children:React.ReactNode}) {
-  return <ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:42}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  return <ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:118}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
 }
