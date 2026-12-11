@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/PremiumUI';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
 const items = [
   { icon: 'videocam', title: 'Videó rögzítése', subtitle: 'Kamera', action: 'camera' },
@@ -107,5 +108,6 @@ export default function Create() {
       </View>
       <Text style={{ color: '#746A89', fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.</Text>
     </Screen>
+    <PrimaryNav />
   </SafeAreaView>;
 }
