@@ -53,6 +53,25 @@ export default function LiveViewer() {
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
+  const seenGiftEventIds = useRef<Set<string>>(new Set());
+
+  function showGiftCelebration(gift: Gift, quantity: number) {
+    setGiftCelebrationQuantity(quantity);
+    setGiftCelebration(gift);
+    giftCelebrationScale.setValue(0.72);
+    giftCelebrationOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(giftCelebrationScale, { toValue: 1, useNativeDriver: true, speed: 15, bounciness: 9 }),
+      Animated.timing(giftCelebrationOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+    ]).start();
+    Animated.sequence([
+      Animated.delay(1850),
+      Animated.parallel([
+        Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
+        Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
+      ]),
+    ]).start(({ finished }) => { if (finished) setGiftCelebration(null); });
+  }
 
   const showComposer = useCallback(() => {
     setInputOpen(true);
@@ -108,7 +127,22 @@ export default function LiveViewer() {
         const row = payload.new as Partial<LiveSession>;
         setSession(current => current ? { ...current, current_viewers: row.current_viewers ?? current.current_viewers, likes_total: row.likes_total ?? current.likes_total } : current);
       }).subscribe();
-    return () => { void supabase.removeChannel(channel); void supabase.removeChannel(statsChannel); };
+    const giftChannel = supabase.channel('live-gifts-' + sessionId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'gift_events', filter: 'live_session_id=eq.' + sessionId }, async payload => {
+        const event = payload.new as { id: string; gift_id: string; quantity: number };
+        if (!event.id || seenGiftEventIds.current.has(event.id)) return;
+        seenGiftEventIds.current.add(event.id);
+        const { data: gift } = await supabase.from('gifts')
+          .select('id,name,emoji,coin_cost,rarity')
+          .eq('id', event.gift_id)
+          .maybeSingle();
+        if (gift) showGiftCelebration(gift as Gift, event.quantity);
+      }).subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+      void supabase.removeChannel(statsChannel);
+      void supabase.removeChannel(giftChannel);
+    };
   }, [sessionId]);
 
   async function send() {
@@ -134,21 +168,6 @@ export default function LiveViewer() {
     else {
       setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
-      setGiftCelebrationQuantity(giftQuantity);
-      setGiftCelebration(selectedGift);
-      giftCelebrationScale.setValue(0.72);
-      giftCelebrationOpacity.setValue(0);
-      Animated.parallel([
-        Animated.spring(giftCelebrationScale, { toValue: 1, useNativeDriver: true, speed: 15, bounciness: 9 }),
-        Animated.timing(giftCelebrationOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-      ]).start();
-      Animated.sequence([
-        Animated.delay(1850),
-        Animated.parallel([
-          Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
-          Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
-        ]),
-      ]).start(({ finished }) => { if (finished) setGiftCelebration(null); });
     }
     setGiftSending(false);
   }
