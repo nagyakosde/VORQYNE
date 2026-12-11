@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SafeAreaView, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
@@ -27,20 +27,30 @@ export default function Gifts() {
   const [loading, setLoading] = useState(true);
   const visible = useMemo(() => active === 'all' ? gifts : gifts.filter(g => g.rarity === active), [active, gifts]);
 
+  const refreshStore = useCallback(async () => {
+    const { data: auth } = await supabase.auth.getUser();
+    if (auth.user) {
+      const { data: wallet, error: walletError } = await supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle();
+      if (!walletError) setBalance(wallet ? Number(wallet.balance) : 0);
+    } else {
+      setBalance(null);
+    }
+    const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
+    if (!error && data?.length) setGifts(data as Gift[]);
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (auth.user) {
-        const { data: wallet } = await supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle();
-        if (alive && wallet) setBalance(Number(wallet.balance));
-      }
-      const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
-      if (alive && !error && data?.length) setGifts(data as Gift[]);
-      if (alive) setLoading(false);
-    })();
+    void refreshStore().catch(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, []);
+  }, [refreshStore]);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    void refreshStore().catch(() => undefined);
+    return () => { active = false; };
+  }, [refreshStore]));
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
     <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
