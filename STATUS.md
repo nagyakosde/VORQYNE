@@ -1,6 +1,6 @@
 # VORQYNE – fejlesztési állapot
 
-Frissítve: 2026-12-10
+Frissítve: 2026-12-12
 
 ## Jóváhagyott vizuális referencia
 - A teljes alkalmazás elsődleges referenciája: a felhasználó által feltöltött VORQYNE teljes app-illusztráció.
@@ -23,6 +23,11 @@ Frissítve: 2026-12-10
 - A korábbi kódállapot npx tsc --noEmit ellenőrzése sikeres volt.
 - A korábbi Node-tesztek eredménye 2 sikeres, 0 sikertelen.
 - Az előző preview OTA-frissítés sikeresen publikálódott, de az a mostani, új referenciához igazított képfájlokat és képernyőmódosításokat még nem tartalmazza.
+
+## 2026-12-12 – közös képernyődesign frissítés
+- A közös `FeaturePage` komponens új prémium fejlécet kapott VORQYNE márkajelzéssel, lila/cián akcentussal, üvegszerű hero-panellel és egységes, kétoszlopos gyorsnavigációs csempékkel.
+- A helykitöltő képernyőkön a funkció hiányát továbbra is egyértelműen jelezzük; a vizuális belépőoldal nem állítja, hogy a mögöttes backend már elkészült.
+- Commit: `f23833d86d4e407785159d0cb2766c94d3b6dd27`.
 
 ## Még hátralévő munka – ne adjuk ki véglegesnek
 - Az összes további képernyő teljes vizuális összehangolása a referencia alapján.
