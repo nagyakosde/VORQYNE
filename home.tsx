@@ -18,6 +18,9 @@ export default function Home() {
   const [postIndex, setPostIndex] = useState(0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
+  const [authorAvatarUrl, setAuthorAvatarUrl] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const player = useVideoPlayer('', instance => { instance.loop = true; });
@@ -30,6 +33,8 @@ export default function Home() {
     setPostIndex(0);
     setLiked(false);
     setFollowing(false);
+    setAuthorAvatarUrl(null);
+    setPaused(false);
     (async () => {
       try {
         const { data: auth } = await supabase.auth.getSession();
@@ -63,9 +68,12 @@ export default function Home() {
         setPost(selected);
         if (!selected) return;
 
-        const { data: profile } = await supabase.from('profiles').select('username,display_name')
+        const { data: profile } = await supabase.from('profiles').select('username,display_name,avatar_url')
           .eq('id', selected.user_id).maybeSingle();
-        if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+        if (active) {
+          setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+          setAuthorAvatarUrl(profile?.avatar_url ?? null);
+        }
 
         if (uid) {
           const [{ data: existingLike }, { data: relation }, { count }] = await Promise.all([
@@ -97,7 +105,9 @@ export default function Home() {
     if (post?.media_type === 'video' && post.media_url) {
       try {
         player.replace(post.media_url);
+        player.muted = muted;
         player.play();
+        setPaused(false);
       } catch (error) {
         // The native player may already be released during a fast screen transition.
       }
@@ -109,6 +119,10 @@ export default function Home() {
       }
     }
   }, [post?.id, post?.media_url, post?.media_type]);
+
+  useEffect(() => {
+    player.muted = muted;
+  }, [muted, player]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 24 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
@@ -124,12 +138,15 @@ export default function Home() {
       setFollowing(false);
       setLikeCount(0);
       setAuthorName('@VORQYNE alkotó');
+      setAuthorAvatarUrl(null);
+      setPaused(false);
       void (async () => {
         const [{ data: profile }, { count }] = await Promise.all([
           supabase.from('profiles').select('username,display_name').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
         setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+        setAuthorAvatarUrl(profile?.avatar_url ?? null);
         setLikeCount(count ?? 0);
         if (currentUserId && currentUserId !== nextPost.user_id) {
           const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
@@ -179,6 +196,13 @@ export default function Home() {
     catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
   }
 
+  function togglePlayback() {
+    if (!post || post.media_type !== 'video') return;
+    if (paused) player.play();
+    else player.pause();
+    setPaused(value => !value);
+  }
+
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}><StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: '#080B16' }} {...swipeResponder.panHandlers}>
@@ -186,8 +210,27 @@ export default function Home() {
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
-          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35 }}>
-              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#6D28D9' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
+          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingTop: 56, paddingBottom: 100 }}>
+              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <>
+                <View style={{ width: 174, height: 224, borderRadius: 25, overflow: 'hidden', borderWidth: 1.5, borderColor: '#A78BFA', backgroundColor: '#171329', shadowColor: C.purple, shadowOpacity: 0.45, shadowRadius: 20, elevation: 10 }}>
+                  <Image source={require('./feed-creator-demo.png')} resizeMode="cover" style={{ position: 'absolute', width: 250, height: 398, left: -38, top: -96 }} />
+                  <View style={{ position: 'absolute', top: 11, left: 11, borderRadius: 20, backgroundColor: '#090D18D9', paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <Ionicons name="sparkles" size={12} color={C.cyan} />
+                    <Text style={{ color: '#F3E8FF', fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>KIEMELT ALKOTÓ</Text>
+                  </View>
+                  <View style={{ position: 'absolute', alignSelf: 'center', top: 89, width: 46, height: 46, borderRadius: 23, backgroundColor: '#090D18B8', borderWidth: 1, borderColor: '#D8B4FE', alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="play" size={21} color="#FFFFFF" />
+                  </View>
+                  <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 12, paddingVertical: 11, backgroundColor: '#080B16D9' }}>
+                    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>Új arcok. Új történetek.</Text>
+                    <Text style={{ color: '#D5C8E8', fontSize: 10, marginTop: 3 }}>VORQYNE · Creator preview</Text>
+                  </View>
+                </View>
+                <BrandMark size={44} />
+                <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 8, textAlign: 'center' }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text>
+                <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text>
+                <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 18, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#6D28D9' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity>
+              </>}
             </View>}
 
       <View style={{ position: 'absolute', top: 8, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -198,8 +241,11 @@ export default function Home() {
           <Ionicons name="wallet-outline" size={22} color="#67E8F9" onPress={() => router.push('/wallet')} />
           <Ionicons name="search" size={22} color="white" onPress={() => router.push('/explore')} />
           <Ionicons name="notifications-outline" size={22} color="white" onPress={() => router.push('/notifications')} />
+          {!!post && post.media_type === 'video' && <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={21} color="white" onPress={() => setMuted(value => !value)} />}
         </View>
       </View>
+
+      {!!post && post.media_type === 'video' && paused && <TouchableOpacity onPress={togglePlayback} accessibilityRole="button" accessibilityLabel="Videó lejátszása" style={{ position: 'absolute', alignSelf: 'center', top: '43%', width: 66, height: 66, borderRadius: 33, backgroundColor: '#090D18B8', borderWidth: 1, borderColor: '#D8B4FE', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}><Ionicons name="play" size={30} color="#FFFFFF" /></TouchableOpacity>}
 
       {!!post && <View style={{ position: 'absolute', right: 12, bottom: 112, alignItems: 'center', gap: 19 }}>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
@@ -210,8 +256,17 @@ export default function Home() {
       </View>}
 
       {!!post && <View style={{ position: 'absolute', left: 17, bottom: 100, right: 82 }}>
-        <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text>
-        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 8 }}>
+          <Image source={authorAvatarUrl ? { uri: authorAvatarUrl } : require('./feed-creator-demo.png')} style={{ width: 39, height: 39, borderRadius: 20, borderWidth: 1.5, borderColor: C.purple, backgroundColor: '#211535' }} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: 'white', fontSize: 15, fontWeight: '900' }}>{authorName}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>
+              <Ionicons name="musical-note" size={11} color="#E9D5FF" />
+              <Text style={{ color: '#E8E1F2', fontSize: 10 }} numberOfLines={1}>Eredeti hang · {authorName}</Text>
+            </View>
+          </View>
+        </View>
+        <Text style={{ color: 'white', fontSize: 13, lineHeight: 18 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
