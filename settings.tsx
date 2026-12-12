@@ -5,6 +5,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard,H} from '@/components/PremiumUI';
+import { PrimaryNav } from '@/components/PrimaryNav';
 import {supabase} from './supabase';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
