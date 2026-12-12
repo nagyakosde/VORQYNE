@@ -125,12 +125,12 @@ export default function Profile() {
   }
 
   const menu = [
-    { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', action: () => router.push('/profile-edit') },
+    { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', action: () => router.push('/profile-edit'), coin: false },
     { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : coinBalance.toLocaleString('hu-HU') + ' COIN', action: () => router.push('/wallet'), coin: true },
-    { icon: 'gift-outline', label: 'Ajándékbolt', detail: 'Egyedi VORQYNE-ajándékok', action: () => router.push('/gifts') },
-    { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', action: () => router.push('/creator-center') },
-    { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', action: () => router.push('/settings') },
-    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', action: () => router.push('/notifications') },
+    { icon: 'gift-outline', label: 'Ajándékbolt', detail: 'Egyedi VORQYNE-ajándékok', action: () => router.push('/gifts'), coin: false },
+    { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', action: () => router.push('/creator-center'), coin: false },
+    { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', action: () => router.push('/settings'), coin: false },
+    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', action: () => router.push('/notifications'), coin: false },
   ] as const;
 
   return (
