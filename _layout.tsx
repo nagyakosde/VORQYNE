@@ -5,7 +5,6 @@ import { supabase } from './supabase';
 import { StatusBar } from 'expo-status-bar';
 import { registerGlobals } from '@livekit/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import UpdateManager from './UpdateManager';
 import { C } from '@/lib/theme';
 
 registerGlobals();
@@ -28,7 +27,6 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" backgroundColor={C.bg} />
-      <UpdateManager />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
     </SafeAreaProvider>
   );
