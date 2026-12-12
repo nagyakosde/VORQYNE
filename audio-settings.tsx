@@ -8,9 +8,9 @@ import { Screen, H, GlassCard, StatusLine, SectionTitle } from '@/components/Pre
 import { PrimaryNav } from '@/components/PrimaryNav';
 
 const layers=[
-  {icon:'radio-outline',title:'Közvetítés hangja',detail:'A LIVE-adás fő hangrétege',accent:'#62DDF2',width:'82%'},
-  {icon:'gift-outline',title:'Ajándékhangok',detail:'Rövid, kiemelt hanghatások',accent:'#C084FC',width:'58%'},
-  {icon:'chatbubble-ellipses-outline',title:'Közösségi hangok',detail:'Rendszer- és interakciós hangjelzések',accent:'#F472B6',width:'34%'},
+  {icon:'radio-outline',title:'Közvetítés hangja',detail:'A LIVE-adás fő hangrétege',accent:'#62DDF2',width:82},
+  {icon:'gift-outline',title:'Ajándékhangok',detail:'Rövid, kiemelt hanghatások',accent:'#C084FC',width:58},
+  {icon:'chatbubble-ellipses-outline',title:'Közösségi hangok',detail:'Rendszer- és interakciós hangjelzések',accent:'#F472B6',width:34},
 ];
 
 export default function AudioSettings() {
@@ -50,7 +50,7 @@ export default function AudioSettings() {
           </View>
         </View>
         <View style={{height:6,borderRadius:4,backgroundColor:'#FFFFFF12',marginTop:14,overflow:'hidden'}}>
-          <View style={{width:layer.width,height:6,borderRadius:4,backgroundColor:layer.accent}}/>
+          <View style={{width:`${layer.width}%`,height:6,borderRadius:4,backgroundColor:layer.accent}}/>
         </View>
       </GlassCard>)}
       <GlassCard style={{padding:16}}>

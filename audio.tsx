@@ -16,7 +16,7 @@ function SoundAction({icon,title,detail,onPress,accent}:{icon:any,title:string,d
     </LinearGradient>
     <Text style={{color:C.white,fontSize:13,fontWeight:'900',marginTop:12}}>{title}</Text>
     <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginTop:4}}>{detail}</Text>
-    <Ionicons name="arrow-up-right" size={16} color={accent} style={{position:'absolute',right:13,top:15}}/>
+    <Ionicons name="arrow-up-right-box" size={16} color={accent} style={{position:'absolute',right:13,top:15}}/>
   </TouchableOpacity>;
 }
 
