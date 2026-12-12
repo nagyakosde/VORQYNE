@@ -6,6 +6,7 @@ import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { CoinMark } from './Brand';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
 type CoinTx = { id: string; delta: number; transaction_type: string; description: string; created_at: string };
 type PaymentTx = { id: string; amount_minor: number; currency: string; status: string; provider: string; description: string; created_at: string; receipt_url?: string | null };
@@ -77,5 +78,6 @@ export default function Wallet() {
           </GlassCard>} />}
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 12 }}>A pénzes vásárlások adatait a fizetési szolgáltató szerveroldali visszaigazolása rögzíti. A mobilalkalmazás önmagában nem állíthat be sikeres fizetést.</Text>
     </Screen>
+    <PrimaryNav/>
   </SafeAreaView>;
 }

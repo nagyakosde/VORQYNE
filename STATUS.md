@@ -50,3 +50,14 @@ Frissítve: 2026-12-12
 
 - A fő videófolyam, az értesítések és a beállítások is a közös, prémium alsó navigációt használják; a feed videós tartalmánál a leírás a navigáció fölé került, hogy ne takarja egymást a két réteg.
 - A helykitöltő modulok kontextusleírása kibővült a követési kérelmek, követőlisták, kifizetések, tranzakciók, Premium és kommentválaszok útvonalaival.
+
+
+## 2026-12-12 – prémium megjelenés véglegesítő kör
+- A Hangtár önálló, prémium VORQYNE Sound felületet kapott hullámforma-vizuállal, funkció-gyorselérésekkel és egyértelmű katalógusállapot-jelzéssel.
+- A LIVE hangbeállítások önálló, egységes audio-réteg áttekintést kaptak. A tényleges natív keverés még nincs kész, ezért a felület ezt jól láthatóan jelzi.
+- Az Értesítési központ a már adatvezérelt, prémium Értesítések képernyőt használja, nem külön helykitöltő oldalt.
+- A COIN-pénztárca, Alkotói központ és Piszkozatok képernyők megkapták az egységes lebegő alsó főnavigációt és a hozzá tartozó biztonságos alsó térközt.
+- A Beállítások képernyő hiányzó PrimaryNav importja javítva.
+- Az automatikus frissítési konfigurációhoz nem történt módosítás.
+- A kódos dizájnfrissítés Android ellenőrzése és OTA publikálása a fenti beállításimport-javító commiton sikeres volt. Az új képernyő-stílusok külön buildellenőrzése még szükséges.
+- A teljes vizuális specifikáció backendhez kötött funkcióit (valós hangkönyvtár, natív audio mixer, privát üzenetküldés, valós fizetés stb.) ez a dizájnkör nem állítja késznek.

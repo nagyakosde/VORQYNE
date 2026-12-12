@@ -6,6 +6,7 @@ import {C} from '@/lib/theme';
 import {GlassCard,H} from '@/components/PremiumUI';
 import {CoinMark} from './Brand';
 import {supabase} from './supabase';
+import {PrimaryNav} from '@/components/PrimaryNav';
 
 export default function CreatorCenter(){
  const [balance,setBalance]=useState(0),[earned,setEarned]=useState(0),[events,setEvents]=useState<any[]>([]),[loading,setLoading]=useState(true);
@@ -22,7 +23,7 @@ export default function CreatorCenter(){
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
  const Row=({icon,label,route}:{icon:any,label:string,route:string})=><TouchableOpacity onPress={()=>router.push(route as any)} style={{flexDirection:'row',alignItems:'center',paddingVertical:15,borderBottomWidth:1,borderBottomColor:C.line}}><Ionicons name={icon} size={21} color={C.purple}/><Text style={{color:C.white,fontWeight:'800',marginLeft:12,flex:1}}>{label}</Text><Ionicons name="chevron-forward" size={19} color={C.muted}/></TouchableOpacity>;
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:122}}>
   <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
   <H title="Alkotói központ" sub="Ajándékok, közösségi támogatás és elszámolás."/>
   {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:<>
@@ -40,5 +41,5 @@ export default function CreatorCenter(){
    <Text style={{color:C.white,fontSize:16,fontWeight:'900',marginTop:8,marginBottom:10}}>Legutóbbi ajándékok</Text>
    {events.length?events.map(e=><GlassCard key={e.id} style={{flexDirection:'row',alignItems:'center'}}><Ionicons name="gift" size={23} color={C.pink}/><View style={{marginLeft:12,flex:1}}><Text style={{color:C.white,fontWeight:'800'}}>{e.gift_id} · ×{e.quantity}</Text><Text style={{color:C.muted,fontSize:11,marginTop:3}}>{new Date(e.created_at).toLocaleString('hu-HU')}</Text></View><Text style={{color:C.gold,fontWeight:'900'}}>+{Number(e.coins_total).toLocaleString('hu-HU')}</Text></GlassCard>):<GlassCard><Text style={{color:C.muted}}>Még nem kaptál ajándékot.</Text></GlassCard>}
   </>}
- </ScrollView></SafeAreaView>;
+ </ScrollView><PrimaryNav/></SafeAreaView>;
 }
