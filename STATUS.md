@@ -47,3 +47,6 @@ Frissítve: 2026-12-12
 - Az üzenetközpont és az üzenetkérelmek külön, prémium képernyőt kaptak; az inbox útvonal az üzenetközpontra vezet.
 - A közös dizájnréteg módosítása önmagában nem jelenti az összes funkció backendjének elkészültét. A LIVE vendégkezelés, moderáció, zenei katalógus, részletes adatvédelem és egyes analytics nézetek továbbra is fejlesztendők.
 - A módosítások ellenőrzése GitHub Actions alatt fut; az automatikus frissítési konfigurációhoz nem nyúltunk.
+
+- A fő videófolyam, az értesítések és a beállítások is a közös, prémium alsó navigációt használják; a feed videós tartalmánál a leírás a navigáció fölé került, hogy ne takarja egymást a két réteg.
+- A helykitöltő modulok kontextusleírása kibővült a követési kérelmek, követőlisták, kifizetések, tranzakciók, Premium és kommentválaszok útvonalaival.
