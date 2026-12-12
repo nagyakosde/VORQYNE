@@ -239,7 +239,7 @@ export default function LiveStudio(){
     {categories.map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:8,backgroundColor:category===item?'#6735A0':'#19172B',borderWidth:1,borderColor:category===item?'#F0A5F0':'#40345E'}}><Text style={{color:category===item?C.white:C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
    </View>
    <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:56,borderRadius:18,overflow:'hidden',opacity:(loading||!title.trim())?.55:1,marginTop:7}}>
-    <LinearGradient colors={['#F02BAF','#C52AE0','#7537F5']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading?<ActivityIndicator color="white"/>:<Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text>}</LinearGradient>
+    <LinearGradient colors={['#F02BAF','#C52AE0','#7537F5']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading ? <ActivityIndicator color="white"/> : <><Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text></>}</LinearGradient>
    </TouchableOpacity>
   </GlassCard>
   <View style={{flexDirection:'row',alignItems:'flex-start',gap:10,padding:14,borderRadius:17,backgroundColor:'#111629',borderWidth:1,borderColor:'#34314F',marginBottom:20}}>
