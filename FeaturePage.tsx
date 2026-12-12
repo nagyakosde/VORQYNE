@@ -4,54 +4,66 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
-import { Screen,GlassCard } from '@/components/PremiumUI';
+import { Screen,GlassCard,StatusLine,SectionTitle } from '@/components/PremiumUI';
 import { BrandMark } from '@/components/Brand';
+import { PrimaryNav } from '@/components/PrimaryNav';
 
-const shortcuts = [
- {title:'Kezdőlap',detail:'Videófolyam és követések',icon:'home-outline',route:'/home',accent:'#A78BFA'},
- {title:'Felfedezés',detail:'Alkotók és trendek',icon:'compass-outline',route:'/explore',accent:'#52DDF3'},
- {title:'Létrehozás',detail:'Új tartalom készítése',icon:'add-circle-outline',route:'/create',accent:'#D879F9'},
- {title:'LIVE',detail:'Élő közvetítések',icon:'radio-outline',route:'/live',accent:'#FF6B9D'},
- {title:'Profil',detail:'Saját adatlap és alkotói eszközök',icon:'person-circle-outline',route:'/profile',accent:'#A78BFA'},
- {title:'Beállítások',detail:'Fiók és alkalmazás',icon:'settings-outline',route:'/settings',accent:'#52DDF3'},
+const destinations = [
+ {title:'Felfedezés',detail:'Új alkotók és témák',icon:'compass-outline',route:'/explore',accent:'#52DDF3'},
+ {title:'Tartalom létrehozása',detail:'Videó, fotó és LIVE',icon:'add-circle-outline',route:'/create',accent:'#D879F9'},
+ {title:'Alkotói profil',detail:'Saját tartalmaid és eszközeid',icon:'person-circle-outline',route:'/profile',accent:'#A78BFA'},
+ {title:'Beállítások',detail:'Fiók és adatvédelem',icon:'settings-outline',route:'/settings',accent:'#52DDF3'},
 ];
 
+const guidance:Record<string,{eyebrow:string,description:string,next:string,icon:string}> = {
+ 'Üzenetek':{eyebrow:'PRIVATE CONNECTIONS',description:'A privát beszélgetések és az üzenetkérelmek biztonságos, külön felületen kapnak helyet.',next:'A beszélgetéslista és az üzenetküldés a privát üzenetek adatbázis-sémájának elkészülte után kapcsolható be.',icon:'chatbubbles-outline'},
+ 'Beszélgetés képernyő':{eyebrow:'DIRECT MESSAGES',description:'Személyes beszélgetések, médiaelőnézetek és olvasottsági állapotok.',next:'A valós üzenetküldés backend-táblákat, RLS-szabályokat és realtime eseményeket igényel.',icon:'chatbubble-ellipses-outline'},
+ 'Értesítési központ':{eyebrow:'ACTIVITY CENTER',description:'Követések, ajándékok, LIVE-események és rendszerüzenetek egy helyen.',next:'A valós értesítések külön értesítési adatfolyamból érkeznek; itt nem jelenítünk meg kitalált eseményeket.',icon:'notifications-outline'},
+ 'Hang oldal':{eyebrow:'SOUND LIBRARY',description:'Eredeti hangok és zenék felfedezése, mentése és hozzárendelése a tartalmaidhoz.',next:'A hangkatalógus és a licencelt zenei tartalom bekötése még szükséges.',icon:'musical-notes-outline'},
+ 'Hang- és ajándékbeállítások':{eyebrow:'LIVE AUDIO',description:'A LIVE hangélmény, a némítás és az ajándékhangok viselkedésének kezelése.',next:'A natív hangkeverő és a valódi ducking külön natív fejlesztést igényel.',icon:'volume-high-outline'},
+ 'Videó részletei':{eyebrow:'VIDEO DETAILS',description:'Tartalomadatok, alkotói információk és a közösségi interakciók helye.',next:'A teljes videórészletező és ajánlórendszer további backend-fejlesztést igényel.',icon:'play-circle-outline'},
+ 'Hashtag oldal':{eyebrow:'TOPIC DISCOVERY',description:'Témák és címkék köré szervezett videók és alkotók.',next:'A hashtag-feed és trendrangsor adatforrásának bekötése még szükséges.',icon:'pricetag-outline'},
+ 'LIVE felfedezés':{eyebrow:'LIVE DISCOVERY',description:'Élő közvetítések böngészése és a közösség aktuális adásainak megtalálása.',next:'Az élő adások listája a LIVE szolgáltatás valós idejű adatain alapul majd.',icon:'radio-outline'},
+ 'LIVE vendégek':{eyebrow:'LIVE GUESTS',description:'Vendégek meghívása, csatlakoztatása és a közös közvetítés kezelése.',next:'A több résztvevős publikálás és a meghívási jogosultságok még fejlesztendők.',icon:'people-outline'},
+ 'LIVE moderáció':{eyebrow:'LIVE SAFETY',description:'Chatfelügyelet, moderátori eszközök és biztonsági műveletek.',next:'A moderátori szerepköröket szerveroldali jogosultság-ellenőrzéssel kell védeni.',icon:'shield-checkmark-outline'},
+ 'Moderáció':{eyebrow:'TRUST & SAFETY',description:'Jelentések, tiltások és a közösség biztonságát szolgáló eszközök.',next:'A jelentések és moderációs műveletek csak szerveroldali jogosultság-ellenőrzés után aktiválhatók.',icon:'shield-outline'},
+ 'Statisztikák':{eyebrow:'CREATOR ANALYTICS',description:'A tartalmaid és LIVE-adásaid teljesítményének áttekintése.',next:'Csak ténylegesen mért backend-adatok jelenhetnek meg; becsült demóértékeket nem használunk.',icon:'analytics-outline'},
+ 'Adatvédelem és biztonság':{eyebrow:'PRIVACY & SECURITY',description:'Fiókvédelem, láthatóság és a személyes adataid feletti kontroll.',next:'A részletes adatvédelmi vezérlők és a szerveroldali hozzáférés-szabályozás még bővítendő.',icon:'lock-closed-outline'},
+ 'Nyelvválasztás':{eyebrow:'LANGUAGE',description:'A VORQYNE felületének nyelve és lokalizációs beállításai.',next:'A teljes alkalmazásszintű magyar és német fordítási rendszer bekötése még hátravan.',icon:'globe-outline'},
+};
+
 export function FeaturePage({title,subtitle='VORQYNE prémium funkció',icon='sparkles'}:{title:string,subtitle?:string,icon?:any}) {
+ const info=guidance[title]||{eyebrow:'VORQYNE EXPERIENCE',description:subtitle,next:'Ez a felület vizuálisan előkészített. A hozzá tartozó háttérfunkciókat külön fejlesztjük és ellenőrizzük.',icon};
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <Screen>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8,marginBottom:18}}>
-    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
-    <View style={{flexDirection:'row',alignItems:'center',gap:8}}><BrandMark size={26}/><Text style={{color:C.white,fontSize:12,fontWeight:'900',letterSpacing:2}}>VORQYNE</Text></View>
-    <TouchableOpacity onPress={()=>router.push('/settings')} style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8,marginBottom:20}}>
+    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
+    <View style={{flexDirection:'row',alignItems:'center',gap:8}}><BrandMark size={27}/><Text style={{color:C.white,fontSize:12,fontWeight:'900',letterSpacing:2}}>VORQYNE</Text></View>
+    <TouchableOpacity onPress={()=>router.push('/settings')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
    </View>
    <LinearGradient colors={['#40205E','#211936','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:'#A855F799',padding:22,marginBottom:20,overflow:'hidden'}}>
     <LinearGradient pointerEvents="none" colors={['#D8B4FE20','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:150}}/>
-    <View style={{width:76,height:76,borderRadius:25,backgroundColor:'#9D4EDD33',borderWidth:1,borderColor:'#D8B4FE99',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.45,shadowRadius:18,elevation:5}}>
-     <Ionicons name={icon} size={36} color="#D8B4FE"/>
+    <View style={{width:76,height:76,borderRadius:25,backgroundColor:'#9D4EDD33',borderWidth:1,borderColor:'#D8B4FE99',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.4,shadowRadius:18,elevation:5}}>
+     <Ionicons name={info.icon as any} size={36} color="#D8B4FE"/>
     </View>
-    <Text style={{color:C.purple,fontSize:9,fontWeight:'900',letterSpacing:2.6,marginTop:19}}>VORQYNE / YOUR SPACE</Text>
-    <Text style={{color:C.white,fontSize:27,fontWeight:'900',letterSpacing:-.7,marginTop:7}}>{title}</Text>
-    <Text style={{color:'#D2C6E8',fontSize:13,marginTop:8,lineHeight:20}}>{subtitle}</Text>
+    <Text style={{color:C.purple,fontSize:9,fontWeight:'900',letterSpacing:2.5,marginTop:19}}>{info.eyebrow}</Text>
+    <Text style={{color:C.white,fontSize:28,fontWeight:'900',letterSpacing:-.8,marginTop:7}}>{title}</Text>
+    <Text style={{color:'#D2C6E8',fontSize:13,marginTop:8,lineHeight:20}}>{info.description}</Text>
     <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:19,paddingTop:14,borderTopWidth:1,borderTopColor:'#FFFFFF20'}}>
      <View style={{width:7,height:7,borderRadius:4,backgroundColor:C.cyan}}/>
      <Text style={{color:C.cyan,fontSize:9,fontWeight:'900',letterSpacing:1.8}}>VORQYNE PREMIUM EXPERIENCE</Text>
     </View>
    </LinearGradient>
-   <View style={{marginBottom:12}}>
-    <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Ugorj másik részre</Text>
-    <Text style={{color:C.muted,fontSize:12,marginTop:5}}>A VORQYNE fő területei egy helyen.</Text>
-   </View>
+   <SectionTitle title="Gyors elérés"/>
    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-    {shortcuts.map(item=><TouchableOpacity key={item.route} onPress={()=>router.push(item.route as any)} activeOpacity={.82} style={{width:'48.3%',minHeight:108,marginBottom:11,padding:13,borderRadius:19,backgroundColor:'#111628',borderWidth:1,borderColor:item.accent+'77'}}>
+    {destinations.map(item=><TouchableOpacity key={item.route} onPress={()=>router.push(item.route as any)} activeOpacity={.82} style={{width:'48.3%',minHeight:106,marginBottom:11,padding:13,borderRadius:19,backgroundColor:'#111628',borderWidth:1,borderColor:item.accent+'77'}}>
       <View style={{width:37,height:37,borderRadius:12,backgroundColor:item.accent+'22',alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon as any} size={20} color={item.accent}/></View>
       <Text style={{color:C.white,fontSize:12,fontWeight:'900',marginTop:10}}>{item.title}</Text>
       <Text style={{color:C.muted,fontSize:10,lineHeight:14,marginTop:3}}>{item.detail}</Text>
     </TouchableOpacity>)}
    </View>
-   <GlassCard style={{marginTop:5}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:9}}><Ionicons name="information-circle-outline" size={19} color={C.cyan}/><Text style={{color:C.white,fontSize:13,fontWeight:'900'}}>Fejlesztési állapot</Text></View>
-    <Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:8}}>Ez a modul jelenleg navigációs és vizuális belépőfelület. A hozzá tartozó háttérfunkciókat külön fejlesztjük; csak ellenőrzött működés után jelöljük késznek.</Text>
-   </GlassCard>
+   <StatusLine label="Fejlesztési állapot" detail={info.next} icon="information-circle-outline" tone="warning"/>
   </Screen>
+  <PrimaryNav/>
  </SafeAreaView>;
 }
