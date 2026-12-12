@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { C, G } from '@/lib/theme';
 
 export function GlowButton({title,onPress,icon,secondary=false,disabled=false}:{title:string,onPress:()=>void,icon?:any,secondary?:boolean,disabled?:boolean}) {
-  return <TouchableOpacity onPress={onPress} disabled={disabled} activeOpacity={.82} accessibilityRole="button" accessibilityState={{disabled}} style={{marginTop:12,opacity:disabled?.48:1,shadowColor:secondary?'#9B5CFF':'#A855F7',shadowOpacity:secondary?.16:.34,shadowRadius:secondary?10:18,shadowOffset:{width:0,height:6},elevation:secondary?3:7}}>
+  return <TouchableOpacity onPress={onPress} disabled={disabled} activeOpacity={.82} accessibilityRole="button" accessibilityState={{disabled}} style={{marginTop:12,opacity:disabled ? 0.48 : 1,shadowColor:secondary?'#9B5CFF':'#A855F7',shadowOpacity:secondary ? 0.16 : 0.34,shadowRadius:secondary ? 10 : 18,shadowOffset:{width:0,height:6},elevation:secondary ? 3 : 7}}>
     <LinearGradient colors={secondary?['#211B35','#111626']:G.purple} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:55,borderRadius:18,alignItems:'center',justifyContent:'center',flexDirection:'row',borderWidth:1,borderColor:secondary?'#65518A':'#D8B4FE',paddingHorizontal:18,overflow:'hidden'}}>
       <View pointerEvents="none" style={{position:'absolute',top:0,left:18,right:18,height:1,backgroundColor:'#FFFFFF88'}}/>
       {icon&&<Ionicons name={icon} size={19} color={C.white} style={{marginRight:9}}/>}
@@ -31,7 +31,7 @@ export function Field({placeholder,secure=false,value,onChangeText,keyboardType}
   return <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.muted} secureTextEntry={secure} keyboardType={keyboardType} autoCapitalize="none" style={{height:55,borderRadius:17,borderWidth:1,borderColor:'#5D4A7D',backgroundColor:'#090D1B',paddingHorizontal:17,color:C.white,marginBottom:12,fontSize:14}}/>;
 }
 export function Chip({label,active=false,onPress}:{label:string,active?:boolean,onPress?:()=>void}) {
-  return <TouchableOpacity onPress={onPress} activeOpacity={.8} accessibilityRole="button" accessibilityState={{selected:active}} style={{paddingHorizontal:16,paddingVertical:10,borderRadius:30,borderWidth:1,borderColor:active?'#D0A4FF':'#403957',backgroundColor:active?'#5B2A91':'#111526',marginRight:8,marginBottom:8,shadowColor:active?'#A855F7':'transparent',shadowOpacity:active?.25:0,shadowRadius:10}}>
+  return <TouchableOpacity onPress={onPress} activeOpacity={.8} accessibilityRole="button" accessibilityState={{selected:active}} style={{paddingHorizontal:16,paddingVertical:10,borderRadius:30,borderWidth:1,borderColor:active?'#D0A4FF':'#403957',backgroundColor:active?'#5B2A91':'#111526',marginRight:8,marginBottom:8,shadowColor:active?'#A855F7':'transparent',shadowOpacity:active ? 0.25 : 0,shadowRadius:10}}>
     <Text style={{color:active?C.white:C.muted,fontWeight:'800',fontSize:11,letterSpacing:.2}}>{label}</Text>
   </TouchableOpacity>;
 }
