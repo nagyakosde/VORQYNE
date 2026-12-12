@@ -142,7 +142,7 @@ export default function Home() {
       setPaused(false);
       void (async () => {
         const [{ data: profile }, { count }] = await Promise.all([
-          supabase.from('profiles').select('username,display_name').eq('id', nextPost.user_id).maybeSingle(),
+          supabase.from('profiles').select('username,display_name,avatar_url').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
         setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
