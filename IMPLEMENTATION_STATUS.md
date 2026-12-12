@@ -52,3 +52,12 @@ A Supabase migrációk sikerét, a 11 tábla létezését és az RLS bekapcsolá
 - A főoldali videófolyam alsó navigációja mostantól állandóan látható: Kezdőlap, Felfedezés, Létrehozás, LIVE, Profil. A Létrehozás elem kiemelt.
 - A feed alkotói feliratának helyét az alsó navigáció fölé emeltük.
 - A módosítások GitHubra mentve; Expo böngészős és készülékes ellenőrzés, TypeScript-ellenőrzés még szükséges.
+
+
+## 2026-12-12 – kezdőlap és feed vizuális finomítás
+- Üres feed esetén a kezdőlap egy meglévő VORQYNE creator-preview illusztrációval és felfedezésre vezető CTA-val jelenik meg; ez egyértelműen előnézet, nem hamis, publikált bejegyzés.
+- A feed az alkotó `avatar_url` mezőjét is lekéri; hiányzó profilkép esetén a tárolóban lévő creator-preview képet használja vizuális helyettesítőként.
+- A szerző mellett megjelenik az eredeti hang jelölése, a videóknál pedig külön némítási és lejátszás/szüneteltetési vezérlő érhető el.
+- A meglévő függőleges lapozás, kedvelés, követés, komment, megosztás, ajándékküldés és alsó navigáció változatlanul megmaradt.
+- A GitHub Actions ellenőrzés mostantól az `npm test` tesztfuttatást is elvégzi a TypeScript-ellenőrzés és Android Expo-export mellett.
+- A módosítások készülékes megjelenését és az éles videólejátszást továbbra is Androidon kell ellenőrizni.
