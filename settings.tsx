@@ -49,7 +49,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{padding:18,paddingBottom:42}} showsVerticalScrollIndicator={false}>
+  <ScrollView contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false}>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>
@@ -102,5 +102,6 @@ export default function Settings(){
     <Text style={{color:'#FF8BB5',fontWeight:'900',letterSpacing:.5}}>KIJELENTKEZÉS</Text>
    </TouchableOpacity>
   </ScrollView>
+  <PrimaryNav />
  </SafeAreaView>;
 }
