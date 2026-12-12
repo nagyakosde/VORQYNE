@@ -1,25 +1,134 @@
-import React,{useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Alert,ActivityIndicator} from 'react-native';
-import {router} from 'expo-router';
-import {Ionicons} from '@expo/vector-icons';
-import {C} from '@/lib/theme';
-import {BrandMark} from '@/components/Brand';
-import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
-import {supabase} from './supabase';
-const field={height:52,borderRadius:17,borderWidth:1,borderColor:'#65458C',backgroundColor:'#090D1B',paddingHorizontal:15,color:C.white,marginBottom:11,fontSize:14} as const;
-export default function Login(){
- const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [loading,setLoading]=useState(false);
- async function signIn(){if(!email.trim()||!password){Alert.alert('Hiányzó adatok','Add meg az e-mail címedet és a jelszavadat.');return;}setLoading(true);try{const {error}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)throw error;router.replace('/home');}catch(e){Alert.alert('Bejelentkezés sikertelen',e instanceof Error?e.message:'Hiba történt.');}finally{setLoading(false);}}
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
-  <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} style={{height:48,flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name="chevron-back" size={24} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
-  <View style={{alignItems:'center',marginTop:22,marginBottom:20}}><BrandMark size={70}/></View>
-  <H title="Üdv újra!" sub="Jelentkezz be a saját VORQYNE-fiókodba."/>
-  <GlassCard>
-   <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={field}/>
-   <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor={C.muted} secureTextEntry style={field}/>
-   {loading?<ActivityIndicator color={C.purple}/>:<GlowButton title="BEJELENTKEZÉS" onPress={signIn} icon="log-in"/>}
-   <Text onPress={()=>router.push('/forgot-password')} style={{color:C.cyan,textAlign:'center',paddingTop:16}}>Elfelejtetted a jelszavad?</Text>
-   <Text onPress={()=>router.push('/register')} style={{color:C.cyan,textAlign:'center',paddingTop:14}}>Még nincs fiókod? Regisztráció</Text>
-  </GlassCard>
- </Screen></SafeAreaView>;
+import React, { useState } from 'react';
+import { View, Text, StatusBar, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { Ionicons } from '@expo/vector-icons';
+import { C } from '@/lib/theme';
+import { BrandMark, Wordmark } from '@/components/Brand';
+import { supabase } from './supabase';
+
+const socialProviders = [
+  { provider: 'google', label: 'Google', icon: 'logo-google' },
+  { provider: 'apple', label: 'Apple', icon: 'logo-apple' },
+  { provider: 'facebook', label: 'Facebook', icon: 'logo-facebook' },
+] as const;
+
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState(false);
+
+  async function signIn() {
+    if (!email.trim() || !password) {
+      Alert.alert('Hiányzó adatok', 'Add meg az e-mail címedet és a jelszavadat.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (error) throw error;
+      router.replace('/home');
+    } catch (error) {
+      Alert.alert('Bejelentkezés sikertelen', error instanceof Error ? error.message : 'Hiba történt.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function socialSignIn(provider: 'google' | 'apple' | 'facebook') {
+    if (socialLoading) return;
+    setSocialLoading(true);
+    try {
+      const redirectTo = Linking.createURL('auth/callback');
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo, skipBrowserRedirect: true },
+      });
+      if (error) throw error;
+      if (!data.url) throw new Error('A bejelentkezési hivatkozás nem érkezett meg.');
+      await Linking.openURL(data.url);
+    } catch (error) {
+      Alert.alert('Közösségi bejelentkezés', error instanceof Error ? error.message : 'Ellenőrizd a szolgáltató beállításait.');
+    } finally {
+      setSocialLoading(false);
+    }
+  }
+
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#05030D' }}>
+      <StatusBar hidden />
+      <LinearGradient colors={['#10051D', '#070611', '#030710']} style={{ flex: 1 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#F02ABF', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#F02ABF', shadowOpacity: 0.8, shadowRadius: 20 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: -90, right: -160, width: 510, height: 220, borderBottomWidth: 3, borderBottomColor: '#246DFF', borderBottomLeftRadius: 280, borderBottomRightRadius: 280, transform: [{ rotate: '-20deg' }], shadowColor: '#246DFF', shadowOpacity: 0.7, shadowRadius: 20 }} />
+
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/')} accessibilityRole="button" style={{ height: 42, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+            <Ionicons name="chevron-back" size={22} color="white" />
+            <Text style={{ color: '#E6DDF2', fontWeight: '700', fontSize: 12 }}>Vissza</Text>
+          </TouchableOpacity>
+
+          <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 27 }}>
+            <BrandMark size={66} />
+            <View style={{ marginTop: 8 }}>
+              <Wordmark />
+            </View>
+          </View>
+
+          <Text style={{ color: '#FBF8FF', fontSize: 29, fontWeight: '900', textAlign: 'center', marginBottom: 22 }}>
+            Bejelentkezés
+          </Text>
+
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#B78BDD', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
+            <Ionicons name="person-outline" size={22} color="#F6EFFB" />
+            <TextInput value={email} onChangeText={setEmail} placeholder="E-mail vagy felhasználónév" placeholderTextColor="#B6A9C6" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
+          </View>
+
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#B78BDD', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
+            <Ionicons name="lock-closed-outline" size={22} color="#F6EFFB" />
+            <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor="#B6A9C6" secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="done" onSubmitEditing={signIn} style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
+            <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'} hitSlop={8}>
+              <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#F6EFFB" />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity onPress={() => router.push('/forgot-password')} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
+            <Text style={{ color: '#E78CF7', fontSize: 13, fontWeight: '700' }}>Elfelejtetted a jelszavad?</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#EA2DBE', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
+            <LinearGradient colors={['#F64AB9', '#D326D2', '#723BFA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFB3EC', borderRadius: 30 }}>
+              {loading ? <ActivityIndicator color="white" /> : <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>BEJELENTKEZÉS</Text>}
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 26, marginBottom: 15 }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
+            <Text style={{ color: '#D6C9E1', fontSize: 12, marginHorizontal: 12 }}>vagy folytatás</Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
+          </View>
+
+          <View style={{ gap: 10 }}>
+            {socialProviders.map(item => (
+              <TouchableOpacity key={item.provider} onPress={() => void socialSignIn(item.provider)} disabled={socialLoading} accessibilityRole="button" style={{ minHeight: 53, borderRadius: 28, borderWidth: 1, borderColor: '#A88ABF', backgroundColor: '#171426A8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13, opacity: socialLoading ? 0.55 : 1 }}>
+                {socialLoading ? <ActivityIndicator size="small" color="#D879F8" /> : <Ionicons name={item.icon as any} size={22} color={item.provider === 'google' ? '#EA4335' : 'white'} />}
+                <Text style={{ color: 'white', fontSize: 14, fontWeight: '800' }}>{item.label}-fiókkal</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 26, paddingBottom: 8 }}>
+            <Text style={{ color: '#E7DDED', fontSize: 13 }}>Nincs fiókod? </Text>
+            <Text onPress={() => router.push('/register')} style={{ color: '#F34CC8', fontSize: 13, fontWeight: '900' }}>Regisztráció</Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    </SafeAreaView>
+  );
 }
