@@ -212,7 +212,7 @@ export default function Home() {
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingTop: 56, paddingBottom: 100 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : <>
-                <View style={{ width: 174, height: 224, borderRadius: 25, overflow: 'hidden', borderWidth: 1.5, borderColor: '#A78BFA', backgroundColor: '#171329', shadowColor: C.purple, shadowOpacity: 0.45, shadowRadius: 20, elevation: 10 }}>
+                <TouchableOpacity onPress={() => router.push('/explore')} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Kiemelt alkotó felfedezése" style={{ width: 174, height: 224, borderRadius: 25, overflow: 'hidden', borderWidth: 1.5, borderColor: '#A78BFA', backgroundColor: '#171329', shadowColor: C.purple, shadowOpacity: 0.45, shadowRadius: 20, elevation: 10 }}>
                   <Image source={require('./feed-creator-demo.png')} resizeMode="cover" style={{ position: 'absolute', width: 250, height: 398, left: -38, top: -96 }} />
                   <View style={{ position: 'absolute', top: 11, left: 11, borderRadius: 20, backgroundColor: '#090D18D9', paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                     <Ionicons name="sparkles" size={12} color={C.cyan} />
@@ -225,7 +225,7 @@ export default function Home() {
                     <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>Új arcok. Új történetek.</Text>
                     <Text style={{ color: '#D5C8E8', fontSize: 10, marginTop: 3 }}>VORQYNE · Creator preview</Text>
                   </View>
-                </View>
+                </TouchableOpacity>
                 <BrandMark size={44} />
                 <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 8, textAlign: 'center' }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text>
                 <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text>
