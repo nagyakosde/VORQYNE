@@ -1,99 +1,249 @@
-import React,{useEffect,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert} from 'react-native';
+import React,{useEffect,useRef,useState} from 'react';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform} from 'react-native';
 import {router} from 'expo-router';
+import * as Linking from 'expo-linking';
 import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {LiveKitRoom,VideoTrack,useTracks,useLocalParticipant,AudioSession} from '@livekit/react-native';
 import {Track} from 'livekit-client';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
+import {GiftArtwork} from '@/components/GiftArtwork';
 import {supabase} from './supabase';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
-function CameraPreview({onStop}:{onStop:()=>void}){
+type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:string};
+type GiftNotice={id:string;name:string;quantity:number};
+
+function StudioAction({icon,label,onPress,active=false,danger=false,disabled=false}:{icon:any;label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
+ return <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={{alignItems:'center',justifyContent:'center',gap:6,opacity:disabled?0.5:1}}>
+  <View style={{width:54,height:54,borderRadius:27,backgroundColor:danger?'#A51D4D':active?'#E72BB8':'#111527E8',borderWidth:1,borderColor:danger?'#FF7CA8':active?'#FF9DDE':'#A98ACD77',alignItems:'center',justifyContent:'center',shadowColor:active?'#F02BAF':'#000',shadowOpacity:active?0.4:0,shadowRadius:12}}>
+   <Ionicons name={icon} size={23} color="white"/>
+  </View>
+  <Text style={{color:'#F4ECFF',fontSize:9,fontWeight:'800'}}>{label}</Text>
+ </TouchableOpacity>;
+}
+
+function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const tracks=useTracks([Track.Source.Camera]);
  const {localParticipant}=useLocalParticipant();
  const [cameraOn,setCameraOn]=useState(true);
  const [micOn,setMicOn]=useState(true);
  const [busy,setBusy]=useState(false);
- async function toggleCamera(){setBusy(true);try{await localParticipant.setCameraEnabled(!cameraOn);setCameraOn(!cameraOn);}catch(e){Alert.alert('Kamera',e instanceof Error?e.message:'Nem sikerült váltani.');}finally{setBusy(false);}}
- async function toggleMic(){setBusy(true);try{await localParticipant.setMicrophoneEnabled(!micOn);setMicOn(!micOn);}catch(e){Alert.alert('Mikrofon',e instanceof Error?e.message:'Nem sikerült váltani.');}finally{setBusy(false);}}
+ const [facing,setFacing]=useState<'user'|'environment'>('user');
+ const [duration,setDuration]=useState(0);
+ const [viewers,setViewers]=useState(0);
+ const [messages,setMessages]=useState<ChatItem[]>([]);
+ const [draft,setDraft]=useState('');
+ const [sending,setSending]=useState(false);
+ const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);
+ const startedAt=useRef(Date.now());
+
+ useEffect(()=>{const timer=setInterval(()=>setDuration(Math.floor((Date.now()-startedAt.current)/1000)),1000);return()=>clearInterval(timer);},[]);
+
+ useEffect(()=>{
+  let active=true;
+  const load=async()=>{
+   const [{data:live},{data:chat}]=await Promise.all([
+    supabase.from('live_sessions').select('current_viewers').eq('id',session.sessionId).maybeSingle(),
+    supabase.from('live_chat_messages').select('id,user_id,body,created_at').eq('live_session_id',session.sessionId).order('created_at',{ascending:false}).limit(4)
+   ]);
+   if(!active)return;
+   setViewers(live?.current_viewers??0);
+   const rows=(chat??[]) as ChatItem[];
+   if(rows.length){
+    const ids=[...new Set(rows.map(row=>row.user_id))];
+    const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);
+    const names=new Map((profiles??[]).map(p=>[p.id,p.username||p.display_name||'VORQYNE-tag']));
+    if(active)setMessages(rows.reverse().map(row=>({...row,username:names.get(row.user_id)??'VORQYNE-tag'})));
+   }
+  };
+  void load().catch(error=>console.warn('LIVE studio initial data:',error));
+  const chatChannel=supabase.channel('studio-chat-'+session.sessionId)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_chat_messages',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
+    const row=payload.new as ChatItem;
+    const {data:profile}=await supabase.from('profiles').select('username,display_name').eq('id',row.user_id).maybeSingle();
+    if(active)setMessages(current=>[...current.slice(-3),{...row,username:profile?.username||profile?.display_name||'VORQYNE-tag'}]);
+   }).subscribe();
+  const statsChannel=supabase.channel('studio-stats-'+session.sessionId)
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_sessions',filter:'id=eq.'+session.sessionId},payload=>{
+    const row=payload.new as {current_viewers?:number};
+    if(active&&typeof row.current_viewers==='number')setViewers(row.current_viewers);
+   }).subscribe();
+  const giftChannel=supabase.channel('studio-gifts-'+session.sessionId)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
+    const row=payload.new as {id:string;gift_id:string;quantity:number};
+    const {data:gift}=await supabase.from('gifts').select('id,name').eq('id',row.gift_id).maybeSingle();
+    if(active&&gift){
+     setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity});
+     setTimeout(()=>{if(active)setGiftNotice(current=>current?.id===gift.id?null:current);},3200);
+    }
+   }).subscribe();
+  return()=>{active=false;void supabase.removeChannel(chatChannel);void supabase.removeChannel(statsChannel);void supabase.removeChannel(giftChannel);};
+ },[session.sessionId]);
+
+ async function toggleCamera(){
+  if(busy)return;setBusy(true);
+  try{await localParticipant.setCameraEnabled(!cameraOn);setCameraOn(!cameraOn);}
+  catch(error){Alert.alert('Kamera',error instanceof Error?error.message:'Nem sikerült módosítani a kamerát.');}
+  finally{setBusy(false);}
+ }
+ async function toggleMic(){
+  if(busy)return;setBusy(true);
+  try{await localParticipant.setMicrophoneEnabled(!micOn);setMicOn(!micOn);}
+  catch(error){Alert.alert('Mikrofon',error instanceof Error?error.message:'Nem sikerült módosítani a mikrofont.');}
+  finally{setBusy(false);}
+ }
+ async function switchCamera(){
+  if(busy||!cameraOn)return;setBusy(true);
+  const next=facing==='user'?'environment':'user';
+  try{
+   const publication=localParticipant.getTrackPublication(Track.Source.Camera);
+   const track=publication?.track as unknown as {restartTrack?:(options:{facingMode:'user'|'environment'})=>Promise<void>}|undefined;
+   if(!track?.restartTrack)throw new Error('A kameraváltás ezen az eszközön nem érhető el.');
+   await track.restartTrack({facingMode:next});
+   setFacing(next);
+  }catch(error){Alert.alert('Kameraváltás',error instanceof Error?error.message:'Nem sikerült kamerát váltani.');}
+  finally{setBusy(false);}
+ }
+ async function sendMessage(){
+  const body=draft.trim();if(!body||sending)return;
+  const {data:auth}=await supabase.auth.getUser();
+  if(!auth.user){Alert.alert('Bejelentkezés szükséges','A LIVE-chat használatához jelentkezz be.');return;}
+  setSending(true);
+  const {error}=await supabase.from('live_chat_messages').insert({live_session_id:session.sessionId,user_id:auth.user.id,body});
+  setSending(false);
+  if(error)Alert.alert('Chat',error.message);else{setDraft('');Keyboard.dismiss();}
+ }
+ async function shareLive(){
+  try{const url=Linking.createURL('live-viewer',{queryParams:{sessionId:session.sessionId}});await Share.share({message:'Csatlakozz a VORQYNE LIVE közvetítésemhez! '+url});}
+  catch{Alert.alert('Megosztás','Most nem sikerült megosztani a közvetítést.');}
+ }
+ function confirmStop(){
+  Alert.alert('LIVE közvetítés lezárása?','A nézők számára is véget ér az adás.',[
+   {text:'Mégsem',style:'cancel'},
+   {text:'Adás leállítása',style:'destructive',onPress:onStop}
+  ]);
+ }
+ const clock=String(Math.floor(duration/60)).padStart(2,'0')+':'+String(duration%60).padStart(2,'0');
  const cameraTrack=tracks.find(t=>t.participant.isLocal);
- return <View style={{flex:1,backgroundColor:'#050711'}}>
-  {cameraTrack?<VideoTrack trackRef={cameraTrack} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>:<View style={{flex:1,alignItems:'center',justifyContent:'center'}}><Ionicons name="videocam-off" size={54} color={C.muted}/><Text style={{color:C.white,marginTop:10}}>Kamera előnézet</Text></View>}
-  <View style={{position:'absolute',top:16,left:16,right:16,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><View style={{backgroundColor:'#E11D48',paddingHorizontal:12,paddingVertical:7,borderRadius:18}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>● ADÁSBAN</Text></View><TouchableOpacity onPress={onStop} style={{backgroundColor:'#991B1B',paddingHorizontal:15,paddingVertical:10,borderRadius:14}}><Text style={{color:'white',fontWeight:'900'}}>ADÁS LEÁLLÍTÁSA</Text></TouchableOpacity></View>
-  <View style={{position:'absolute',bottom:26,left:0,right:0,flexDirection:'row',justifyContent:'center',gap:18}}>
-   <TouchableOpacity onPress={toggleMic} disabled={busy} style={{width:58,height:58,borderRadius:29,backgroundColor:micOn?'#25233A':'#9F1239',alignItems:'center',justifyContent:'center'}}><Ionicons name={micOn?'mic':'mic-off'} size={25} color="white"/></TouchableOpacity>
-   <TouchableOpacity onPress={toggleCamera} disabled={busy} style={{width:58,height:58,borderRadius:29,backgroundColor:cameraOn?'#25233A':'#9F1239',alignItems:'center',justifyContent:'center'}}><Ionicons name={cameraOn?'videocam':'videocam-off'} size={25} color="white"/></TouchableOpacity>
+ return <View style={{flex:1,backgroundColor:'#05030C'}}>
+  {cameraTrack?<VideoTrack trackRef={cameraTrack} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>:
+   <LinearGradient colors={['#211038','#090B1A','#050711']} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}>
+    <Ionicons name="videocam-off" size={54} color="#C78CFF"/><Text style={{color:'white',fontWeight:'900',marginTop:12}}>Kamera előnézet</Text><Text style={{color:'#BBAED0',fontSize:11,marginTop:5}}>Ellenőrizd a kameraengedélyeket.</Text>
+   </LinearGradient>}
+  <LinearGradient pointerEvents="none" colors={['#05030CD9','#05030C00','#05030C00','#05030CEB']} locations={[0,.25,.58,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
+  <View style={{position:'absolute',top:Platform.OS==='ios'?12:18,left:14,right:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#130C20D9',borderWidth:1,borderColor:'#F04AA788',borderRadius:18,paddingHorizontal:12,paddingVertical:8}}>
+    <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#FF3D78'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#F4D9FB',fontSize:11,fontWeight:'800'}}>{clock}</Text>
+   </View>
+   <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#130C20D9',borderRadius:18,borderWidth:1,borderColor:'#FFFFFF33',paddingHorizontal:11,paddingVertical:8}}>
+    <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text>
+   </View>
+   <TouchableOpacity onPress={confirmStop} style={{backgroundColor:'#A51D4D',borderRadius:18,borderWidth:1,borderColor:'#FF88AD',paddingHorizontal:12,paddingVertical:9}}><Ionicons name="stop" size={17} color="white"/></TouchableOpacity>
+  </View>
+  <View style={{position:'absolute',top:Platform.OS==='ios'?64:72,left:15,right:82}}>
+   <Text numberOfLines={1} style={{color:'white',fontSize:15,fontWeight:'900',textShadowColor:'#000',textShadowRadius:8}}>VORQYNE LIVE</Text>
+   <Text style={{color:'#F3DDFC',fontSize:10,marginTop:3,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
+  </View>
+  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'26%',alignSelf:'center',alignItems:'center',backgroundColor:'#180D2BE8',borderWidth:1,borderColor:'#E879F9',borderRadius:22,paddingHorizontal:20,paddingVertical:13,shadowColor:'#D946EF',shadowOpacity:.5,shadowRadius:20,elevation:9}}>
+   <Text style={{color:'#F5D0FE',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>VORQYNE LIVE AJÁNDÉK</Text><View style={{marginVertical:5}}><GiftArtwork id={giftNotice.id} size={66}/></View>
+   <Text style={{color:'white',fontSize:14,fontWeight:'900'}}>{giftNotice.name} ×{giftNotice.quantity}</Text>
+  </View>}
+  <View style={{position:'absolute',left:12,right:84,bottom:118,gap:5}}>
+   {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
+    <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
+   </View>)}
+  </View>
+  <View style={{position:'absolute',right:12,bottom:128,alignItems:'center',gap:15}}>
+   <StudioAction icon="camera-reverse-outline" label="Kameraváltás" onPress={switchCamera} disabled={busy||!cameraOn}/>
+   <StudioAction icon="share-social-outline" label="Megosztás" onPress={shareLive}/>
+  </View>
+  <View style={{position:'absolute',left:12,right:12,bottom:Platform.OS==='ios'?25:17,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:12}}>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-around',marginBottom:11}}>
+    <StudioAction icon={micOn?'mic':'mic-off'} label={micOn?'Mikrofon':'Néma'} onPress={toggleMic} active={!micOn} disabled={busy}/>
+    <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
+    <StudioAction icon="camera-reverse" label="Fordítás" onPress={switchCamera} disabled={busy||!cameraOn}/>
+    <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
+   </View>
+   <View style={{height:1,backgroundColor:'#FFFFFF20',marginBottom:10}}/>
+   <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+    <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:42,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
+    <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:43,height:43,borderRadius:22,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>
+     {sending?<ActivityIndicator color="white"/>:<Ionicons name="send" size={18} color="white"/>}
+    </TouchableOpacity>
+   </View>
+   <Text style={{color:'#9F90B0',fontSize:9,textAlign:'center',marginTop:8}}>Élő kapcsolat · Valós idejű chat · Ajándékértesítések</Text>
   </View>
  </View>;
 }
+
 export default function LiveStudio(){
  const [title,setTitle]=useState('VORQYNE LIVE');
  const [category,setCategory]=useState('Közösség');
  const [loading,setLoading]=useState(false);
  const [connection,setConnection]=useState<Connection|null>(null);
- const [audioReady,setAudioReady]=useState(false);
- useEffect(()=>{if(connection){AudioSession.startAudioSession().then(()=>setAudioReady(true)).catch(e=>Alert.alert('Hangrendszer',String(e)));return()=>{AudioSession.stopAudioSession();};}},[connection]);
+ useEffect(()=>{
+  if(!connection)return;
+  AudioSession.startAudioSession().catch(error=>Alert.alert('Hangrendszer',error instanceof Error?error.message:'Nem sikerült elindítani a hangrendszert.'));
+  return()=>{AudioSession.stopAudioSession().catch(error=>console.warn('Audio session stop:',error));};
+ },[connection]);
  async function requestToken(action:'start'|'end'){
   const {data:auth}=await supabase.auth.getSession();
   if(!auth.session?.access_token)throw new Error('A LIVE indításához jelentkezz be.');
   const {data,error}=await supabase.functions.invoke('livekit-token',{body:{action,title,category,sessionId:connection?.sessionId}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  return data;
+  if(error)throw error;if(data?.error)throw new Error(data.error);return data;
  }
- async function start(){if(loading)return;setLoading(true);try{const data=await requestToken('start');setConnection(data as Connection);}catch(e){Alert.alert('Nem sikerült elindítani a LIVE-ot',e instanceof Error?e.message:'Ellenőrizd a LiveKit-beállításokat.');}finally{setLoading(false);}}
- async function stop(){if(!connection)return;setLoading(true);try{await requestToken('end');setConnection(null);setAudioReady(false);Alert.alert('VORQYNE LIVE','Az élő közvetítés lezárult.');}catch(e){Alert.alert('Leállítási hiba',e instanceof Error?e.message:'Nem sikerült lezárni.');}finally{setLoading(false);}}
- if(connection)return <SafeAreaView style={{flex:1,backgroundColor:'#050711'}}><LiveKitRoom serverUrl={connection.serverUrl} token={connection.token} connect={true} audio={true} video={true} options={{adaptiveStream:true,dynacast:true}} onDisconnected={()=>{}}><CameraPreview onStop={stop}/></LiveKitRoom></SafeAreaView>;
+ async function start(){
+  if(loading||!title.trim())return;setLoading(true);
+  try{const data=await requestToken('start');if(!data?.token||!data?.serverUrl||!data?.sessionId)throw new Error('A LiveKit nem adott vissza teljes kapcsolati adatokat.');setConnection(data as Connection);}
+  catch(error){Alert.alert('Nem sikerült elindítani a LIVE-ot',error instanceof Error?error.message:'Ellenőrizd a LiveKit-beállításokat.');}
+  finally{setLoading(false);}
+ }
+ async function stop(){
+  if(!connection||loading)return;setLoading(true);
+  try{await requestToken('end');setConnection(null);Alert.alert('VORQYNE LIVE','Az élő közvetítés lezárult.');}
+  catch(error){Alert.alert('Leállítási hiba',error instanceof Error?error.message:'Nem sikerült lezárni.');}
+  finally{setLoading(false);}
+ }
+ if(connection)return <SafeAreaView style={{flex:1,backgroundColor:'#05030C'}}><LiveKitRoom serverUrl={connection.serverUrl} token={connection.token} connect={true} audio={true} video={true} options={{adaptiveStream:true,dynacast:true}} onDisconnected={()=>{}}><CameraPreview session={connection} onStop={stop}/></LiveKitRoom></SafeAreaView>;
+ const categories=['Közösség','Gaming','Zene','Beszélgetés','Oktatás','Sport','Q&A'];
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
   <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/live')} style={{height:46,flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
   <View style={{marginTop:8,marginBottom:19}}>
    <Text style={{color:'#C78CFF',fontSize:10,fontWeight:'900',letterSpacing:3}}>V O R Q Y N E  /  L I V E</Text>
    <Text style={{color:C.white,fontSize:29,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>A te adásod. A te színpadod.</Text>
-   <Text style={{color:C.muted,fontSize:13,lineHeight:20,marginTop:7}}>Készülj fel, majd kapcsolódj a közösségedhez élőben.</Text>
+   <Text style={{color:C.muted,fontSize:13,lineHeight:20,marginTop:7}}>Állítsd be a közvetítést, majd lépj élő adásba.</Text>
   </View>
-  <LinearGradient colors={['#351B56','#17142C','#0C1020']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,borderWidth:1,borderColor:'#9B5BDA',padding:18,marginBottom:14,overflow:'hidden'}}>
+  <LinearGradient colors={['#38164F','#17142C','#0C1020']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,borderWidth:1,borderColor:'#E448C2',padding:17,marginBottom:14,overflow:'hidden'}}>
    <View style={{position:'absolute',right:-25,top:-36,width:150,height:150,borderRadius:75,backgroundColor:'#A855F722'}}/>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
     <View style={{backgroundColor:'#FF3D7826',borderColor:'#FF3D7888',borderWidth:1,borderRadius:20,paddingHorizontal:10,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:6}}>
      <View style={{width:6,height:6,borderRadius:3,backgroundColor:C.live}}/><Text style={{color:'#FF91B2',fontSize:9,fontWeight:'900',letterSpacing:1}}>LIVE STÚDIÓ</Text>
-    </View>
-    <Ionicons name="radio" size={22} color="#E6B8FF"/>
+    </View><Ionicons name="radio" size={22} color="#E6B8FF"/>
    </View>
-   <View style={{alignItems:'center',paddingVertical:20}}>
-    <View style={{width:76,height:76,borderRadius:25,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#D8B4FE88',alignItems:'center',justifyContent:'center'}}>
-     <LinearGradient colors={['#E879F9','#7C3AED','#22D3EE']} style={{width:58,height:58,borderRadius:19,alignItems:'center',justifyContent:'center'}}>
-      <Ionicons name="videocam" size={30} color="white"/>
-     </LinearGradient>
-    </View>
-    <Text style={{color:C.white,fontWeight:'900',fontSize:17,marginTop:13}}>A kamera készen áll</Text>
-    <Text style={{color:'#C9B9DC',fontSize:11,marginTop:5,textAlign:'center'}}>A kamera és a mikrofon az adás indításakor aktiválódik.</Text>
+   <View style={{flexDirection:'row',alignItems:'center',gap:13,paddingVertical:18}}>
+    <LinearGradient colors={['#F02BAF','#8138F5']} style={{width:68,height:68,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#F8B5F1'}}><Ionicons name="videocam" size={31} color="white"/></LinearGradient>
+    <View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:16}}>Kamera és mikrofon</Text><Text style={{color:'#C9B9DC',fontSize:11,marginTop:5,lineHeight:17}}>A LiveKit a közvetítés indításakor kapcsolja be az eszközöket. Az élő felületen vezérelheted őket.</Text></View>
    </View>
-   <View style={{flexDirection:'row',justifyContent:'center',gap:9}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#0A0D1D88',borderRadius:12,paddingHorizontal:11,paddingVertical:8}}><Ionicons name="shield-checkmark" size={14} color={C.green}/><Text style={{color:'#D8D0E6',fontSize:10,fontWeight:'700'}}>Tokenvédelem</Text></View>
-    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#0A0D1D88',borderRadius:12,paddingHorizontal:11,paddingVertical:8}}><Ionicons name="wifi" size={14} color={C.cyan}/><Text style={{color:'#D8D0E6',fontSize:10,fontWeight:'700'}}>LiveKit kapcsolat</Text></View>
+   <View style={{flexDirection:'row',gap:8}}>
+    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:'#0A0D1D88',borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#52E5F2','#E879F9','#F9C76B'][i]}/><Text style={{color:'#D8D0E6',fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
    </View>
   </LinearGradient>
-  <View style={{backgroundColor:'#101426',borderWidth:1,borderColor:'#51416F',borderRadius:22,padding:17,marginBottom:14}}>
+  <GlassCard>
    <Text style={{color:C.white,fontSize:16,fontWeight:'900',marginBottom:14}}>Közvetítés beállítása</Text>
    <Text style={{color:'#C8B6E0',fontSize:10,fontWeight:'900',letterSpacing:1,marginBottom:7}}>ADÁS CÍME</Text>
    <TextInput value={title} onChangeText={setTitle} maxLength={80} placeholder="Miről szól az adás?" placeholderTextColor={C.muted} style={{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:'#090D1B',paddingHorizontal:13,color:C.white,marginBottom:14}}/>
    <Text style={{color:'#C8B6E0',fontSize:10,fontWeight:'900',letterSpacing:1,marginBottom:8}}>KATEGÓRIA</Text>
-   <View style={{flexDirection:'row',flexWrap:'wrap',marginBottom:11}}>
-    {['Közösség','Gaming','Zene','Beszélgetés'].map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:7,backgroundColor:category===item?'#6735A0':'#19172B',borderWidth:1,borderColor:category===item?'#C78CFF':'#40345E'}}><Text style={{color:category===item?C.white:C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
+   <View style={{flexDirection:'row',flexWrap:'wrap',marginBottom:4}}>
+    {categories.map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:8,backgroundColor:category===item?'#6735A0':'#19172B',borderWidth:1,borderColor:category===item?'#F0A5F0':'#40345E'}}><Text style={{color:category===item?C.white:C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
    </View>
-   <TextInput value={category} onChangeText={setCategory} maxLength={40} placeholder="Egyedi kategória" placeholderTextColor={C.muted} style={{height:45,borderRadius:13,borderWidth:1,borderColor:C.line,backgroundColor:'#090D1B',paddingHorizontal:13,color:C.white,marginBottom:15,fontSize:12}}/>
-   <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:55,borderRadius:17,overflow:'hidden',opacity:(loading || !title.trim()) ? 0.55 : 1}}>
-    <LinearGradient colors={['#E34EA8','#8B35F2']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>
-     {loading?<ActivityIndicator color="white"/>:<Ionicons name="radio" size={20} color="white"/>}
-     <Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text>
-    </LinearGradient>
+   <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:56,borderRadius:18,overflow:'hidden',opacity:(loading||!title.trim())?.55:1,marginTop:7}}>
+    <LinearGradient colors={['#F02BAF','#C52AE0','#7537F5']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading?<ActivityIndicator color="white"/>:<Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text>}</LinearGradient>
    </TouchableOpacity>
-  </View>
-  <View style={{flexDirection:'row',alignItems:'flex-start',gap:10,padding:14,borderRadius:17,backgroundColor:'#111629',borderWidth:1,borderColor:'#34314F'}}>
-   <Ionicons name="lock-closed" size={19} color={C.cyan}/>
-   <View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:12}}>Biztonságos közvetítés</Text><Text style={{color:C.muted,fontSize:10,lineHeight:16,marginTop:4}}>A csatlakozási token szerveroldalon készül. A LiveKit titkos kulcsai nem kerülnek a telefonra.</Text></View>
+  </GlassCard>
+  <View style={{flexDirection:'row',alignItems:'flex-start',gap:10,padding:14,borderRadius:17,backgroundColor:'#111629',borderWidth:1,borderColor:'#34314F',marginBottom:20}}>
+   <Ionicons name="lock-closed" size={19} color={C.cyan}/><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:12}}>Biztonságos közvetítés</Text><Text style={{color:C.muted,fontSize:10,lineHeight:16,marginTop:4}}>A LiveKit token szerveroldalon készül. A titkos kulcsok nem kerülnek a telefonra.</Text></View>
   </View>
  </Screen></SafeAreaView>;
 }
