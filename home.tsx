@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
+import { PrimaryNav } from '@/components/PrimaryNav';
 import { supabase } from './supabase';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
@@ -232,19 +233,13 @@ export default function Home() {
         <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
 
-      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 24, right: 82 }}>
+      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
         <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
-      {!post && <View style={{ position: 'absolute', bottom: 12, left: 13, right: 13, height: 70, paddingHorizontal: 5, backgroundColor: '#090B19E8', borderWidth: 1, borderColor: '#A855F788', borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
-        {[[ 'home', 'Kezdőlap', '/home'], ['compass', 'Felfedezés', '/explore'], ['add-circle', 'Létrehozás', '/create'], ['radio', 'LIVE', '/live'], ['person', 'Profil', '/profile']].map(([ic, label, path]) =>
-          <TouchableOpacity key={label} onPress={() => router.push(path as any)} style={{ alignItems: 'center', justifyContent: 'center', minWidth: 53, minHeight: 54, paddingHorizontal: 5, borderRadius: 17 }}>
-            <Ionicons name={ic as any} size={label === 'Létrehozás' ? 31 : 22} color={label === 'Létrehozás' ? C.cyan : C.white} />
-            <Text style={{ color: C.white, fontSize: 9, fontWeight: '800', marginTop: 3 }}>{label}</Text>
-          </TouchableOpacity>)}
-      </View>}
     </View>
+    <PrimaryNav />
   </SafeAreaView>;
 }
