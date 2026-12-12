@@ -30,6 +30,14 @@ const guidance:Record<string,{eyebrow:string,description:string,next:string,icon
  'Statisztikák':{eyebrow:'CREATOR ANALYTICS',description:'A tartalmaid és LIVE-adásaid teljesítményének áttekintése.',next:'Csak ténylegesen mért backend-adatok jelenhetnek meg; becsült demóértékeket nem használunk.',icon:'analytics-outline'},
  'Adatvédelem és biztonság':{eyebrow:'PRIVACY & SECURITY',description:'Fiókvédelem, láthatóság és a személyes adataid feletti kontroll.',next:'A részletes adatvédelmi vezérlők és a szerveroldali hozzáférés-szabályozás még bővítendő.',icon:'lock-closed-outline'},
  'Nyelvválasztás':{eyebrow:'LANGUAGE',description:'A VORQYNE felületének nyelve és lokalizációs beállításai.',next:'A teljes alkalmazásszintű magyar és német fordítási rendszer bekötése még hátravan.',icon:'globe-outline'},
+ 'Követési kérelem':{eyebrow:'FOLLOW REQUESTS',description:'A privát profilodhoz érkező követési kérelmek kezelése.',next:'A kéréslista, elfogadás és elutasítás valós adatbázis-műveletei még bekötendők.',icon:'person-add-outline'},
+ 'Követők listája':{eyebrow:'YOUR COMMUNITY',description:'Azok az alkotók, akik követik a profilodat.',next:'A követők listája és a keresés külön lekérdezési képernyőként fejlesztendő.',icon:'people-outline'},
+ 'Követések listája':{eyebrow:'FOLLOWING',description:'Az általad követett alkotók és profilok áttekintése.',next:'A követési lista valós adatbázis-lekérdezését és lapozását még hozzá kell kötni.',icon:'person-add-outline'},
+ 'Kifizetési képernyők':{eyebrow:'CREATOR PAYOUTS',description:'Az alkotói bevétel és a kifizetési folyamat áttekintése.',next:'A kifizetéshez országfüggő személyazonosítás, adózási ellenőrzés és fizetési szolgáltató szükséges.',icon:'cash-outline'},
+ 'Tranzakciós előzmények':{eyebrow:'COIN LEDGER',description:'A COIN-jóváírások, ajándékküldések és visszatérítések naplója.',next:'A teljes tranzakciós képernyő csak a szerveroldali könyvelési eseményekkel együtt tekinthető késznek.',icon:'receipt-outline'},
+ 'VORQYNE Premium':{eyebrow:'PREMIUM MEMBERSHIP',description:'Exkluzív funkciók és extra alkotói lehetőségek áttekintése.',next:'Előfizetési csomag, ár, megújulás és lemondás csak a fizetési szolgáltató bekötése után aktiválható.',icon:'diamond-outline'},
+ 'Prémium előfizetés':{eyebrow:'PREMIUM MEMBERSHIP',description:'A tagsági előnyök és az előfizetés feltételeinek helye.',next:'Valós előfizetést nem indítunk, amíg az árazás, számlázás és platformos vásárlás nincs bekötve.',icon:'diamond-outline'},
+ 'Komment válaszok':{eyebrow:'COMMUNITY THREADS',description:'Válaszok és beszélgetési szálak egy adott hozzászólás körül.',next:'A válaszok külön szálas megjelenítése és értesítése még fejlesztendő.',icon:'return-down-forward-outline'},
 };
 
 export function FeaturePage({title,subtitle='VORQYNE prémium funkció',icon='sparkles'}:{title:string,subtitle?:string,icon?:any}) {
