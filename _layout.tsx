@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
 import { StatusBar } from 'expo-status-bar';
 import { registerGlobals } from '@livekit/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import UpdateManager from './UpdateManager';
 import { C } from '@/lib/theme';
 
@@ -23,9 +24,12 @@ export default function RootLayout() {
     void Linking.getInitialURL().then(url => { if (url) return handleAuthUrl(url); });
     return () => subscription.remove();
   }, []);
-  return <>
-    <StatusBar style="light" backgroundColor={C.bg} />
-    <UpdateManager />
-    <Stack screenOptions={{ headerShown:false, contentStyle:{backgroundColor:C.bg}, animation:'fade' }} />
-  </>;
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="light" backgroundColor={C.bg} />
+      <UpdateManager />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
+    </SafeAreaProvider>
+  );
 }
