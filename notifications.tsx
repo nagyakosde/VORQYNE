@@ -3,6 +3,7 @@ import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicat
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, router } from 'expo-router';
 import { C } from '@/lib/theme';
+import { PrimaryNav } from '@/components/PrimaryNav';
 import { GlassCard, H, Chip } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 
@@ -45,7 +46,7 @@ export default function Notifications(){
   setBusy(false);
  }
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:36}} showsVerticalScrollIndicator={false}>
+  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:122}} showsVerticalScrollIndicator={false}>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
     <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
@@ -65,5 +66,6 @@ export default function Notifications(){
    }
    {busy?<ActivityIndicator color={C.purple}/>:null}
   </ScrollView>
+  <PrimaryNav />
  </SafeAreaView>;
 }
