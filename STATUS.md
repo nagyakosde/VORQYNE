@@ -61,3 +61,6 @@ Frissítve: 2026-12-12
 - Az automatikus frissítési konfigurációhoz nem történt módosítás.
 - A kódos dizájnfrissítés Android ellenőrzése és OTA publikálása a fenti beállításimport-javító commiton sikeres volt. Az új képernyő-stílusok külön buildellenőrzése még szükséges.
 - A teljes vizuális specifikáció backendhez kötött funkcióit (valós hangkönyvtár, natív audio mixer, privát üzenetküldés, valós fizetés stb.) ez a dizájnkör nem állítja késznek.
+
+
+- A külön videólejátszó teljes képernyős, VORQYNE-brandelt megjelenést, lebegő vissza/megosztás vezérlőket és alsó kontrasztos leírásréteget kapott. Az immersive lejátszás szándékosan nem mutat alsó főnavigációt.
