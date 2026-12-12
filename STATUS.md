@@ -37,3 +37,13 @@ Frissítve: 2026-12-12
 - Natív ajándékhangok és valódi hangkeverő/ducking.
 - Fizetési szolgáltató és szerveroldali COIN-jóváírás.
 - Teljes TypeScript-ellenőrzés, tesztek és Android-eszközös vizuális ellenőrzés a mostani módosítások után.
+
+
+## 2026-12-12 – teljes alkalmazás prémium vizuális egységesítési kör
+- A közös `PremiumUI.tsx` komponenskészlet egységesített lila/ibolya/cián megjelenést, finom fényperemeket, következetes kártyákat, gombokat, címeket, státuszjelzéseket és szekciófejléceket kapott.
+- A régebbi `UI.tsx` primitívek stílusa is azonos vizuális rendszerhez igazítva, hogy a régi képernyők se térjenek el.
+- A közös `FeaturePage` minden, erre épülő útvonalon személyre szabott modulcímet, leírást és következő fejlesztési lépést jelenít meg; a még nem bekötött funkciókat figyelmeztetéssel jelöli.
+- A helykitöltő modulok egységes navigációt és prémium alsó navigációt kapnak; a felületek nem mutatnak hamis üzeneteket, eseményeket vagy statisztikákat.
+- Az üzenetközpont és az üzenetkérelmek külön, prémium képernyőt kaptak; az inbox útvonal az üzenetközpontra vezet.
+- A közös dizájnréteg módosítása önmagában nem jelenti az összes funkció backendjének elkészültét. A LIVE vendégkezelés, moderáció, zenei katalógus, részletes adatvédelem és egyes analytics nézetek továbbra is fejlesztendők.
+- A módosítások ellenőrzése GitHub Actions alatt fut; az automatikus frissítési konfigurációhoz nem nyúltunk.
