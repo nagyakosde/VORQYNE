@@ -6,12 +6,13 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import CreatorVideoPreview from '@/components/CreatorVideoPreview';
 import { supabase } from './supabase';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
 export default function Home() {
-  const [tab, setTab] = useState<'Neked' | 'Követések'>('Neked');
+  const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>('Neked');
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -41,7 +42,7 @@ export default function Home() {
 
         let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
           .eq('status', 'published').eq('visibility', 'public');
-        if (tab === 'Követések') {
+        if (tab === 'Követed') {
           if (!uid) {
             if (active) setLoading(false);
             return;
@@ -58,7 +59,16 @@ export default function Home() {
         }
         const { data: posts, error: postError } = await query.order('created_at', { ascending: false }).limit(30);
         if (postError) throw postError;
-        const feedItems = (posts ?? []) as FeedPost[];
+        const recentItems = (posts ?? []) as FeedPost[];
+        let feedItems = recentItems;
+        if (tab === 'Trending' && recentItems.length > 1) {
+          const { data: recentLikes, error: likesError } = await supabase.from('post_likes')
+            .select('post_id').in('post_id', recentItems.map(item => item.id));
+          if (likesError) throw likesError;
+          const popularity = new Map<string, number>();
+          (recentLikes ?? []).forEach(row => popularity.set(row.post_id, (popularity.get(row.post_id) ?? 0) + 1));
+          feedItems = [...recentItems].sort((a, b) => (popularity.get(b.id) ?? 0) - (popularity.get(a.id) ?? 0));
+        }
         const selected = feedItems[0] ?? null;
         if (!active) return;
         setPosts(feedItems);
@@ -212,16 +222,46 @@ export default function Home() {
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
-          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35 }}>
-              {loading ? <ActivityIndicator size="large" color={C.purple} /> : <><BrandMark size={58}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tab === 'Követések' ? 'Még nincs új tartalom' : 'A VORQYNE hamarosan megtelik élettel'}</Text><Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tab === 'Követések' ? 'Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.' : 'Amint közzétesznek videókat és képeket az alkotók, itt fedezheted fel őket.'}</Text><TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}><Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text></TouchableOpacity></>}
+          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
+              {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab !== 'Követed' ? (
+                <View style={{ alignItems: 'center', width: '100%' }}>
+                  <CreatorVideoPreview onPress={() => router.push('/explore')} />
+                  <Text style={{ color: C.white, fontWeight: '900', fontSize: 19, marginTop: 19, textAlign: 'center' }}>
+                    {tab === 'Trending' ? 'A közösség kedvencei' : 'Fedezd fel az alkotókat'}
+                  </Text>
+                  <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 20, marginTop: 7, maxWidth: 290 }}>
+                    {tab === 'Trending'
+                      ? 'A legtöbb kedvelést kapó friss videók jelennek meg itt.'
+                      : 'Nézz körül, találj új történeteket, és csatlakozz a VORQYNE közösségéhez.'}
+                  </Text>
+                  <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 17, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2', borderWidth: 1, borderColor: '#D98AFF' }}>
+                    <Text style={{ color: 'white', fontWeight: '900' }}>Felfedezés megnyitása</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <>
+                  <BrandMark size={58}/>
+                  <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>Még nincs új videó</Text>
+                  <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.</Text>
+                  <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}>
+                    <Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text>
+                  </TouchableOpacity>
+                </>
+              )}
             </View>}
 
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Text style={{color:'#F8F3FF',fontSize:12,fontWeight:'900',letterSpacing:1.6}}>VORQYNE</Text></View>
-        <View style={{flexDirection:'row',alignItems:'center',gap:20}}>
-          <TouchableOpacity onPress={() => setTab('Neked')}><Text style={{color:tab==='Neked'?C.white:'#AFA6C4',fontWeight:'900',fontSize:13}}>Neked</Text>{tab==='Neked'&&<View style={{height:2,backgroundColor:'#F02BAF',borderRadius:2,marginTop:5}}/>}</TouchableOpacity>
-          <TouchableOpacity onPress={() => setTab('Követések')}><Text style={{color:tab==='Követések'?C.white:'#AFA6C4',fontWeight:'900',fontSize:13}}>Követések</Text>{tab==='Követések'&&<View style={{height:2,backgroundColor:C.cyan,borderRadius:2,marginTop:5}}/>}</TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}}><Ionicons name="search" size={21} color="white"/></TouchableOpacity>
+        <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
+          {(['Követed', 'Neked', 'Trending'] as const).map(item => (
+            <TouchableOpacity key={item} onPress={() => setTab(item)} style={{alignItems:'center',paddingVertical:4}}>
+              <Text style={{color:tab===item?C.white:'#AFA6C4',fontWeight:'900',fontSize:12}}>{item}</Text>
+              {tab===item&&<View style={{height:2,backgroundColor:item==='Neked'?'#F02BAF':item==='Trending'?'#F6C453':C.cyan,borderRadius:2,marginTop:5,width:'82%'}}/>}
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
+            <Ionicons name="search" size={21} color="white"/>
+          </TouchableOpacity>
         </View>
       </View>
       {!!post && <View style={{ position: 'absolute', right: 12, bottom: 28, alignItems: 'center', gap: 17 }}>
