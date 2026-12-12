@@ -24,13 +24,3 @@ jobs:
         run: npm run typecheck
       - name: Export Android bundle
         run: npx expo export --platform android
-      - name: Publish Android OTA update
-        if: github.ref == 'refs/heads/feature/android-eas-updates'
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::notice::EXPO_TOKEN secret is not configured; OTA publishing was skipped."
-            exit 0
-          fi
-          npx eas-cli update --channel preview --platform android --skip-bundler --input-dir dist --message "VORQYNE ${GITHUB_SHA}"
