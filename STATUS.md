@@ -64,3 +64,12 @@ Frissítve: 2026-12-12
 
 
 - A külön videólejátszó teljes képernyős, VORQYNE-brandelt megjelenést, lebegő vissza/megosztás vezérlőket és alsó kontrasztos leírásréteget kapott. Az immersive lejátszás szándékosan nem mutat alsó főnavigációt.
+
+## 2026-12-12 – feed és alkotói előnézet
+- A kezdőlap felső feedváltója a jóváhagyott elrendezéshez igazítva: **Követed · Neked · Trending**, külön keresés ikonnal.
+- A Követed fül továbbra is a bejelentkezett felhasználó által követett alkotók nyilvános videóit kéri le.
+- A Trending fül a legfrissebb 30 nyilvános bejegyzést a hozzájuk tartozó kedvelések száma alapján rendezi; ez jelenleg egyszerű népszerűségi rangsor, nem személyre szabott ajánlórendszer.
+- Üres „Neked” és Trending feed esetén külön CreatorVideoPreview komponens jelenik meg: változó színvilágú, saját vektoros alkotóillusztrációval és lejátszásjelzéssel. A kártya a Felfedezés képernyőre navigál.
+- A Követed üres állapota külön szöveget és alkotófelfedezési elérést kapott.
+- A meglévő kedvelés, mentés, követés, komment, megosztás, ajándékküldés és PrimaryNav navigáció érintetlen maradt.
+- A frissítés a feature/android-eas-updates ágra került. TypeScript, unit teszt és Android export eredménye a GitHub Actions ellenőrzése után rögzítendő.
