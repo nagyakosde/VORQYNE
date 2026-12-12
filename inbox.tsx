@@ -1,1 +1,6 @@
-import React from 'react'; import { FeaturePage } from '@/components/FeaturePage'; export default function Screen(){return <FeaturePage title='Privát üzenetek listája' subtitle='Beszélgetések és kérelmek' icon='mail'/>}
+import React from 'react';
+import { Redirect } from 'expo-router';
+
+export default function InboxRoute() {
+  return <Redirect href="/messages" />;
+}
