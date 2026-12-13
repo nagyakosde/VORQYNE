@@ -6,9 +6,6 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: write
-
 jobs:
   expo-android-bundle:
     runs-on: ubuntu-latest
@@ -19,28 +16,20 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Create Android-safe PNG hero asset
+      - name: Verify high-resolution Android welcome artwork
         run: |
           python -m pip install --disable-pip-version-check Pillow
           python - <<'PY'
-          from PIL import Image, ImageFile
-          ImageFile.LOAD_TRUNCATED_IMAGES = True
-          source = Image.open("assets/login-hero.jpg")
-          source.load()
-          print(f"Recovered source: {source.format} {source.size} {source.mode}")
-          source.convert("RGB").save("assets/login-hero.png", format="PNG", optimize=True)
-          check = Image.open("assets/login-hero.png")
-          check.verify()
-          print(f"Verified Android-safe PNG: {check.size}")
+          from PIL import Image
+          path = "assets/login-hero.png"
+          image = Image.open(path)
+          if image.format != "PNG":
+              raise SystemExit(f"Expected PNG, got {image.format}")
+          if image.size != (1752, 1137):
+              raise SystemExit(f"Expected 1752x1137 hero artwork, got {image.size}")
+          image.verify()
+          print("Verified Android welcome artwork: 1752x1137 PNG")
           PY
-      - name: Commit generated PNG asset
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/login-hero.png
-          git commit -m "Add Android-compatible PNG welcome hero"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
