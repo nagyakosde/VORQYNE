@@ -23,10 +23,15 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check Pillow
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageFile
+          ImageFile.LOAD_TRUNCATED_IMAGES = True
           source = Image.open("assets/login-hero.jpg")
+          source.load()
+          print(f"Recovered source: {source.format} {source.size} {source.mode}")
           source.convert("RGB").save("assets/login-hero.png", format="PNG", optimize=True)
-          print(f"Generated assets/login-hero.png from {source.format} {source.size} {source.mode}")
+          check = Image.open("assets/login-hero.png")
+          check.verify()
+          print(f"Verified Android-safe PNG: {check.size}")
           PY
       - name: Commit generated PNG asset
         if: github.event_name == 'push'
