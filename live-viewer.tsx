@@ -179,11 +179,11 @@ export default function LiveViewer() {
     const opacity = new Animated.Value(0);
     setLikeBursts(current => [...current.slice(-5), { id, x, y, progress, opacity }]);
     Animated.parallel([
-      Animated.timing(progress, { toValue: 1, duration: 920, useNativeDriver: true }),
+      Animated.timing(progress, { toValue: 1, duration: 1120, useNativeDriver: true }),
       Animated.sequence([
         Animated.timing(opacity, { toValue: 1, duration: 110, useNativeDriver: true }),
-        Animated.delay(540),
-        Animated.timing(opacity, { toValue: 0, duration: 270, useNativeDriver: true }),
+        Animated.delay(690),
+        Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
       ]),
     ]).start(() => setLikeBursts(current => current.filter(item => item.id !== id)));
   }
@@ -221,16 +221,24 @@ export default function LiveViewer() {
           <Text style={{color:'#F6D77A',fontSize:12,fontWeight:'900',marginTop:5}}>{(giftCelebration.coin_cost * giftCelebrationQuantity).toLocaleString('hu-HU')} COIN ÖSSZESEN</Text>
         </LinearGradient>
       </Animated.View>}
-      {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-46,top:burst.y-46,width:92,height:92,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-158]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?22:-18]})},{scale:burst.progress.interpolate({inputRange:[0,0.18,0.42,1],outputRange:[0.22,1.18,1,0.76]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-13deg','7deg','-5deg']})}]}}>
-        <Svg width="92" height="92" viewBox="0 0 100 100">
-          <Defs><SvgLinearGradient id={'vorqyneV'+burst.id} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FF83F4"/><Stop offset="48%" stopColor="#A855F7"/><Stop offset="100%" stopColor="#35D9FF"/></SvgLinearGradient></Defs>
-          <Ellipse cx="50" cy="50" rx="43" ry="17" fill="none" stroke="#D8B4FE" strokeWidth="2.1" opacity=".9" transform="rotate(-28 50 50)"/>
-          <Path d="M17 20 L35 20 L50 54 L65 20 L83 20 L58 78 Q50 88 42 78 Z" fill={'url(#vorqyneV'+burst.id+')'} stroke="#F5D0FE" strokeWidth="2.2" strokeLinejoin="round"/>
-          <Path d="M26 23 L39 23 L50 49 L61 23 L74 23" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity=".95"/>
-          <Circle cx="17" cy="28" r="3" fill="#FF9AF2"/><Circle cx="84" cy="34" r="2.8" fill="#67E8F9"/><Circle cx="77" cy="78" r="2" fill="#FFFFFF"/><Circle cx="22" cy="72" r="1.8" fill="#C4B5FD"/>
-          <Path d="M13 44 L17 36 L21 44 L17 52 Z M79 11 L82 5 L85 11 L82 17 Z M89 64 L92 58 L95 64 L92 70 Z" fill="#F0ABFC"/>
+      {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
+        <Animated.View style={{position:'absolute',width:106,height:42,borderRadius:60,borderWidth:1.6,borderColor:'#B8A0FF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['-34deg','46deg']})},{scaleX:1.18}],shadowColor:'#8B5CF6',shadowOpacity:.95,shadowRadius:16,elevation:12}}/>
+        <Animated.View style={{position:'absolute',width:92,height:34,borderRadius:50,borderWidth:1.3,borderColor:'#43DFFF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['48deg','-32deg']})},{scaleX:1.2}],opacity:burst.progress.interpolate({inputRange:[0,0.2,0.8,1],outputRange:[0,1,1,0.2]})}}/>
+        <Svg width="116" height="116" viewBox="0 0 116 116">
+          <Defs>
+            <SvgLinearGradient id={'vorqyneV'+burst.id} x1="8%" y1="0%" x2="90%" y2="100%"><Stop offset="0%" stopColor="#FFF1FF"/><Stop offset="23%" stopColor="#FF83F4"/><Stop offset="53%" stopColor="#A855F7"/><Stop offset="82%" stopColor="#4F7BFF"/><Stop offset="100%" stopColor="#35E7FF"/></SvgLinearGradient>
+            <SvgLinearGradient id={'vorqyneEdge'+burst.id} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF"/><Stop offset="48%" stopColor="#F0ABFC"/><Stop offset="100%" stopColor="#67E8F9"/></SvgLinearGradient>
+          </Defs>
+          <Ellipse cx="58" cy="58" rx="50" ry="19" fill="none" stroke="#E9D5FF" strokeWidth="1.3" opacity=".8" transform="rotate(-27 58 58)"/>
+          <Path d="M17 20 L38 20 L58 65 L78 20 L99 20 L68 91 Q58 104 48 91 Z" fill="#39106E" opacity=".65" transform="translate(2 4)"/>
+          <Path d="M17 17 L38 17 L58 64 L78 17 L99 17 L68 88 Q58 101 48 88 Z" fill={'url(#vorqyneV'+burst.id+')'} stroke={'url(#vorqyneEdge'+burst.id+')'} strokeWidth="2.7" strokeLinejoin="round"/>
+          <Path d="M25 21 L39 21 L58 61 L77 21 L91 21" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity=".98"/>
+          <Path d="M39 27 L57 68 L77 27" fill="none" stroke="#E9D5FF" strokeWidth="1.1" opacity=".55"/>
+          <Path d="M9 49 L16 36 L23 49 L16 62 Z M92 12 L97 3 L102 12 L97 21 Z M101 76 L106 67 L111 76 L106 85 Z" fill="#F0ABFC"/>
+          <Circle cx="16" cy="27" r="3.1" fill="#FFB7F6"/><Circle cx="101" cy="34" r="2.8" fill="#67E8F9"/><Circle cx="88" cy="96" r="2.3" fill="#FFFFFF"/><Circle cx="24" cy="89" r="2" fill="#C4B5FD"/>
+          <Path d="M8 73 L14 73 M11 70 L11 76 M99 55 L107 55 M103 51 L103 59" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round"/>
         </Svg>
-        <View style={{position:'absolute',width:70,height:70,borderRadius:35,borderWidth:1,borderColor:'#C4B5FD55',shadowColor:'#A855F7',shadowOpacity:.95,shadowRadius:22,elevation:14}}/>
+        <View style={{position:'absolute',width:82,height:82,borderRadius:42,borderWidth:1,borderColor:'#C4B5FD55',shadowColor:'#A855F7',shadowOpacity:1,shadowRadius:28,elevation:18}}/>
       </Animated.View>)}
       <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
