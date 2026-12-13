@@ -1,52 +1,167 @@
-import React, { useState } from 'react';
-import { View, Text, SafeAreaView, Alert, TextInput, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
-import { GlowButton, GlassCard } from '@/components/PremiumUI';
-import { supabase } from './supabase';
 
-const inputStyle = {
-  height: 52, borderRadius: 14, borderWidth: 1, borderColor: '#51456B',
-  backgroundColor: '#0C1220', paddingHorizontal: 15, color: C.white,
-  marginBottom: 11, fontSize: 14,
-} as const;
+const heroArtwork = require('./assets/login-hero.webp');
+const footerWave = require('./assets/login-footer-wave.webp');
+
+function SocialButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      activeOpacity={0.78}
+      onPress={onPress}
+      style={{
+        width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: '#111827', borderWidth: 1, borderColor: '#49405F',
+        shadowColor: C.purple, shadowOpacity: 0.16, shadowRadius: 10, elevation: 3,
+      }}
+    >
+      <Ionicons name={icon} size={22} color={C.white} />
+    </TouchableOpacity>
+  );
+}
 
 export default function Welcome() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { width, height } = useWindowDimensions();
+  const compact = height < 760;
+  const artworkWidth = Math.min(width - 44, 390);
 
-  async function signIn() {
-    if (!email.trim() || !password) {
-      Alert.alert('Hiányzó adatok', 'Add meg az e-mail címedet és a jelszavadat.');
-      return;
-    }
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(), password,
-      });
-      if (error) throw error;
-      router.replace('/home');
-    } catch (error) {
-      Alert.alert('Nem sikerült a bejelentkezés', error instanceof Error ? error.message : 'Ismeretlen hiba történt.');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const unavailableProvider = (provider: string) => {
+    Alert.alert(
+      provider + '-belépés',
+      'Ez a szolgáltató még nincs összekapcsolva a VORQYNE-fiókokkal. Addig e-mail címmel tudsz regisztrálni vagy bejelentkezni.'
+    );
+  };
 
-  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><LinearGradient colors={['#11182B','#090D18','#17102A']} style={{flex:1,padding:22,justifyContent:'center'}}>
-    <View style={{alignItems:'center',marginBottom:34}}><BrandMark size={104}/><View style={{marginTop:17}}><Wordmark/></View><Text style={{color:C.muted,textAlign:'center',marginTop:15,fontSize:13}}>A következő generációs közösségi platform</Text><Text style={{color:C.purple,fontSize:11,fontWeight:'800',letterSpacing:2,marginTop:6}}>VIDEÓ · LIVE · ALKOTÓK · KÖZÖSSÉG</Text></View>
-    <GlassCard>
-      <Text style={{fontSize:23,fontWeight:'900',color:C.white,marginBottom:4}}>Üdvözlünk!</Text>
-      <Text style={{color:C.muted,marginBottom:17}}>Lépj be a VORQYNE világába.</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle}/>
-      <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
-      {loading ? <ActivityIndicator color={C.purple} style={{marginTop:16}}/> : <GlowButton title="BEJELENTKEZÉS" icon="log-in" onPress={signIn}/>}
-      <GlowButton title="FIÓK LÉTREHOZÁSA" icon="person-add" secondary onPress={()=>router.push('/register')}/>
-      <Text onPress={()=>router.push('/home')} style={{color:C.cyan,textAlign:'center',padding:15,fontWeight:'800'}}>DEMÓ MEGTEKINTÉSE</Text>
-    </GlassCard>
-  </LinearGradient></SafeAreaView>;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#070A13' }}>
+      <StatusBar style="light" backgroundColor="#070A13" />
+      <LinearGradient
+        colors={['#080B16', '#0B1020', '#100C20', '#080B16']}
+        locations={[0, 0.42, 0.76, 1]}
+        style={{ flex: 1, overflow: 'hidden' }}
+      >
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute', top: -110, left: -90, width: 260, height: 260,
+            borderRadius: 130, backgroundColor: '#37216B', opacity: 0.20,
+          }}
+        />
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute', top: 210, right: -120, width: 250, height: 250,
+            borderRadius: 125, backgroundColor: '#123B6D', opacity: 0.16,
+          }}
+        />
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            flexGrow: 1, justifyContent: 'center', alignItems: 'center',
+            paddingHorizontal: 22, paddingTop: compact ? 12 : 22, paddingBottom: 82,
+          }}
+        >
+          <View style={{ alignItems: 'center', marginBottom: compact ? 12 : 18 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11 }}>
+              <BrandMark size={compact ? 46 : 54} />
+              <View style={{ alignItems: 'flex-start' }}>
+                <Wordmark small />
+                <Text style={{ color: '#A8A4BD', fontSize: 8, letterSpacing: 2.2, fontWeight: '700', marginTop: 1 }}>
+                  CREATE · CONNECT · INSPIRE
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <Image
+            source={heroArtwork}
+            resizeMode="contain"
+            accessibilityLabel="A VORQYNE alkotója neonlila és kék, döntött fénykeretben"
+            style={{
+              width: artworkWidth, height: artworkWidth * 379 / 584,
+              maxWidth: 390, marginBottom: compact ? 12 : 18,
+            }}
+          />
+
+          <View style={{ alignItems: 'center', width: '100%', maxWidth: 410 }}>
+            <Text
+              style={{
+                color: '#FFFFFF', fontSize: compact ? 23 : 26, lineHeight: compact ? 29 : 33,
+                fontWeight: '900', letterSpacing: -0.55, textAlign: 'center',
+                paddingHorizontal: 4,
+              }}
+            >
+              Oszd meg a pillanataidat a világgal!
+            </Text>
+            <Text style={{ color: '#A6A9B9', fontSize: 13, letterSpacing: 0.4, marginTop: 7 }}>
+              Videók  ·  LIVE  ·  Közösség
+            </Text>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: compact ? 13 : 17, marginBottom: compact ? 16 : 21 }}>
+              <View style={{ width: 22, height: 5, borderRadius: 4, backgroundColor: '#D84CEB' }} />
+              <View style={{ width: 5, height: 5, borderRadius: 4, backgroundColor: '#55536C' }} />
+              <View style={{ width: 5, height: 5, borderRadius: 4, backgroundColor: '#55536C' }} />
+              <View style={{ width: 5, height: 5, borderRadius: 4, backgroundColor: '#55536C' }} />
+            </View>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.86}
+              onPress={() => router.push('/register')}
+              style={{
+                width: '100%', height: 55, borderRadius: 17, overflow: 'hidden',
+                shadowColor: '#B23BEF', shadowOpacity: 0.44, shadowRadius: 18, elevation: 8,
+              }}
+            >
+              <LinearGradient colors={['#E34BDD', '#A638E9', '#7549F4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 14, letterSpacing: 1.0 }}>FIÓK LÉTREHOZÁSA</Text>
+                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 10 }} />
+              </LinearGradient>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.82}
+              onPress={() => router.push('/login')}
+              style={{
+                width: '100%', height: 52, borderRadius: 17, marginTop: 11,
+                borderWidth: 1, borderColor: '#5D527E', backgroundColor: '#111525',
+                alignItems: 'center', justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: '#F6F4FF', fontWeight: '800', fontSize: 13, letterSpacing: 1.1 }}>BEJELENTKEZÉS</Text>
+            </TouchableOpacity>
+
+            <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: compact ? 16 : 20, marginBottom: 13 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: '#343247' }} />
+              <Text style={{ color: '#89869D', fontSize: 11, letterSpacing: 0.4 }}>vagy folytatás</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: '#343247' }} />
+            </View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
+              <SocialButton icon="logo-google" label="Google" onPress={() => unavailableProvider('Google')} />
+              <SocialButton icon="logo-apple" label="Apple" onPress={() => unavailableProvider('Apple')} />
+              <SocialButton icon="logo-facebook" label="Facebook" onPress={() => unavailableProvider('Facebook')} />
+            </View>
+          </View>
+        </ScrollView>
+
+        <Image
+          source={footerWave}
+          resizeMode="stretch"
+          accessibilityIgnoresInvertColors
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', height: 48, opacity: 0.92 }}
+        />
+      </LinearGradient>
+    </SafeAreaView>
+  );
 }
