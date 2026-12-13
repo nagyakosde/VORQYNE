@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   expo-android-bundle:
     runs-on: ubuntu-latest
@@ -36,6 +39,18 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Commit synchronized dependency lockfile
+        if: github.event_name == 'push' && github.ref_name == 'feature/android-eas-updates'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile is already synchronized."
+          else
+            git commit -m "Sync dependency lockfile for SVG neon renderer"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
       - name: Unit and source tests
         run: npm test
       - name: TypeScript check
