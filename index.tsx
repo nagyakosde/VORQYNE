@@ -7,7 +7,6 @@ import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 
-// Keep this artwork at 3x source resolution (1752x1137) for high-density phone screens.
 const heroArtwork = require('./assets/login-hero.webp');
 const footerWave = require('./assets/login-footer-wave.webp');
 
