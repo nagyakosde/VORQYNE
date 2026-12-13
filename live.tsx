@@ -3,7 +3,8 @@ import { SafeAreaView, View, Text, FlatList, TouchableOpacity, ActivityIndicator
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
-import { Screen, H, GlassCard } from '@/components/PremiumUI';
+import { Screen, GlassCard } from '@/components/PremiumUI';
+import { BrandMark, Wordmark } from '@/components/Brand';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 
@@ -45,7 +46,14 @@ export default function Live() {
     <Screen>
       <View style={{height:70}}/>
       <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
-      <H title="VORQYNE LIVE" sub="Élő közvetítések és a közösség aktuális rangsora." />
+      <View style={{flexDirection:'row',alignItems:'center',gap:11,marginTop:5,marginBottom:8}}>
+        <BrandMark size={44}/>
+        <View style={{alignItems:'flex-start'}}>
+          <Wordmark compact/>
+          <Text style={{color:'#CDBCE9',fontSize:9,fontWeight:'800',letterSpacing:2.4,marginTop:2}}>LIVE KÖZÖSSÉG</Text>
+        </View>
+      </View>
+      <Text style={{color:C.muted,fontSize:13,lineHeight:19,marginBottom:8}}>Élő közvetítések és a közösség aktuális rangsora.</Text>
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
         {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color: 'white', fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
       </View>

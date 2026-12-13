@@ -7,7 +7,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
-import { CoinMark } from './Brand';
+import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
@@ -200,7 +200,7 @@ export default function LiveViewer() {
     <View style={{ flex: 1, backgroundColor: '#080B16' }} onTouchEnd={handleVideoTap}>
       {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
-          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><Ionicons name="radio" size={58} color={C.live}/><Text style={{ color: C.white, fontWeight: '900', fontSize: 21, marginTop: 16 }}>VORQYNE LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 8 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
+          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
       {giftCelebration && <Animated.View pointerEvents="none" style={{ position:'absolute',top:'25%',left:20,right:20,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30 }}>
         <LinearGradient colors={['#40206BEE','#17152DEE','#090D1BEE']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:'100%',maxWidth:300,alignItems:'center',paddingVertical:19,paddingHorizontal:18,borderRadius:26,borderWidth:1.5,borderColor:giftAccent(giftCelebration.id)+'CC',shadowColor:giftAccent(giftCelebration.id),shadowOpacity:.55,shadowRadius:24,elevation:16}}>

@@ -9,6 +9,7 @@ import {Track} from 'livekit-client';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
 import {GiftArtwork} from '@/components/GiftArtwork';
+import {BrandMark,Wordmark} from '@/components/Brand';
 import {supabase} from './supabase';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
@@ -142,9 +143,12 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    </View>
    <TouchableOpacity onPress={confirmStop} style={{backgroundColor:'#A51D4D',borderRadius:18,borderWidth:1,borderColor:'#FF88AD',paddingHorizontal:12,paddingVertical:9}}><Ionicons name="stop" size={17} color="white"/></TouchableOpacity>
   </View>
-  <View style={{position:'absolute',top:Platform.OS==='ios'?64:72,left:15,right:82}}>
-   <Text numberOfLines={1} style={{color:'white',fontSize:15,fontWeight:'900',textShadowColor:'#000',textShadowRadius:8}}>VORQYNE LIVE</Text>
-   <Text style={{color:'#F3DDFC',fontSize:10,marginTop:3,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
+  <View style={{position:'absolute',top:Platform.OS==='ios'?64:72,left:15,right:82,flexDirection:'row',alignItems:'center',gap:8}}>
+   <BrandMark size={29}/>
+   <View style={{alignItems:'flex-start'}}>
+    <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Wordmark compact/><Text style={{color:'#F0C9FF',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>LIVE</Text></View>
+    <Text style={{color:'#F3DDFC',fontSize:10,marginTop:2,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
+   </View>
   </View>
   {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'26%',alignSelf:'center',alignItems:'center',backgroundColor:'#180D2BE8',borderWidth:1,borderColor:'#E879F9',borderRadius:22,paddingHorizontal:20,paddingVertical:13,shadowColor:'#D946EF',shadowOpacity:.5,shadowRadius:20,elevation:9}}>
    <Text style={{color:'#F5D0FE',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>VORQYNE LIVE AJÁNDÉK</Text><View style={{marginVertical:5}}><GiftArtwork id={giftNotice.id} size={66}/></View>
