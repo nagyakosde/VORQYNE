@@ -11,6 +11,7 @@ import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { Track } from 'livekit-client';
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Path, Ellipse, Circle } from 'react-native-svg';
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
 type LiveSession = { id: string; host_id: string; title: string; status: string; stream_url: string | null; current_viewers: number; likes_total: number };
@@ -46,9 +47,9 @@ export default function LiveViewer() {
   const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);
   const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
   const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
-  const [heartVisible, setHeartVisible] = useState(false);
+  const [likeBursts, setLikeBursts] = useState<Array<{id:number;x:number;y:number;progress:Animated.Value;opacity:Animated.Value}>>([]);
+  const burstId = useRef(0);
   const slide = useRef(new Animated.Value(-72)).current;
-  const heartScale = useRef(new Animated.Value(0.3)).current;
   const lastTap = useRef(0);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const player = useVideoPlayer('', p => { p.loop = true; });
@@ -172,24 +173,32 @@ export default function LiveViewer() {
     setGiftSending(false);
   }
 
+  function spawnVLike(x: number, y: number) {
+    const id = ++burstId.current;
+    const progress = new Animated.Value(0);
+    const opacity = new Animated.Value(0);
+    setLikeBursts(current => [...current.slice(-5), { id, x, y, progress, opacity }]);
+    Animated.parallel([
+      Animated.timing(progress, { toValue: 1, duration: 920, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 1, duration: 110, useNativeDriver: true }),
+        Animated.delay(540),
+        Animated.timing(opacity, { toValue: 0, duration: 270, useNativeDriver: true }),
+      ]),
+    ]).start(() => setLikeBursts(current => current.filter(item => item.id !== id)));
+  }
+
   function handleVideoTap(event: any) {
     const { locationX, locationY } = event.nativeEvent;
     const { width, height } = screen;
-    // Leave the top bar, right-side action rail, chat/composer and bottom controls to their own buttons.
-    if (locationY < 70 || locationX > width - 78 || locationY > height - 86 || (locationX < width - 78 && locationY > height - 340)) return;
+    // Leave the header, action rail, bottom chat composer and open sheets to their own controls.
+    if (locationY < 70 || (locationX > width - 78 && locationY > height - 220) || locationY > height - 78) return;
     if (giftOpen || inputOpen) return;
     const now = Date.now();
     if (now - lastTap.current < 330) {
       lastTap.current = 0;
-      setHeartVisible(true);
-      if (myId && sessionId) void supabase.rpc('send_live_heart', { p_live_session_id: sessionId }).then(({ error }) => { if (error) console.warn('LIVE heart:', error.message); });
-      heartScale.setValue(0.35);
-      Animated.sequence([
-        Animated.spring(heartScale, { toValue: 1.18, useNativeDriver: true, speed: 18 }),
-        Animated.timing(heartScale, { toValue: 1, duration: 100, useNativeDriver: true }),
-        Animated.delay(420),
-        Animated.timing(heartScale, { toValue: 0, duration: 220, useNativeDriver: true }),
-      ]).start(() => setHeartVisible(false));
+      spawnVLike(locationX, locationY);
+      if (myId && sessionId) void supabase.rpc('send_live_heart', { p_live_session_id: sessionId }).then(({ error }) => { if (error) console.warn('LIVE like:', error.message); });
     } else lastTap.current = now;
   }
 
@@ -212,11 +221,24 @@ export default function LiveViewer() {
           <Text style={{color:'#F6D77A',fontSize:12,fontWeight:'900',marginTop:5}}>{(giftCelebration.coin_cost * giftCelebrationQuantity).toLocaleString('hu-HU')} COIN ÖSSZESEN</Text>
         </LinearGradient>
       </Animated.View>}
-      {heartVisible && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '35%', top: '38%', transform: [{ scale: heartScale }] }}><Ionicons name="heart" size={112} color="#C084FC" /></Animated.View>}
+      {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-46,top:burst.y-46,width:92,height:92,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-158]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?22:-18]})},{scale:burst.progress.interpolate({inputRange:[0,0.18,0.42,1],outputRange:[0.22,1.18,1,0.76]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-13deg','7deg','-5deg']})}]}}>
+        <Svg width="92" height="92" viewBox="0 0 100 100">
+          <Defs><SvgLinearGradient id={'vorqyneV'+burst.id} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FF83F4"/><Stop offset="48%" stopColor="#A855F7"/><Stop offset="100%" stopColor="#35D9FF"/></SvgLinearGradient></Defs>
+          <Ellipse cx="50" cy="50" rx="43" ry="17" fill="none" stroke="#D8B4FE" strokeWidth="2.1" opacity=".9" transform="rotate(-28 50 50)"/>
+          <Path d="M17 20 L35 20 L50 54 L65 20 L83 20 L58 78 Q50 88 42 78 Z" fill={'url(#vorqyneV'+burst.id+')'} stroke="#F5D0FE" strokeWidth="2.2" strokeLinejoin="round"/>
+          <Path d="M26 23 L39 23 L50 49 L61 23 L74 23" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity=".95"/>
+          <Circle cx="17" cy="28" r="3" fill="#FF9AF2"/><Circle cx="84" cy="34" r="2.8" fill="#67E8F9"/><Circle cx="77" cy="78" r="2" fill="#FFFFFF"/><Circle cx="22" cy="72" r="1.8" fill="#C4B5FD"/>
+          <Path d="M13 44 L17 36 L21 44 L17 52 Z M79 11 L82 5 L85 11 L82 17 Z M89 64 L92 58 L95 64 L92 70 Z" fill="#F0ABFC"/>
+        </Svg>
+        <View style={{position:'absolute',width:70,height:70,borderRadius:35,borderWidth:1,borderColor:'#C4B5FD55',shadowColor:'#A855F7',shadowOpacity:.95,shadowRadius:22,elevation:14}}/>
+      </Animated.View>)}
       <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#0009', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text><Ionicons name="eye-outline" size={14} color="white"/><Text style={{ color: 'white', fontSize: 11 }}>{session?.current_viewers ?? 0}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#0009', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 }}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text></View>
+          <View style={{width:1,height:14,backgroundColor:'#FFFFFF35'}}/>
+          <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="eye-outline" size={14} color="white"/><Text style={{ color: 'white', fontSize: 11 }}>{session?.current_viewers ?? 0}</Text></View>
+          <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{ color: '#E9D5FF', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
         </View>
       </View>
       <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92, maxHeight: 220 }}>
