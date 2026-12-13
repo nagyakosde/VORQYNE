@@ -38,6 +38,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [draft,setDraft]=useState('');
  const [sending,setSending]=useState(false);
  const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);
+ const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
 
  useEffect(()=>{const timer=setInterval(()=>setDuration(Math.floor((Date.now()-startedAt.current)/1000)),1000);return()=>clearInterval(timer);},[]);
@@ -141,7 +142,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#130C20D9',borderRadius:18,borderWidth:1,borderColor:'#FFFFFF33',paddingHorizontal:11,paddingVertical:8}}>
     <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text>
    </View>
-   <TouchableOpacity onPress={confirmStop} style={{backgroundColor:'#A51D4D',borderRadius:18,borderWidth:1,borderColor:'#FF88AD',paddingHorizontal:12,paddingVertical:9}}><Ionicons name="stop" size={17} color="white"/></TouchableOpacity>
+
   </View>
   <View style={{position:'absolute',top:Platform.OS==='ios'?64:72,left:15,right:82,flexDirection:'row',alignItems:'center',gap:8}}>
    <BrandMark size={29}/>
@@ -154,30 +155,29 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <Text style={{color:'#F5D0FE',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>VORQYNE LIVE AJÁNDÉK</Text><View style={{marginVertical:5}}><GiftArtwork id={giftNotice.id} size={66}/></View>
    <Text style={{color:'white',fontSize:14,fontWeight:'900'}}>{giftNotice.name} ×{giftNotice.quantity}</Text>
   </View>}
-  <View style={{position:'absolute',left:12,right:84,bottom:118,gap:5}}>
+  <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
    </View>)}
   </View>
-  <View style={{position:'absolute',right:12,bottom:128,alignItems:'center',gap:15}}>
+  {controlsOpen&&<View style={{position:'absolute',right:12,top:'27%',alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
+   <StudioAction icon={micOn?'mic':'mic-off'} label={micOn?'Mikrofon':'Néma'} onPress={toggleMic} active={!micOn} disabled={busy}/>
+   <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
    <StudioAction icon="camera-reverse-outline" label="Kameraváltás" onPress={switchCamera} disabled={busy||!cameraOn}/>
    <StudioAction icon="share-social-outline" label="Megosztás" onPress={shareLive}/>
-  </View>
-  <View style={{position:'absolute',left:12,right:12,bottom:Platform.OS==='ios'?25:17,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:12}}>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-around',marginBottom:11}}>
-    <StudioAction icon={micOn?'mic':'mic-off'} label={micOn?'Mikrofon':'Néma'} onPress={toggleMic} active={!micOn} disabled={busy}/>
-    <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
-    <StudioAction icon="camera-reverse" label="Fordítás" onPress={switchCamera} disabled={busy||!cameraOn}/>
-    <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
-   </View>
-   <View style={{height:1,backgroundColor:'#FFFFFF20',marginBottom:10}}/>
+   <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
+  </View>}
+  <TouchableOpacity onPress={()=>setControlsOpen(value=>!value)} accessibilityRole="button" accessibilityLabel={controlsOpen?'Vezérlők bezárása':'Vezérlők megnyitása'} style={{position:'absolute',right:0,top:'47%',width:42,height:66,borderTopLeftRadius:20,borderBottomLeftRadius:20,backgroundColor:'#211333F2',borderWidth:1,borderRightWidth:0,borderColor:'#B98BE8',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.3,shadowRadius:12,elevation:9}}>
+   <Ionicons name={controlsOpen?'chevron-forward':'chevron-back'} size={21} color="#F6D8FF"/>
+   <Ionicons name="options-outline" size={13} color="#CDA8F5" style={{marginTop:3}}/>
+  </TouchableOpacity>
+  <View style={{position:'absolute',left:12,right:12,bottom:Platform.OS==='ios'?25:17,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
-    <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:42,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
-    <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:43,height:43,borderRadius:22,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>
+    <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:44,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
+    <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:45,height:45,borderRadius:23,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>
      {sending?<ActivityIndicator color="white"/>:<Ionicons name="send" size={18} color="white"/>}
     </TouchableOpacity>
    </View>
-   <Text style={{color:'#9F90B0',fontSize:9,textAlign:'center',marginTop:8}}>Élő kapcsolat · Valós idejű chat · Ajándékértesítések</Text>
   </View>
  </View>;
 }
