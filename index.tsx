@@ -180,22 +180,58 @@ export default function Welcome() {
               marginBottom: compact ? 16 : 21,
               alignItems: 'center',
               justifyContent: 'center',
+              overflow: 'hidden',
               shadowColor: '#D92BD8',
-              shadowOpacity: 0.32,
-              shadowRadius: 22,
+              shadowOpacity: 0.34,
+              shadowRadius: 26,
               shadowOffset: { width: 0, height: 0 },
-              elevation: 5,
+              elevation: 6,
             }}
           >
             <Image
               source={heroArtwork}
-              resizeMode="contain"
-              accessibilityLabel="A VORQYNE alkotója neonlila és kék, döntött fénykeretben"
+              resizeMode="cover"
+              accessibilityLabel="A VORQYNE alkotója neonlila és kék fények között"
               style={{
-                width: '100%',
-                height: '100%',
-                opacity: 1,
+                position: 'absolute',
+                width: '108%',
+                height: '108%',
+                left: '-4%',
+                top: '-4%',
+                opacity: 0.98,
               }}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={['#05030C', 'rgba(5,3,12,0.82)', 'rgba(5,3,12,0)']}
+              locations={[0, 0.38, 1]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '19%' }}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={['rgba(5,3,12,0)', 'rgba(5,3,12,0.82)', '#05030C']}
+              locations={[0, 0.62, 1]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '19%' }}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={['#05030C', 'rgba(5,3,12,0.78)', 'rgba(5,3,12,0)']}
+              locations={[0, 0.42, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '17%' }}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={['rgba(5,3,12,0)', 'rgba(5,3,12,0.78)', '#05030C']}
+              locations={[0, 0.58, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '19%' }}
             />
           </View>
 
