@@ -28,12 +28,12 @@ export default function WelcomeNeonBackdrop() {
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
       <Defs>
-        <RadialGradient id="pinkAtmosphere" cx="0" cy="0" rx="1" ry="1" gradientUnits="objectBoundingBox">
+        <RadialGradient id="pinkAtmosphere" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox">
           <Stop offset="0" stopColor="#C817B7" stopOpacity="0.22" />
           <Stop offset="0.55" stopColor="#7415A7" stopOpacity="0.08" />
           <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
         </RadialGradient>
-        <RadialGradient id="blueAtmosphere" cx="1" cy="1" rx="1" ry="1" gradientUnits="objectBoundingBox">
+        <RadialGradient id="blueAtmosphere" cx="1" cy="1" r="1" gradientUnits="objectBoundingBox">
           <Stop offset="0" stopColor="#126BDF" stopOpacity="0.2" />
           <Stop offset="0.58" stopColor="#123A91" stopOpacity="0.07" />
           <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
