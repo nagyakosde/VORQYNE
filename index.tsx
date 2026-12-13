@@ -19,6 +19,7 @@ import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from './Brand';
 import { supabase } from './supabase';
 
+// High-density Android artwork: 1752x1137 PNG, generated from the approved original hero.
 const heroArtwork = require('./assets/login-hero.png');
 const backgroundWaves = require('./assets/login-background-waves.webp');
 
