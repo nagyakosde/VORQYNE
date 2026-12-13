@@ -19,7 +19,7 @@ import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from './Brand';
 import { supabase } from './supabase';
 
-const heroArtwork = require('./assets/login-hero.jpg');
+const heroArtwork = require('./assets/login-hero.png');
 const backgroundWaves = require('./assets/login-background-waves.webp');
 
 const providers = [

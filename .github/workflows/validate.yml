@@ -6,12 +6,36 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   expo-android-bundle:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Create Android-safe PNG hero asset
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python - <<'PY'
+          from PIL import Image
+          source = Image.open("assets/login-hero.jpg")
+          source.convert("RGB").save("assets/login-hero.png", format="PNG", optimize=True)
+          print(f"Generated assets/login-hero.png from {source.format} {source.size} {source.mode}")
+          PY
+      - name: Commit generated PNG asset
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/login-hero.png
+          git commit -m "Add Android-compatible PNG welcome hero"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
