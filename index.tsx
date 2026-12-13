@@ -147,8 +147,8 @@ export default function Welcome() {
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: 24,
-            paddingTop: compact ? 25 : 34,
-            paddingBottom: compact ? 65 : 78,
+            paddingTop: compact ? 42 : 50,
+            paddingBottom: compact ? 50 : 64,
           }}
         >
           <View
@@ -178,48 +178,24 @@ export default function Welcome() {
               height: artworkWidth * 379 / 584,
               maxWidth: 330,
               marginBottom: compact ? 16 : 21,
-              borderRadius: 76,
-              overflow: 'hidden',
-              backgroundColor: '#080611',
+              alignItems: 'center',
+              justifyContent: 'center',
               shadowColor: '#D92BD8',
-              shadowOpacity: 0.24,
-              shadowRadius: 28,
+              shadowOpacity: 0.32,
+              shadowRadius: 22,
               shadowOffset: { width: 0, height: 0 },
-              elevation: 8,
+              elevation: 5,
             }}
           >
             <Image
               source={heroArtwork}
-              resizeMode="cover"
-              accessibilityLabel="A VORQYNE alkotója neonlila és kék fénykeretben"
+              resizeMode="contain"
+              accessibilityLabel="A VORQYNE alkotója neonlila és kék, döntött fénykeretben"
               style={{
-                position: 'absolute',
-                width: '108%',
-                height: '108%',
-                left: '-4%',
-                top: '-4%',
-                opacity: 0.94,
+                width: '100%',
+                height: '100%',
+                opacity: 1,
               }}
-            />
-            <LinearGradient
-              colors={['#080611', 'rgba(8,6,17,0)']}
-              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
-              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 32 }}
-            />
-            <LinearGradient
-              colors={['rgba(8,6,17,0)', '#080611']}
-              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
-              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 32 }}
-            />
-            <LinearGradient
-              colors={['#080611', 'rgba(8,6,17,0)']}
-              start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
-              style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 22 }}
-            />
-            <LinearGradient
-              colors={['rgba(8,6,17,0)', '#080611']}
-              start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
-              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 26 }}
             />
           </View>
 
