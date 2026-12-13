@@ -72,8 +72,8 @@ export default function Register() {
     <View style={{alignItems:'center',marginTop:10,marginBottom:20}}><BrandMark size={64}/></View>
     <H title="Regisztráció" sub="Hozd létre a saját VORQYNE-fiókodat!"/>
     <GlassCard>
-      <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Felhasználónév · 3–24 karakter</Text>
-      <TextInput value={username} onChangeText={v=>{setUsername(v.replace(/[^a-zA-Z0-9_@]/g,''));setUsernameState('idle');}} onBlur={()=>{void checkUsername();}} placeholder="pl. nagyakos" placeholderTextColor={C.muted} autoCapitalize="none" autoCorrect={false} maxLength={25} style={inputStyle}/>
+      <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Felhasználónév · 3–24 karakter · maximum 24 karakter</Text>
+      <TextInput value={username} onChangeText={v=>{setUsername(v.replace(/[^a-zA-Z0-9_@]/g,''));setUsernameState('idle');}} onBlur={()=>{void checkUsername();}} placeholder="" placeholderTextColor={C.muted} autoCapitalize="none" autoCorrect={false} maxLength={25} style={inputStyle}/>
       {usernameState!=='idle'&&<Text style={{color:usernameState==='available'?'#34D399':usernameState==='taken'?'#FB7185':C.muted,fontSize:11,marginTop:-5,marginBottom:10}}>{usernameState==='checking'?'Ellenőrzés…':usernameState==='available'?'✓ Ez a név szabad':'Ez a név már foglalt'}</Text>}
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Becenév / megjelenő név · 2–30 karakter</Text>
       <TextInput value={nickname} onChangeText={setNickname} placeholder="Ahogy mások látnak" placeholderTextColor={C.muted} maxLength={30} style={inputStyle}/>
@@ -84,7 +84,15 @@ export default function Register() {
         <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C77DFF':'#76658D',backgroundColor:acceptedTerms?'#7139C7':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
           {acceptedTerms&&<Ionicons name="checkmark" size={16} color="white"/>}
         </View>
-        <Text style={{color:C.muted,fontSize:11,lineHeight:17,flex:1}}>Elfogadom a Felhasználási feltételeket és az Adatvédelmi irányelveket.</Text>
+        <View style={{flex:1}}>
+          <Text style={{color:C.muted,fontSize:11,lineHeight:17}}>Elfogadom a következő dokumentumokat:</Text>
+          <TouchableOpacity onPress={()=>router.push('/terms')} accessibilityRole="link" style={{paddingVertical:5,alignSelf:'flex-start'}}>
+            <Text style={{color:'#D79BFF',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Felhasználási feltételek megtekintése</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={()=>router.push('/privacy')} accessibilityRole="link" style={{paddingVertical:5,alignSelf:'flex-start'}}>
+            <Text style={{color:'#D79BFF',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Adatvédelmi tájékoztató megtekintése</Text>
+          </TouchableOpacity>
+        </View>
       </TouchableOpacity>
       {loading?<ActivityIndicator color={C.purple} style={{marginTop:16}}/>:<GlowButton title="REGISZTRÁCIÓ" onPress={signUp}/>}
     </GlassCard>
