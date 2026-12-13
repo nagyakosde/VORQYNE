@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
-import { BrandMark } from '@/components/Brand';
+import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import CreatorVideoPreview from '@/components/CreatorVideoPreview';
 import { supabase } from './supabase';
@@ -251,7 +251,7 @@ export default function Home() {
             </View>}
 
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Text style={{color:'#F8F3FF',fontSize:12,fontWeight:'900',letterSpacing:1.6}}>VORQYNE</Text></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
         <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
             <TouchableOpacity key={item} onPress={() => setTab(item)} style={{alignItems:'center',paddingVertical:4}}>

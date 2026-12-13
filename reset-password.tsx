@@ -3,7 +3,7 @@ import {ActivityIndicator,Alert,Linking,SafeAreaView,Text,TextInput,TouchableOpa
 import {router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {C} from '@/lib/theme';
-import {BrandMark} from '@/components/Brand';
+import {BrandMark,Wordmark} from '@/components/Brand';
 import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
 import {supabase} from './supabase';
 
@@ -96,7 +96,7 @@ export default function ResetPassword(){
   <TouchableOpacity onPress={()=>router.replace('/login')} style={{height:48,flexDirection:'row',alignItems:'center',gap:7}}>
    <Ionicons name="chevron-back" size={24} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Bejelentkezés</Text>
   </TouchableOpacity>
-  <View style={{alignItems:'center',marginTop:22,marginBottom:20}}><BrandMark size={70}/></View>
+  <View style={{alignItems:'center',marginTop:22,marginBottom:20}}><BrandMark size={70}/><View style={{marginTop:6}}><Wordmark small/></View></View>
   <H title="Új jelszó megadása" sub="A visszaállító hivatkozás ellenőrzése után itt adhatsz meg új jelszót."/>
   {status==='ready'||status==='saving'?<GlassCard>
    <TextInput value={password} onChangeText={setPassword} placeholder="Új jelszó (legalább 8 karakter)" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={field}/>

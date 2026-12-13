@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
-import { BrandMark } from '@/components/Brand';
+import { BrandMark, Wordmark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 
@@ -69,7 +69,7 @@ export default function Register() {
   }
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
     <TouchableOpacity onPress={()=>router.back()} style={{height:44,justifyContent:'center',flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:7}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>Vissza</Text></TouchableOpacity>
-    <View style={{alignItems:'center',marginTop:10,marginBottom:20}}><BrandMark size={64}/></View>
+    <View style={{alignItems:'center',marginTop:10,marginBottom:20}}><BrandMark size={64}/><View style={{marginTop:5}}><Wordmark small/></View></View>
     <H title="Regisztráció" sub="Hozd létre a saját VORQYNE-fiókodat!"/>
     <GlassCard>
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Felhasználónév · 3–24 karakter · maximum 24 karakter</Text>
