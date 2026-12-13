@@ -18,10 +18,10 @@ import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from './Brand';
 import { supabase } from './supabase';
+import WelcomeNeonBackdrop from './components/WelcomeNeonBackdrop';
 
-// High-density Android artwork: 1752x1137 PNG, generated from the approved original hero.
+// High-density Android hero artwork; its outer edge is softened into the vector backdrop.
 const heroArtwork = require('./assets/login-hero.png');
-const backgroundWaves = require('./assets/login-background-waves.webp');
 
 const providers = [
   { provider: 'google', label: 'Google' },
@@ -137,15 +137,7 @@ export default function Welcome() {
         locations={[0, 0.38, 0.76, 1]}
         style={{ flex: 1, overflow: 'hidden' }}
       >
-        <Image
-          source={backgroundWaves}
-          resizeMode="stretch"
-          accessibilityIgnoresInvertColors
-          style={{
-            position: 'absolute', left: 0, top: 0, right: 0, bottom: 0,
-            width: '100%', height: '100%', opacity: 0.98,
-          }}
-        />
+        <WelcomeNeonBackdrop />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -180,17 +172,56 @@ export default function Welcome() {
             </View>
           </View>
 
-          <Image
-            source={heroArtwork}
-            resizeMode="contain"
-            accessibilityLabel="A VORQYNE alkotója neonlila és kék, döntött fénykeretben"
+          <View
             style={{
               width: artworkWidth,
               height: artworkWidth * 379 / 584,
               maxWidth: 330,
               marginBottom: compact ? 16 : 21,
+              borderRadius: 76,
+              overflow: 'hidden',
+              backgroundColor: '#080611',
+              shadowColor: '#D92BD8',
+              shadowOpacity: 0.24,
+              shadowRadius: 28,
+              shadowOffset: { width: 0, height: 0 },
+              elevation: 8,
             }}
-          />
+          >
+            <Image
+              source={heroArtwork}
+              resizeMode="cover"
+              accessibilityLabel="A VORQYNE alkotója neonlila és kék fénykeretben"
+              style={{
+                position: 'absolute',
+                width: '108%',
+                height: '108%',
+                left: '-4%',
+                top: '-4%',
+                opacity: 0.94,
+              }}
+            />
+            <LinearGradient
+              colors={['#080611', 'rgba(8,6,17,0)']}
+              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 32 }}
+            />
+            <LinearGradient
+              colors={['rgba(8,6,17,0)', '#080611']}
+              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 32 }}
+            />
+            <LinearGradient
+              colors={['#080611', 'rgba(8,6,17,0)']}
+              start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+              style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 22 }}
+            />
+            <LinearGradient
+              colors={['rgba(8,6,17,0)', '#080611']}
+              start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 26 }}
+            />
+          </View>
 
           <View style={{ alignItems: 'center', width: '100%', maxWidth: 410 }}>
             <Text
