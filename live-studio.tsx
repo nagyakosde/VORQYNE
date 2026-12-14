@@ -8,7 +8,7 @@ import {LiveKitRoom,VideoTrack,useTracks,useLocalParticipant,AudioSession} from 
 import {Track} from 'livekit-client';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
-import {GiftArtwork} from '@/components/GiftArtwork';
+import {GiftArtwork,GiftEffect} from '@/components/GiftArtwork';
 import {BrandMark,Wordmark} from '@/components/Brand';
 import {supabase} from './supabase';
 
@@ -34,6 +34,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [facing,setFacing]=useState<'user'|'environment'>('user');
  const [duration,setDuration]=useState(0);
  const [viewers,setViewers]=useState(0);
+ const [likesTotal,setLikesTotal]=useState(0);
  const [messages,setMessages]=useState<ChatItem[]>([]);
  const [draft,setDraft]=useState('');
  const [sending,setSending]=useState(false);
@@ -47,11 +48,12 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   let active=true;
   const load=async()=>{
    const [{data:live},{data:chat}]=await Promise.all([
-    supabase.from('live_sessions').select('current_viewers').eq('id',session.sessionId).maybeSingle(),
+    supabase.from('live_sessions').select('current_viewers,likes_total').eq('id',session.sessionId).maybeSingle(),
     supabase.from('live_chat_messages').select('id,user_id,body,created_at').eq('live_session_id',session.sessionId).order('created_at',{ascending:false}).limit(4)
    ]);
    if(!active)return;
    setViewers(live?.current_viewers??0);
+   setLikesTotal(live?.likes_total??0);
    const rows=(chat??[]) as ChatItem[];
    if(rows.length){
     const ids=[...new Set(rows.map(row=>row.user_id))];
@@ -69,8 +71,9 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    }).subscribe();
   const statsChannel=supabase.channel('studio-stats-'+session.sessionId)
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_sessions',filter:'id=eq.'+session.sessionId},payload=>{
-    const row=payload.new as {current_viewers?:number};
+    const row=payload.new as {current_viewers?:number;likes_total?:number};
     if(active&&typeof row.current_viewers==='number')setViewers(row.current_viewers);
+    if(active&&typeof row.likes_total==='number')setLikesTotal(row.likes_total);
    }).subscribe();
   const giftChannel=supabase.channel('studio-gifts-'+session.sessionId)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
@@ -140,7 +143,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#FF3D78'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#F4D9FB',fontSize:11,fontWeight:'800'}}>{clock}</Text>
    </View>
    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#130C20D9',borderRadius:18,borderWidth:1,borderColor:'#FFFFFF33',paddingHorizontal:11,paddingVertical:8}}>
-    <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text>
+    <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text><View style={{width:1,height:14,backgroundColor:'#FFFFFF35',marginHorizontal:3}}/><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{color:'#E9D5FF',fontSize:11,fontWeight:'900'}}>{likesTotal.toLocaleString('hu-HU')}</Text>
    </View>
 
   </View>
@@ -151,10 +154,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <Text style={{color:'#F3DDFC',fontSize:10,marginTop:2,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
    </View>
   </View>
-  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'26%',alignSelf:'center',alignItems:'center',backgroundColor:'#180D2BE8',borderWidth:1,borderColor:'#E879F9',borderRadius:22,paddingHorizontal:20,paddingVertical:13,shadowColor:'#D946EF',shadowOpacity:.5,shadowRadius:20,elevation:9}}>
-   <Text style={{color:'#F5D0FE',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>VORQYNE LIVE AJÁNDÉK</Text><View style={{marginVertical:5}}><GiftArtwork id={giftNotice.id} size={66}/></View>
-   <Text style={{color:'white',fontSize:14,fontWeight:'900'}}>{giftNotice.name} ×{giftNotice.quantity}</Text>
-  </View>}
+  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center'}}><GiftEffect id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>

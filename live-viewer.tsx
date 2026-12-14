@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
-import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { GiftArtwork, GiftEffect, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
@@ -211,16 +211,7 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
-      {giftCelebration && <Animated.View pointerEvents="none" style={{ position:'absolute',top:'25%',left:20,right:20,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30 }}>
-        <LinearGradient colors={['#40206BEE','#17152DEE','#090D1BEE']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:'100%',maxWidth:300,alignItems:'center',paddingVertical:19,paddingHorizontal:18,borderRadius:26,borderWidth:1.5,borderColor:giftAccent(giftCelebration.id)+'CC',shadowColor:giftAccent(giftCelebration.id),shadowOpacity:.55,shadowRadius:24,elevation:16}}>
-          <Text style={{color:'#E9D5FF',fontSize:9,fontWeight:'900',letterSpacing:2}}>VORQYNE LIVE GIFT</Text>
-          <View style={{marginVertical:12}}><GiftArtwork id={giftCelebration.id} size={112}/></View>
-          <Text style={{color:'white',fontSize:19,fontWeight:'900',letterSpacing:1.2}}>{giftCelebration.name}</Text>
-          <Text style={{color:giftAccent(giftCelebration.id),fontSize:10,fontWeight:'900',letterSpacing:1.4,marginTop:5}}>AJÁNDÉK ELKÜLDVE</Text>
-          <Text style={{color:'#E9D5FF',fontSize:11,fontWeight:'900',marginTop:7}}>×{giftCelebrationQuantity} AJÁNDÉK</Text>
-          <Text style={{color:'#F6D77A',fontSize:12,fontWeight:'900',marginTop:5}}>{(giftCelebration.coin_cost * giftCelebrationQuantity).toLocaleString('hu-HU')} COIN ÖSSZESEN</Text>
-        </LinearGradient>
-      </Animated.View>}
+      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
       {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
         <Animated.View style={{position:'absolute',width:106,height:42,borderRadius:60,borderWidth:1.6,borderColor:'#B8A0FF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['-34deg','46deg']})},{scaleX:1.18}],shadowColor:'#8B5CF6',shadowOpacity:.95,shadowRadius:16,elevation:12}}/>
         <Animated.View style={{position:'absolute',width:92,height:34,borderRadius:50,borderWidth:1.3,borderColor:'#43DFFF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['48deg','-32deg']})},{scaleX:1.2}],opacity:burst.progress.interpolate({inputRange:[0,0.2,0.8,1],outputRange:[0,1,1,0.2]})}}/>

@@ -1,69 +1,68 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Image, View } from 'react-native';
+import { Animated, Image, View, Text, Easing } from 'react-native';
+import Svg, { Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const artwork: Record<string, any> = {
-  aether: require('../assets/gifts/aether.jpg'),
-  prisma: require('../assets/gifts/prisma.jpg'),
-  ignis: require('../assets/gifts/ignis.jpg'),
-  velocity: require('../assets/gifts/velocity.jpg'),
-  noctis: require('../assets/gifts/noctis.jpg'),
-  nexus: require('../assets/gifts/nexus.jpg'),
+ aether: require('../assets/gifts/aether.jpg'), prisma: require('../assets/gifts/prisma.jpg'),
+ ignis: require('../assets/gifts/ignis.jpg'), velocity: require('../assets/gifts/velocity.jpg'),
+ noctis: require('../assets/gifts/noctis.jpg'), nexus: require('../assets/gifts/nexus.jpg'),
+};
+const positions: Record<string,{accent:string;rarity:string}> = {
+ aether:{accent:'#C77DFF',rarity:'PREMIUM'},prisma:{accent:'#78DFFF',rarity:'PREMIUM'},
+ ignis:{accent:'#FF8B42',rarity:'EPIC'},velocity:{accent:'#36B8FF',rarity:'EPIC'},
+ noctis:{accent:'#A99AFF',rarity:'LEGENDARY'},nexus:{accent:'#D05CFF',rarity:'LEGENDARY'},
 };
 
-const positions: Record<string, { accent: string; rarity: string }> = {
-  aether: { accent: '#C77DFF', rarity: 'PREMIUM' },
-  prisma: { accent: '#78DFFF', rarity: 'PREMIUM' },
-  ignis: { accent: '#FF8B42', rarity: 'EPIC' },
-  velocity: { accent: '#36B8FF', rarity: 'EPIC' },
-  noctis: { accent: '#A99AFF', rarity: 'LEGENDARY' },
-  nexus: { accent: '#D05CFF', rarity: 'LEGENDARY' },
-};
-
-export function GiftArtwork({ id, size = 96 }: { id: string; size?: number }) {
-  const key = artwork[id] ? id : 'aether';
-  const style = positions[key];
-  const pulse = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const animation = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1500, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 1500, useNativeDriver: true }),
-    ]));
-    animation.start();
-    return () => animation.stop();
-  }, [pulse]);
-
-  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.985, 1.025] });
-  return (
-    <Animated.View
-      accessibilityRole="image"
-      accessibilityLabel={style.rarity + ' VORQYNE ajándék: ' + key}
-      style={{
-        width: size, height: size, overflow: 'hidden',
-        alignItems: 'center', justifyContent: 'center',
-        transform: [{ scale }],
-        shadowColor: style.accent, shadowOpacity: 0.58,
-        shadowRadius: size * 0.2, shadowOffset: { width: 0, height: 0 },
-        elevation: 10,
-      }}
-    >
-      <Image
-        source={artwork[key]}
-        resizeMode="contain"
-        style={{ width: size * 0.92, height: size * 0.92 }}
-      />
-      <View pointerEvents="none" style={{
-        position: 'absolute', left: 2, right: 2, top: 2, bottom: 2,
-        borderRadius: size * 0.16, borderWidth: 1, borderColor: style.accent + '70',
-      }} />
-    </Animated.View>
-  );
+function Vector({id,size}:{id:string;size:number}) {
+ if(id==='velocity') return <Svg width={size} height={size*.72} viewBox="0 0 180 130">
+  <Defs><LinearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F4E9FF"/><Stop offset=".35" stopColor="#B35BFF"/><Stop offset=".7" stopColor="#4934C9"/><Stop offset="1" stopColor="#32DFFF"/></LinearGradient></Defs>
+  <Path d="M12 82 L28 73 L45 42 Q50 34 62 32 L119 31 Q130 32 139 46 L155 69 L169 78 L169 99 L12 99 Z" fill="#10152D" stroke="#64E8FF" strokeWidth="2.5"/>
+  <Path d="M48 43 Q53 38 63 37 L116 37 Q125 38 132 49 L143 68 L34 68 Z" fill="url(#carPaint)" stroke="#E8C8FF" strokeWidth="2"/>
+  <Path d="M66 41 L112 41 L128 65 L48 65 Z" fill="#101B3C" stroke="#7DEBFF" strokeWidth="1.5"/>
+  <Path d="M17 79 L47 73 L139 73 L164 82 L158 91 L22 91 Z" fill="url(#carPaint)"/>
+  <Path d="M19 79 L4 74 M23 88 L0 94 M145 77 L177 72" stroke="#C77DFF" strokeWidth="4" strokeLinecap="round"/>
+  <Path d="M140 77 L165 77 L173 83 L145 84 Z" fill="#E8FBFF"/><Path d="M22 76 L42 73 L36 82 L17 83 Z" fill="#DDFBFF"/>
+  <Circle cx="48" cy="96" r="15" fill="#080C1C" stroke="#A7F2FF" strokeWidth="4"/><Circle cx="48" cy="96" r="6" fill="#9E72FF"/>
+  <Circle cx="139" cy="96" r="15" fill="#080C1C" stroke="#A7F2FF" strokeWidth="4"/><Circle cx="139" cy="96" r="6" fill="#9E72FF"/>
+ </Svg>;
+ if(id==='noctis') return <Svg width={size} height={size} viewBox="0 0 160 160">
+  <Defs><LinearGradient id="wolfFur" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F5E9FF"/><Stop offset=".4" stopColor="#A88BFF"/><Stop offset="1" stopColor="#39DDFB"/></LinearGradient></Defs>
+  <Path d="M30 133 Q42 113 40 95 L25 71 L44 78 L55 49 L72 66 L94 54 L111 35 L119 66 L139 77 L125 91 Q130 110 115 129 L91 119 L78 141 L66 117 Z" fill="url(#wolfFur)" stroke="#E9D5FF" strokeWidth="2.5" strokeLinejoin="round"/>
+  <Path d="M45 77 L39 39 L66 63 M102 61 L122 24 L120 73" fill="#7152C8" stroke="#DCCBFF" strokeWidth="3" strokeLinejoin="round"/>
+  <Path d="M58 87 Q69 76 81 86 Q92 75 106 86 L99 105 Q81 116 64 104 Z" fill="#17112F"/>
+  <Path d="M68 90 L77 91 M91 91 L100 89" stroke="#7DF5FF" strokeWidth="4" strokeLinecap="round"/>
+  <Path d="M80 104 L87 104 L84 110 Z" fill="#F5D7FF"/><Path d="M72 115 Q84 123 96 114" fill="none" stroke="#E9D5FF" strokeWidth="2"/>
+ </Svg>;
+ return <Image source={artwork[id]||artwork.aether} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>;
 }
 
-export function giftAccent(id: string) {
-  return positions[id]?.accent ?? '#C77DFF';
+export function GiftArtwork({id,size=96}:{id:string;size?:number}) {
+ const key=artwork[id]?id:'aether', style=positions[key], pulse=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{const a=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1500,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,useNativeDriver:true})]));a.start();return()=>a.stop();},[pulse]);
+ return <Animated.View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+key} style={{width:size,height:size,alignItems:'center',justifyContent:'center',transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[.985,1.035]})}],shadowColor:style.accent,shadowOpacity:.72,shadowRadius:size*.22,shadowOffset:{width:0,height:0},elevation:10}}>
+  <Vector id={key} size={size}/>
+ </Animated.View>;
 }
 
-export function giftRarity(id: string) {
-  return positions[id]?.rarity ?? 'PREMIUM';
+export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?:number}) {
+ const progress=useRef(new Animated.Value(0)).current, pulse=useRef(new Animated.Value(0)).current, accent=giftAccent(id);
+ useEffect(()=>{
+  progress.setValue(0);pulse.setValue(0);
+  const motion=id==='velocity'
+   ? Animated.timing(progress,{toValue:1,duration:2450,easing:Easing.inOut(Easing.cubic),useNativeDriver:true})
+   : Animated.sequence([Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),Animated.delay(650),Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})]);
+  const glow=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:430,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:430,useNativeDriver:true})]),{iterations:4});
+  motion.start();glow.start();return()=>{motion.stop();glow.stop();};
+ },[id,progress,pulse]);
+ const car=id==='velocity';
+ return <View pointerEvents="none" style={{width:'100%',height:176,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
+  <Animated.View style={{position:'absolute',width:car?220:150,height:car?5:110,borderRadius:99,backgroundColor:accent,opacity:pulse.interpolate({inputRange:[0,1],outputRange:[.18,.75]}),shadowColor:accent,shadowOpacity:1,shadowRadius:24,elevation:15,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-210,230]})},{scaleX:1.5}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.3,1.25,.6]})}]}}/>
+  <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,.08,.82,1],outputRange:[0,1,1,0]}),transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-240,250]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.58,1.1,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
+   <GiftArtwork id={id} size={car?190:148}/>
+  </Animated.View>
+  {id==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:pulse,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.35]})}]}}/>}
+  <View style={{position:'absolute',bottom:1,alignItems:'center'}}><Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text><Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text></View>
+ </View>;
 }
+export function giftAccent(id:string){return positions[id]?.accent??'#C77DFF';}
+export function giftRarity(id:string){return positions[id]?.rarity??'PREMIUM';}
