@@ -2,6 +2,8 @@
 
 ## Current implementation boundary
 
+Implementation branch: `feature/android-eas-updates`.
+
 - Playback is implemented with `expo-image` (Expo SDK 54 dependency: `~3.0.11`).
 - The preloader uses a separate invisible image instance with `autoplay={false}`; this loads the source/first frame but does not claim that every animation frame is decoded in advance.
 - The visible player uses its own instance, keyed by the unique gift event ID, with autoplay enabled.
