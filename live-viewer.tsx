@@ -66,7 +66,7 @@ export default function LiveViewer() {
       Animated.timing(giftCelebrationOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
     ]).start();
     Animated.sequence([
-      Animated.delay(1850),
+      Animated.delay(2600),
       Animated.parallel([
         Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
         Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
