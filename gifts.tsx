@@ -62,10 +62,10 @@ export default function Gifts() {
     {loading ? <ActivityIndicator color={C.purple} style={{ margin: 24 }} /> : visible.length === 0 ? <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ebben a kategóriában még nincs elérhető ajándék.</Text></GlassCard> :
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 }}>
         {visible.map(g => {
-          const accent = giftAccent(g.id);
+          const accent = giftAccent(g.id, g.name);
           return <TouchableOpacity key={g.id} onPress={() => router.push({ pathname: '/gift-details', params: { giftId: g.id } })} activeOpacity={0.88} style={{ width: '48%', minHeight: 184, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 11, marginBottom: 10, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 70, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: accent + '12' }} />
-            <GiftArtwork id={g.id} size={88} />
+            <GiftArtwork id={g.id} name={g.name} size={88} />
             <Text style={{ color: C.white, fontWeight: '900', marginTop: 7, letterSpacing: 0.7 }}>{g.name}</Text>
             <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginTop: 2 }}>{giftRarity(g.id)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
