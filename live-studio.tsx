@@ -38,7 +38,8 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [messages,setMessages]=useState<ChatItem[]>([]);
  const [draft,setDraft]=useState('');
  const [sending,setSending]=useState(false);
- const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);\n const [giftNoticeEventKey,setGiftNoticeEventKey]=useState('');
+ const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);
+ const [giftNoticeEventKey,setGiftNoticeEventKey]=useState('');
  const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
 
@@ -81,6 +82,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     const {data:gift}=await supabase.from('gifts').select('id,name').eq('id',row.gift_id).maybeSingle();
     if(active&&gift){
      setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity,eventKey:row.id});
+     setGiftNoticeEventKey(row.id);
      setTimeout(()=>{if(active)setGiftNotice(current=>current?.eventKey===row.id?null:current);},3200);
     }
    }).subscribe();
