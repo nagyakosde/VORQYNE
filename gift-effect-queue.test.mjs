@@ -46,7 +46,8 @@ test("gift durations are centralized and the AETHER lifecycle is three seconds",
   assert.match(artwork, /nexus\.webp/);
   assert.match(artwork, /tap-like\.webp/);
   assert.match(viewer, /LiveTapLikeArtwork/);
-  assert.match(viewer, /giftName\}\) =>/);
+  assert.match(viewer, /GiftAnimationPreloader/);
+  assert.match(viewer, /giftName=\{giftName\}/);
 });
 
 test("playback telemetry measures load, display and JS responsiveness separately", () => {
