@@ -240,10 +240,10 @@ export default function LiveViewer() {
     const opacity = new Animated.Value(0);
     setLikeBursts(current => [...current.slice(-5), { id, x, y, progress, opacity }]);
     Animated.parallel([
-      Animated.timing(progress, { toValue: 1, duration: 1120, useNativeDriver: true }),
+      Animated.timing(progress, { toValue: 1, duration: 1386, useNativeDriver: true }),
       Animated.sequence([
         Animated.timing(opacity, { toValue: 1, duration: 110, useNativeDriver: true }),
-        Animated.delay(690),
+        Animated.delay(956),
         Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
       ]),
     ]).start(() => setLikeBursts(current => current.filter(item => item.id !== id)));
@@ -279,7 +279,7 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
-      {['aether','prisma','ignis','velocity','noctis','nexus'].map(giftName => (
+      {['aether','prisma','ignis','velocity','noctis','nexus','tap-like'].map(giftName => (
         <GiftAnimationPreloader
           key={giftName}
           giftName={giftName}
