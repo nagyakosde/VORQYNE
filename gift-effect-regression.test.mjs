@@ -22,10 +22,21 @@ test("Velocity and Noctis use the existing vector artwork instead of the dark We
   assert.match(artwork, /<Vector id=\{giftKey\}/);
 });
 
-test("gift overlay and selected panel state are reset together", () => {
+test("successful gift sends preserve the selected gift and combo for fast repeat sends", () => {
   assert.match(viewer, /giftCelebrationEventKeyRef\.current === eventId/);
-  assert.match(viewer, /const openGifts = \(\) => \{ setSelectedGift\(null\); setGiftQuantity\(1\)/);
-  assert.match(viewer, /setGiftOpen\(false\);\s*setSelectedGift\(null\);\s*setGiftQuantity\(1\);/);
+  assert.match(viewer, /const openGifts = \(\) => \{/);
+  assert.match(viewer, /giftListRef\.current\?\.scrollToIndex\(\{ index, animated: false, viewPosition: 0\.5 \}\)/);
+  assert.match(viewer, /getItemLayout=\{\(_, index\) => \(\{ length: 107, offset: 107 \* index, index \}\)\}/);
+  const send = viewer.slice(viewer.indexOf("async function sendGift()"), viewer.indexOf("\n  function spawnVLike"));
+  assert.match(send, /setGiftOpen\(false\)/);
+  assert.doesNotMatch(send, /setSelectedGift\(null\)|setGiftQuantity\(1\)/);
+});
+
+test("Velocity and Noctis vector drawings remain marked as temporary static fallbacks", () => {
+  assert.match(artwork, /const vectorGift=giftKey==='velocity'\|\|giftKey==='noctis'/);
+  assert.match(artwork, /<Vector id=\{giftKey\}/);
+  assert.match(artwork, /velocity: require\('\.\.\/assets\/gifts\/animations\/velocity\.webp'\)/);
+  assert.match(artwork, /noctis: require\('\.\.\/assets\/gifts\/animations\/noctis\.webp'\)/);
 });
 
 test("viewer and studio controls respect the Android safe-area bottom inset", () => {
