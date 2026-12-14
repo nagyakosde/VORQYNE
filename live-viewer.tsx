@@ -44,7 +44,7 @@ export default function LiveViewer() {
   const [giftSending, setGiftSending] = useState(false);
   const [giftQuantity, setGiftQuantity] = useState(1);
   const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
-  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);
+  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);\n  const [giftCelebrationEventKey, setGiftCelebrationEventKey] = useState('');
   const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
   const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
   const [likeBursts, setLikeBursts] = useState<Array<{id:number;x:number;y:number;progress:Animated.Value;opacity:Animated.Value}>>([]);
@@ -137,7 +137,7 @@ export default function LiveViewer() {
           .select('id,name,emoji,coin_cost,rarity')
           .eq('id', event.gift_id)
           .maybeSingle();
-        if (gift) showGiftCelebration(gift as Gift, event.quantity);
+        if (gift) showGiftCelebration(gift as Gift, event.quantity, event.id);
       }).subscribe();
     return () => {
       void supabase.removeChannel(channel);
@@ -211,7 +211,7 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
-      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
+      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect key={giftCelebrationEventKey} id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
       {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
         <Animated.View style={{position:'absolute',width:106,height:42,borderRadius:60,borderWidth:1.6,borderColor:'#B8A0FF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['-34deg','46deg']})},{scaleX:1.18}],shadowColor:'#8B5CF6',shadowOpacity:.95,shadowRadius:16,elevation:12}}/>
         <Animated.View style={{position:'absolute',width:92,height:34,borderRadius:50,borderWidth:1.3,borderColor:'#43DFFF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['48deg','-32deg']})},{scaleX:1.2}],opacity:burst.progress.interpolate({inputRange:[0,0.2,0.8,1],outputRange:[0,1,1,0.2]})}}/>
@@ -286,7 +286,7 @@ export default function LiveViewer() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: 9, paddingVertical: 12, paddingHorizontal: 1 }}
           renderItem={({item}) => {
-            const accent = giftAccent(item.id);
+            const accent = giftAccent(item.id, item.name);
             const selected = selectedGift?.id === item.id;
             return <TouchableOpacity
               onPress={() => setSelectedGift(item)}
@@ -302,7 +302,7 @@ export default function LiveViewer() {
                 elevation: selected ? 8 : 2,
               }}
             >
-              <GiftArtwork id={item.id} size={57} />
+              <GiftArtwork id={item.id} name={item.name} size={57} />
               <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 7 }}>{item.name}</Text>
               <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
               <View style={{ flexDirection:'row', alignItems:'center', gap:3, marginTop:3 }}><CoinMark size={12}/><Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900' }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text></View>
