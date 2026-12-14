@@ -23,7 +23,7 @@ test("Velocity and Noctis use the existing vector artwork instead of the dark We
 });
 
 test("successful gift sends preserve the selected gift and combo for fast repeat sends", () => {
-  assert.match(viewer, /giftCelebrationEventKeyRef\.current === eventId/);
+  assert.match(viewer, /activeGiftEffectIdRef\.current === eventId/);
   assert.match(viewer, /const openGifts = \(\) => \{/);
   assert.match(viewer, /giftListRef\.current\?\.scrollToIndex\(\{ index, animated: false, viewPosition: 0\.5 \}\)/);
   assert.match(viewer, /getItemLayout=\{\(_, index\) => \(\{ length: 107, offset: 107 \* index, index \}\)\}/);
