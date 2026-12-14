@@ -35,9 +35,18 @@ test("effect completion uses unique event IDs and rejects stale timers", () => {
 });
 
 test("gift durations are centralized and the AETHER lifecycle is three seconds", () => {
-  assert.match(queue, /aether:\s*3000/);
+  assert.match(queue, /aether:\s*2970/);
   assert.match(queue, /export function getGiftEffectDuration/);
   assert.match(artwork, /getGiftEffectDuration\(giftKey\)/);
+  assert.match(artwork, /aether\.webp/);
+  assert.match(artwork, /prisma\.webp/);
+  assert.match(artwork, /ignis\.webp/);
+  assert.match(artwork, /velocity\.webp/);
+  assert.match(artwork, /noctis\.webp/);
+  assert.match(artwork, /nexus\.webp/);
+  assert.match(artwork, /tap-like\.webp/);
+  assert.match(viewer, /LiveTapLikeArtwork/);
+  assert.match(viewer, /giftName\}\) =>/);
 });
 
 test("playback telemetry measures load, display and JS responsiveness separately", () => {
