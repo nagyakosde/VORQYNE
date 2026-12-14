@@ -53,8 +53,8 @@ function Vector({id,size}:{id:string;size:number}) {
  return <Image source={artwork[id]||artwork.aether} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>;
 }
 
-export function GiftArtwork({id,size=96}:{id:string;size?:number}) {
- const key=artwork[id]?id:'aether', style=positions[key], pulse=useRef(new Animated.Value(0)).current;
+export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:number}) {
+ const key=resolveGiftKey(id,name), style=positions[key], pulse=useRef(new Animated.Value(0)).current;
  useEffect(()=>{const a=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1500,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,useNativeDriver:true})]));a.start();return()=>a.stop();},[pulse]);
  return <Animated.View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+key} style={{width:size,height:size,alignItems:'center',justifyContent:'center',transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[.985,1.035]})}],shadowColor:style.accent,shadowOpacity:.72,shadowRadius:size*.22,shadowOffset:{width:0,height:0},elevation:10}}>
   <Image source={artwork[key]} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>
@@ -87,5 +87,5 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
   <View style={{position:'absolute',bottom:1,alignItems:'center'}}><Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text><Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text></View>
  </View>;
 }
-export function giftAccent(id:string){return positions[id]?.accent??'#C77DFF';}
-export function giftRarity(id:string){return positions[id]?.rarity??'PREMIUM';}
+export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
+export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}
