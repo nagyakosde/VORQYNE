@@ -62,16 +62,12 @@ export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:numb
  </Animated.View>;
 }
 
-export function GiftEffect({id,name,quantity=1,onDisplay,onError}:{id:string;name:string;quantity?:number;onDisplay?:()=>void;onError?:(message:string)=>void}) {
+export function GiftEffect({id,name,quantity=1,eventId,onDisplay,onError}:{id:string;name:string;quantity?:number;eventId?:string;onDisplay?:()=>void;onError?:(message:string)=>void}) {
  const giftKey=resolveGiftKey(id,name);
  const progress=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
  useEffect(()=>{
   progress.setValue(0);
-  const motion=Animated.sequence([
-   Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),
-   Animated.delay(650),
-   Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})
-  ]);
+  const motion=Animated.timing(progress,{toValue:1,duration:3000,easing:Easing.linear,useNativeDriver:true});
   motion.start();
   return()=>motion.stop();
  },[giftKey,progress]);
@@ -85,7 +81,7 @@ export function GiftEffect({id,name,quantity=1,onDisplay,onError}:{id:string;nam
    {vectorGift
     ? <Vector id={giftKey} size={car?190:148}/>
     : giftKey==='aether'
-      ? <GiftEffectPlayer source={animatedArtwork.aether} eventId={giftKey+'-'+String(Date.now())} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={onDisplay} onError={onError}/>
+      ? <GiftEffectPlayer source={animatedArtwork.aether} eventId={eventId || giftKey} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={onDisplay} onError={onError}/>
       : <Image source={animatedArtwork[giftKey]} resizeMode="contain" style={{width:148,height:148}} accessibilityLabel={name+' animált VORQYNE ajándék'}/>}
   </Animated.View>
   {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:glowFade,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.2]})}]}}/>}
