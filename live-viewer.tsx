@@ -6,7 +6,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
-import { GiftArtwork, GiftEffect, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { AetherGiftEffectPreloader, GiftArtwork, GiftEffect, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { appendGiftEffectQueue, canFinishGiftEffect, getGiftEffectDuration, type GiftEffectEvent } from './lib/giftEffectQueue';
 import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
@@ -47,11 +48,11 @@ export default function LiveViewer() {
   const [balance, setBalance] = useState<number | null>(null);
   const [giftSending, setGiftSending] = useState(false);
   const [giftQuantity, setGiftQuantity] = useState(1);
-  const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
-  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);
-  const [giftCelebrationEventKey, setGiftCelebrationEventKey] = useState('');
-  const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
-  const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
+  const [giftEffectQueue, setGiftEffectQueue] = useState<GiftEffectEvent[]>([]);
+  const [activeGiftEffect, setActiveGiftEffect] = useState<GiftEffectEvent | null>(null);
+  const [displayedGiftEffectId, setDisplayedGiftEffectId] = useState<string | null>(null);
+  const [aetherPreloaded, setAetherPreloaded] = useState(false);
+  const activeGiftEffectIdRef = useRef<string | null>(null);
   const [likeBursts, setLikeBursts] = useState<Array<{id:number;x:number;y:number;progress:Animated.Value;opacity:Animated.Value}>>([]);
   const burstId = useRef(0);
   const slide = useRef(new Animated.Value(-72)).current;
@@ -61,7 +62,6 @@ export default function LiveViewer() {
   const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
   const insets = useSafeAreaInsets();
-  const giftCelebrationEventKeyRef = useRef('');
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
@@ -77,25 +77,56 @@ export default function LiveViewer() {
     return () => subscription.remove();
   }, [leaveLiveViewer]);
 
+  const finishGiftEffect = useCallback((eventId: string) => {
+    if (!canFinishGiftEffect(activeGiftEffectIdRef.current, eventId)) return;
+    activeGiftEffectIdRef.current = null;
+    setActiveGiftEffect(current => current?.id === eventId ? null : current);
+    setDisplayedGiftEffectId(null);
+  }, []);
+
+  const handleGiftEffectDisplay = useCallback((eventId: string) => {
+    if (activeGiftEffectIdRef.current === eventId) setDisplayedGiftEffectId(eventId);
+  }, []);
+
+  const handleGiftEffectError = useCallback((eventId: string, message: string) => {
+    console.warn('[GiftEffectMetrics] playback failed', eventId, message);
+    finishGiftEffect(eventId);
+  }, [finishGiftEffect]);
+
   function showGiftCelebration(gift: Gift, quantity: number, eventId: string) {
-    giftCelebrationEventKeyRef.current = eventId;
-    setGiftCelebrationEventKey(eventId);
-    setGiftCelebrationQuantity(quantity);
-    setGiftCelebration(gift);
-    giftCelebrationScale.setValue(0.72);
-    giftCelebrationOpacity.setValue(0);
-    Animated.parallel([
-      Animated.spring(giftCelebrationScale, { toValue: 1, useNativeDriver: true, speed: 15, bounciness: 9 }),
-      Animated.timing(giftCelebrationOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-    ]).start();
-    Animated.sequence([
-      Animated.delay(2600),
-      Animated.parallel([
-        Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
-        Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
-      ]),
-    ]).start(({ finished }) => { if (finished && giftCelebrationEventKeyRef.current === eventId) { setGiftCelebration(null); setGiftCelebrationEventKey(''); } });
+    setGiftEffectQueue(current => appendGiftEffectQueue(current, {
+      id: eventId,
+      giftId: gift.id,
+      giftName: gift.name,
+      quantity,
+      receivedAt: Date.now(),
+    }));
   }
+
+  useEffect(() => {
+    if (activeGiftEffect || giftEffectQueue.length === 0) return;
+    const [next, ...remaining] = giftEffectQueue;
+    activeGiftEffectIdRef.current = next.id;
+    setActiveGiftEffect(next);
+    setDisplayedGiftEffectId(null);
+    setGiftEffectQueue(remaining);
+  }, [activeGiftEffect, giftEffectQueue]);
+
+  // A display callback starts the exact effect-duration timer. This fallback
+  // prevents a failed native image load from leaving the queue blocked forever.
+  useEffect(() => {
+    if (!activeGiftEffect) return;
+    const eventId = activeGiftEffect.id;
+    const fallback = setTimeout(() => finishGiftEffect(eventId), getGiftEffectDuration(activeGiftEffect.giftName) + 5000);
+    return () => clearTimeout(fallback);
+  }, [activeGiftEffect?.id, finishGiftEffect]);
+
+  useEffect(() => {
+    if (!activeGiftEffect || displayedGiftEffectId !== activeGiftEffect.id) return;
+    const eventId = activeGiftEffect.id;
+    const timer = setTimeout(() => finishGiftEffect(eventId), getGiftEffectDuration(activeGiftEffect.giftName));
+    return () => clearTimeout(timer);
+  }, [activeGiftEffect?.id, displayedGiftEffectId, finishGiftEffect]);
 
   const showComposer = useCallback(() => {
     setInputOpen(true);
@@ -248,7 +279,27 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
-      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect key={giftCelebrationEventKey} id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
+      <AetherGiftEffectPreloader
+        onReady={info => {
+          setAetherPreloaded(info.isAnimated);
+          console.info('[GiftEffectMetrics] AETHER preload', JSON.stringify(info));
+        }}
+        onError={message => {
+          setAetherPreloaded(false);
+          console.warn('[GiftEffectMetrics] AETHER preload failed', message);
+        }}
+      />
+      {activeGiftEffect && <View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center',zIndex:30}}>
+        <GiftEffect
+          key={activeGiftEffect.id}
+          eventId={activeGiftEffect.id}
+          id={activeGiftEffect.giftId}
+          name={activeGiftEffect.giftName}
+          quantity={activeGiftEffect.quantity}
+          onDisplay={() => handleGiftEffectDisplay(activeGiftEffect.id)}
+          onError={message => handleGiftEffectError(activeGiftEffect.id, message)}
+        />
+      </View>}
       {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
         <Animated.View style={{position:'absolute',width:106,height:42,borderRadius:60,borderWidth:1.6,borderColor:'#B8A0FF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['-34deg','46deg']})},{scaleX:1.18}],shadowColor:'#8B5CF6',shadowOpacity:.95,shadowRadius:16,elevation:12}}/>
         <Animated.View style={{position:'absolute',width:92,height:34,borderRadius:50,borderWidth:1.3,borderColor:'#43DFFF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['48deg','-32deg']})},{scaleX:1.2}],opacity:burst.progress.interpolate({inputRange:[0,0.2,0.8,1],outputRange:[0,1,1,0.2]})}}/>
@@ -359,9 +410,9 @@ export default function LiveViewer() {
             <Ionicons name="wallet-outline" size={15} color="#D8B4FE"/>
             <Text style={{ color: '#D8B4FE', fontWeight: '900', fontSize: 10 }}>COIN</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGift && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+          <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending || (selectedGift.name.toLowerCase() === 'aether' && !aetherPreloaded)} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGift && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
-            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity : 'Válassz ajándékot'}</Text>
+            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (selectedGift.name.toLowerCase() === 'aether' && !aetherPreloaded ? 'AETHER betöltése…' : selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>}
