@@ -10,6 +10,7 @@ import { GiftArtwork, GiftEffect, giftAccent, giftRarity } from '@/components/Gi
 import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Track } from 'livekit-client';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Path, Ellipse, Circle } from 'react-native-svg';
 
@@ -55,6 +56,8 @@ export default function LiveViewer() {
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
+  const insets = useSafeAreaInsets();
+  const giftCelebrationEventKeyRef = useRef('');
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
@@ -71,6 +74,7 @@ export default function LiveViewer() {
   }, [leaveLiveViewer]);
 
   function showGiftCelebration(gift: Gift, quantity: number, eventId: string) {
+    giftCelebrationEventKeyRef.current = eventId;
     setGiftCelebrationEventKey(eventId);
     setGiftCelebrationQuantity(quantity);
     setGiftCelebration(gift);
@@ -86,7 +90,7 @@ export default function LiveViewer() {
         Animated.timing(giftCelebrationOpacity, { toValue: 0, duration: 360, useNativeDriver: true }),
         Animated.timing(giftCelebrationScale, { toValue: 0.88, duration: 360, useNativeDriver: true }),
       ]),
-    ]).start(({ finished }) => { if (finished) setGiftCelebration(null); });
+    ]).start(({ finished }) => { if (finished && giftCelebrationEventKeyRef.current === eventId) { setGiftCelebration(null); setGiftCelebrationEventKey(''); } });
   }
 
   const showComposer = useCallback(() => {
@@ -184,6 +188,8 @@ export default function LiveViewer() {
     else {
       setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
+      setSelectedGift(null);
+      setGiftQuantity(1);
     }
     setGiftSending(false);
   }
@@ -217,7 +223,7 @@ export default function LiveViewer() {
     } else lastTap.current = now;
   }
 
-  const openGifts = () => { setGiftOpen(true); if (myId) void supabase.from('coin_wallets').select('balance').eq('user_id', myId).maybeSingle().then(({data}) => setBalance(data ? Number(data.balance) : 0)); };
+  const openGifts = () => { setSelectedGift(null); setGiftQuantity(1); setGiftOpen(true); if (myId) void supabase.from('coin_wallets').select('balance').eq('user_id', myId).maybeSingle().then(({data}) => setBalance(data ? Number(data.balance) : 0)); };
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
@@ -226,7 +232,7 @@ export default function LiveViewer() {
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
         </View>}
-      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect key={giftCelebrationEventKey} id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
+      {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect key={giftCelebrationEventKey} id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
       {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
         <Animated.View style={{position:'absolute',width:106,height:42,borderRadius:60,borderWidth:1.6,borderColor:'#B8A0FF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['-34deg','46deg']})},{scaleX:1.18}],shadowColor:'#8B5CF6',shadowOpacity:.95,shadowRadius:16,elevation:12}}/>
         <Animated.View style={{position:'absolute',width:92,height:34,borderRadius:50,borderWidth:1.3,borderColor:'#43DFFF',transform:[{rotate:burst.progress.interpolate({inputRange:[0,1],outputRange:['48deg','-32deg']})},{scaleX:1.2}],opacity:burst.progress.interpolate({inputRange:[0,0.2,0.8,1],outputRange:[0,1,1,0.2]})}}/>
@@ -255,17 +261,17 @@ export default function LiveViewer() {
           <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{ color: '#E9D5FF', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
         </View>
       </View>
-      <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92, maxHeight: 220 }}>
+      <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
             <Text numberOfLines={2} style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'} <Text style={{ color: 'white', fontWeight: '500' }}>{item.body}</Text></Text>
           </View>} />
       </View>
-      <View style={{ position: 'absolute', right: 12, bottom: 100, alignItems: 'center', gap: 19 }}>
+      <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 19 }}>
         <TouchableOpacity onPress={() => router.push('/live')}><Ionicons name="trophy-outline" size={27} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>TOP</Text></TouchableOpacity>
         <TouchableOpacity onPress={openGifts}><Ionicons name="gift" size={30} color={C.purple}/><Text style={{ color: 'white', fontSize: 9 }}>Ajándék</Text></TouchableOpacity>
       </View>
-      <View style={{ position: 'absolute', left: 12, right: 76, bottom: 22, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ position: 'absolute', left: 12, right: 76, bottom: 22 + insets.bottom, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TouchableOpacity onPress={showComposer} activeOpacity={0.85} style={{ flex: 1, height: 43, borderRadius: 22, backgroundColor: '#111827B8', borderWidth: 1, borderColor: '#FFFFFF33', justifyContent: 'center', paddingHorizontal: 15 }}>
           <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>Írj egy kommentet…</Text>
         </TouchableOpacity>
@@ -280,7 +286,7 @@ export default function LiveViewer() {
         colors={['#21133B', '#111827F5', '#090B16']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%', minHeight: 280, maxHeight: 340, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom, height: '40%', minHeight: 280, maxHeight: 340, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
       >
         <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#8B5CF622' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -292,7 +298,7 @@ export default function LiveViewer() {
             <CoinMark size={15}/>
             <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
-          <TouchableOpacity onPress={() => { setGiftOpen(false); setGiftQuantity(1); }} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
+          <TouchableOpacity onPress={() => { setGiftOpen(false); setSelectedGift(null); setGiftQuantity(1); }} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>
         <FlatList
           horizontal
