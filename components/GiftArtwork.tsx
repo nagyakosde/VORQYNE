@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, View, Text, Easing } from 'react-native';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { GiftEffectPlayer, GiftEffectPreloader } from './GiftEffectPlayer';
 
 const artwork: Record<string, any> = {
  aether: require('../assets/gifts/aether.jpg'), prisma: require('../assets/gifts/prisma.jpg'),
@@ -61,7 +62,7 @@ export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:numb
  </Animated.View>;
 }
 
-export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?:number}) {
+export function GiftEffect({id,name,quantity=1,onDisplay,onError}:{id:string;name:string;quantity?:number;onDisplay?:()=>void;onError?:(message:string)=>void}) {
  const giftKey=resolveGiftKey(id,name);
  const progress=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
  useEffect(()=>{
@@ -83,7 +84,9 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
   <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:fade,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-220,230]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.62,1.08,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
    {vectorGift
     ? <Vector id={giftKey} size={car?190:148}/>
-    : <Image source={animatedArtwork[giftKey]} resizeMode="contain" style={{width:148,height:148}} accessibilityLabel={name+' animált VORQYNE ajándék'}/>}
+    : giftKey==='aether'
+      ? <GiftEffectPlayer source={animatedArtwork.aether} eventId={giftKey+'-'+String(Date.now())} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={onDisplay} onError={onError}/>
+      : <Image source={animatedArtwork[giftKey]} resizeMode="contain" style={{width:148,height:148}} accessibilityLabel={name+' animált VORQYNE ajándék'}/>}
   </Animated.View>
   {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:glowFade,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.2]})}]}}/>}
   <Animated.View style={{position:'absolute',bottom:1,alignItems:'center',opacity:fade}}>
@@ -91,6 +94,9 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
    <Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text>
   </Animated.View>
  </View>;
+}
+export function AetherGiftEffectPreloader({onReady,onError}:{onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
+ return <GiftEffectPreloader source={animatedArtwork.aether} onReady={onReady} onError={onError}/>;
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
 export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}
