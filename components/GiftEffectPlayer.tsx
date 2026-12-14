@@ -25,7 +25,7 @@ export function GiftEffectPreloader({ source, onReady, onError }: PreloaderProps
       source={source}
       autoplay={false}
       cachePolicy="memory-disk"
-      allowDownscaling={false}
+      allowDownscaling
       transition={0}
       contentFit="contain"
       onLoad={({ source: loaded }) => {
@@ -106,6 +106,7 @@ export function GiftEffectPlayer({
     if (stopTimer.current !== null) clearTimeout(stopTimer.current);
     stopTimer.current = setTimeout(() => {
       void imageRef.current?.stopAnimating?.();
+      console.info('[GiftEffectMetrics] playback-stop', JSON.stringify({ eventId, elapsedMs: Date.now() - startedAt.current }));
     }, durationMs);
     console.info('[GiftEffectMetrics] playback-start', JSON.stringify({ eventId, durationMs }));
     onDisplay?.();
@@ -153,10 +154,10 @@ export function GiftEffectPlayer({
 const styles = StyleSheet.create({
   preloader: {
     position: 'absolute',
-    left: -2,
-    top: -2,
-    width: 1,
-    height: 1,
+    left: -300,
+    top: -300,
+    width: 210,
+    height: 210,
     opacity: 0,
   },
   stage: {
