@@ -10,8 +10,8 @@ const catalogue = readFileSync(new URL("./supabase/migrations/20261207221136_vor
 
 test("all decorative gift layers share the main effect fade lifecycle", () => {
   const effect = artwork.slice(artwork.indexOf("export function GiftEffect("), artwork.indexOf("\nexport function giftAccent"));
-  assert.match(effect, /const fade=progress\.interpolate/);
-  assert.match(effect, /const glowFade=progress\.interpolate/);
+  assert.match(effect, /const fade\s*=\s*progress\.interpolate/);
+  assert.match(effect, /const glowFade\s*=\s*progress\.interpolate/);
   assert.match(effect, /opacity:glowFade/);
   assert.match(effect, /opacity:fade/);
   assert.doesNotMatch(effect, /Animated\.loop/);
