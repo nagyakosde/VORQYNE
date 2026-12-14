@@ -93,7 +93,7 @@ export function GiftEffect({id,name,quantity=1,eventId,onDisplay,onError}:{id:st
   <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:fade,transform:motionStyle}}>
    {vectorGift
     ? <Vector id={giftKey} size={car?190:148}/>
-    : <GiftEffectPlayer source={animatedArtwork[giftKey]} eventId={eventId||giftKey} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={startEffect} onError={onError}/>}
+    : <GiftEffectPlayer source={animatedArtwork[giftKey]} eventId={eventId||giftKey} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={startEffect} onError={onError} durationMs={duration}/>}
   </Animated.View>
   {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:glowFade,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.2]})}]}/>}
   <Animated.View style={{position:'absolute',bottom:1,alignItems:'center',opacity:fade}}>
