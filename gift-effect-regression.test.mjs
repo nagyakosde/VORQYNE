@@ -18,8 +18,8 @@ test("all decorative gift layers share the main effect fade lifecycle", () => {
 });
 
 test("Velocity and Noctis render their animated WebP artwork", () => {
-  assert.match(artwork, /velocity: require\\('\.\\.\/assets\/gifts\/animations\/velocity\\.webp'\\)/);
-  assert.match(artwork, /noctis: require\\('\.\\.\/assets\/gifts\/animations\/noctis\\.webp'\\)/);
+  assert.ok(artwork.includes("velocity: require('../assets/gifts/animations/velocity.webp')"));
+  assert.ok(artwork.includes("noctis: require('../assets/gifts/animations/noctis.webp')"));
   assert.match(artwork, /const vectorGift\s*=\s*false/);
   assert.match(artwork, /<GiftEffectPlayer/);
 });
@@ -36,8 +36,8 @@ test("successful gift sends preserve the selected gift and combo for fast repeat
 
 test("Velocity and Noctis no longer use temporary vector fallbacks", () => {
   assert.match(artwork, /const vectorGift\s*=\s*false/);
-  assert.match(artwork, /velocity: require\\('\.\\.\/assets\/gifts\/animations\/velocity\\.webp'\\)/);
-  assert.match(artwork, /noctis: require\\('\.\\.\/assets\/gifts\/animations\/noctis\\.webp'\\)/);
+  assert.ok(artwork.includes("velocity: require('../assets/gifts/animations/velocity.webp')"));
+  assert.ok(artwork.includes("noctis: require('../assets/gifts/animations/noctis.webp')"));
 });
 
 test("viewer and studio controls respect the Android safe-area bottom inset", () => {
