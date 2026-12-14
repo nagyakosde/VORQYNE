@@ -17,9 +17,11 @@ test("all decorative gift layers share the main effect fade lifecycle", () => {
   assert.doesNotMatch(effect, /Animated\.loop/);
 });
 
-test("Velocity and Noctis use the existing vector artwork instead of the dark WebP plates", () => {
-  assert.match(artwork, /const vectorGift\s*=\s*giftKey\s*===\s*'velocity'\s*\|\|\s*giftKey\s*===\s*'noctis'/);
-  assert.match(artwork, /<Vector id=\{giftKey\}/);
+test("Velocity and Noctis render their animated WebP artwork", () => {
+  assert.match(artwork, /velocity: require\\('\.\\.\/assets\/gifts\/animations\/velocity\\.webp'\\)/);
+  assert.match(artwork, /noctis: require\\('\.\\.\/assets\/gifts\/animations\/noctis\\.webp'\\)/);
+  assert.match(artwork, /const vectorGift\\s*=\\s*false/);
+  assert.match(artwork, /<GiftEffectPlayer/);
 });
 
 test("successful gift sends preserve the selected gift and combo for fast repeat sends", () => {
@@ -32,11 +34,10 @@ test("successful gift sends preserve the selected gift and combo for fast repeat
   assert.doesNotMatch(send, /setSelectedGift\(null\)|setGiftQuantity\(1\)/);
 });
 
-test("Velocity and Noctis vector drawings remain marked as temporary static fallbacks", () => {
-  assert.match(artwork, /const vectorGift\s*=\s*giftKey\s*===\s*'velocity'\s*\|\|\s*giftKey\s*===\s*'noctis'/);
-  assert.match(artwork, /<Vector id=\{giftKey\}/);
-  assert.match(artwork, /velocity: require\('\.\.\/assets\/gifts\/animations\/velocity\.webp'\)/);
-  assert.match(artwork, /noctis: require\('\.\.\/assets\/gifts\/animations\/noctis\.webp'\)/);
+test("Velocity and Noctis no longer use temporary vector fallbacks", () => {
+  assert.match(artwork, /const vectorGift\\s*=\\s*false/);
+  assert.match(artwork, /velocity: require\\('\.\\.\/assets\/gifts\/animations\/velocity\\.webp'\\)/);
+  assert.match(artwork, /noctis: require\\('\.\\.\/assets\/gifts\/animations\/noctis\\.webp'\\)/);
 });
 
 test("viewer and studio controls respect the Android safe-area bottom inset", () => {
