@@ -20,7 +20,7 @@ test("preload is separate from visible playback and cannot autoplay", () => {
 });
 
 test("visible playback starts the visual lifecycle only after first display", () => {
-  assert.match(artwork, /const startEffect=useCallback\(/);
+  assert.match(artwork, /const startEffect\s*=\s*useCallback\(/);
   assert.match(artwork, /Animated\.timing\(progress/);
   assert.match(artwork, /onDisplay=\{startEffect\}/);
   assert.match(artwork, /startedRef\.current\) return/);
