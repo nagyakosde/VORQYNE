@@ -19,11 +19,13 @@ type LiveSession = { id: string; host_id: string; title: string; status: string;
 type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
 type LiveKitConnection = { token: string; serverUrl: string; roomName: string; sessionId: string; canPublish: boolean };
 
-function RemoteLiveVideo(){
+function RemoteLiveVideo({error}:{error:string|null}){
   const tracks = useTracks([Track.Source.Camera]);
   const remote = tracks.find(track => !track.participant.isLocal);
+  const [waitingTooLong,setWaitingTooLong] = useState(false);
+  useEffect(()=>{const timer=setTimeout(()=>setWaitingTooLong(true),15000);return()=>clearTimeout(timer);},[]);
   return <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#080B16'}}>
-    {remote ? <VideoTrack trackRef={remote} style={{width:'100%',height:'100%'}}/> : <View style={{flex:1,alignItems:'center',justifyContent:'center'}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800'}}>Kapcsolódás az élő videóhoz…</Text></View>}
+    {remote ? <VideoTrack trackRef={remote} style={{width:'100%',height:'100%'}}/> : <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800',textAlign:'center'}}>{error ? 'A videókapcsolat nem indítható el' : waitingTooLong ? 'A közvetítő kameraképe még nem érkezett meg' : 'Kapcsolódás az élő videóhoz…'}</Text>{!!error&&<Text style={{color:'#E8C9FF',fontSize:11,textAlign:'center',marginTop:8}}>{error}</Text>}{waitingTooLong&&!error&&<Text style={{color:'#BBAED0',fontSize:11,textAlign:'center',marginTop:8}}>Ellenőrizd, hogy a közvetítő LIVE-ja fut-e, és a kamerája be van-e kapcsolva.</Text>}</View>}
   </View>;
 }
 
@@ -32,6 +34,7 @@ export default function LiveViewer() {
   const sessionId = typeof params.sessionId === 'string' ? params.sessionId : '';
   const [session, setSession] = useState<LiveSession | null>(null);
   const [liveKitConnection, setLiveKitConnection] = useState<LiveKitConnection | null>(null);
+  const [liveKitError, setLiveKitError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -112,10 +115,17 @@ export default function LiveViewer() {
     if (liveError) throw liveError;
     if (chatError) throw chatError;
     setSession(live as LiveSession | null);
+    setLiveKitError(null);
     if (live?.status === 'live' && auth.user) {
       const { data: liveKit, error: tokenError } = await supabase.functions.invoke('livekit-token', { body: { action: 'join', sessionId } });
       if (!tokenError && liveKit?.token && liveKit?.serverUrl) setLiveKitConnection(liveKit as LiveKitConnection);
-      else if (tokenError) console.warn('LiveKit viewer token:', tokenError.message);
+      else {
+        const reason = tokenError?.message || liveKit?.error || 'A LiveKit nem adott vissza csatlakozási tokent.';
+        setLiveKitError(reason);
+        console.warn('LiveKit viewer token:', reason);
+      }
+    } else if (live?.status === 'live' && !auth.user) {
+      setLiveKitError('A LIVE-videó megtekintéséhez be kell jelentkezni.');
     }
     setMessages((chat ?? []) as ChatMessage[]);
     setMyId(auth.user?.id ?? null);
@@ -228,9 +238,9 @@ export default function LiveViewer() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: '#080B16' }} onTouchEnd={handleVideoTap}>
-      {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
+      {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo error={liveKitError} /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
-          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.</Text></>}
+          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
       {giftCelebration && <Animated.View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center',opacity:giftCelebrationOpacity,transform:[{scale:giftCelebrationScale}],zIndex:30}}><GiftEffect key={giftCelebrationEventKey} id={giftCelebration.id} name={giftCelebration.name} quantity={giftCelebrationQuantity}/></Animated.View>}
       {likeBursts.map(burst => <Animated.View key={burst.id} pointerEvents="none" style={{position:'absolute',left:burst.x-58,top:burst.y-58,width:116,height:116,alignItems:'center',justifyContent:'center',opacity:burst.opacity,transform:[{translateY:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,-188]})},{translateX:burst.progress.interpolate({inputRange:[0,1],outputRange:[0,burst.id%2===0?28:-24]})},{scale:burst.progress.interpolate({inputRange:[0,0.16,0.4,1],outputRange:[0.12,1.22,1.04,0.68]})},{rotate:burst.progress.interpolate({inputRange:[0,0.5,1],outputRange:['-17deg','8deg','-7deg']})}]}}>
