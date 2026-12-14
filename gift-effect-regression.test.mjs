@@ -33,7 +33,7 @@ test("successful gift sends preserve the selected gift and combo for fast repeat
 });
 
 test("Velocity and Noctis vector drawings remain marked as temporary static fallbacks", () => {
-  assert.match(artwork, /const vectorGift=giftKey==='velocity'\|\|giftKey==='noctis'/);
+  assert.match(artwork, /const vectorGift\s*=\s*giftKey\s*===\s*'velocity'\s*\|\|\s*giftKey\s*===\s*'noctis'/);
   assert.match(artwork, /<Vector id=\{giftKey\}/);
   assert.match(artwork, /velocity: require\('\.\.\/assets\/gifts\/animations\/velocity\.webp'\)/);
   assert.match(artwork, /noctis: require\('\.\.\/assets\/gifts\/animations\/noctis\.webp'\)/);
