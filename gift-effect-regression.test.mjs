@@ -12,13 +12,13 @@ test("all decorative gift layers share the main effect fade lifecycle", () => {
   const effect = artwork.slice(artwork.indexOf("export function GiftEffect("), artwork.indexOf("\nexport function giftAccent"));
   assert.match(effect, /const fade\s*=\s*progress\.interpolate/);
   assert.match(effect, /const glowFade\s*=\s*progress\.interpolate/);
-  assert.match(effect, /opacity:glowFade/);
-  assert.match(effect, /opacity:fade/);
+  assert.match(effect, /opacity:\s*glowFade/);
+  assert.match(effect, /opacity:\s*fade/);
   assert.doesNotMatch(effect, /Animated\.loop/);
 });
 
 test("Velocity and Noctis use the existing vector artwork instead of the dark WebP plates", () => {
-  assert.match(artwork, /const vectorGift=giftKey==='velocity'\|\|giftKey==='noctis'/);
+  assert.match(artwork, /const vectorGift\s*=\s*giftKey\s*===\s*'velocity'\s*\|\|\s*giftKey\s*===\s*'noctis'/);
   assert.match(artwork, /<Vector id=\{giftKey\}/);
 });
 
