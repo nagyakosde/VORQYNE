@@ -62,7 +62,8 @@ export function GiftArtwork({id,size=96}:{id:string;size?:number}) {
 }
 
 export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?:number}) {
- const progress=useRef(new Animated.Value(0)).current, pulse=useRef(new Animated.Value(0)).current, accent=giftAccent(id);
+ const giftKey=resolveGiftKey(id,name);
+ const progress=useRef(new Animated.Value(0)).current, pulse=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
  useEffect(()=>{
   progress.setValue(0);pulse.setValue(0);
   const motion=giftKey==='velocity'
@@ -70,8 +71,8 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
    : Animated.sequence([Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),Animated.delay(650),Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})]);
   const glow=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:430,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:430,useNativeDriver:true})]),{iterations:4});
   motion.start();glow.start();return()=>{motion.stop();glow.stop();};
- },[id,progress,pulse]);
- const car=id==='velocity';
+ },[giftKey,progress,pulse]);
+ const car=giftKey==='velocity';
  return <View pointerEvents="none" style={{width:'100%',height:176,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
   <Animated.View style={{position:'absolute',width:car?220:150,height:car?5:110,borderRadius:99,backgroundColor:accent,opacity:pulse.interpolate({inputRange:[0,1],outputRange:[.18,.75]}),shadowColor:accent,shadowOpacity:1,shadowRadius:24,elevation:15,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-210,230]})},{scaleX:1.5}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.3,1.25,.6]})}]}}/>
   <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,.08,.82,1],outputRange:[0,1,1,0]}),transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-240,250]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.58,1.1,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
