@@ -6,6 +6,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {LiveKitRoom,VideoTrack,useTracks,useLocalParticipant,AudioSession} from '@livekit/react-native';
 import {Track} from 'livekit-client';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
 import {GiftArtwork,GiftEffect} from '@/components/GiftArtwork';
@@ -42,6 +43,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [giftNoticeEventKey,setGiftNoticeEventKey]=useState('');
  const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
+ const insets=useSafeAreaInsets();
 
  useEffect(()=>{const timer=setInterval(()=>setDuration(Math.floor((Date.now()-startedAt.current)/1000)),1000);return()=>clearInterval(timer);},[]);
 
@@ -83,7 +85,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     if(active&&gift){
      setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity,eventKey:row.id});
      setGiftNoticeEventKey(row.id);
-     setTimeout(()=>{if(active)setGiftNotice(current=>current?.eventKey===row.id?null:current);},3200);
+     setTimeout(()=>{if(active)setGiftNotice(current=>current?.eventKey===row.id?null:current);},2700);
     }
    }).subscribe();
   return()=>{active=false;void supabase.removeChannel(chatChannel);void supabase.removeChannel(statsChannel);void supabase.removeChannel(giftChannel);};
@@ -156,8 +158,8 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <Text style={{color:'#F3DDFC',fontSize:10,marginTop:2,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
    </View>
   </View>
-  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center'}}><GiftEffect key={giftNoticeEventKey} id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
-  <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88,gap:5}}>
+  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center'}}><GiftEffect key={giftNoticeEventKey} id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
+  <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
    </View>)}
@@ -173,7 +175,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <Ionicons name={controlsOpen?'chevron-forward':'chevron-back'} size={21} color="#F6D8FF"/>
    <Ionicons name="options-outline" size={13} color="#CDA8F5" style={{marginTop:3}}/>
   </TouchableOpacity>
-  <View style={{position:'absolute',left:12,right:12,bottom:Platform.OS==='ios'?25:17,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
+  <View style={{position:'absolute',left:12,right:12,bottom:(Platform.OS==='ios'?25:17)+insets.bottom,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:44,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
     <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:45,height:45,borderRadius:23,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>
