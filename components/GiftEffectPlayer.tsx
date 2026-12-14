@@ -101,7 +101,6 @@ export function GiftEffectPlayer({
 
   const startVisiblePlayback = () => {
     if (samplingStarted.current) return;
-    samplingStarted.current = true;
     void imageRef.current?.startAnimating?.();
     beginFrameSampling();
     if (stopTimer.current !== null) clearTimeout(stopTimer.current);
