@@ -63,44 +63,180 @@ export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:numb
  </Animated.View>;
 }
 
-export function GiftEffect({id,name,quantity=1,eventId,onDisplay,onError}:{id:string;name:string;quantity?:number;eventId?:string;onDisplay?:()=>void;onError?:(message:string)=>void}) {
- const giftKey=resolveGiftKey(id,name);
- const duration=getGiftEffectDuration(giftKey);
- const progress=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
- const startedRef=useRef(false);
- const car=giftKey==='velocity';
- const vectorGift=giftKey==='velocity'||giftKey==='noctis';
- const startEffect=useCallback(()=>{
-  if(startedRef.current) return;
-  startedRef.current=true;
+export function GiftEffect({
+ id,
+ name,
+ quantity = 1,
+ eventId,
+ onDisplay,
+ onError,
+}: {
+ id: string;
+ name: string;
+ quantity?: number;
+ eventId?: string;
+ onDisplay?: () => void;
+ onError?: (message: string) => void;
+}) {
+ const giftKey = resolveGiftKey(id, name);
+ const duration = getGiftEffectDuration(giftKey);
+ const progress = useRef(new Animated.Value(0)).current;
+ const accent = giftAccent(id, name);
+ const startedRef = useRef(false);
+ const car = giftKey === 'velocity';
+ const vectorGift = giftKey === 'velocity' || giftKey === 'noctis';
+
+ const startEffect = useCallback(() => {
+  if (startedRef.current) return;
+  startedRef.current = true;
   progress.setValue(0);
-  Animated.timing(progress,{toValue:1,duration,easing:Easing.linear,useNativeDriver:true}).start();
+  Animated.timing(progress, {
+   toValue: 1,
+   duration,
+   easing: Easing.linear,
+   useNativeDriver: true,
+  }).start();
   onDisplay?.();
- },[duration,onDisplay,progress]);
- useEffect(()=>{
-  startedRef.current=false;
+ }, [duration, onDisplay, progress]);
+
+ useEffect(() => {
+  startedRef.current = false;
   progress.setValue(0);
-  return()=>{progress.stopAnimation();startedRef.current=false;};
- },[eventId,progress]);
- useEffect(()=>{if(vectorGift) startEffect();},[startEffect,vectorGift]);
- const fade=progress.interpolate({inputRange:[0,.08,.78,1],outputRange:[0,1,1,0]});
- const glowFade=progress.interpolate({inputRange:[0,.12,.72,1],outputRange:[0,.34,.22,0]});
- const motionStyle=car
-  ? [{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-220,230]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.62,1.08,1,.65]})}]
-  : [{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}];
- return <View pointerEvents="none" style={{width:'100%',height:176,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
-  <Animated.View style={{position:'absolute',width:car?210:150,height:car?8:110,borderRadius:99,backgroundColor:accent,opacity:glowFade,shadowColor:accent,shadowOpacity:.55,shadowRadius:20,elevation:8,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-190,210]})},{scaleX:1.35}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.35,1.12,.55]})}]}}/>
-  <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:fade,transform:motionStyle}}>
-   {vectorGift
-    ? <Vector id={giftKey} size={car?190:148}/>
-    : <GiftEffectPlayer source={animatedArtwork[giftKey]} eventId={eventId||giftKey} accessibilityLabel={name+' animált VORQYNE ajándék'} onDisplay={startEffect} onError={onError} durationMs={duration}/>}
-  </Animated.View>
-  {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:glowFade,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.2]})}]}/>}
-  <Animated.View style={{position:'absolute',bottom:1,alignItems:'center',opacity:fade}}>
-   <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text>
-   <Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text>
-  </Animated.View>
- </View>;
+  return () => {
+   progress.stopAnimation();
+   startedRef.current = false;
+  };
+ }, [eventId, progress]);
+
+ useEffect(() => {
+  if (vectorGift) startEffect();
+ }, [startEffect, vectorGift]);
+
+ const fade = progress.interpolate({
+  inputRange: [0, 0.08, 0.78, 1],
+  outputRange: [0, 1, 1, 0],
+ });
+ const glowFade = progress.interpolate({
+  inputRange: [0, 0.12, 0.72, 1],
+  outputRange: [0, 0.34, 0.22, 0],
+ });
+ const motionStyle = car
+  ? [
+    { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-220, 230] }) },
+    { scale: progress.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0.62, 1.08, 1, 0.65] }) },
+   ]
+  : [
+    { translateY: progress.interpolate({ inputRange: [0, 0.34, 1], outputRange: [35, -3, -42] }) },
+    { scale: progress.interpolate({ inputRange: [0, 0.2, 0.7, 1], outputRange: [0.65, 1.12, 1, 0.72] }) },
+    { rotate: progress.interpolate({ inputRange: [0, 0.34, 0.65, 1], outputRange: ['-9deg', '0deg', '3deg', '-5deg'] }) },
+   ];
+ const glowTransform = car
+  ? [
+    { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-190, 210] }) },
+    { scaleX: 1.35 },
+   ]
+  : [
+    { scale: progress.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.35, 1.12, 0.55] }) },
+   ];
+
+ return (
+  <View
+   pointerEvents="none"
+   style={{
+    width: '100%',
+    height: 176,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+   }}
+  >
+   <Animated.View
+    style={{
+     position: 'absolute',
+     width: car ? 210 : 150,
+     height: car ? 8 : 110,
+     borderRadius: 99,
+     backgroundColor: accent,
+     opacity: glowFade,
+     shadowColor: accent,
+     shadowOpacity: 0.55,
+     shadowRadius: 20,
+     elevation: 8,
+     transform: glowTransform,
+    }}
+   />
+   <Animated.View
+    style={{
+     alignItems: 'center',
+     justifyContent: 'center',
+     opacity: fade,
+     transform: motionStyle,
+    }}
+   >
+    {vectorGift ? (
+     <Vector id={giftKey} size={car ? 190 : 148} />
+    ) : (
+     <GiftEffectPlayer
+      source={animatedArtwork[giftKey]}
+      eventId={eventId || giftKey}
+      accessibilityLabel={name + ' animált VORQYNE ajándék'}
+      onDisplay={startEffect}
+      onError={onError}
+      durationMs={duration}
+     />
+    )}
+   </Animated.View>
+   {giftKey === 'noctis' ? (
+    <Animated.View
+     style={{
+      position: 'absolute',
+      top: 14,
+      width: 190,
+      height: 70,
+      borderTopWidth: 2,
+      borderColor: '#C4B5FD',
+      borderRadius: 100,
+      opacity: glowFade,
+      transform: [
+       { scaleX: progress.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1.2] }) },
+      ],
+     }}
+    />
+   ) : null}
+   <Animated.View
+    style={{
+     position: 'absolute',
+     bottom: 1,
+     alignItems: 'center',
+     opacity: fade,
+    }}
+   >
+    <Text
+     style={{
+      color: 'white',
+      fontSize: 12,
+      fontWeight: '900',
+      letterSpacing: 2,
+      textShadowColor: accent,
+      textShadowRadius: 12,
+     }}
+    >
+     {name.toUpperCase()} {quantity > 1 ? '×' + quantity : ''}
+    </Text>
+    <Text
+     style={{
+      color: accent,
+      fontSize: 8,
+      fontWeight: '900',
+      letterSpacing: 2,
+      marginTop: 3,
+     }}
+    >
+     VORQYNE LIVE GIFT
+    </Text>
+   </Animated.View>
+  </View>
+ );
 }
 export function AetherGiftEffectPreloader({onReady,onError}:{onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
  return <GiftEffectPreloader source={animatedArtwork.aether} onReady={onReady} onError={onError}/>;
