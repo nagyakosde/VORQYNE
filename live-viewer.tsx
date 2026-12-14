@@ -44,7 +44,8 @@ export default function LiveViewer() {
   const [giftSending, setGiftSending] = useState(false);
   const [giftQuantity, setGiftQuantity] = useState(1);
   const [giftCelebration, setGiftCelebration] = useState<Gift | null>(null);
-  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);\n  const [giftCelebrationEventKey, setGiftCelebrationEventKey] = useState('');
+  const [giftCelebrationQuantity, setGiftCelebrationQuantity] = useState(1);
+  const [giftCelebrationEventKey, setGiftCelebrationEventKey] = useState('');
   const giftCelebrationScale = useRef(new Animated.Value(0.72)).current;
   const giftCelebrationOpacity = useRef(new Animated.Value(0)).current;
   const [likeBursts, setLikeBursts] = useState<Array<{id:number;x:number;y:number;progress:Animated.Value;opacity:Animated.Value}>>([]);
@@ -56,7 +57,8 @@ export default function LiveViewer() {
   const screen = Dimensions.get('window');
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
-  function showGiftCelebration(gift: Gift, quantity: number) {
+  function showGiftCelebration(gift: Gift, quantity: number, eventId: string) {
+    setGiftCelebrationEventKey(eventId);
     setGiftCelebrationQuantity(quantity);
     setGiftCelebration(gift);
     giftCelebrationScale.setValue(0.72);
