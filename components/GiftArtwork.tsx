@@ -21,6 +21,15 @@ const positions: Record<string,{accent:string;rarity:string}> = {
  noctis:{accent:'#A99AFF',rarity:'LEGENDARY'},nexus:{accent:'#D05CFF',rarity:'LEGENDARY'},
 };
 
+// Database gift IDs are UUIDs; resolve the visual asset from the stable gift name.
+export function resolveGiftKey(id: string, name?: string) {
+ const raw = (name || id || '').toLowerCase().trim().replace(/[^a-z]/g, '');
+ const aliases: Record<string,string> = {
+  aether:'aether',prisma:'prisma',ignis:'ignis',velocity:'velocity',noctis:'noctis',nexus:'nexus',
+ };
+ return aliases[raw] || (artwork[id] ? id : 'aether');
+}
+
 function Vector({id,size}:{id:string;size:number}) {
  if(id==='velocity') return <Svg width={size} height={size*.72} viewBox="0 0 180 130">
   <Defs><LinearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F4E9FF"/><Stop offset=".35" stopColor="#B35BFF"/><Stop offset=".7" stopColor="#4934C9"/><Stop offset="1" stopColor="#32DFFF"/></LinearGradient></Defs>
@@ -56,7 +65,7 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
  const progress=useRef(new Animated.Value(0)).current, pulse=useRef(new Animated.Value(0)).current, accent=giftAccent(id);
  useEffect(()=>{
   progress.setValue(0);pulse.setValue(0);
-  const motion=id==='velocity'
+  const motion=giftKey==='velocity'
    ? Animated.timing(progress,{toValue:1,duration:2450,easing:Easing.inOut(Easing.cubic),useNativeDriver:true})
    : Animated.sequence([Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),Animated.delay(650),Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})]);
   const glow=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:430,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:430,useNativeDriver:true})]),{iterations:4});
@@ -67,13 +76,13 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
   <Animated.View style={{position:'absolute',width:car?220:150,height:car?5:110,borderRadius:99,backgroundColor:accent,opacity:pulse.interpolate({inputRange:[0,1],outputRange:[.18,.75]}),shadowColor:accent,shadowOpacity:1,shadowRadius:24,elevation:15,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-210,230]})},{scaleX:1.5}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.3,1.25,.6]})}]}}/>
   <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,.08,.82,1],outputRange:[0,1,1,0]}),transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-240,250]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.58,1.1,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
    <Image
-    source={animatedArtwork[id] || animatedArtwork.aether}
+    source={animatedArtwork[giftKey]}
     resizeMode="contain"
     style={{width:car?190:148,height:car?150:148}}
     accessibilityLabel={name+' animált VORQYNE ajándék'}
    />
   </Animated.View>
-  {id==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:pulse,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.35]})}]}}/>}
+  {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:pulse,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.35]})}]}}/>}
   <View style={{position:'absolute',bottom:1,alignItems:'center'}}><Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text><Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text></View>
  </View>;
 }
