@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const artwork = readFileSync(new URL("./components/GiftArtwork.tsx", import.meta.url), "utf8");
+const player = readFileSync(new URL("./components/GiftEffectPlayer.tsx", import.meta.url), "utf8");
+const viewer = readFileSync(new URL("./live-viewer.tsx", import.meta.url), "utf8");
+const queue = readFileSync(new URL("./lib/giftEffectQueue.ts", import.meta.url), "utf8");
+
+test("preload is separate from visible playback and cannot autoplay", () => {
+  const preloader = player.slice(player.indexOf("export function GiftEffectPreloader"), player.indexOf("type PlayerProps"));
+  const visible = player.slice(player.indexOf("export function GiftEffectPlayer"), player.indexOf("const styles"));
+  assert.match(preloader, /autoplay=\{false\}/);
+  assert.match(preloader, /onLoad=/);
+  assert.doesNotMatch(preloader, /onDisplay=/);
+  assert.match(visible, /autoplay/);
+  assert.match(visible, /onDisplay=\{\(\) =>/);
+});
+
+test("visible playback starts the visual lifecycle only after first display", () => {
+  assert.match(artwork, /const startEffect=useCallback\(/);
+  assert.match(artwork, /Animated\.timing\(progress/);
+  assert.match(artwork, /onDisplay=\{startEffect\}/);
+  assert.match(artwork, /startedRef\.current\) return/);
+});
+
+test("effect completion uses unique event IDs and rejects stale timers", () => {
+  assert.match(viewer, /activeGiftEffectIdRef\.current === eventId/);
+  assert.match(viewer, /displayedGiftEffectId === activeGiftEffect\.id/);
+  assert.match(viewer, /finishGiftEffect\(activeGiftEffect\.id\)/);
+  assert.match(viewer, /setActiveGiftEffect\(next\)/);
+});
+
+test("gift durations are centralized and the AETHER lifecycle is three seconds", () => {
+  assert.match(queue, /aether:\s*3000/);
+  assert.match(queue, /export function getGiftEffectDuration/);
+  assert.match(artwork, /getGiftEffectDuration\(giftKey\)/);
+});
+
+test("playback telemetry measures load, display and JS responsiveness separately", () => {
+  assert.match(player, /\[GiftEffectMetrics\] loaded/);
+  assert.match(player, /\[GiftEffectMetrics\] displayed/);
+  assert.match(player, /averageJsFps/);
+  assert.match(player, /native image decoder FPS requires Android profiling/);
+});
