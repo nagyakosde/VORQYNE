@@ -47,6 +47,7 @@ type PlayerProps = {
   accessibilityLabel: string;
   onDisplay?: () => void;
   onError?: (message: string) => void;
+  durationMs?: number;
 };
 
 /** One visible playback instance per unique gift-event ID. */
@@ -56,8 +57,43 @@ export function GiftEffectPlayer({
   accessibilityLabel,
   onDisplay,
   onError,
+  durationMs = 3000,
 }: PlayerProps) {
   const startedAt = useRef(Date.now());
+  const samplingStarted = useRef(false);
+  const frameRequest = useRef<number | null>(null);
+  const frameStats = useRef({ start: 0, last: 0, frames: 0, dropped: 0 });
+
+  useEffect(() => () => {
+    if (frameRequest.current !== null) cancelAnimationFrame(frameRequest.current);
+  }, []);
+
+  const beginFrameSampling = () => {
+    if (samplingStarted.current) return;
+    samplingStarted.current = true;
+    const now = Date.now();
+    frameStats.current = { start: now, last: now, frames: 0, dropped: 0 };
+    const tick = () => {
+      const current = Date.now();
+      const delta = current - frameStats.current.last;
+      frameStats.current.last = current;
+      frameStats.current.frames += 1;
+      if (delta > 50) frameStats.current.dropped += 1;
+      if (current - frameStats.current.start < durationMs) {
+        frameRequest.current = requestAnimationFrame(tick);
+      } else {
+        const elapsed = Math.max(1, current - frameStats.current.start);
+        console.info('[GiftEffectMetrics] js-frame-sample', JSON.stringify({
+          eventId,
+          durationMs: elapsed,
+          averageJsFps: Math.round(frameStats.current.frames * 1000 / elapsed),
+          longFrameCount: frameStats.current.dropped,
+          note: 'JS-thread sampling only; native image decoder FPS requires Android profiling',
+        }));
+      }
+    };
+    frameRequest.current = requestAnimationFrame(tick);
+  };
 
   return (
     <View pointerEvents="none" style={styles.stage}>
@@ -85,6 +121,7 @@ export function GiftEffectPlayer({
             eventId,
             displayMs: Date.now() - startedAt.current,
           }));
+          beginFrameSampling();
           onDisplay?.();
         }}
         onError={({ error }) => {
