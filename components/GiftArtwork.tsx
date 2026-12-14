@@ -7,6 +7,14 @@ const artwork: Record<string, any> = {
  ignis: require('../assets/gifts/ignis.jpg'), velocity: require('../assets/gifts/velocity.jpg'),
  noctis: require('../assets/gifts/noctis.jpg'), nexus: require('../assets/gifts/nexus.jpg'),
 };
+const animatedArtwork: Record<string, any> = {
+ aether: require('../assets/gifts/animations/aether.gif'),
+ ignis: require('../assets/gifts/animations/ignis.gif'),
+ nexus: require('../assets/gifts/animations/nexus.gif'),
+ prisma: require('../assets/gifts/animations/prisma.gif'),
+ velocity: require('../assets/gifts/animations/velocity.webp'),
+ noctis: require('../assets/gifts/animations/noctis.webp'),
+};
 const positions: Record<string,{accent:string;rarity:string}> = {
  aether:{accent:'#C77DFF',rarity:'PREMIUM'},prisma:{accent:'#78DFFF',rarity:'PREMIUM'},
  ignis:{accent:'#FF8B42',rarity:'EPIC'},velocity:{accent:'#36B8FF',rarity:'EPIC'},
@@ -58,7 +66,12 @@ export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?
  return <View pointerEvents="none" style={{width:'100%',height:176,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
   <Animated.View style={{position:'absolute',width:car?220:150,height:car?5:110,borderRadius:99,backgroundColor:accent,opacity:pulse.interpolate({inputRange:[0,1],outputRange:[.18,.75]}),shadowColor:accent,shadowOpacity:1,shadowRadius:24,elevation:15,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-210,230]})},{scaleX:1.5}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.3,1.25,.6]})}]}}/>
   <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,.08,.82,1],outputRange:[0,1,1,0]}),transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-240,250]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.58,1.1,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
-   <GiftArtwork id={id} size={car?190:148}/>
+   <Image
+    source={animatedArtwork[id] || animatedArtwork.aether}
+    resizeMode="contain"
+    style={{width:car?190:148,height:car?150:148}}
+    accessibilityLabel={name+' animált VORQYNE ajándék'}
+   />
   </Animated.View>
   {id==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:pulse,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.35]})}]}}/>}
   <View style={{position:'absolute',bottom:1,alignItems:'center'}}><Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text><Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text></View>
