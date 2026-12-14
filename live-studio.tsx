@@ -38,7 +38,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [messages,setMessages]=useState<ChatItem[]>([]);
  const [draft,setDraft]=useState('');
  const [sending,setSending]=useState(false);
- const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);
+ const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);\n const [giftNoticeEventKey,setGiftNoticeEventKey]=useState('');
  const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
 
@@ -154,7 +154,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <Text style={{color:'#F3DDFC',fontSize:10,marginTop:2,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
    </View>
   </View>
-  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center'}}><GiftEffect id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
+  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'24%',left:0,right:0,alignItems:'center'}}><GiftEffect key={giftNoticeEventKey} id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
