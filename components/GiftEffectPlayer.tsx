@@ -60,12 +60,16 @@ export function GiftEffectPlayer({
   durationMs = 3000,
 }: PlayerProps) {
   const startedAt = useRef(Date.now());
+  const imageRef = useRef<any>(null);
+  const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const samplingStarted = useRef(false);
   const frameRequest = useRef<number | null>(null);
   const frameStats = useRef({ start: 0, last: 0, frames: 0, dropped: 0 });
 
   useEffect(() => () => {
     if (frameRequest.current !== null) cancelAnimationFrame(frameRequest.current);
+    if (stopTimer.current !== null) clearTimeout(stopTimer.current);
+    void imageRef.current?.stopAnimating?.();
   }, []);
 
   const beginFrameSampling = () => {
@@ -95,12 +99,26 @@ export function GiftEffectPlayer({
     frameRequest.current = requestAnimationFrame(tick);
   };
 
+  const startVisiblePlayback = () => {
+    if (samplingStarted.current) return;
+    samplingStarted.current = true;
+    void imageRef.current?.startAnimating?.();
+    beginFrameSampling();
+    if (stopTimer.current !== null) clearTimeout(stopTimer.current);
+    stopTimer.current = setTimeout(() => {
+      void imageRef.current?.stopAnimating?.();
+    }, durationMs);
+    console.info('[GiftEffectMetrics] playback-start', JSON.stringify({ eventId, durationMs }));
+    onDisplay?.();
+  };
+
   return (
     <View pointerEvents="none" style={styles.stage}>
       <ExpoImage
+        ref={imageRef}
         key={eventId}
         source={source}
-        autoplay
+        autoplay={false}
         cachePolicy="memory-disk"
         allowDownscaling
         transition={0}
@@ -121,8 +139,7 @@ export function GiftEffectPlayer({
             eventId,
             displayMs: Date.now() - startedAt.current,
           }));
-          beginFrameSampling();
-          onDisplay?.();
+          startVisiblePlayback();
         }}
         onError={({ error }) => {
           console.warn('[GiftEffectMetrics] error', eventId, error);
