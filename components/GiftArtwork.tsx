@@ -241,8 +241,8 @@ export function GiftEffect({
  );
 }
 export function GiftAnimationPreloader({giftName,onReady,onError}:{giftName:string;onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
- const key = resolveGiftKey(giftName, giftName);
- return <ExpoGiftEffectPreloader source={animatedArtwork[key]} onReady={onReady} onError={onError}/>;
+ const source = giftName === 'tap-like' ? tapLikeArtwork : animatedArtwork[resolveGiftKey(giftName, giftName)];
+ return <ExpoGiftEffectPreloader source={source} onReady={onReady} onError={onError}/>;
 }
 
 export function LiveTapLikeArtwork({size=116}:{size?:number}) {
