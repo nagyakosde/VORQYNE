@@ -7,12 +7,12 @@ export type GiftEffectEvent = {
 };
 
 export const GIFT_EFFECT_DURATION_MS: Record<string, number> = {
-  aether: 3000,
-  prisma: 3000,
-  ignis: 4200,
-  velocity: 4200,
-  noctis: 4200,
-  nexus: 5500,
+  aether: 2970,
+  prisma: 2970,
+  ignis: 3960,
+  velocity: 3960,
+  noctis: 3927,
+  nexus: 5379,
 };
 
 export function getGiftEffectDuration(name: string): number {
