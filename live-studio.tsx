@@ -14,7 +14,7 @@ import {supabase} from './supabase';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
 type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:string};
-type GiftNotice={id:string;name:string;quantity:number};
+type GiftNotice={id:string;name:string;quantity:number;eventKey:string};
 
 function StudioAction({icon,label,onPress,active=false,danger=false,disabled=false}:{icon:any;label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
  return <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={{alignItems:'center',justifyContent:'center',gap:6,opacity:disabled?0.5:1}}>
@@ -80,8 +80,8 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     const row=payload.new as {id:string;gift_id:string;quantity:number};
     const {data:gift}=await supabase.from('gifts').select('id,name').eq('id',row.gift_id).maybeSingle();
     if(active&&gift){
-     setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity});
-     setTimeout(()=>{if(active)setGiftNotice(current=>current?.id===gift.id?null:current);},3200);
+     setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity,eventKey:row.id});
+     setTimeout(()=>{if(active)setGiftNotice(current=>current?.eventKey===row.id?null:current);},3200);
     }
    }).subscribe();
   return()=>{active=false;void supabase.removeChannel(chatChannel);void supabase.removeChannel(statsChannel);void supabase.removeChannel(giftChannel);};
