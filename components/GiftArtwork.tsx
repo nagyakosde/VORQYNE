@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, Image, View, Text, Easing } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { GiftEffectPlayer, GiftEffectPreloader } from './GiftEffectPlayer';
+import { GiftEffectPlayer, GiftEffectPreloader as ExpoGiftEffectPreloader } from './GiftEffectPlayer';
 import { getGiftEffectDuration } from '../lib/giftEffectQueue';
 
 const artwork: Record<string, any> = {
@@ -9,14 +10,15 @@ const artwork: Record<string, any> = {
  ignis: require('../assets/gifts/ignis.jpg'), velocity: require('../assets/gifts/velocity.jpg'),
  noctis: require('../assets/gifts/noctis.jpg'), nexus: require('../assets/gifts/nexus.jpg'),
 };
-const animatedArtwork: Record<string, any> = {
- aether: require('../assets/gifts/animations/aether.gif'),
- ignis: require('../assets/gifts/animations/ignis.gif'),
- nexus: require('../assets/gifts/animations/nexus.gif'),
- prisma: require('../assets/gifts/animations/prisma.gif'),
+export const animatedArtwork: Record<string, any> = {
+ aether: require('../assets/gifts/animations/aether.webp'),
+ prisma: require('../assets/gifts/animations/prisma.webp'),
+ ignis: require('../assets/gifts/animations/ignis.webp'),
  velocity: require('../assets/gifts/animations/velocity.webp'),
  noctis: require('../assets/gifts/animations/noctis.webp'),
+ nexus: require('../assets/gifts/animations/nexus.webp'),
 };
+const tapLikeArtwork = require('../assets/gifts/animations/tap-like.webp');
 const positions: Record<string,{accent:string;rarity:string}> = {
  aether:{accent:'#C77DFF',rarity:'PREMIUM'},prisma:{accent:'#78DFFF',rarity:'PREMIUM'},
  ignis:{accent:'#FF8B42',rarity:'EPIC'},velocity:{accent:'#36B8FF',rarity:'EPIC'},
@@ -84,7 +86,7 @@ export function GiftEffect({
  const accent = giftAccent(id, name);
  const startedRef = useRef(false);
  const car = giftKey === 'velocity';
- const vectorGift = giftKey === 'velocity' || giftKey === 'noctis';
+ const vectorGift = false;
 
  const startEffect = useCallback(() => {
   if (startedRef.current) return;
@@ -238,8 +240,13 @@ export function GiftEffect({
   </View>
  );
 }
-export function AetherGiftEffectPreloader({onReady,onError}:{onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
- return <GiftEffectPreloader source={animatedArtwork.aether} onReady={onReady} onError={onError}/>;
+export function GiftAnimationPreloader({giftName,onReady,onError}:{giftName:string;onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
+ const key = resolveGiftKey(giftName, giftName);
+ return <ExpoGiftEffectPreloader source={animatedArtwork[key]} onReady={onReady} onError={onError}/>;
+}
+
+export function LiveTapLikeArtwork({size=116}:{size?:number}) {
+ return <ExpoImage source={tapLikeArtwork} autoplay cachePolicy="memory-disk" transition={0} contentFit="contain" style={{width:size,height:size}} accessibilityLabel="VORQYNE LIVE kedvelés animáció"/>;
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
 export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}
