@@ -63,28 +63,33 @@ export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:numb
 
 export function GiftEffect({id,name,quantity=1}:{id:string;name:string;quantity?:number}) {
  const giftKey=resolveGiftKey(id,name);
- const progress=useRef(new Animated.Value(0)).current, pulse=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
+ const progress=useRef(new Animated.Value(0)).current, accent=giftAccent(id,name);
  useEffect(()=>{
-  progress.setValue(0);pulse.setValue(0);
-  const motion=giftKey==='velocity'
-   ? Animated.timing(progress,{toValue:1,duration:2450,easing:Easing.inOut(Easing.cubic),useNativeDriver:true})
-   : Animated.sequence([Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),Animated.delay(650),Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})]);
-  const glow=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:430,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:430,useNativeDriver:true})]),{iterations:4});
-  motion.start();glow.start();return()=>{motion.stop();glow.stop();};
- },[giftKey,progress,pulse]);
+  progress.setValue(0);
+  const motion=Animated.sequence([
+   Animated.timing(progress,{toValue:.34,duration:700,easing:Easing.out(Easing.cubic),useNativeDriver:true}),
+   Animated.delay(650),
+   Animated.timing(progress,{toValue:1,duration:1000,easing:Easing.inOut(Easing.quad),useNativeDriver:true})
+  ]);
+  motion.start();
+  return()=>motion.stop();
+ },[giftKey,progress]);
  const car=giftKey==='velocity';
+ const vectorGift=giftKey==='velocity'||giftKey==='noctis';
+ const fade=progress.interpolate({inputRange:[0,.08,.78,1],outputRange:[0,1,1,0]});
+ const glowFade=progress.interpolate({inputRange:[0,.12,.72,1],outputRange:[0,.34,.22,0]});
  return <View pointerEvents="none" style={{width:'100%',height:176,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
-  <Animated.View style={{position:'absolute',width:car?220:150,height:car?5:110,borderRadius:99,backgroundColor:accent,opacity:pulse.interpolate({inputRange:[0,1],outputRange:[.18,.75]}),shadowColor:accent,shadowOpacity:1,shadowRadius:24,elevation:15,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-210,230]})},{scaleX:1.5}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.3,1.25,.6]})}]}}/>
-  <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,.08,.82,1],outputRange:[0,1,1,0]}),transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-240,250]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.58,1.1,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
-   <Image
-    source={animatedArtwork[giftKey]}
-    resizeMode="contain"
-    style={{width:car?190:148,height:car?150:148}}
-    accessibilityLabel={name+' animált VORQYNE ajándék'}
-   />
+  <Animated.View style={{position:'absolute',width:car?210:150,height:car?8:110,borderRadius:99,backgroundColor:accent,opacity:glowFade,shadowColor:accent,shadowOpacity:.55,shadowRadius:20,elevation:8,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-190,210]})},{scaleX:1.35}]:[{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.35,1.12,.55]})}]}}/>
+  <Animated.View style={{alignItems:'center',justifyContent:'center',opacity:fade,transform:car?[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-220,230]})},{scale:progress.interpolate({inputRange:[0,.12,.8,1],outputRange:[.62,1.08,1,.65]})}]:[{translateY:progress.interpolate({inputRange:[0,.34,1],outputRange:[35,-3,-42]})},{scale:progress.interpolate({inputRange:[0,.2,.7,1],outputRange:[.65,1.12,1,.72]})},{rotate:progress.interpolate({inputRange:[0,.34,.65,1],outputRange:['-9deg','0deg','3deg','-5deg']})}]}}>
+   {vectorGift
+    ? <Vector id={giftKey} size={car?190:148}/>
+    : <Image source={animatedArtwork[giftKey]} resizeMode="contain" style={{width:148,height:148}} accessibilityLabel={name+' animált VORQYNE ajándék'}/>}
   </Animated.View>
-  {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:pulse,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.35]})}]}}/>}
-  <View style={{position:'absolute',bottom:1,alignItems:'center'}}><Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text><Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text></View>
+  {giftKey==='noctis'&&<Animated.View style={{position:'absolute',top:14,width:190,height:70,borderTopWidth:2,borderColor:'#C4B5FD',borderRadius:100,opacity:glowFade,transform:[{scaleX:progress.interpolate({inputRange:[0,1],outputRange:[.3,1.2]})}]}}/>}
+  <Animated.View style={{position:'absolute',bottom:1,alignItems:'center',opacity:fade}}>
+   <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:accent,textShadowRadius:12}}>{name.toUpperCase()} {quantity>1?'×'+quantity:''}</Text>
+   <Text style={{color:accent,fontSize:8,fontWeight:'900',letterSpacing:2,marginTop:3}}>VORQYNE LIVE GIFT</Text>
+  </Animated.View>
  </View>;
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
