@@ -57,6 +57,7 @@ export default function LiveViewer() {
   const slide = useRef(new Animated.Value(-72)).current;
   const lastTap = useRef(0);
   const listRef = useRef<FlatList<ChatMessage>>(null);
+  const giftListRef = useRef<FlatList<Gift>>(null);
   const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
   const insets = useSafeAreaInsets();
@@ -198,8 +199,6 @@ export default function LiveViewer() {
     else {
       setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
-      setSelectedGift(null);
-      setGiftQuantity(1);
     }
     setGiftSending(false);
   }
@@ -233,7 +232,14 @@ export default function LiveViewer() {
     } else lastTap.current = now;
   }
 
-  const openGifts = () => { setSelectedGift(null); setGiftQuantity(1); setGiftOpen(true); if (myId) void supabase.from('coin_wallets').select('balance').eq('user_id', myId).maybeSingle().then(({data}) => setBalance(data ? Number(data.balance) : 0)); };
+  const openGifts = () => {
+    setGiftOpen(true);
+    if (myId) void supabase.from('coin_wallets').select('balance').eq('user_id', myId).maybeSingle().then(({data}) => setBalance(data ? Number(data.balance) : 0));
+    if (selectedGift) {
+      const index = gifts.findIndex(item => item.id === selectedGift.id);
+      if (index >= 0) requestAnimationFrame(() => giftListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.5 }));
+    }
+  };
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
@@ -308,9 +314,10 @@ export default function LiveViewer() {
             <CoinMark size={15}/>
             <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
-          <TouchableOpacity onPress={() => { setGiftOpen(false); setSelectedGift(null); setGiftQuantity(1); }} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
+          <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>
         <FlatList
+          ref={giftListRef}
           horizontal
           data={gifts}
           keyExtractor={item => item.id}
