@@ -321,6 +321,7 @@ export default function LiveViewer() {
           horizontal
           data={gifts}
           keyExtractor={item => item.id}
+          getItemLayout={(_, index) => ({ length: 107, offset: 107 * index, index })}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: 9, paddingVertical: 12, paddingHorizontal: 1 }}
           renderItem={({item}) => {
