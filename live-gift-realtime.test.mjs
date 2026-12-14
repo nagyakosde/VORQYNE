@@ -24,5 +24,5 @@ test("every LIVE viewer subscribes to gift inserts and deduplicates events", () 
   assert.match(viewer, /table: 'gift_events'/);
   assert.match(viewer, /filter: 'live_session_id=eq\.' \+ sessionId/);
   assert.match(viewer, /seenGiftEventIds\.current\.has\(event\.id\)/);
-  assert.match(viewer, /showGiftCelebration\(gift as Gift, event\.quantity\)/);
+  assert.match(viewer, /showGiftCelebration\(gift as Gift, event\.quantity, event\.id\)/);
 });
