@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -56,6 +56,19 @@ export default function LiveViewer() {
   const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
   const seenGiftEventIds = useRef<Set<string>>(new Set());
+
+  const leaveLiveViewer = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/live');
+  }, []);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      leaveLiveViewer();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [leaveLiveViewer]);
 
   function showGiftCelebration(gift: Gift, quantity: number, eventId: string) {
     setGiftCelebrationEventKey(eventId);
@@ -234,7 +247,7 @@ export default function LiveViewer() {
         <View style={{position:'absolute',width:82,height:82,borderRadius:42,borderWidth:1,borderColor:'#C4B5FD55',shadowColor:'#A855F7',shadowOpacity:1,shadowRadius:28,elevation:18}}/>
       </Animated.View>)}
       <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
+        <TouchableOpacity onPress={leaveLiveViewer} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#0009', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 }}>
           <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text></View>
           <View style={{width:1,height:14,backgroundColor:'#FFFFFF35'}}/>
