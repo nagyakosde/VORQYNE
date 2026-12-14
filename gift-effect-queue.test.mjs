@@ -26,7 +26,7 @@ test("visible playback starts the visual lifecycle only after first display", ()
 
 test("effect completion uses unique event IDs and rejects stale timers", () => {
   assert.match(viewer, /activeGiftEffectIdRef\.current === eventId/);
-  assert.match(viewer, /displayedGiftEffectId === activeGiftEffect\.id/);
+  assert.match(viewer, /displayedGiftEffectId !== activeGiftEffect\.id/);
   assert.match(viewer, /finishGiftEffect\(activeGiftEffect\.id\)/);
   assert.match(viewer, /setActiveGiftEffect\(next\)/);
 });
