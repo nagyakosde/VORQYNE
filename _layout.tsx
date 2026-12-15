@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
@@ -11,6 +12,8 @@ import MiniLive from '@/components/MiniLive';
 registerGlobals();
 
 export default function RootLayout() {
+  const [debug,setDebug]=useState('');
+  useEffect(()=>{const g:any=globalThis;const old=g.ErrorUtils?.getGlobalHandler?.();g.ErrorUtils?.setGlobalHandler?.((e:any,f:boolean)=>{setDebug(String(e?.message||e));old?.(e,f);});},[]);
   useEffect(() => {
     const handleAuthUrl = async (url: string) => {
       const parsed = Linking.parse(url);
@@ -29,6 +32,6 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" backgroundColor={C.bg} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }} />
-    <MiniLive /></SafeAreaProvider>
+    <MiniLive />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:'white',fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
   );
 }
