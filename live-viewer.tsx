@@ -202,7 +202,7 @@ export default function LiveViewer() {
     const statsChannel = supabase.channel('live-stats-' + sessionId)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId }, payload => {
         const row = payload.new as Partial<LiveSession>;
-        setSession(current => current ? { ...current, current_viewers: row.current_viewers ?? current.current_viewers, likes_total: row.likes_total ?? current.likes_total } : current);
+        setSession(current => current ? { ...current, current_viewers: row.current_viewers ?? current.current_viewers, likes_total: row.likes_total ?? current.likes_total, status: row.status ?? current.status } : current);
       }).subscribe();
     const giftChannel = supabase.channel('live-gifts-' + sessionId)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'gift_events', filter: 'live_session_id=eq.' + sessionId }, async payload => {
@@ -319,6 +319,7 @@ export default function LiveViewer() {
   const selectedGiftReadyToSend = !!selectedGift &&
     (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey) || selectedGiftPreloadFailed);
 
+  if (session && session.status !== 'live') return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center',padding:28}}><BrandMark size={76}/><Text style={{color:'white',fontWeight:'900',fontSize:20,marginTop:16,textAlign:'center'}}>{session.status==='paused'?'Az adás szünetel technikai okok miatt':'Az adás véget ért'}</Text><TouchableOpacity onPress={()=>router.replace('/live')} style={{marginTop:22,paddingHorizontal:22,paddingVertical:13,borderRadius:999,backgroundColor:'#7C3AED'}}><Text style={{color:'white',fontWeight:'900'}}>Vissza a LIVE közösséghez</Text></TouchableOpacity></SafeAreaView>;
   if (leaving) return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={C.purple} size='large'/><Text style={{color:'white',fontWeight:'800',marginTop:14}}>Kilépés a LIVE-ból…</Text></SafeAreaView>;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />

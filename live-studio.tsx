@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform} from 'react-native';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
 import {Ionicons} from '@expo/vector-icons';
@@ -234,6 +234,7 @@ export default function LiveStudio(){
  const [category,setCategory]=useState('Közösség');
  const [loading,setLoading]=useState(false);
  const [connection,setConnection]=useState<Connection|null>(null);
+ useEffect(()=>{if(!connection)return;const sub=BackHandler.addEventListener('hardwareBackPress',()=>{void stop();return true;});return()=>sub.remove();},[connection]);
  useEffect(()=>{
   if(!connection)return;
   AudioSession.startAudioSession().catch(error=>Alert.alert('Hangrendszer',error instanceof Error?error.message:'Nem sikerült elindítani a hangrendszert.'));
