@@ -9,14 +9,16 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import {supabase} from './supabase';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
+const AUTO_LOGIN_KEY='@vorqyne/auto-login';
 
 export default function Settings(){
  const [reduceMotion,setReduceMotion]=useState(false);
+ const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
  const [savingPreference,setSavingPreference]=useState(false);
  useEffect(()=>{
   let alive=true;
-  AsyncStorage.getItem(REDUCE_MOTION_KEY).then(value=>{if(alive)setReduceMotion(value==='true');})
+  Promise.all([AsyncStorage.getItem(REDUCE_MOTION_KEY),AsyncStorage.getItem(AUTO_LOGIN_KEY)]).then(([v,a])=>{if(alive){setReduceMotion(v==='true');setAutoLogin(a==='true');}})
    .catch(()=>Alert.alert('Beállítások','A helyi beállítás nem tölthető be.'))
    .finally(()=>{if(alive)setLoadingPreference(false);});
   return()=>{alive=false;};
@@ -28,6 +30,7 @@ export default function Settings(){
   catch{setReduceMotion(previous);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}
   finally{setSavingPreference(false);}
  }
+ async function toggleAutoLogin(value:boolean){setAutoLogin(value);await AsyncStorage.setItem(AUTO_LOGIN_KEY,String(value));if(!value)await AsyncStorage.removeItem('@vorqyne/remember-email');}
  async function signOut(){
   Alert.alert('Kijelentkezés','Biztosan kijelentkezel a VORQYNE-fiókodból?',[
    {text:'Mégse',style:'cancel'},
@@ -98,6 +101,7 @@ export default function Settings(){
     <Link icon="information-circle-outline" label="A VORQYNE-ról" description="Információ az alkalmazásról" route="/premium"/>
     <Link icon="musical-notes-outline" label="Hang és ajándékok" description="LIVE-hangélmény beállításai" route="/audio-settings"/>
    </GlassCard>
+   <GlassCard style={{padding:16,marginBottom:13}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5}}>BIZTONSÁGI BEÁLLÍTÁSOK</Text><View style={{flexDirection:'row',alignItems:'center',paddingTop:14}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800'}}>Automatikus belépés</Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>Kikapcsolva az app nem lép be automatikusan.</Text></View><Switch value={autoLogin} onValueChange={toggleAutoLogin}/></View></GlassCard>
    <TouchableOpacity onPress={signOut} activeOpacity={.82} style={{borderRadius:17,borderWidth:1,borderColor:'#9F315B',padding:16,alignItems:'center',backgroundColor:'#321326',flexDirection:'row',justifyContent:'center',gap:9}}>
     <Ionicons name="log-out-outline" size={18} color="#FF8BB5"/>
     <Text style={{color:'#FF8BB5',fontWeight:'900',letterSpacing:.5}}>KIJELENTKEZÉS</Text>

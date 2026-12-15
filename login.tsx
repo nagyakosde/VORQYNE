@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, StatusBar, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +23,9 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState(false);
   const failedAttempts = useRef(0);
+  const [remember,setRemember]=useState(false);
+  const [autoLogin,setAutoLogin]=useState(false);
+  useEffect(()=>{void (async()=>{const [e,r,a]=await Promise.all([AsyncStorage.getItem('@vorqyne/remember-email'),AsyncStorage.getItem('@vorqyne/remember'),AsyncStorage.getItem('@vorqyne/auto-login')]);if(e)setEmail(e);setRemember(r==='true');setAutoLogin(a==='true');if(a==='true'){const {data}=await supabase.auth.getSession();if(data.session)router.replace('/home');}})();},[]);
 
   async function signIn() {
     if (!email.trim() || !password) {
@@ -35,6 +39,7 @@ export default function Login() {
         password,
       });
       if (error) throw error;
+      await AsyncStorage.multiSet([['@vorqyne/remember',String(remember||autoLogin)],['@vorqyne/auto-login',String(autoLogin)],['@vorqyne/remember-email',(remember||autoLogin)?email.trim().toLowerCase():'']]);
       router.replace('/home');
     } catch (error) {
       failedAttempts.current += 1;
@@ -106,6 +111,7 @@ export default function Login() {
             </TouchableOpacity>
           </View>
 
+          {[['Adatok megjegyzése',remember,setRemember],['Adatok megjegyzése és automatikus belépés',autoLogin,setAutoLogin]].map(([label,value,setter]:any)=><TouchableOpacity key={label} onPress={()=>setter(!value)} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8}}><Ionicons name={value?'checkbox':'square-outline'} size={24} color="#E879F9"/><Text style={{color:'white',fontWeight:'700'}}>{label}</Text></TouchableOpacity>)}
           <TouchableOpacity onPress={() => router.push('/forgot-password')} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
             <Text style={{ color: '#E78CF7', fontSize: 13, fontWeight: '700' }}>Elfelejtetted a jelszavad?</Text>
           </TouchableOpacity>
