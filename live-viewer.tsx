@@ -3,7 +3,6 @@ import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboa
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { setMiniLive } from '@/lib/miniLive';
@@ -69,7 +68,6 @@ export default function LiveViewer() {
   const slide = useRef(new Animated.Value(-72)).current;
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const giftListRef = useRef<FlatList<Gift>>(null);
-  const player = useVideoPlayer('', p => { p.loop = true; });
   const screen = Dimensions.get('window');
   const insets = useSafeAreaInsets();
   const seenGiftEventIds = useRef<Set<string>>(new Set());
@@ -194,10 +192,6 @@ export default function LiveViewer() {
   }, [sessionId]);
 
   useEffect(() => { load().catch(error => { setLoading(false); Alert.alert('LIVE', error instanceof Error ? error.message : 'Nem sikerült betölteni az élő adást.'); }); }, [load]);
-  useEffect(() => {
-    if (session?.stream_url) { player.replace(session.stream_url); player.play(); } else player.pause();
-    return () => { player.pause(); };
-  }, [session?.stream_url, session?.id]);
   useEffect(() => {
     if (!sessionId) return;
     const channel = supabase.channel('live-chat-' + sessionId)
@@ -330,7 +324,7 @@ export default function LiveViewer() {
     <StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: '#080B16' }}>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onTouchEnd={handleVideoTap}>
-      {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo error={liveKitError} /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
+      {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo error={liveKitError} /></LiveKitRoom> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
