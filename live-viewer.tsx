@@ -294,8 +294,8 @@ export default function LiveViewer() {
 
   const selectedGiftKey = selectedGift?.name.toLowerCase() ?? '';
   const selectedGiftPreloadFailed = !!preloadFailedGiftAssets[selectedGiftKey];
-  const selectedGiftReadyToSend = !!selectedGift && !selectedGiftPreloadFailed &&
-    (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey));
+  const selectedGiftReadyToSend = !!selectedGift &&
+    (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey) || selectedGiftPreloadFailed);
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
@@ -445,7 +445,7 @@ export default function LiveViewer() {
           </TouchableOpacity>
           <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
-            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (selectedGiftPreloadFailed ? 'Animációhiba – koppints újra az ajándékra' : !selectedGiftReadyToSend ? 'Animáció betöltése…' : selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
+            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (!selectedGiftReadyToSend ? 'Animáció betöltése…' : selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>}

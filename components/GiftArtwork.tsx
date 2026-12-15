@@ -59,6 +59,7 @@ export function GiftEffect({
  const progress = useRef(new Animated.Value(0)).current;
  const accent = giftAccent(id, name);
  const startedRef = useRef(false);
+ const [playerFailed, setPlayerFailed] = React.useState(false);
  const car = giftKey === 'velocity';
  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
  const isNexus = giftKey === 'nexus';
@@ -81,6 +82,7 @@ export function GiftEffect({
 
  useEffect(() => {
   startedRef.current = false;
+  setPlayerFailed(false);
   progress.setValue(0);
   return () => {
    progress.stopAnimation();
@@ -155,16 +157,16 @@ export function GiftEffect({
      transform: motionStyle,
     }}
    >
-    <GiftEffectPlayer
+    {playerFailed ? <Image source={artwork[giftKey]} resizeMode="contain" style={{width:stageWidth,height:stageHeight}} accessibilityLabel={name + ' VORQYNE ajándék'} onLoad={startEffect}/> : <GiftEffectPlayer
      source={animatedArtwork[giftKey]}
      eventId={eventId || giftKey}
      accessibilityLabel={name + ' animált VORQYNE ajándék'}
      onDisplay={startEffect}
-     onError={onError}
+     onError={message => { setPlayerFailed(true); startEffect(); }}
      durationMs={duration}
      width={stageWidth}
      height={stageHeight}
-    />
+    />}
    </Animated.View>
    <Animated.View
     style={{
