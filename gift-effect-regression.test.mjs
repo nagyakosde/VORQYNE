@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const artwork = readFileSync(new URL("./components/GiftArtwork.tsx", import.meta.url), "utf8");
+const player = readFileSync(new URL("./components/GiftEffectPlayer.tsx", import.meta.url), "utf8");
 const viewer = readFileSync(new URL("./live-viewer.tsx", import.meta.url), "utf8");
 const studio = readFileSync(new URL("./live-studio.tsx", import.meta.url), "utf8");
 const combo = readFileSync(new URL("./giftCombo.ts", import.meta.url), "utf8");
@@ -90,4 +91,19 @@ test("every video tap spawns one capped V reaction without capturing controls", 
   assert.match(viewer, /current\.slice\(-23\)/);
   assert.match(viewer, /position: 'absolute', top: 0, left: 0, right: 0, bottom: 0.*onTouchEnd=\{handleVideoTap\}/s);
   assert.match(viewer, /spawnVLike\(locationX, locationY\)/);
+});
+
+test("sender sees the premium gift immediately without depending only on Realtime", () => {
+  const send = viewer.slice(viewer.indexOf("async function sendGift()"), viewer.indexOf("\n  function spawnVLike"));
+  assert.match(send, /data: giftEventId/);
+  assert.match(send, /seenGiftEventIds\.current\.add\(eventId\)/);
+  assert.match(send, /showGiftCelebration\(selectedGift, giftQuantity, eventId\)/);
+});
+
+test("visible gift WebP autoplays and starts lifecycle even if transparent first frame delays onDisplay", () => {
+  const visiblePlayer = player.slice(player.indexOf("export function GiftEffectPlayer"));
+  assert.match(visiblePlayer, /recyclingKey=\{eventId\}/);
+  assert.match(visiblePlayer, /\n        autoplay\n/);
+  assert.doesNotMatch(visiblePlayer, /autoplay=\{false\}/);
+  assert.match(visiblePlayer, /onLoad=\{\(\{ source: loaded \}\) => \{[\s\S]*startVisiblePlayback\(\);/);
 });

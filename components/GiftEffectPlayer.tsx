@@ -139,8 +139,9 @@ export function GiftEffectPlayer({
       <ExpoImage
         ref={imageRef}
         key={eventId}
+        recyclingKey={eventId}
         source={source}
-        autoplay={false}
+        autoplay
         cachePolicy="memory-disk"
         allowDownscaling
         transition={0}
@@ -155,6 +156,10 @@ export function GiftEffectPlayer({
             height: loaded.height,
             mediaType: loaded.mediaType,
           }));
+          // The first WebP frame is fully transparent, so Android may not
+          // deliver onDisplay until visible pixels appear. Start the effect
+          // lifecycle on load as well; startVisiblePlayback is idempotent.
+          startVisiblePlayback();
         }}
         onDisplay={() => {
           console.info('[GiftEffectMetrics] displayed', JSON.stringify({

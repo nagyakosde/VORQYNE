@@ -227,11 +227,17 @@ export default function LiveViewer() {
     const totalCost = getGiftComboCost(selectedGift.coin_cost, giftQuantity);
     if (!canAffordGiftCombo(balance, selectedGift.coin_cost, giftQuantity)) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
     setGiftSending(true);
-    const { error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: giftQuantity, p_live_session_id: session.id });
+    const { data: giftEventId, error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: giftQuantity, p_live_session_id: session.id });
     if (error) Alert.alert('Ajándékküldés', error.message);
     else {
       setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
+      // Show the sender's premium effect immediately from the authoritative
+      // RPC result instead of depending solely on Realtime delivery. Marking
+      // the event as seen prevents the later INSERT echo from replaying it.
+      const eventId = typeof giftEventId === 'string' && giftEventId ? giftEventId : `local-${Date.now()}`;
+      seenGiftEventIds.current.add(eventId);
+      showGiftCelebration(selectedGift, giftQuantity, eventId);
     }
     setGiftSending(false);
   }

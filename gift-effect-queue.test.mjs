@@ -13,7 +13,8 @@ test("preload is separate from visible playback and cannot autoplay", () => {
   assert.match(preloader, /autoplay=\{false\}/);
   assert.match(preloader, /onLoad=/);
   assert.doesNotMatch(preloader, /onDisplay=/);
-  assert.match(visible, /autoplay=\{false\}/);
+  assert.match(visible, /\n        autoplay\n/);
+  assert.doesNotMatch(visible, /autoplay=\{false\}/);
   assert.match(visible, /startAnimating/);
   assert.match(visible, /stopAnimating/);
   assert.match(visible, /onDisplay=\{\(\) =>/);
