@@ -377,7 +377,7 @@ export default function LiveViewer() {
         <LiveTapLikeArtwork size={116}/>
       </Animated.View>)}
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <TouchableOpacity onPress={leaveLiveViewer} style={{ padding: 9, borderRadius: 30, backgroundColor: '#0008' }}><Ionicons name="chevron-back" size={24} color="white"/></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Visszalépés az előző ablakra" onPress={leaveLiveViewer} style={{ flexDirection:'row', alignItems:'center', gap:4, paddingHorizontal:12, paddingVertical:9, borderRadius:30, backgroundColor:'#0B0D1BE6', borderWidth:1, borderColor:'#FFFFFF55' }}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'900',fontSize:12}}>Vissza</Text></TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#0009', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 }}>
           <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text></View>
           <View style={{width:1,height:14,backgroundColor:'#FFFFFF35'}}/>
