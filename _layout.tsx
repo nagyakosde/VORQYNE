@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { registerGlobals } from '@livekit/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/lib/theme';
+import MiniLive from '@/components/MiniLive';
 
 registerGlobals();
 
@@ -28,6 +29,6 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" backgroundColor={C.bg} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'none', freezeOnBlur: false }} />
-    </SafeAreaProvider>
+    <MiniLive /></SafeAreaProvider>
   );
 }

@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import { setMiniLive } from '@/lib/miniLive';
 import { GiftAnimationPreloader, GiftArtwork, GiftEffect, LiveTapLikeArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { appendGiftEffectQueue, canFinishGiftEffect, getGiftEffectDuration, type GiftEffectEvent } from './lib/giftEffectQueue';
 import { BrandMark, CoinMark, Wordmark } from './Brand';
@@ -74,11 +75,9 @@ export default function LiveViewer() {
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
-    setLeaving(true);
-    try { player.pause(); } catch {}
-    setLiveKitConnection(null);
-    setTimeout(() => { try { router.dismissTo('/explore'); } catch { router.replace('/explore'); } }, 900);
-  }, [player]);
+    setMiniLive({ sessionId, host: hostProfile?.display_name || hostProfile?.username || 'VORQYNE LIVE' });
+    try { router.dismissTo('/explore'); } catch { router.replace('/explore'); }
+  }, [sessionId, hostProfile]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -381,7 +380,7 @@ export default function LiveViewer() {
         <LiveTapLikeArtwork size={116}/>
       </Animated.View>)}
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Visszalépés az előző ablakra" onPress={leaveLiveViewer} style={{ flexDirection:'row', alignItems:'center', gap:4, paddingHorizontal:12, paddingVertical:9, borderRadius:30, backgroundColor:'#0B0D1BE6', borderWidth:1, borderColor:'#FFFFFF55' }}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'900',fontSize:12}}>Vissza</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Visszalépés az előző ablakra" onPress={leaveLiveViewer} style={{ flexDirection:'row', alignItems:'center', gap:4, paddingHorizontal:12, paddingVertical:9, borderRadius:30, backgroundColor:'#0B0D1BE6', borderWidth:1, borderColor:'#FFFFFF55' }}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'900',fontSize:12}}>Minimalizálás</Text></TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#0009', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 }}>
           <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text></View>
           <View style={{width:1,height:14,backgroundColor:'#FFFFFF35'}}/>
