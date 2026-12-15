@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
+import {SafeAreaView,View,Text,ScrollView,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
 import {Ionicons} from '@expo/vector-icons';
@@ -204,7 +204,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
    </View>)}
   </View>
-  {controlsOpen&&<View style={{position:'absolute',right:54,top:'27%',alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
+  {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
    <StudioAction icon={micOn?'mic':'mic-off'} label={micOn?'Mikrofon':'Néma'} onPress={toggleMic} active={!micOn} disabled={busy}/>
    <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
    <StudioAction icon="camera-reverse-outline" label="Kameraváltás" onPress={switchCamera} disabled={busy||!cameraOn}/>
@@ -214,7 +214,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <StudioAction icon="stats-chart-outline" label="Statisztika" onPress={()=>router.push('/stats')}/>
    <StudioAction icon="gift-outline" label="Ajándékok" onPress={()=>router.push('/gifts')}/>
    <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
-  </View>}
+  </ScrollView>}
   <TouchableOpacity onPress={()=>setControlsOpen(value=>!value)} accessibilityRole="button" accessibilityLabel={controlsOpen?'Vezérlők bezárása':'Vezérlők megnyitása'} style={{position:'absolute',right:controlsOpen?150:0,top:'47%',width:controlsOpen?28:42,height:66,borderTopLeftRadius:20,borderBottomLeftRadius:20,backgroundColor:'#211333F2',borderWidth:1,borderRightWidth:0,borderColor:'#B98BE8',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.3,shadowRadius:12,elevation:9}}>
    <Ionicons name={controlsOpen?'chevron-forward':'chevron-back'} size={21} color="#F6D8FF"/>
    <Ionicons name="options-outline" size={13} color="#CDA8F5" style={{marginTop:3}}/>
