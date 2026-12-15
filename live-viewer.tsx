@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -43,6 +43,9 @@ export default function LiveViewer() {
   const [inputOpen, setInputOpen] = useState(false);
   const [optionsOpen,setOptionsOpen]=useState(false);
   const [chatVisible,setChatVisible]=useState(true);
+  const [hostProfile,setHostProfile]=useState<{username:string|null;display_name:string;avatar_url:string|null}|null>(null);
+  const [followingHost,setFollowingHost]=useState(false);
+  const [followBusy,setFollowBusy]=useState(false);
   const [myId, setMyId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [gifts, setGifts] = useState<Gift[]>([]);
@@ -152,6 +155,14 @@ export default function LiveViewer() {
     if (liveError) throw liveError;
     if (chatError) throw chatError;
     setSession(live as LiveSession | null);
+    if (live?.host_id) {
+      const [{data:host},{data:relation}] = await Promise.all([
+        supabase.from('profiles').select('username,display_name,avatar_url').eq('id',live.host_id).maybeSingle(),
+        auth.user && auth.user.id!==live.host_id ? supabase.from('follows').select('follower_id').eq('follower_id',auth.user.id).eq('following_id',live.host_id).maybeSingle() : Promise.resolve({data:null}),
+      ]);
+      if (host) setHostProfile(host as any);
+      setFollowingHost(!!relation);
+    }
     setLiveKitError(null);
     if (live?.status === 'live' && auth.user) {
       const { data: liveKit, error: tokenError } = await supabase.functions.invoke('livekit-token', { body: { action: 'join', sessionId } });
@@ -213,6 +224,17 @@ export default function LiveViewer() {
     };
   }, [sessionId]);
 
+  async function toggleFollowHost() {
+    if (!session?.host_id || followBusy) return;
+    if (!myId) { Alert.alert('Bejelentkezés szükséges','A követéshez jelentkezz be.'); return; }
+    if (myId===session.host_id) return;
+    const next=!followingHost; setFollowBusy(true); setFollowingHost(next);
+    const result=next
+      ? await supabase.from('follows').insert({follower_id:myId,following_id:session.host_id})
+      : await supabase.from('follows').delete().eq('follower_id',myId).eq('following_id',session.host_id);
+    setFollowBusy(false);
+    if (result.error) { setFollowingHost(!next); Alert.alert('Követés',result.error.message); }
+  }
   async function send() {
     const body = draft.trim();
     if (!body || sending) return;
@@ -363,6 +385,13 @@ export default function LiveViewer() {
           <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{ color: '#E9D5FF', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
         </View>
       </View>
+      {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
+        <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
+          {hostProfile?.avatar_url ? <Image source={{uri:hostProfile.avatar_url}} style={{width:38,height:38,borderRadius:19,borderWidth:2,borderColor:'#E879F9'}}/> : <View style={{width:38,height:38,borderRadius:19,backgroundColor:'#5B21B6',borderWidth:2,borderColor:'#E879F9',alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{(hostProfile?.display_name||hostProfile?.username||'V').slice(0,1).toUpperCase()}</Text></View>}
+          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>@{hostProfile?.username||'vorqyne'}</Text></View>
+        </TouchableOpacity>
+        {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
+      </View>}
       {chatVisible && <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
