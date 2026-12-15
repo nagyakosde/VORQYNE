@@ -29,7 +29,7 @@ export default function Live() {
         if (alive) { setRows([]); setLoading(false); }
         return;
       }
-      const mapped = (data ?? []).map((r: any) => ({ ...r, live_session_id: r.live_session_id ?? r.id, top_score: r.top_score ?? 0 })) as LiveRow[];
+      const mapped = (data ?? []).filter((r:any)=>!/teszt|ajándékpróba|ajandekproba/i.test(String(r.title||''))).map((r: any) => ({ ...r, live_session_id: r.live_session_id ?? r.id, top_score: r.top_score ?? 0 })) as LiveRow[];
       const ids = [...new Set(mapped.map(r => r.host_id))];
       if (ids.length) {
         const { data: profiles } = await supabase.from('profiles').select('id,username,display_name').in('id', ids);
