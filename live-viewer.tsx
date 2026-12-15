@@ -39,6 +39,7 @@ export default function LiveViewer() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
+  const [leaving, setLeaving] = useState(false);
   const [sending, setSending] = useState(false);
   const [inputOpen, setInputOpen] = useState(false);
   const [optionsOpen,setOptionsOpen]=useState(false);
@@ -73,9 +74,10 @@ export default function LiveViewer() {
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
+    setLeaving(true);
     try { player.pause(); } catch {}
     setLiveKitConnection(null);
-    setTimeout(() => { try { router.dismissTo('/explore'); } catch { router.replace('/explore'); } }, 350);
+    setTimeout(() => { try { router.dismissTo('/explore'); } catch { router.replace('/explore'); } }, 900);
   }, [player]);
 
   useEffect(() => {
@@ -322,6 +324,7 @@ export default function LiveViewer() {
   const selectedGiftReadyToSend = !!selectedGift &&
     (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey) || selectedGiftPreloadFailed);
 
+  if (leaving) return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={C.purple} size='large'/><Text style={{color:'white',fontWeight:'800',marginTop:14}}>Kilépés a LIVE-ból…</Text></SafeAreaView>;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: '#080B16' }}>
