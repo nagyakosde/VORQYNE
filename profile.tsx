@@ -25,6 +25,7 @@ export default function Profile() {
   const [following, setFollowing] = useState('0');
   const [likes, setLikes] = useState('0');
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
+  const [unlimitedCoins, setUnlimitedCoins] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useFocusEffect(useCallback(() => {
@@ -68,7 +69,7 @@ export default function Profile() {
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
           supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
-          supabase.from('coin_wallets').select('balance').eq('user_id', user.id).maybeSingle(),
+          supabase.from('coin_wallets').select('*').eq('user_id', user.id).maybeSingle(),
         ]);
         if (profileError) throw profileError;
         if (postsError) throw postsError;
@@ -92,6 +93,7 @@ export default function Profile() {
         setFollowing(String(followingCount ?? 0));
         setLikes(String(totalLikes));
         setCoinBalance(wallet ? Number(wallet.balance) : 0);
+        setUnlimitedCoins(Boolean((wallet as any)?.unlimited));
         setUnreadNotifications(unreadCount ?? 0);
       } catch (error) {
         if (alive) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
@@ -126,7 +128,7 @@ export default function Profile() {
 
   const menu = [
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', action: () => router.push('/profile-edit'), coin: false },
-    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : coinBalance.toLocaleString('hu-HU') + ' COIN', action: () => router.push('/wallet'), coin: true },
+    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : unlimitedCoins ? '∞ COIN' : coinBalance.toLocaleString('hu-HU') + ' COIN', action: () => router.push('/wallet'), coin: true },
     { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', action: () => router.push('/gifts'), coin: false },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', action: () => router.push('/creator-center'), coin: false },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', action: () => router.push('/settings'), coin: false },
@@ -188,7 +190,7 @@ export default function Profile() {
                   <Text style={{ color: C.white, fontSize: 14, fontWeight: '800' }}>{item.label}</Text>
                   <Text style={{ color: '#AFA3BD', fontSize: 10, marginTop: 3 }}>{item.detail}</Text>
                 </View>
-                {item.coin && coinBalance !== null && <Text style={{ color: '#FFDA78', fontSize: 12, fontWeight: '900', marginRight: 6 }}>{coinBalance.toLocaleString('hu-HU')}</Text>}
+                {item.coin && coinBalance !== null && <Text style={{ color: '#FFDA78', fontSize: 12, fontWeight: '900', marginRight: 6 }}>{unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>}
                 <Ionicons name="chevron-forward" size={19} color="#E7C7F5" />
               </TouchableOpacity>
             ))}

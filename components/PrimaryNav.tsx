@@ -15,10 +15,10 @@ const items = [
 export function PrimaryNav() {
   const pathname = usePathname();
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 12, height: 72, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', zIndex: 30 }}>
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 30, height: 72, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', zIndex: 30 }}>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 14, right: 14, height: 1.5, backgroundColor: '#F02BAF', shadowColor: '#F02BAF', shadowOpacity: 0.9, shadowRadius: 9, elevation: 5 }} />
       <LinearGradient
-        colors={['#080611F2', '#03040BF8']}
+        colors={['#0B0718', '#05040D']}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 10, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
