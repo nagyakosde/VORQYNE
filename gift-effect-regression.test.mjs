@@ -20,7 +20,7 @@ test("all decorative gift layers share the main effect fade lifecycle", () => {
 test("Velocity and Noctis render their animated WebP artwork", () => {
   assert.ok(artwork.includes("velocity: require('../assets/gifts/animations/velocity.webp')"));
   assert.ok(artwork.includes("noctis: require('../assets/gifts/animations/noctis.webp')"));
-  assert.match(artwork, /const vectorGift\s*=\s*false/);
+  assert.doesNotMatch(artwork, /vectorGift|function Vector|react-native-svg|carPaint|wolfFur/);
   assert.match(artwork, /<GiftEffectPlayer/);
 });
 
@@ -35,7 +35,7 @@ test("successful gift sends preserve the selected gift and combo for fast repeat
 });
 
 test("Velocity and Noctis no longer use temporary vector fallbacks", () => {
-  assert.match(artwork, /const vectorGift\s*=\s*false/);
+  assert.doesNotMatch(artwork, /vectorGift|function Vector|react-native-svg|carPaint|wolfFur/);
   assert.ok(artwork.includes("velocity: require('../assets/gifts/animations/velocity.webp')"));
   assert.ok(artwork.includes("noctis: require('../assets/gifts/animations/noctis.webp')"));
 });
@@ -66,4 +66,28 @@ test("all six gift prices retain their catalogue values and x1/x3/x5 totals", as
       });
     }
   }
+});
+
+test("NEXUS uses a responsive near-fullscreen stage above smaller gift tiers", () => {
+  assert.match(artwork, /useWindowDimensions/);
+  assert.match(artwork, /isNexus \? Math\.min\(screenWidth, screenHeight \* 0\.52\)/);
+  assert.match(artwork, /isNexus \? Math\.min\(screenHeight \* 0\.84, stageWidth \* 16 \/ 9\)/);
+  assert.match(artwork, /isEpic \? 268 : 224/);
+  assert.match(viewer, /giftName\.toLowerCase\(\)==='nexus'\?'4%':'13%'/);
+  assert.match(studio, /giftName\.toLowerCase\(\)==='nexus'\?'4%':'13%'/);
+});
+
+test("studio queues and deduplicates rapid gift effects like the viewer", () => {
+  assert.match(studio, /appendGiftEffectQueue/);
+  assert.match(studio, /seenGiftEventIds\.current\.has\(row\.id\)/);
+  assert.match(studio, /canFinishGiftEffect\(activeGiftEffectIdRef\.current,eventId\)/);
+  assert.match(studio, /setActiveGiftEffect\(next\)/);
+  assert.doesNotMatch(studio, /giftNotice/);
+});
+
+test("every video tap spawns one capped V reaction without capturing controls", () => {
+  assert.doesNotMatch(viewer, /lastTap/);
+  assert.match(viewer, /current\.slice\(-23\)/);
+  assert.match(viewer, /position: 'absolute', top: 0, left: 0, right: 0, bottom: 0.*onTouchEnd=\{handleVideoTap\}/s);
+  assert.match(viewer, /spawnVLike\(locationX, locationY\)/);
 });

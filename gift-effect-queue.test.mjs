@@ -35,7 +35,7 @@ test("effect completion uses unique event IDs and rejects stale timers", () => {
 });
 
 test("gift durations are centralized and the AETHER lifecycle is three seconds", () => {
-  assert.match(queue, /aether:\s*2970/);
+  assert.match(queue, /aether:\s*2999/);
   assert.match(queue, /export function getGiftEffectDuration/);
   assert.match(artwork, /getGiftEffectDuration\(giftKey\)/);
   assert.match(artwork, /aether\.webp/);
@@ -55,4 +55,14 @@ test("playback telemetry measures load, display and JS responsiveness separately
   assert.match(player, /\[GiftEffectMetrics\] displayed/);
   assert.match(player, /averageJsFps/);
   assert.match(player, /native image decoder FPS requires Android profiling/);
+});
+
+test("preload timeout unlocks sending while real preload errors stay visible", () => {
+  assert.match(player, /timeoutMs = 6000/);
+  assert.match(player, /onTimeout/);
+  assert.match(player, /settledRef\.current = true/);
+  assert.match(viewer, /preloadTimedOutGiftAssets\.includes\(selectedGiftKey\)/);
+  assert.match(viewer, /selectedGiftPreloadFailed/);
+  assert.match(viewer, /Animációhiba – koppints újra az ajándékra/);
+  assert.match(viewer, /disabled=\{!selectedGiftReadyToSend \|\| giftSending\}/);
 });

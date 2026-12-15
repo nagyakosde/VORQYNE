@@ -12,6 +12,8 @@ type PreloaderProps = {
   source: number | string | ImageSource;
   onReady?: (info: LoadedImageInfo) => void;
   onError?: (message: string) => void;
+  onTimeout?: () => void;
+  timeoutMs?: number;
 };
 
 /**
@@ -19,7 +21,19 @@ type PreloaderProps = {
  * This primes the image resource/first frame only; it does not promise that
  * every animation frame has been decoded into memory.
  */
-export function GiftEffectPreloader({ source, onReady, onError }: PreloaderProps) {
+export function GiftEffectPreloader({ source, onReady, onError, onTimeout, timeoutMs = 6000 }: PreloaderProps) {
+  const settledRef = useRef(false);
+  const callbacksRef = useRef({ onReady, onError, onTimeout });
+  callbacksRef.current = { onReady, onError, onTimeout };
+
+  useEffect(() => {
+    settledRef.current = false;
+    const timer = setTimeout(() => {
+      if (!settledRef.current) callbacksRef.current.onTimeout?.();
+    }, timeoutMs);
+    return () => clearTimeout(timer);
+  }, [source, timeoutMs]);
+
   return (
     <ExpoImage
       source={source}
@@ -29,13 +43,17 @@ export function GiftEffectPreloader({ source, onReady, onError }: PreloaderProps
       transition={0}
       contentFit="contain"
       onLoad={({ source: loaded }) => {
-        onReady?.({
+        settledRef.current = true;
+        callbacksRef.current.onReady?.({
           isAnimated: !!loaded.isAnimated,
           width: loaded.width,
           height: loaded.height,
         });
       }}
-      onError={({ error }) => onError?.(error)}
+      onError={({ error }) => {
+        settledRef.current = true;
+        callbacksRef.current.onError?.(error);
+      }}
       style={styles.preloader}
     />
   );
@@ -48,6 +66,8 @@ type PlayerProps = {
   onDisplay?: () => void;
   onError?: (message: string) => void;
   durationMs?: number;
+  width?: number;
+  height?: number;
 };
 
 /** One visible playback instance per unique gift-event ID. */
@@ -58,6 +78,8 @@ export function GiftEffectPlayer({
   onDisplay,
   onError,
   durationMs = 3000,
+  width = 210,
+  height = 210,
 }: PlayerProps) {
   const startedAt = useRef(Date.now());
   const imageRef = useRef<any>(null);
@@ -113,7 +135,7 @@ export function GiftEffectPlayer({
   };
 
   return (
-    <View pointerEvents="none" style={styles.stage}>
+    <View pointerEvents="none" style={[styles.stage, { width, height }]}>
       <ExpoImage
         ref={imageRef}
         key={eventId}
@@ -145,7 +167,7 @@ export function GiftEffectPlayer({
           console.warn('[GiftEffectMetrics] error', eventId, error);
           onError?.(error);
         }}
-        style={styles.image}
+        style={[styles.image, { width, height }]}
       />
     </View>
   );

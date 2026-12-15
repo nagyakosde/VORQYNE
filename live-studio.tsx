@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -12,10 +12,10 @@ import {Screen,H,GlassCard} from '@/components/PremiumUI';
 import {GiftArtwork,GiftEffect} from '@/components/GiftArtwork';
 import {BrandMark,Wordmark} from '@/components/Brand';
 import {supabase} from './supabase';
+import {appendGiftEffectQueue,canFinishGiftEffect,getGiftEffectDuration,type GiftEffectEvent} from './lib/giftEffectQueue';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
 type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:string};
-type GiftNotice={id:string;name:string;quantity:number;eventKey:string};
 
 function StudioAction({icon,label,onPress,active=false,danger=false,disabled=false}:{icon:any;label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
  return <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={{alignItems:'center',justifyContent:'center',gap:6,opacity:disabled?0.5:1}}>
@@ -39,13 +39,46 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [messages,setMessages]=useState<ChatItem[]>([]);
  const [draft,setDraft]=useState('');
  const [sending,setSending]=useState(false);
- const [giftNotice,setGiftNotice]=useState<GiftNotice|null>(null);
- const [giftNoticeEventKey,setGiftNoticeEventKey]=useState('');
+ const [giftEffectQueue,setGiftEffectQueue]=useState<GiftEffectEvent[]>([]);
+ const [activeGiftEffect,setActiveGiftEffect]=useState<GiftEffectEvent|null>(null);
+ const [displayedGiftEffectId,setDisplayedGiftEffectId]=useState<string|null>(null);
+ const activeGiftEffectIdRef=useRef<string|null>(null);
+ const seenGiftEventIds=useRef<Set<string>>(new Set());
  const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
  const insets=useSafeAreaInsets();
 
  useEffect(()=>{const timer=setInterval(()=>setDuration(Math.floor((Date.now()-startedAt.current)/1000)),1000);return()=>clearInterval(timer);},[]);
+
+ const finishGiftEffect=useCallback((eventId:string)=>{
+  if(!canFinishGiftEffect(activeGiftEffectIdRef.current,eventId))return;
+  activeGiftEffectIdRef.current=null;
+  setActiveGiftEffect(current=>current?.id===eventId?null:current);
+  setDisplayedGiftEffectId(null);
+ },[]);
+
+ useEffect(()=>{
+  if(activeGiftEffect||giftEffectQueue.length===0)return;
+  const [next,...remaining]=giftEffectQueue;
+  activeGiftEffectIdRef.current=next.id;
+  setActiveGiftEffect(next);
+  setDisplayedGiftEffectId(null);
+  setGiftEffectQueue(remaining);
+ },[activeGiftEffect,giftEffectQueue]);
+
+ useEffect(()=>{
+  if(!activeGiftEffect)return;
+  const eventId=activeGiftEffect.id;
+  const fallback=setTimeout(()=>finishGiftEffect(eventId),getGiftEffectDuration(activeGiftEffect.giftName)+5000);
+  return()=>clearTimeout(fallback);
+ },[activeGiftEffect?.id,finishGiftEffect]);
+
+ useEffect(()=>{
+  if(!activeGiftEffect||displayedGiftEffectId!==activeGiftEffect.id)return;
+  const eventId=activeGiftEffect.id;
+  const timer=setTimeout(()=>finishGiftEffect(eventId),getGiftEffectDuration(activeGiftEffect.giftName));
+  return()=>clearTimeout(timer);
+ },[activeGiftEffect?.id,displayedGiftEffectId,finishGiftEffect]);
 
  useEffect(()=>{
   let active=true;
@@ -81,11 +114,17 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   const giftChannel=supabase.channel('studio-gifts-'+session.sessionId)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
     const row=payload.new as {id:string;gift_id:string;quantity:number};
+    if(!row.id||seenGiftEventIds.current.has(row.id))return;
+    seenGiftEventIds.current.add(row.id);
     const {data:gift}=await supabase.from('gifts').select('id,name').eq('id',row.gift_id).maybeSingle();
     if(active&&gift){
-     setGiftNotice({id:gift.id,name:gift.name,quantity:row.quantity,eventKey:row.id});
-     setGiftNoticeEventKey(row.id);
-     setTimeout(()=>{if(active)setGiftNotice(current=>current?.eventKey===row.id?null:current);},2700);
+     setGiftEffectQueue(current=>appendGiftEffectQueue(current,{
+      id:row.id,
+      giftId:gift.id,
+      giftName:gift.name,
+      quantity:row.quantity,
+      receivedAt:Date.now(),
+     }));
     }
    }).subscribe();
   return()=>{active=false;void supabase.removeChannel(chatChannel);void supabase.removeChannel(statsChannel);void supabase.removeChannel(giftChannel);};
@@ -158,7 +197,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <Text style={{color:'#F3DDFC',fontSize:10,marginTop:2,textShadowColor:'#000',textShadowRadius:6}}>A közvetítésed · Közösség</Text>
    </View>
   </View>
-  {giftNotice&&<View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center'}}><GiftEffect key={giftNoticeEventKey} id={giftNotice.id} name={giftNotice.name} quantity={giftNotice.quantity}/></View>}
+  {activeGiftEffect&&<View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}><GiftEffect key={activeGiftEffect.id} eventId={activeGiftEffect.id} id={activeGiftEffect.giftId} name={activeGiftEffect.giftName} quantity={activeGiftEffect.quantity} onDisplay={()=>{if(activeGiftEffectIdRef.current===activeGiftEffect.id)setDisplayedGiftEffectId(activeGiftEffect.id);}} onError={message=>{console.warn('[GiftEffectMetrics] studio playback failed',activeGiftEffect.id,message);finishGiftEffect(activeGiftEffect.id);}}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>

@@ -15,7 +15,7 @@ A `supabase/migrations/202612070001_initial_social_backend.sql` az első adatbá
 2. Dashboard → SQL Editor.
 3. Nyisd meg a fenti migrációs fájlt a GitHubon, másold ki a teljes SQL-t, és futtasd le az SQL Editorban.
 4. Supabase → Project Settings → API: másold ki a Project URL-t és a publishable/anon kulcsot.
-5. A projekt helyi `.env` fájljában add meg az `.env.example` szerinti `EXPO_PUBLIC_SUPABASE_URL` és `EXPO_PUBLIC_SUPABASE_ANON_KEY` értékeket.
+5. A projekt helyi `.env` fájljában add meg az `.env.example` szerinti `EXPO_PUBLIC_SUPABASE_URL` és `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` értékeket.
 
 ## Biztonság
 - A service-role kulcsot soha ne tedd a mobilalkalmazásba vagy nyilvános GitHubra.

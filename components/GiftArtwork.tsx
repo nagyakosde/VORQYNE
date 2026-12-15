@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Animated, Image, View, Text, Easing } from 'react-native';
+import { Animated, Image, View, Text, Easing, useWindowDimensions } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import Svg, { Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { GiftEffectPlayer, GiftEffectPreloader as ExpoGiftEffectPreloader } from './GiftEffectPlayer';
 import { getGiftEffectDuration } from '../lib/giftEffectQueue';
 
@@ -34,29 +33,6 @@ export function resolveGiftKey(id: string, name?: string) {
  return aliases[raw] || (artwork[id] ? id : 'aether');
 }
 
-function Vector({id,size}:{id:string;size:number}) {
- if(id==='velocity') return <Svg width={size} height={size*.72} viewBox="0 0 180 130">
-  <Defs><LinearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F4E9FF"/><Stop offset=".35" stopColor="#B35BFF"/><Stop offset=".7" stopColor="#4934C9"/><Stop offset="1" stopColor="#32DFFF"/></LinearGradient></Defs>
-  <Path d="M12 82 L28 73 L45 42 Q50 34 62 32 L119 31 Q130 32 139 46 L155 69 L169 78 L169 99 L12 99 Z" fill="#10152D" stroke="#64E8FF" strokeWidth="2.5"/>
-  <Path d="M48 43 Q53 38 63 37 L116 37 Q125 38 132 49 L143 68 L34 68 Z" fill="url(#carPaint)" stroke="#E8C8FF" strokeWidth="2"/>
-  <Path d="M66 41 L112 41 L128 65 L48 65 Z" fill="#101B3C" stroke="#7DEBFF" strokeWidth="1.5"/>
-  <Path d="M17 79 L47 73 L139 73 L164 82 L158 91 L22 91 Z" fill="url(#carPaint)"/>
-  <Path d="M19 79 L4 74 M23 88 L0 94 M145 77 L177 72" stroke="#C77DFF" strokeWidth="4" strokeLinecap="round"/>
-  <Path d="M140 77 L165 77 L173 83 L145 84 Z" fill="#E8FBFF"/><Path d="M22 76 L42 73 L36 82 L17 83 Z" fill="#DDFBFF"/>
-  <Circle cx="48" cy="96" r="15" fill="#080C1C" stroke="#A7F2FF" strokeWidth="4"/><Circle cx="48" cy="96" r="6" fill="#9E72FF"/>
-  <Circle cx="139" cy="96" r="15" fill="#080C1C" stroke="#A7F2FF" strokeWidth="4"/><Circle cx="139" cy="96" r="6" fill="#9E72FF"/>
- </Svg>;
- if(id==='noctis') return <Svg width={size} height={size} viewBox="0 0 160 160">
-  <Defs><LinearGradient id="wolfFur" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F5E9FF"/><Stop offset=".4" stopColor="#A88BFF"/><Stop offset="1" stopColor="#39DDFB"/></LinearGradient></Defs>
-  <Path d="M30 133 Q42 113 40 95 L25 71 L44 78 L55 49 L72 66 L94 54 L111 35 L119 66 L139 77 L125 91 Q130 110 115 129 L91 119 L78 141 L66 117 Z" fill="url(#wolfFur)" stroke="#E9D5FF" strokeWidth="2.5" strokeLinejoin="round"/>
-  <Path d="M45 77 L39 39 L66 63 M102 61 L122 24 L120 73" fill="#7152C8" stroke="#DCCBFF" strokeWidth="3" strokeLinejoin="round"/>
-  <Path d="M58 87 Q69 76 81 86 Q92 75 106 86 L99 105 Q81 116 64 104 Z" fill="#17112F"/>
-  <Path d="M68 90 L77 91 M91 91 L100 89" stroke="#7DF5FF" strokeWidth="4" strokeLinecap="round"/>
-  <Path d="M80 104 L87 104 L84 110 Z" fill="#F5D7FF"/><Path d="M72 115 Q84 123 96 114" fill="none" stroke="#E9D5FF" strokeWidth="2"/>
- </Svg>;
- return <Image source={artwork[id]||artwork.aether} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>;
-}
-
 export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:number}) {
  const key=resolveGiftKey(id,name), style=positions[key], pulse=useRef(new Animated.Value(0)).current;
  useEffect(()=>{const a=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1500,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,useNativeDriver:true})]));a.start();return()=>a.stop();},[pulse]);
@@ -86,7 +62,11 @@ export function GiftEffect({
  const accent = giftAccent(id, name);
  const startedRef = useRef(false);
  const car = giftKey === 'velocity';
- const vectorGift = false;
+ const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+ const isNexus = giftKey === 'nexus';
+ const isEpic = giftKey === 'ignis' || giftKey === 'velocity' || giftKey === 'noctis';
+ const stageWidth = isNexus ? Math.min(screenWidth, screenHeight * 0.52) : Math.min(screenWidth - 24, isEpic ? 268 : 224);
+ const stageHeight = isNexus ? Math.min(screenHeight * 0.84, stageWidth * 16 / 9) : stageWidth;
 
  const startEffect = useCallback(() => {
   if (startedRef.current) return;
@@ -110,9 +90,6 @@ export function GiftEffect({
   };
  }, [eventId, progress]);
 
- useEffect(() => {
-  if (vectorGift) startEffect();
- }, [startEffect, vectorGift]);
 
  const fade = progress.interpolate({
   inputRange: [0, 0.08, 0.78, 1],
@@ -122,7 +99,12 @@ export function GiftEffect({
   inputRange: [0, 0.12, 0.72, 1],
   outputRange: [0, 0.34, 0.22, 0],
  });
- const motionStyle = car
+ const motionStyle = isNexus
+  ? [
+    { translateY: progress.interpolate({ inputRange: [0, 0.25, 1], outputRange: [18, 0, -18] }) },
+    { scale: progress.interpolate({ inputRange: [0, 0.25, 0.8, 1], outputRange: [0.94, 1.015, 1, 0.96] }) },
+   ]
+  : car
   ? [
     { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-220, 230] }) },
     { scale: progress.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0.62, 1.08, 1, 0.65] }) },
@@ -146,7 +128,7 @@ export function GiftEffect({
    pointerEvents="none"
    style={{
     width: '100%',
-    height: 176,
+    height: stageHeight + 34,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',
@@ -155,8 +137,8 @@ export function GiftEffect({
    <Animated.View
     style={{
      position: 'absolute',
-     width: car ? 210 : 150,
-     height: car ? 8 : 110,
+     width: car ? Math.min(280, stageWidth * 0.92) : stageWidth * 0.68,
+     height: car ? 8 : stageHeight * 0.5,
      borderRadius: 99,
      backgroundColor: accent,
      opacity: glowFade,
@@ -175,40 +157,25 @@ export function GiftEffect({
      transform: motionStyle,
     }}
    >
-    {vectorGift ? (
-     <Vector id={giftKey} size={car ? 190 : 148} />
-    ) : (
-     <GiftEffectPlayer
-      source={animatedArtwork[giftKey]}
-      eventId={eventId || giftKey}
-      accessibilityLabel={name + ' animált VORQYNE ajándék'}
-      onDisplay={startEffect}
-      onError={onError}
-      durationMs={duration}
-     />
-    )}
-   </Animated.View>
-   {giftKey === 'noctis' ? (
-    <Animated.View
-     style={{
-      position: 'absolute',
-      top: 14,
-      width: 190,
-      height: 70,
-      borderTopWidth: 2,
-      borderColor: '#C4B5FD',
-      borderRadius: 100,
-      opacity: glowFade,
-      transform: [
-       { scaleX: progress.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1.2] }) },
-      ],
-     }}
+    <GiftEffectPlayer
+     source={animatedArtwork[giftKey]}
+     eventId={eventId || giftKey}
+     accessibilityLabel={name + ' animált VORQYNE ajándék'}
+     onDisplay={startEffect}
+     onError={onError}
+     durationMs={duration}
+     width={stageWidth}
+     height={stageHeight}
     />
-   ) : null}
+   </Animated.View>
    <Animated.View
     style={{
      position: 'absolute',
      bottom: 1,
+     paddingHorizontal: 14,
+     paddingVertical: 6,
+     borderRadius: 999,
+     backgroundColor: 'rgba(5,3,18,0.58)',
      alignItems: 'center',
      opacity: fade,
     }}
@@ -240,9 +207,9 @@ export function GiftEffect({
   </View>
  );
 }
-export function GiftAnimationPreloader({giftName,onReady,onError}:{giftName:string;onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void}) {
+export function GiftAnimationPreloader({giftName,onReady,onError,onTimeout}:{giftName:string;onReady?:(info:{isAnimated:boolean;width:number;height:number})=>void;onError?:(message:string)=>void;onTimeout?:()=>void}) {
  const source = giftName === 'tap-like' ? tapLikeArtwork : animatedArtwork[resolveGiftKey(giftName, giftName)];
- return <ExpoGiftEffectPreloader source={source} onReady={onReady} onError={onError}/>;
+ return <ExpoGiftEffectPreloader source={source} onReady={onReady} onError={onError} onTimeout={onTimeout}/>;
 }
 
 export function LiveTapLikeArtwork({size=116}:{size?:number}) {

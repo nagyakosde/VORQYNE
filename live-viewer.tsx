@@ -52,11 +52,13 @@ export default function LiveViewer() {
   const [activeGiftEffect, setActiveGiftEffect] = useState<GiftEffectEvent | null>(null);
   const [displayedGiftEffectId, setDisplayedGiftEffectId] = useState<string | null>(null);
   const [preloadedGiftAssets, setPreloadedGiftAssets] = useState<string[]>([]);
+  const [preloadTimedOutGiftAssets, setPreloadTimedOutGiftAssets] = useState<string[]>([]);
+  const [preloadFailedGiftAssets, setPreloadFailedGiftAssets] = useState<Record<string, string>>({});
+  const [preloadAttempts, setPreloadAttempts] = useState<Record<string, number>>({});
   const activeGiftEffectIdRef = useRef<string | null>(null);
   const [likeBursts, setLikeBursts] = useState<Array<{id:number;x:number;y:number;progress:Animated.Value;opacity:Animated.Value}>>([]);
   const burstId = useRef(0);
   const slide = useRef(new Animated.Value(-72)).current;
-  const lastTap = useRef(0);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const giftListRef = useRef<FlatList<Gift>>(null);
   const player = useVideoPlayer('', p => { p.loop = true; });
@@ -238,7 +240,7 @@ export default function LiveViewer() {
     const id = ++burstId.current;
     const progress = new Animated.Value(0);
     const opacity = new Animated.Value(0);
-    setLikeBursts(current => [...current.slice(-5), { id, x, y, progress, opacity }]);
+    setLikeBursts(current => [...current.slice(-23), { id, x, y, progress, opacity }]);
     Animated.parallel([
       Animated.timing(progress, { toValue: 1, duration: 1386, useNativeDriver: true }),
       Animated.sequence([
@@ -255,13 +257,23 @@ export default function LiveViewer() {
     // Leave the header, action rail, bottom chat composer and open sheets to their own controls.
     if (locationY < 70 || (locationX > width - 78 && locationY > height - 220) || locationY > height - 78) return;
     if (giftOpen || inputOpen) return;
-    const now = Date.now();
-    if (now - lastTap.current < 330) {
-      lastTap.current = 0;
-      spawnVLike(locationX, locationY);
-      if (myId && sessionId) void supabase.rpc('send_live_heart', { p_live_session_id: sessionId }).then(({ error }) => { if (error) console.warn('LIVE like:', error.message); });
-    } else lastTap.current = now;
+    spawnVLike(locationX, locationY);
+    if (myId && sessionId) void supabase.rpc('send_live_heart', { p_live_session_id: sessionId }).then(({ error }) => { if (error) console.warn('LIVE like:', error.message); });
   }
+
+  const selectGift = (gift: Gift) => {
+    setSelectedGift(gift);
+    const giftName = gift.name.toLowerCase();
+    if (preloadFailedGiftAssets[giftName]) {
+      setPreloadFailedGiftAssets(current => {
+        const next = { ...current };
+        delete next[giftName];
+        return next;
+      });
+      setPreloadTimedOutGiftAssets(current => current.filter(name => name !== giftName));
+      setPreloadAttempts(current => ({ ...current, [giftName]: (current[giftName] ?? 0) + 1 }));
+    }
+  };
 
   const openGifts = () => {
     setGiftOpen(true);
@@ -272,28 +284,53 @@ export default function LiveViewer() {
     }
   };
 
+  const selectedGiftKey = selectedGift?.name.toLowerCase() ?? '';
+  const selectedGiftPreloadFailed = !!preloadFailedGiftAssets[selectedGiftKey];
+  const selectedGiftReadyToSend = !!selectedGift && !selectedGiftPreloadFailed &&
+    (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey));
+
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: '#080B16' }} onTouchEnd={handleVideoTap}>
+    <View style={{ flex: 1, backgroundColor: '#080B16' }}>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onTouchEnd={handleVideoTap}>
       {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo error={liveKitError} /></LiveKitRoom> : session?.stream_url ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} /> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
+      </View>
       {['aether','prisma','ignis','velocity','noctis','nexus','tap-like'].map(giftName => (
         <GiftAnimationPreloader
-          key={giftName}
+          key={giftName + '-' + (preloadAttempts[giftName] ?? 0)}
           giftName={giftName}
           onReady={info => {
-            if (info.isAnimated) setPreloadedGiftAssets(current => current.includes(giftName) ? current : [...current, giftName]);
+            if (info.isAnimated) {
+              setPreloadedGiftAssets(current => current.includes(giftName) ? current : [...current, giftName]);
+              setPreloadTimedOutGiftAssets(current => current.filter(name => name !== giftName));
+              setPreloadFailedGiftAssets(current => {
+                if (!current[giftName]) return current;
+                const next = { ...current };
+                delete next[giftName];
+                return next;
+              });
+            } else {
+              setPreloadedGiftAssets(current => current.filter(name => name !== giftName));
+              setPreloadFailedGiftAssets(current => ({ ...current, [giftName]: 'Az ajándék animációja nem animált WebP.' }));
+            }
             console.info('[GiftEffectMetrics] gift preload', JSON.stringify({giftName,...info}));
+          }}
+          onTimeout={() => {
+            setPreloadTimedOutGiftAssets(current => current.includes(giftName) ? current : [...current, giftName]);
+            console.warn('[GiftEffectMetrics] gift preload timed out; sending remains available', giftName);
           }}
           onError={message => {
             setPreloadedGiftAssets(current => current.filter(name => name !== giftName));
+            setPreloadTimedOutGiftAssets(current => current.filter(name => name !== giftName));
+            setPreloadFailedGiftAssets(current => ({ ...current, [giftName]: message }));
             console.warn('[GiftEffectMetrics] gift preload failed', giftName, message);
           }}
         />
       ))}
-      {activeGiftEffect && <View pointerEvents="none" style={{position:'absolute',top:'13%',left:0,right:0,alignItems:'center',zIndex:30}}>
+      {activeGiftEffect && <View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}>
         <GiftEffect
           key={activeGiftEffect.id}
           eventId={activeGiftEffect.id}
@@ -367,7 +404,7 @@ export default function LiveViewer() {
             const accent = giftAccent(item.id, item.name);
             const selected = selectedGift?.id === item.id;
             return <TouchableOpacity
-              onPress={() => setSelectedGift(item)}
+              onPress={() => selectGift(item)}
               activeOpacity={0.86}
               style={{
                 width: 98, minHeight: 137, borderRadius: 17,
@@ -398,9 +435,9 @@ export default function LiveViewer() {
             <Ionicons name="wallet-outline" size={15} color="#D8B4FE"/>
             <Text style={{ color: '#D8B4FE', fontWeight: '900', fontSize: 10 }}>COIN</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={sendGift} disabled={!selectedGift || giftSending || (!preloadedGiftAssets.includes(selectedGift.name.toLowerCase()))} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGift && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+          <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
-            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (!preloadedGiftAssets.includes(selectedGift.name.toLowerCase()) ? 'Animáció betöltése…' : selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
+            <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (selectedGiftPreloadFailed ? 'Animációhiba – koppints újra az ajándékra' : !selectedGiftReadyToSend ? 'Animáció betöltése…' : selectedGift.name + ' · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>}
