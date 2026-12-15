@@ -151,7 +151,7 @@ export default function Profile() {
         </View>
 
         <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:32,borderWidth:1,borderColor:'#F02BAF88',paddingTop:18,paddingBottom:20,paddingHorizontal:16,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
-          <Image source={stageArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.72}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040D66'}}/><Text pointerEvents="none" style={{position:'absolute',right:-8,top:-28,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Image source={stageArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.28}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040DAA'}}/><Text pointerEvents="none" style={{position:'absolute',right:-8,top:-28,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
           <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:14}}>CREATE · CONNECT · INSPIRE</Text>
           <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:i%3===0?'#F02BAF':i%3===1?'#8A4EFF':'#259AFF'}}/>)}</View>
         <View style={{ alignItems: 'center' }}>
@@ -175,7 +175,7 @@ export default function Profile() {
             { value: likes, label: 'Lájk' },
           ].map((item, index) => (
             <View key={item.label} style={{ flex: 1, alignItems: 'center', borderRightWidth: index === 2 ? 0 : 1, borderColor: '#B43CA966' }}>
-              <Text style={{ color: index === 0 ? '#FF5BCB' : C.white, fontSize: 22, fontWeight: '900' }}>{item.value}</Text>
+              <Text style={{ color: index === 0 ? '#FF5BCB' : index === 1 ? '#7DD3FC' : '#FFDA78', fontSize: 22, fontWeight: '900' }}>{item.value}</Text>
               <Text style={{ color: '#B9AEC8', fontSize: 11, marginTop: 4 }}>{item.label}</Text>
             </View>
           ))}
@@ -186,6 +186,15 @@ export default function Profile() {
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{userId ? 'PROFIL SZERKESZTÉSE' : 'BEJELENTKEZÉS'}</Text>
           </LinearGradient>
         </TouchableOpacity>
+
+        <View style={{flexDirection:'row',gap:8,marginBottom:16}}>
+          {[['Szerkesztés','#FF5BCB',()=>router.push('/profile-edit')],['LIVE indítás','#FF3D78',()=>router.push('/live-studio')],['Statisztika','#38BDF8',()=>router.push('/stats')]].map(([label,color,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flex:1,minHeight:42,borderRadius:22,borderWidth:1,borderColor:color,backgroundColor:'#0B0718',alignItems:'center',justifyContent:'center'}}><Text style={{color,fontSize:11,fontWeight:'900'}}>{label}</Text></TouchableOpacity>)}
+        </View>
+        <Text style={{color:'#FF7AD9',fontSize:13,fontWeight:'900',textAlign:'center',marginBottom:10}}>Tartalmak</Text>
+        <View style={{flexDirection:'row',gap:10,marginBottom:16}}>
+          <TouchableOpacity onPress={()=>router.push('/live')} style={{flex:1,minHeight:82,borderRadius:18,borderWidth:1,borderColor:'#FF3D78',backgroundColor:'#160A1E',padding:13}}><Text style={{color:'#FF6B9A',fontWeight:'900'}}>● LIVE</Text><Text style={{color:'white',fontWeight:'800',marginTop:8}}>Élő közösség</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>router.push('/gifts')} style={{flex:1,minHeight:82,borderRadius:18,borderWidth:1,borderColor:'#8A4EFF',backgroundColor:'#0D0A24',padding:13}}><Text style={{color:'#C4B5FD',fontWeight:'900'}}>▶ ÚJ</Text><Text style={{color:'white',fontWeight:'800',marginTop:8}}>LIVE ajándékok</Text></TouchableOpacity>
+        </View>
 
         <LinearGradient colors={['#F02BAF', '#803BFF', '#1D7DFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 1.4, borderRadius: 25, shadowColor: '#E72CC5', shadowOpacity: 0.25, shadowRadius: 15 }}>
           <View style={{ borderRadius: 24, backgroundColor: '#0A0815', overflow: 'hidden', paddingHorizontal: 16, paddingVertical: 5 }}>
