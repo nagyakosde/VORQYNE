@@ -6,7 +6,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
-import CreatorVideoPreview from '@/components/CreatorVideoPreview';
+import { vorqyneMovie } from '@/components/PremiumArtwork';
 import { supabase } from './supabase';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
@@ -24,6 +24,7 @@ export default function Home() {
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const player = useVideoPlayer('', instance => { instance.loop = true; });
+  const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
 
   useEffect(() => {
     let active = true;
@@ -224,19 +225,9 @@ export default function Home() {
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab !== 'Követed' ? (
-                <View style={{ alignItems: 'center', width: '100%' }}>
-                  <CreatorVideoPreview onPress={() => router.push('/explore')} />
-                  <Text style={{ color: C.white, fontWeight: '900', fontSize: 19, marginTop: 19, textAlign: 'center' }}>
-                    {tab === 'Trending' ? 'A közösség kedvencei' : 'Fedezd fel az alkotókat'}
-                  </Text>
-                  <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 20, marginTop: 7, maxWidth: 290 }}>
-                    {tab === 'Trending'
-                      ? 'A legtöbb kedvelést kapó friss videók jelennek meg itt.'
-                      : 'Nézz körül, találj új történeteket, és csatlakozz a VORQYNE közösségéhez.'}
-                  </Text>
-                  <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 17, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2', borderWidth: 1, borderColor: '#D98AFF' }}>
-                    <Text style={{ color: 'white', fontWeight: '900' }}>Felfedezés megnyitása</Text>
-                  </TouchableOpacity>
+                <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
+                  <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
+                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@vorqyne</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>CREATE · CONNECT · INSPIRE</Text></View>
                 </View>
               ) : (
                 <>
