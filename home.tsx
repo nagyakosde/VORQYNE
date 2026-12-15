@@ -6,7 +6,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
-import { vorqyneMovie } from '@/components/PremiumArtwork';
+import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { supabase } from './supabase';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
@@ -23,9 +23,12 @@ export default function Home() {
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [movieIndex, setMovieIndex] = useState(0);
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
+  const moviePlayer2 = useVideoPlayer(vorqyneMovie2 as any, instance => { instance.loop = true; });
 
+  useEffect(() => { try { movieIndex === 0 ? (moviePlayer.play(), moviePlayer2.pause()) : (moviePlayer.pause(), moviePlayer2.play()); } catch {} }, [movieIndex]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -129,7 +132,8 @@ export default function Home() {
   const swipeResponder = React.useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 24 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
-      if (Math.abs(gesture.dy) < 45 || posts.length < 2) return;
+      if (Math.abs(gesture.dy) < 45) return;
+      if (posts.length < 2) { setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 2 : (i + 1) % 2); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
@@ -226,8 +230,8 @@ export default function Home() {
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab !== 'Követed' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
-                  <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
-                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@vorqyne</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>CREATE · CONNECT · INSPIRE</Text></View>
+                  <VideoView player={movieIndex === 0 ? moviePlayer : moviePlayer2} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
+                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@vorqyne</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{movieIndex === 0 ? 'CREATE · CONNECT · INSPIRE' : 'VORQYNE · Éjszakai város'}</Text></View>
                 </View>
               ) : (
                 <>
