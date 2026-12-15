@@ -46,6 +46,7 @@ export default function LiveViewer() {
   const [gifts, setGifts] = useState<Gift[]>([]);
   const [selectedGift, setSelectedGift] = useState<Gift | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
+  const [unlimitedCoins, setUnlimitedCoins] = useState(false);
   const [giftSending, setGiftSending] = useState(false);
   const [giftQuantity, setGiftQuantity] = useState(1);
   const [giftEffectQueue, setGiftEffectQueue] = useState<GiftEffectEvent[]>([]);
@@ -165,10 +166,11 @@ export default function LiveViewer() {
     setMyId(auth.user?.id ?? null);
     if (auth.user) {
       const [{ data: wallet }, { data: catalogue }] = await Promise.all([
-        supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle(),
+        supabase.from('coin_wallets').select('*').eq('user_id', auth.user.id).maybeSingle(),
         supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order'),
       ]);
       setBalance(wallet ? Number(wallet.balance) : 0);
+      setUnlimitedCoins(!!wallet?.unlimited);
       if (catalogue?.length) setGifts(catalogue as Gift[]);
     }
     setLoading(false);
@@ -225,12 +227,12 @@ export default function LiveViewer() {
     if (!myId || !session || !selectedGift || giftSending) return;
     if (session.host_id === myId) { Alert.alert('Ajándék', 'Saját magadnak nem küldhetsz ajándékot.'); return; }
     const totalCost = getGiftComboCost(selectedGift.coin_cost, giftQuantity);
-    if (!canAffordGiftCombo(balance, selectedGift.coin_cost, giftQuantity)) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
+    if (!canAffordGiftCombo(balance, selectedGift.coin_cost, giftQuantity, unlimitedCoins)) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }
     setGiftSending(true);
     const { data: giftEventId, error } = await supabase.rpc('send_gift', { p_receiver_id: session.host_id, p_gift_id: selectedGift.id, p_quantity: giftQuantity, p_live_session_id: session.id });
     if (error) Alert.alert('Ajándékküldés', error.message);
     else {
-      setBalance(value => Math.max(0, (value ?? 0) - totalCost));
+      if (!unlimitedCoins) setBalance(value => Math.max(0, (value ?? 0) - totalCost));
       setGiftOpen(false);
       // Show the sender's premium effect immediately from the authoritative
       // RPC result instead of depending solely on Realtime delivery. Marking
@@ -283,7 +285,7 @@ export default function LiveViewer() {
 
   const openGifts = () => {
     setGiftOpen(true);
-    if (myId) void supabase.from('coin_wallets').select('balance').eq('user_id', myId).maybeSingle().then(({data}) => setBalance(data ? Number(data.balance) : 0));
+    if (myId) void supabase.from('coin_wallets').select('*').eq('user_id', myId).maybeSingle().then(({data}) => { setBalance(data ? Number(data.balance) : 0); setUnlimitedCoins(!!data?.unlimited); });
     if (selectedGift) {
       const index = gifts.findIndex(item => item.id === selectedGift.id);
       if (index >= 0) requestAnimationFrame(() => giftListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.5 }));
@@ -394,7 +396,7 @@ export default function LiveViewer() {
           </View>
           <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A78BFA66', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8, flexDirection:'row', alignItems:'center', gap:5 }}>
             <CoinMark size={15}/>
-            <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
+            <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
           <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>

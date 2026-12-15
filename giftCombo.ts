@@ -8,7 +8,8 @@ export function getGiftComboCost(unitCost: number, quantity: number): number {
   return Math.round(unitCost) * quantity;
 }
 
-export function canAffordGiftCombo(balance: number | null, unitCost: number, quantity: number): boolean {
+export function canAffordGiftCombo(balance: number | null, unitCost: number, quantity: number, unlimited = false): boolean {
+  if (unlimited) return getGiftComboCost(unitCost, quantity) > 0;
   if (balance === null || !Number.isFinite(balance) || balance < 0) return false;
   const total = getGiftComboCost(unitCost, quantity);
   return total > 0 && balance >= total;

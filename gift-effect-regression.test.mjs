@@ -107,3 +107,14 @@ test("visible gift WebP autoplays and starts lifecycle even if transparent first
   assert.doesNotMatch(visiblePlayer, /autoplay=\{false\}/);
   assert.match(visiblePlayer, /onLoad=\{\(\{ source: loaded \}\) => \{[\s\S]*startVisiblePlayback\(\);/);
 });
+
+test("owner unlimited COIN wallet is server-controlled and shown as infinity in LIVE", () => {
+  const migration = readFileSync(new URL("./supabase/migrations/202612150001_owner_unlimited_coins.sql", import.meta.url), "utf8");
+  assert.match(migration, /add column if not exists unlimited boolean/);
+  assert.match(migration, /lower\(username\) = 'nagyakos' and role = 'owner'/);
+  assert.match(migration, /999999999, true/);
+  assert.match(migration, /if not coalesce\(v_unlimited, false\) and v_balance < v_total/);
+  assert.match(migration, /if not coalesce\(v_unlimited, false\) then[\s\S]*balance = balance - v_total/);
+  assert.match(viewer, /unlimitedCoins \? '∞'/);
+  assert.match(viewer, /canAffordGiftCombo\(balance, selectedGift\.coin_cost, giftQuantity, unlimitedCoins\)/);
+});
