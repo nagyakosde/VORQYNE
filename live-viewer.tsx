@@ -75,8 +75,10 @@ export default function LiveViewer() {
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
+    setLeaving(true);
+    setLiveKitConnection(null);
     setMiniLive({ sessionId, host: hostProfile?.display_name || hostProfile?.username || 'VORQYNE LIVE' });
-    if (router.canGoBack()) router.back(); else router.replace('/live');
+    setTimeout(() => { if (router.canGoBack()) router.back(); else router.replace('/live'); }, 900);
   }, [sessionId, hostProfile]);
 
   useEffect(() => {
