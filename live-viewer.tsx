@@ -73,9 +73,10 @@ export default function LiveViewer() {
   const seenGiftEventIds = useRef<Set<string>>(new Set());
 
   const leaveLiveViewer = useCallback(() => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/live');
-  }, []);
+    try { player.pause(); } catch {}
+    setLiveKitConnection(null);
+    setTimeout(() => router.replace('/live'), 80);
+  }, [player]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
