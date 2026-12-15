@@ -175,8 +175,9 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  }
  const clock=String(Math.floor(duration/60)).padStart(2,'0')+':'+String(duration%60).padStart(2,'0');
  const cameraTrack=tracks.find(t=>t.participant.isLocal);
+ const gridTracks=tracks.slice(0,7);
  return <View style={{flex:1,backgroundColor:'#05030C'}}>
-  {cameraTrack?<VideoTrack trackRef={cameraTrack} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>:
+  {gridTracks.length?<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,flexDirection:'row',flexWrap:'wrap'}}>{gridTracks.map(t=><View key={t.participant.identity+t.source} style={{width:gridTracks.length===1?'100%':'50%',height:gridTracks.length<=2?'100%':gridTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View>:
    <LinearGradient colors={['#211038','#090B1A','#050711']} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}>
     <Ionicons name="videocam-off" size={54} color="#C78CFF"/><Text style={{color:'white',fontWeight:'900',marginTop:12}}>Kamera előnézet</Text><Text style={{color:'#BBAED0',fontSize:11,marginTop:5}}>Ellenőrizd a kameraengedélyeket.</Text>
    </LinearGradient>}

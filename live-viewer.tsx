@@ -22,11 +22,11 @@ type LiveKitConnection = { token: string; serverUrl: string; roomName: string; s
 
 function RemoteLiveVideo({error}:{error:string|null}){
   const tracks = useTracks([Track.Source.Camera]);
-  const remote = tracks.find(track => !track.participant.isLocal);
+  const remoteTracks = tracks.filter(track => !track.participant.isLocal).slice(0,7); const remote = remoteTracks[0];
   const [waitingTooLong,setWaitingTooLong] = useState(false);
   useEffect(()=>{const timer=setTimeout(()=>setWaitingTooLong(true),15000);return()=>clearTimeout(timer);},[]);
   return <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#080B16'}}>
-    {remote ? <VideoTrack trackRef={remote} style={{width:'100%',height:'100%'}}/> : <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800',textAlign:'center'}}>{error ? 'A videókapcsolat nem indítható el' : waitingTooLong ? 'A közvetítő kameraképe még nem érkezett meg' : 'Kapcsolódás az élő videóhoz…'}</Text>{!!error&&<Text style={{color:'#E8C9FF',fontSize:11,textAlign:'center',marginTop:8}}>{error}</Text>}{waitingTooLong&&!error&&<Text style={{color:'#BBAED0',fontSize:11,textAlign:'center',marginTop:8}}>Ellenőrizd, hogy a közvetítő LIVE-ja fut-e, és a kamerája be van-e kapcsolva.</Text>}</View>}
+    {remote ? <View style={{flex:1,flexDirection:'row',flexWrap:'wrap'}}>{remoteTracks.map(t=><View key={t.participant.identity+t.source} style={{width:remoteTracks.length===1?'100%':'50%',height:remoteTracks.length<=2?'100%':remoteTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View> : <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800',textAlign:'center'}}>{error ? 'A videókapcsolat nem indítható el' : waitingTooLong ? 'A közvetítő kameraképe még nem érkezett meg' : 'Kapcsolódás az élő videóhoz…'}</Text>{!!error&&<Text style={{color:'#E8C9FF',fontSize:11,textAlign:'center',marginTop:8}}>{error}</Text>}{waitingTooLong&&!error&&<Text style={{color:'#BBAED0',fontSize:11,textAlign:'center',marginTop:8}}>Ellenőrizd, hogy a közvetítő LIVE-ja fut-e, és a kamerája be van-e kapcsolva.</Text>}</View>}
   </View>;
 }
 
