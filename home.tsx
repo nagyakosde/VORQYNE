@@ -8,6 +8,7 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
+import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
@@ -28,7 +29,7 @@ export default function Home() {
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
 
-  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); } catch {} }, [movieIndex, tab, post?.id]);
+  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); } catch {} }, [movieIndex, tab, post?.id]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -140,7 +141,7 @@ export default function Home() {
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
       if (Math.abs(gesture.dy) < 30) return;
-      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 3 : (i + 2) % 3); return; }
+      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 4 : (i + 3) % 4); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
