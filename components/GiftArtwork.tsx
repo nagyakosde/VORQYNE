@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, Image, View, Text, Easing, useWindowDimensions } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
 import { GiftEffectPlayer, GiftEffectPreloader as ExpoGiftEffectPreloader } from './GiftEffectPlayer';
 import { getGiftEffectDuration } from '../lib/giftEffectQueue';
 
@@ -212,7 +211,7 @@ export function GiftAnimationPreloader({giftName,onReady,onError,onTimeout}:{gif
 }
 
 export function LiveTapLikeArtwork({size=116}:{size?:number}) {
- return <ExpoImage source={tapLikeArtwork} autoplay cachePolicy="memory-disk" transition={0} contentFit="contain" style={{width:size,height:size}} accessibilityLabel="VORQYNE LIVE kedvelés animáció"/>;
+ return <Image source={tapLikeArtwork} resizeMode="contain" style={{width:size,height:size}} accessibilityLabel="VORQYNE LIVE kedvelés animáció"/>;
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
 export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}

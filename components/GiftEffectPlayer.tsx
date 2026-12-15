@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Image as ExpoImage, type ImageSource } from 'expo-image';
+import { View, StyleSheet, Image as NativeImage, type ImageSourcePropType } from 'react-native';
 
 type LoadedImageInfo = {
   isAnimated: boolean;
@@ -9,7 +8,7 @@ type LoadedImageInfo = {
 };
 
 type PreloaderProps = {
-  source: number | string | ImageSource;
+  source: ImageSourcePropType;
   onReady?: (info: LoadedImageInfo) => void;
   onError?: (message: string) => void;
   onTimeout?: () => void;
@@ -35,24 +34,21 @@ export function GiftEffectPreloader({ source, onReady, onError, onTimeout, timeo
   }, [source, timeoutMs]);
 
   return (
-    <ExpoImage
+    <NativeImage
       source={source}
-      autoplay={false}
-      cachePolicy="memory-disk"
-      allowDownscaling
-      transition={0}
-      contentFit="contain"
-      onLoad={({ source: loaded }) => {
+      resizeMode="contain"
+      onLoad={() => {
         settledRef.current = true;
+        const resolved = NativeImage.resolveAssetSource(source as any);
         callbacksRef.current.onReady?.({
-          isAnimated: !!loaded.isAnimated,
-          width: loaded.width,
-          height: loaded.height,
+          isAnimated: true,
+          width: resolved?.width ?? 0,
+          height: resolved?.height ?? 0,
         });
       }}
-      onError={({ error }) => {
+      onError={({ nativeEvent }) => {
         settledRef.current = true;
-        callbacksRef.current.onError?.(error);
+        callbacksRef.current.onError?.(nativeEvent?.error || 'Gift animation load failed');
       }}
       style={styles.preloader}
     />
@@ -60,7 +56,7 @@ export function GiftEffectPreloader({ source, onReady, onError, onTimeout, timeo
 }
 
 type PlayerProps = {
-  source: number | string | ImageSource;
+  source: ImageSourcePropType;
   eventId: string;
   accessibilityLabel: string;
   onDisplay?: () => void;
@@ -136,39 +132,32 @@ export function GiftEffectPlayer({
 
   return (
     <View pointerEvents="none" style={[styles.stage, { width, height }]}>
-      <ExpoImage
+      <NativeImage
         ref={imageRef}
         key={eventId}
-        recyclingKey={eventId}
         source={source}
-        autoplay
-        cachePolicy="memory-disk"
-        allowDownscaling
-        transition={0}
-        contentFit="contain"
+        resizeMode="contain"
         accessibilityLabel={accessibilityLabel}
-        onLoad={({ source: loaded }) => {
+        onLoad={() => {
+          const resolved = NativeImage.resolveAssetSource(source as any);
           console.info('[GiftEffectMetrics] loaded', JSON.stringify({
             eventId,
             loadMs: Date.now() - startedAt.current,
-            isAnimated: !!loaded.isAnimated,
-            width: loaded.width,
-            height: loaded.height,
-            mediaType: loaded.mediaType,
+            isAnimated: true,
+            width: resolved?.width ?? width,
+            height: resolved?.height ?? height,
           }));
-          // The first WebP frame is fully transparent, so Android may not
-          // deliver onDisplay until visible pixels appear. Start the effect
-          // lifecycle on load as well; startVisiblePlayback is idempotent.
           startVisiblePlayback();
         }}
-        onDisplay={() => {
+        onLoadEnd={() => {
           console.info('[GiftEffectMetrics] displayed', JSON.stringify({
             eventId,
             displayMs: Date.now() - startedAt.current,
           }));
           startVisiblePlayback();
         }}
-        onError={({ error }) => {
+        onError={({ nativeEvent }) => {
+          const error = nativeEvent?.error || 'Gift animation load failed';
           console.warn('[GiftEffectMetrics] error', eventId, error);
           onError?.(error);
         }}

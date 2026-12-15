@@ -7,17 +7,18 @@ const player = readFileSync(new URL("./components/GiftEffectPlayer.tsx", import.
 const viewer = readFileSync(new URL("./live-viewer.tsx", import.meta.url), "utf8");
 const queue = readFileSync(new URL("./lib/giftEffectQueue.ts", import.meta.url), "utf8");
 
-test("preload is separate from visible playback and cannot autoplay", () => {
+test("preload is separate from visible playback and uses OTA-safe native image", () => {
   const preloader = player.slice(player.indexOf("export function GiftEffectPreloader"), player.indexOf("type PlayerProps"));
   const visible = player.slice(player.indexOf("export function GiftEffectPlayer"), player.indexOf("const styles"));
-  assert.match(preloader, /autoplay=\{false\}/);
+  assert.match(preloader, /<NativeImage/);
+  assert.doesNotMatch(player, /expo-image/);
   assert.match(preloader, /onLoad=/);
-  assert.doesNotMatch(preloader, /onDisplay=/);
-  assert.match(visible, /\n        autoplay\n/);
-  assert.doesNotMatch(visible, /autoplay=\{false\}/);
+  assert.doesNotMatch(preloader, /onDisplay=|autoplay/);
+  assert.match(visible, /<NativeImage/);
+  assert.doesNotMatch(visible, /autoplay|recyclingKey/);
   assert.match(visible, /startAnimating/);
   assert.match(visible, /stopAnimating/);
-  assert.match(visible, /onDisplay=\{\(\) =>/);
+  assert.match(visible, /onLoadEnd=\{\(\) =>/);
 });
 
 test("visible playback starts the visual lifecycle only after first display", () => {

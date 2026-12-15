@@ -100,12 +100,13 @@ test("sender sees the premium gift immediately without depending only on Realtim
   assert.match(send, /showGiftCelebration\(selectedGift, giftQuantity, eventId\)/);
 });
 
-test("visible gift WebP autoplays and starts lifecycle even if transparent first frame delays onDisplay", () => {
+test("visible gift WebP uses OTA-safe native image and starts lifecycle on load", () => {
   const visiblePlayer = player.slice(player.indexOf("export function GiftEffectPlayer"));
-  assert.match(visiblePlayer, /recyclingKey=\{eventId\}/);
-  assert.match(visiblePlayer, /\n        autoplay\n/);
-  assert.doesNotMatch(visiblePlayer, /autoplay=\{false\}/);
-  assert.match(visiblePlayer, /onLoad=\{\(\{ source: loaded \}\) => \{[\s\S]*startVisiblePlayback\(\);/);
+  assert.doesNotMatch(player, /expo-image/);
+  assert.match(visiblePlayer, /<NativeImage/);
+  assert.match(visiblePlayer, /key=\{eventId\}/);
+  assert.match(visiblePlayer, /onLoad=\{\(\) => \{[\s\S]*startVisiblePlayback\(\);/);
+  assert.match(visiblePlayer, /onLoadEnd=\{\(\) => \{[\s\S]*startVisiblePlayback\(\);/);
 });
 
 test("owner unlimited COIN wallet is server-controlled and shown as infinity in LIVE", () => {
