@@ -157,7 +157,7 @@ export function GiftEffect({
      transform: motionStyle,
     }}
    >
-    {playerFailed ? <Image source={artwork[giftKey]} resizeMode="contain" style={{width:stageWidth,height:stageHeight}} accessibilityLabel={name + ' VORQYNE ajándék'} onLoad={startEffect}/> : <GiftEffectPlayer
+    {playerFailed ? <Animated.View style={{width:stageWidth,height:stageHeight,alignItems:'center',justifyContent:'center',transform:[{scale:progress.interpolate({inputRange:[0,0.18,0.55,0.82,1],outputRange:[0.55,1.18,1.02,1.12,0.72]})},{rotate:progress.interpolate({inputRange:[0,0.35,0.7,1],outputRange:['-8deg','4deg','-3deg','6deg']})},{translateY:progress.interpolate({inputRange:[0,0.4,1],outputRange:[42,-18,-58]})}]}}><View style={{position:'absolute',width:stageWidth*0.82,height:stageHeight*0.82,borderRadius:999,borderWidth:2,borderColor:accent,opacity:0.72,shadowColor:accent,shadowOpacity:0.9,shadowRadius:28,elevation:12}}/><View style={{position:'absolute',width:stageWidth*0.62,height:stageHeight*0.62,borderRadius:999,borderWidth:1,borderColor:'#FFFFFF',opacity:0.5,transform:[{rotate:'24deg'}]}}/><Image source={artwork[giftKey]} resizeMode="contain" style={{width:stageWidth*0.92,height:stageHeight*0.92,borderRadius:28}} accessibilityLabel={name + ' VORQYNE ajándék'} onLoad={startEffect}/></Animated.View> : <GiftEffectPlayer
      source={animatedArtwork[giftKey]}
      eventId={eventId || giftKey}
      accessibilityLabel={name + ' animált VORQYNE ajándék'}

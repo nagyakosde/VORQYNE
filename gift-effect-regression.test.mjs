@@ -160,5 +160,5 @@ test("premium login hero has a community film strip behind the main creator", ()
 test("preload animation error does not block gift sending and effect falls back to artwork", () => {
   assert.match(viewer, /selectedGiftPreloadFailed\)/);
   assert.doesNotMatch(viewer, /Animációhiba – koppints újra/);
-  assert.match(artwork, /playerFailed \? <Image source=\{artwork\[giftKey\]\}/);
+  assert.match(artwork, /playerFailed \? <Animated\.View/);
 });
