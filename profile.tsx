@@ -130,6 +130,7 @@ export default function Profile() {
   const menu = [
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', action: () => router.push('/profile-edit'), coin: false },
     { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : unlimitedCoins ? '∞ COIN' : coinBalance.toLocaleString('hu-HU') + ' COIN', action: () => router.push('/wallet'), coin: true },
+    { icon: 'cash-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', action: () => router.push('/payouts'), coin: false },
     { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', action: () => router.push('/gifts'), coin: false },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', action: () => router.push('/creator-center'), coin: false },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', action: () => router.push('/settings'), coin: false },
