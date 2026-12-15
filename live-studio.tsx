@@ -208,6 +208,10 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
    <StudioAction icon="camera-reverse-outline" label="Kameraváltás" onPress={switchCamera} disabled={busy||!cameraOn}/>
    <StudioAction icon="share-social-outline" label="Megosztás" onPress={shareLive}/>
+   <StudioAction icon="people-outline" label="Vendégek" onPress={()=>router.push('/live-guests')}/>
+   <StudioAction icon="shield-checkmark-outline" label="Moderálás" onPress={()=>router.push('/live-moderation')}/>
+   <StudioAction icon="stats-chart-outline" label="Statisztika" onPress={()=>router.push('/stats')}/>
+   <StudioAction icon="gift-outline" label="Ajándékok" onPress={()=>router.push('/gifts')}/>
    <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
   </View>}
   <TouchableOpacity onPress={()=>setControlsOpen(value=>!value)} accessibilityRole="button" accessibilityLabel={controlsOpen?'Vezérlők bezárása':'Vezérlők megnyitása'} style={{position:'absolute',right:0,top:'47%',width:42,height:66,borderTopLeftRadius:20,borderBottomLeftRadius:20,backgroundColor:'#211333F2',borderWidth:1,borderRightWidth:0,borderColor:'#B98BE8',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.3,shadowRadius:12,elevation:9}}>

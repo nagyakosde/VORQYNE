@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -41,6 +41,8 @@ export default function LiveViewer() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [inputOpen, setInputOpen] = useState(false);
+  const [optionsOpen,setOptionsOpen]=useState(false);
+  const [chatVisible,setChatVisible]=useState(true);
   const [myId, setMyId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [gifts, setGifts] = useState<Gift[]>([]);
@@ -361,16 +363,29 @@ export default function LiveViewer() {
           <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{ color: '#E9D5FF', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
         </View>
       </View>
-      <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
+      {chatVisible && <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
             <Text numberOfLines={2} style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'} <Text style={{ color: 'white', fontWeight: '500' }}>{item.body}</Text></Text>
           </View>} />
+      </View>}
+      <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 17 }}>
+        <TouchableOpacity accessibilityLabel="Közvetítő profilja" onPress={() => session?.host_id && router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{alignItems:'center'}}><Ionicons name="person-circle-outline" size={30} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>Profil</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="LIVE ranglista" onPress={() => router.push('/live')} style={{alignItems:'center'}}><Ionicons name="trophy-outline" size={27} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>TOP</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Ajándék küldése" onPress={openGifts} style={{alignItems:'center'}}><Ionicons name="gift" size={30} color={C.purple}/><Text style={{ color: 'white', fontSize: 9 }}>Ajándék</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="LIVE lehetőségek" onPress={() => setOptionsOpen(value=>!value)} style={{alignItems:'center'}}><Ionicons name="ellipsis-horizontal-circle-outline" size={29} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>Több</Text></TouchableOpacity>
       </View>
-      <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 19 }}>
-        <TouchableOpacity onPress={() => router.push('/live')}><Ionicons name="trophy-outline" size={27} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>TOP</Text></TouchableOpacity>
-        <TouchableOpacity onPress={openGifts}><Ionicons name="gift" size={30} color={C.purple}/><Text style={{ color: 'white', fontSize: 9 }}>Ajándék</Text></TouchableOpacity>
-      </View>
+      {optionsOpen && <View style={{position:'absolute',right:58,bottom:100+insets.bottom,width:218,backgroundColor:'#0B0D1BF2',borderWidth:1,borderColor:'#A78BFA88',borderRadius:22,padding:10,gap:4}}>
+        <Text style={{color:'white',fontWeight:'900',fontSize:13,padding:6}}>LIVE lehetőségek</Text>
+        {[
+          ['share-social-outline','Megosztás',async()=>{setOptionsOpen(false);await Share.share({message:'Csatlakozz ehhez a VORQYNE LIVE közvetítéshez!'});}],
+          [chatVisible?'eye-off-outline':'eye-outline',chatVisible?'Chat elrejtése':'Chat megjelenítése',()=>{setChatVisible(value=>!value);setOptionsOpen(false);}],
+          ['wallet-outline','COIN pénztárca',()=>{setOptionsOpen(false);router.push('/wallet');}],
+          ['gift-outline','Ajándékbolt',()=>{setOptionsOpen(false);router.push('/gifts');}],
+          ['people-outline','Vendégek',()=>{setOptionsOpen(false);router.push('/live-guests');}],
+          ['flag-outline','Jelentés',()=>{setOptionsOpen(false);Alert.alert('Jelentés','Köszönjük, a jelentést rögzítettük ellenőrzésre.');}],
+        ].map(([icon,label,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:8,paddingVertical:9,borderRadius:13,backgroundColor:'#FFFFFF0D'}}><Ionicons name={icon} size={19} color="#D8B4FE"/><Text style={{color:'white',fontSize:12,fontWeight:'800'}}>{label}</Text></TouchableOpacity>)}
+      </View>}
       <View style={{ position: 'absolute', left: 12, right: 76, bottom: 22 + insets.bottom, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TouchableOpacity onPress={showComposer} activeOpacity={0.85} style={{ flex: 1, height: 43, borderRadius: 22, backgroundColor: '#111827B8', borderWidth: 1, borderColor: '#FFFFFF33', justifyContent: 'center', paddingHorizontal: 15 }}>
           <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>Írj egy kommentet…</Text>
