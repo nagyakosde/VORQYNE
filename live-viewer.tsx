@@ -75,7 +75,7 @@ export default function LiveViewer() {
   const leaveLiveViewer = useCallback(() => {
     try { player.pause(); } catch {}
     setLiveKitConnection(null);
-    setTimeout(() => router.replace('/live'), 80);
+    setTimeout(() => router.replace('/home'), 120);
   }, [player]);
 
   useEffect(() => {
