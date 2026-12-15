@@ -76,7 +76,7 @@ export default function LiveViewer() {
 
   const leaveLiveViewer = useCallback(() => {
     setMiniLive({ sessionId, host: hostProfile?.display_name || hostProfile?.username || 'VORQYNE LIVE' });
-    try { router.dismissTo('/live'); } catch { router.replace('/live'); }
+    if (router.canGoBack()) router.back(); else router.replace('/live');
   }, [sessionId, hostProfile]);
 
   useEffect(() => {
