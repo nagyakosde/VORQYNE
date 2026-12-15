@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StatusBar, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -21,6 +21,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState(false);
+  const failedAttempts = useRef(0);
 
   async function signIn() {
     if (!email.trim() || !password) {
@@ -36,7 +37,14 @@ export default function Login() {
       if (error) throw error;
       router.replace('/home');
     } catch (error) {
-      Alert.alert('Bejelentkezés sikertelen', error instanceof Error ? error.message : 'Hiba történt.');
+      failedAttempts.current += 1;
+      if (failedAttempts.current >= 3) {
+        failedAttempts.current = 0;
+        await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+        Alert.alert('Hibás azonosító vagy jelszó!', 'Három téves próbálkozás után jelszó-visszaállító e-mailt küldtünk a megadott címre.');
+      } else {
+        Alert.alert('Hibás azonosító vagy jelszó!', 'Kérlek próbáld meg újra!');
+      }
     } finally {
       setLoading(false);
     }
@@ -55,7 +63,7 @@ export default function Login() {
       if (!data.url) throw new Error('A bejelentkezési hivatkozás nem érkezett meg.');
       await Linking.openURL(data.url);
     } catch (error) {
-      Alert.alert('Közösségi bejelentkezés', error instanceof Error ? error.message : 'Ellenőrizd a szolgáltató beállításait.');
+      Alert.alert('Hibás azonosító vagy jelszó!', 'Kérlek próbáld meg újra!');
     } finally {
       setSocialLoading(false);
     }
