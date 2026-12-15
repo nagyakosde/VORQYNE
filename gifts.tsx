@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SafeAreaView, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
-import { Screen, H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
+import { H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { CoinMark } from './Brand';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
@@ -67,7 +67,7 @@ export default function Gifts() {
     void refreshStore().catch(() => undefined);
   }, [refreshStore]));
 
-  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false}>
     <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
     <H title="Ajándékbolt" sub="Egyedi VORQYNE-ajándékok az élő alkotóknak." />
     <LinearGradient colors={['#302052', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A78BFA66' }}>
@@ -93,5 +93,5 @@ export default function Gifts() {
         })}
       </View>}
     <GlowButton title="COIN FELTÖLTÉSE" icon="add-circle" onPress={() => router.push('/coin-purchase')} />
-  </Screen></SafeAreaView>;
+  </ScrollView></SafeAreaView>;
 }

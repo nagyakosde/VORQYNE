@@ -128,3 +128,13 @@ test("gift shop renders fallback catalogue immediately and cannot stay blank on 
   assert.match(giftsPage, /unlimitedCoins \? '∞'/);
   assert.match(giftsPage, /accessibilityRole="button" onPress=\{\(\) => router\.canGoBack\(\)/);
 });
+
+test("gift shop and LIVE avoid heavy catalogue animations and preload only selected gift", () => {
+  const giftsPage = readFileSync(new URL("./gifts.tsx", import.meta.url), "utf8");
+  assert.match(giftsPage, /<ScrollView style=\{\{flex:1,backgroundColor:C\.bg\}\}/);
+  assert.doesNotMatch(giftsPage, /<Screen>/);
+  const catalogueArtwork = artwork.slice(artwork.indexOf("export function GiftArtwork"), artwork.indexOf("export function GiftEffect("));
+  assert.doesNotMatch(catalogueArtwork, /Animated\.loop|shadowOpacity|elevation/);
+  assert.match(viewer, /\['tap-like', \.\.\.\(selectedGift \? \[selectedGift\.name\.toLowerCase\(\)\] : \[\]\)\]/);
+  assert.doesNotMatch(viewer, /\['aether','prisma','ignis','velocity','noctis','nexus','tap-like'\]/);
+});

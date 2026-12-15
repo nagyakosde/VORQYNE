@@ -306,7 +306,7 @@ export default function LiveViewer() {
           {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
       </View>
-      {['aether','prisma','ignis','velocity','noctis','nexus','tap-like'].map(giftName => (
+      {['tap-like', ...(selectedGift ? [selectedGift.name.toLowerCase()] : [])].filter((giftName,index,all)=>all.indexOf(giftName)===index).map(giftName => (
         <GiftAnimationPreloader
           key={giftName + '-' + (preloadAttempts[giftName] ?? 0)}
           giftName={giftName}

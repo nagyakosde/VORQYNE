@@ -34,11 +34,10 @@ export function resolveGiftKey(id: string, name?: string) {
 }
 
 export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:number}) {
- const key=resolveGiftKey(id,name), style=positions[key], pulse=useRef(new Animated.Value(0)).current;
- useEffect(()=>{const a=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1500,useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,useNativeDriver:true})]));a.start();return()=>a.stop();},[pulse]);
- return <Animated.View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+key} style={{width:size,height:size,alignItems:'center',justifyContent:'center',transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[.985,1.035]})}],shadowColor:style.accent,shadowOpacity:.72,shadowRadius:size*.22,shadowOffset:{width:0,height:0},elevation:10}}>
+ const key=resolveGiftKey(id,name), style=positions[key];
+ return <View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+key} style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
   <Image source={artwork[key]} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>
- </Animated.View>;
+ </View>;
 }
 
 export function GiftEffect({
