@@ -28,7 +28,7 @@ export default function Home() {
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
 
-  useEffect(() => { try { moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); } catch {} }, [movieIndex]);
+  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); } catch {} }, [movieIndex, tab, post?.id]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -72,6 +72,12 @@ export default function Home() {
           const popularity = new Map<string, number>();
           (recentLikes ?? []).forEach(row => popularity.set(row.post_id, (popularity.get(row.post_id) ?? 0) + 1));
           feedItems = [...recentItems].sort((a, b) => (popularity.get(b.id) ?? 0) - (popularity.get(a.id) ?? 0));
+        }
+        if (tab === 'Neked' && uid && feedItems.length > 1) {
+          const { data: likedRows } = await supabase.from('post_likes').select('post_id').eq('user_id', uid).limit(100);
+          const likedIds = new Set((likedRows ?? []).map(row => row.post_id));
+          const likedAuthors = new Set(recentItems.filter(item => likedIds.has(item.id)).map(item => item.user_id));
+          feedItems = [...feedItems].sort((a,b) => Number(likedAuthors.has(b.user_id)) - Number(likedAuthors.has(a.user_id)));
         }
         const selected = feedItems[0] ?? null;
         if (!active) return;
@@ -134,7 +140,7 @@ export default function Home() {
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
       if (Math.abs(gesture.dy) < 30) return;
-      if (posts.length < 2) { setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 3 : (i + 2) % 3); return; }
+      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 3 : (i + 2) % 3); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
@@ -167,7 +173,7 @@ export default function Home() {
         }
       })();
     },
-  }), [posts, postIndex, currentUserId]);
+  }), [posts, postIndex, currentUserId, tab]);
 
   async function toggleLike() {
     if (!post || !currentUserId) {
@@ -229,7 +235,7 @@ export default function Home() {
         : post?.media_type === 'video'
           ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
-              {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab !== 'Követed' ? (
+              {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
                   <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
                   <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />

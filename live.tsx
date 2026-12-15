@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView, View, Text, FlatList, TouchableOpacity, ActivityIndicator, BackHandler } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
@@ -16,6 +16,7 @@ export default function Live() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'Top' | 'Élő'>('Top');
 
+  useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', () => { router.replace('/home'); return true; }); return () => sub.remove(); }, []);
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -45,7 +46,7 @@ export default function Live() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
       <View style={{height:70}}/>
-      <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Vissza a kezdőlapra" onPress={() => router.replace('/home')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza a kezdőlapra</Text></TouchableOpacity>
       <View style={{flexDirection:'row',alignItems:'center',gap:11,marginTop:5,marginBottom:8}}>
         <BrandMark size={44}/>
         <View style={{alignItems:'flex-start'}}>
