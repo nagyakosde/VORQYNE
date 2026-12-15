@@ -142,7 +142,7 @@ test("gift shop and LIVE avoid heavy catalogue animations and preload only selec
 
 test("premium login concept uses pill social buttons and login-first CTA order", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
-  assert.match(welcome, /flex: 1, height: 52, borderRadius: 26/);
+  assert.match(welcome, /flex: 1, height: 46, borderRadius: 23/);
   assert.match(welcome, /label=\{item\.label\}/);
   assert.ok(welcome.indexOf("Bejelentkezés") < welcome.indexOf("Fiók létrehozása"));
   assert.match(welcome, />LIVE<\/Text>/);

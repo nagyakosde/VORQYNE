@@ -78,7 +78,7 @@ function SocialButton({
       disabled={loading}
       onPress={onPress}
       style={{
-        flex: 1, height: 52, borderRadius: 26,
+        flex: 1, height: 46, borderRadius: 23,
         flexDirection: 'row', gap: 7,
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: 'rgba(9,8,23,0.88)',
@@ -105,7 +105,7 @@ function SocialButton({
       ) : (
         <Ionicons name="logo-apple" size={25} color="#FFFFFF" />
       )}
-      {!loading && <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>{label}</Text>}
+      {!loading && <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>{label}</Text>}
     </TouchableOpacity>
   );
 }
@@ -114,7 +114,7 @@ export default function Welcome() {
   const [loading, setLoading] = useState(false);
   const { width, height } = useWindowDimensions();
   const compact = height < 760;
-  const artworkWidth = Math.min(width * 0.82, 355);
+  const artworkWidth = Math.min(width * 0.78, 335);
 
   async function socialSignIn(provider: 'google' | 'apple' | 'facebook') {
     if (loading) return;
@@ -158,18 +158,18 @@ export default function Welcome() {
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: 24,
-            paddingTop: compact ? 58 : 68,
-            paddingBottom: compact ? 50 : 64,
+            paddingTop: compact ? 34 : 40,
+            paddingBottom: compact ? 28 : 34,
           }}
         >
           <View
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              marginBottom: compact ? 19 : 25,
+              marginBottom: compact ? 12 : 15,
             }}
           >
-            <BrandMark size={compact ? 42 : 48} />
+            <BrandMark size={compact ? 38 : 42} />
             <View style={{ alignItems: 'center', marginTop: 4 }}>
               <Wordmark small />
               <Text
@@ -183,12 +183,37 @@ export default function Welcome() {
             </View>
           </View>
 
-          <View style={{ width: '112%', alignItems: 'center', justifyContent: 'center', marginBottom: compact ? 16 : 21 }}>
+          <View style={{ width: '112%', alignItems: 'center', justifyContent: 'center', marginBottom: compact ? 12 : 15, marginTop: 18 }}>
             <View
               pointerEvents="none"
               style={{
-                position: 'absolute', left: -34, right: -34, top: '8%', height: 128,
+                position: 'absolute', left: -42, right: -42, top: -24, height: 86,
                 transform: [{ rotate: '-7deg' }],
+                backgroundColor: 'rgba(8,6,20,0.92)',
+                borderTopWidth: 1.2, borderBottomWidth: 1.2,
+                borderColor: 'rgba(216,167,255,0.72)',
+                paddingVertical: 9, paddingHorizontal: 8,
+                flexDirection: 'row', gap: 7,
+                shadowColor: '#B23BEF', shadowOpacity: 0.42, shadowRadius: 18, elevation: 7,
+              }}
+            >
+              {filmStripFrames.map((frame, index) => (
+                <View key={index} style={{ flex: 1, borderRadius: 7, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: '#17112B' }}>
+                  <Image source={frame} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.92 }} />
+                  <View style={{ position: 'absolute', top: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
+                  </View>
+                  <View style={{ position: 'absolute', bottom: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
+                  </View>
+                </View>
+              ))}
+            </View>
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute', left: -42, right: -42, bottom: -24, height: 86,
+                transform: [{ rotate: '5deg' }],
                 backgroundColor: 'rgba(8,6,20,0.92)',
                 borderTopWidth: 1.2, borderBottomWidth: 1.2,
                 borderColor: 'rgba(216,167,255,0.72)',
@@ -287,8 +312,8 @@ export default function Welcome() {
             <Text
               style={{
                 color: '#FFFFFF',
-                fontSize: compact ? 24 : 27,
-                lineHeight: compact ? 30 : 34,
+                fontSize: compact ? 23 : 25,
+                lineHeight: compact ? 28 : 31,
                 fontWeight: '900',
                 letterSpacing: -0.55,
                 textAlign: 'center',
@@ -310,8 +335,8 @@ export default function Welcome() {
               style={{
                 flexDirection: 'row', alignItems: 'center',
                 justifyContent: 'center', gap: 8,
-                marginTop: compact ? 17 : 20,
-                marginBottom: compact ? 21 : 25,
+                marginTop: compact ? 12 : 14,
+                marginBottom: compact ? 14 : 16,
               }}
             >
               <View style={{ width: 22, height: 6, borderRadius: 5, backgroundColor: '#E52BD5' }} />
@@ -326,7 +351,7 @@ export default function Welcome() {
               activeOpacity={0.86}
               onPress={() => router.push('/login')}
               style={{
-                width: '100%', height: compact ? 54 : 58,
+                width: '100%', height: compact ? 50 : 53,
                 borderRadius: 32, overflow: 'hidden',
                 borderWidth: 1.5, borderColor: '#FFD4F7',
                 shadowColor: '#F02BC1', shadowOpacity: 0.62,
@@ -354,7 +379,7 @@ export default function Welcome() {
               activeOpacity={0.82}
               onPress={() => router.push('/register')}
               style={{
-                width: '100%', height: compact ? 52 : 56,
+                width: '100%', height: compact ? 48 : 51,
                 borderRadius: 32, marginTop: 11,
                 borderWidth: 1.4, borderColor: '#A995D8',
                 backgroundColor: 'rgba(10, 7, 25, 0.82)',
@@ -372,7 +397,7 @@ export default function Welcome() {
             <View
               style={{
                 width: '100%', flexDirection: 'row', alignItems: 'center',
-                gap: 12, marginTop: compact ? 20 : 23, marginBottom: 17,
+                gap: 12, marginTop: compact ? 14 : 16, marginBottom: 12,
               }}
             >
               <View style={{ flex: 1, height: 1, backgroundColor: '#6A587D' }} />
