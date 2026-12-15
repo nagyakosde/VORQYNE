@@ -151,7 +151,8 @@ test("premium login concept uses pill social buttons and login-first CTA order",
 
 test("premium login hero has a community film strip behind the main creator", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
-  assert.match(welcome, /const topFilmStripFrames = \[/);
+  assert.match(welcome, /loginFilmstripFrameSources\.slice\(0, 5\)/);
+  assert.match(welcome, /loginFilmstripFrameSources\.slice\(5, 10\)/);
   assert.match(welcome, /topFilmStripFrames\.map[\s\S]*bottomFilmStripFrames\.map/);
   assert.match(welcome, /transform: \[\{ rotate: '-7deg' \}\]/);
 });
