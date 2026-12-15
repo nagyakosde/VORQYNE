@@ -238,7 +238,7 @@ export default function Home() {
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
-                  <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
+                  <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/>
                   <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />
                   <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@nagyakos</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
                 </View>
