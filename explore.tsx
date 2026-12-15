@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
+import { filmstripArtwork } from '@/components/PremiumArtwork';
 
 const filters = [
   { icon: 'flame-outline', label: 'Trend' },
@@ -127,7 +128,7 @@ export default function Explore() {
         </View>
 
         <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:30,borderWidth:1,borderColor:'#F02BAF88',padding:16,marginBottom:18,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
-          <Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Image source={filmstripArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.58}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040D88'}}/><Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
           <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3}}>CREATE · CONNECT · INSPIRE</Text>
           <Text style={{color:'white',fontSize:27,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>Fedezd fel a pillanatot</Text>
           <Text style={{color:'#CFC4E4',fontSize:12,marginTop:6}}>Alkotók, LIVE közösség és trendek egy színpadon.</Text>
@@ -194,7 +195,7 @@ export default function Explore() {
             </View>
 
             <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:30,borderWidth:1,borderColor:'#F02BAF88',padding:16,marginBottom:18,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
-          <Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Image source={filmstripArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.58}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040D88'}}/><Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
           <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3}}>CREATE · CONNECT · INSPIRE</Text>
           <Text style={{color:'white',fontSize:27,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>Fedezd fel a pillanatot</Text>
           <Text style={{color:'#CFC4E4',fontSize:12,marginTop:6}}>Alkotók, LIVE közösség és trendek egy színpadon.</Text>

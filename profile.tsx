@@ -6,6 +6,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
 import { CoinMark } from './Brand';
+import { stageArtwork } from '@/components/PremiumArtwork';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 
@@ -150,7 +151,7 @@ export default function Profile() {
         </View>
 
         <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:32,borderWidth:1,borderColor:'#F02BAF88',paddingTop:18,paddingBottom:20,paddingHorizontal:16,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
-          <Text pointerEvents="none" style={{position:'absolute',right:-8,top:-28,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Image source={stageArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.72}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040D66'}}/><Text pointerEvents="none" style={{position:'absolute',right:-8,top:-28,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
           <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:14}}>CREATE · CONNECT · INSPIRE</Text>
           <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:i%3===0?'#F02BAF':i%3===1?'#8A4EFF':'#259AFF'}}/>)}</View>
         <View style={{ alignItems: 'center' }}>
