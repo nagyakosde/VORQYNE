@@ -59,12 +59,12 @@ test("playback telemetry measures load, display and JS responsiveness separately
   assert.match(player, /native image decoder FPS requires Android profiling/);
 });
 
-test("preload timeout unlocks sending while real preload errors stay visible", () => {
+test("preload timeout and errors unlock sending with fallback", () => {
   assert.match(player, /timeoutMs = 6000/);
   assert.match(player, /onTimeout/);
   assert.match(player, /settledRef\.current = true/);
   assert.match(viewer, /preloadTimedOutGiftAssets\.includes\(selectedGiftKey\)/);
   assert.match(viewer, /selectedGiftPreloadFailed/);
-  assert.match(viewer, /Animációhiba – koppints újra az ajándékra/);
+  assert.doesNotMatch(viewer, /Animációhiba – koppints újra az ajándékra/);
   assert.match(viewer, /disabled=\{!selectedGiftReadyToSend \|\| giftSending\}/);
 });
