@@ -29,7 +29,7 @@ test("successful gift sends preserve the selected gift and combo for fast repeat
   assert.match(viewer, /activeGiftEffectIdRef\.current === eventId/);
   assert.match(viewer, /const openGifts = \(\) => \{/);
   assert.match(viewer, /giftListRef\.current\?\.scrollToIndex\(\{ index, animated: false, viewPosition: 0\.5 \}\)/);
-  assert.match(viewer, /getItemLayout=\{\(_, index\) => \(\{ length: 107, offset: 107 \* index, index \}\)\}/);
+  assert.match(viewer, /getItemLayout=\{\(_, index\) => \(\{ length: 95, offset: 95 \* index, index \}\)\}/);
   const send = viewer.slice(viewer.indexOf("async function sendGift()"), viewer.indexOf("\n  function spawnVLike"));
   assert.match(send, /setGiftOpen\(false\)/);
   assert.doesNotMatch(send, /setSelectedGift\(null\)|setGiftQuantity\(1\)/);

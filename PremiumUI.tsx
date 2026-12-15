@@ -14,7 +14,7 @@ export function GlowButton({title,onPress,icon,secondary=false,disabled=false}:{
   </TouchableOpacity>;
 }
 export function GlassCard({children,style}:{children:React.ReactNode,style?:ViewStyle}) {
-  return <View style={[{backgroundColor:'#101426F2',borderColor:'#7552A5',borderWidth:1,borderRadius:24,padding:17,marginBottom:14,shadowColor:'#8B5CF6',shadowOpacity:.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4,overflow:'hidden'},style]}>
+  return <View style={[{backgroundColor:'#101426F2',borderColor:'#B45CFF',borderWidth:1,borderRadius:28,padding:17,marginBottom:14,shadowColor:'#8B5CF6',shadowOpacity:.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4,overflow:'hidden'},style]}>
     <LinearGradient pointerEvents="none" colors={['#FFFFFF0B','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:92}}/>
     <View pointerEvents="none" style={{position:'absolute',top:0,left:18,right:18,height:1,backgroundColor:'#D8B4FE77'}}/>
     {children}
@@ -23,7 +23,7 @@ export function GlassCard({children,style}:{children:React.ReactNode,style?:View
 export function H({title,sub,eyebrow='V O R Q Y N E  /  COMMUNITY'}:{title:string,sub?:string,eyebrow?:string}) {
   return <View style={{marginBottom:20,marginTop:8}}>
     <Text style={{color:'#C78CFF',fontSize:9,fontWeight:'900',letterSpacing:2.6,marginBottom:8}}>{eyebrow}</Text>
-    <Text style={{color:C.white,fontSize:29,fontWeight:'900',letterSpacing:-.95}}>{title}</Text>
+    <Text style={{color:C.white,fontSize:32,fontWeight:'900',letterSpacing:-1.1}}>{title}</Text>
     {!!sub&&<Text style={{color:C.muted,fontSize:13,marginTop:7,lineHeight:20}}>{sub}</Text>}
   </View>;
 }
@@ -51,7 +51,12 @@ export function Stat({value,label}:{value:string,label:string}) {
   return <View style={{alignItems:'center',flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:19}}>{value}</Text><Text style={{color:'#B8AECF',fontSize:10,marginTop:4,letterSpacing:.3}}>{label}</Text></View>;
 }
 export function Screen({children}:{children:React.ReactNode}) {
-  return <ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  return <View style={{flex:1,backgroundColor:C.bg}}>
+    <LinearGradient pointerEvents="none" colors={['#2A0B3D','#050610','#071426']} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
+    <View pointerEvents="none" style={{position:'absolute',top:-90,right:-70,width:230,height:230,borderRadius:115,borderWidth:1,borderColor:'#F02BAF55'}}/>
+    <View pointerEvents="none" style={{position:'absolute',top:180,left:-120,width:240,height:240,borderRadius:120,borderWidth:1,borderColor:'#52E5F244'}}/>
+    <ScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+  </View>;
 }
 export function SectionTitle({title,action,onAction}:{title:string,action?:string,onAction?:()=>void}) {
   return <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8,marginBottom:12}}>

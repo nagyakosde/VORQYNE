@@ -127,7 +127,7 @@ export default function Profile() {
   const menu = [
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', action: () => router.push('/profile-edit'), coin: false },
     { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : coinBalance.toLocaleString('hu-HU') + ' COIN', action: () => router.push('/wallet'), coin: true },
-    { icon: 'gift-outline', label: 'Ajándékbolt', detail: 'Egyedi VORQYNE-ajándékok', action: () => router.push('/gifts'), coin: false },
+    { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', action: () => router.push('/gifts'), coin: false },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', action: () => router.push('/creator-center'), coin: false },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', action: () => router.push('/settings'), coin: false },
     { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', action: () => router.push('/notifications'), coin: false },
@@ -183,7 +183,7 @@ export default function Profile() {
           <View style={{ borderRadius: 24, backgroundColor: '#0A0815', overflow: 'hidden', paddingHorizontal: 16, paddingVertical: 5 }}>
             {menu.map((item, index) => (
               <TouchableOpacity key={item.label} onPress={item.action} activeOpacity={0.82} accessibilityRole="button" style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', borderBottomWidth: index === menu.length - 1 ? 0 : 1, borderColor: '#6E4A8655', gap: 13 }}>
-                {item.coin ? <CoinMark size={28} /> : <Ionicons name={item.icon as any} size={25} color={item.label === 'Ajándékbolt' ? '#F14AC7' : '#F6F1FB'} />}
+                {item.coin ? <CoinMark size={28} /> : <Ionicons name={item.icon as any} size={25} color={item.label === 'LIVE ajándékok' ? '#F14AC7' : '#F6F1FB'} />}
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: C.white, fontSize: 14, fontWeight: '800' }}>{item.label}</Text>
                   <Text style={{ color: '#AFA3BD', fontSize: 10, marginTop: 3 }}>{item.detail}</Text>
