@@ -9,6 +9,7 @@ import { CoinMark } from './Brand';
 import { stageArtwork } from '@/components/PremiumArtwork';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { vorqynePosters } from '@/components/VorqynePosters';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -192,6 +193,8 @@ export default function Profile() {
           {[['Megosztás','#FF5BCB',()=>Share.share({message:'VORQYNE · @'+(username||'nagyakos')})],['LIVE indítás','#FF3D78',()=>router.push('/live-studio')],['Statisztika','#38BDF8',()=>router.push('/stats')]].map(([label,color,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flex:1,minHeight:42,borderRadius:22,borderWidth:1,borderColor:color,backgroundColor:'#0B0718',alignItems:'center',justifyContent:'center'}}><Text style={{color,fontSize:11,fontWeight:'900'}}>{label}</Text></TouchableOpacity>)}
         </View>
         <Text style={{color:'#FF7AD9',fontSize:13,fontWeight:'900',textAlign:'center',marginBottom:10}}>Tartalmak</Text>
+        <Text style={{color:'white',fontSize:12,fontWeight:'800',marginBottom:8}}>Feltöltött videók · @nagyakos</Text>
+        <View style={{flexDirection:'row',gap:8,marginBottom:16}}>{vorqynePosters.map((poster,i)=>(<TouchableOpacity key={i} onPress={()=>router.push('/home')} style={{flex:1}}><Image source={poster as any} style={{width:'100%',height:150,borderRadius:14}} resizeMode="cover"/><Text style={{color:'white',fontSize:10,fontWeight:'800',marginTop:5}}>{['VORQYNE Movie','Éjszakai város','LIVE ének'][i]}</Text></TouchableOpacity>))}</View>
         <View style={{flexDirection:'row',gap:10,marginBottom:16}}>
           <TouchableOpacity onPress={()=>router.push('/live')} style={{flex:1,minHeight:82,borderRadius:18,borderWidth:1,borderColor:'#FF3D78',backgroundColor:'#160A1E',padding:13}}><Text style={{color:'#FF6B9A',fontWeight:'900'}}>● LIVE</Text><Text style={{color:'white',fontWeight:'800',marginTop:8}}>Élő közösség</Text></TouchableOpacity>
           <TouchableOpacity onPress={()=>router.push('/gifts')} style={{flex:1,minHeight:82,borderRadius:18,borderWidth:1,borderColor:'#8A4EFF',backgroundColor:'#0D0A24',padding:13}}><Text style={{color:'#C4B5FD',fontWeight:'900'}}>▶ ÚJ</Text><Text style={{color:'white',fontWeight:'800',marginTop:8}}>LIVE ajándékok</Text></TouchableOpacity>

@@ -132,9 +132,10 @@ export default function Home() {
   }, [post?.id, post?.media_url, post?.media_type]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 24 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
-      if (Math.abs(gesture.dy) < 45) return;
+      if (Math.abs(gesture.dy) < 30) return;
       if (posts.length < 2) { setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 3 : (i + 2) % 3); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
@@ -233,7 +234,8 @@ export default function Home() {
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab !== 'Követed' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
                   <VideoView player={[moviePlayer, moviePlayer2, moviePlayer3][movieIndex]} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="cover" nativeControls={false}/>
-                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@vorqyne</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
+                  <View {...swipeResponder.panHandlers} style={{position:'absolute',top:70,left:0,right:0,bottom:90,backgroundColor:'transparent'}} />
+                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@nagyakos</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
                 </View>
               ) : (
                 <>
