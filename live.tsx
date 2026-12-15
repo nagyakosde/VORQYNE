@@ -16,7 +16,7 @@ export default function Live() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'Top' | 'Élő'>('Top');
 
-  useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', () => { router.replace('/home'); return true; }); return () => sub.remove(); }, []);
+  useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', () => { router.dismissTo('/home'); return true; }); return () => sub.remove(); }, []);
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -46,7 +46,7 @@ export default function Live() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
       <View style={{height:70}}/>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Vissza a kezdőlapra" onPress={() => router.replace('/home')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza a kezdőlapra</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Vissza a kezdőlapra" onPress={() => router.dismissTo('/home')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza a kezdőlapra</Text></TouchableOpacity>
       <View style={{flexDirection:'row',alignItems:'center',gap:11,marginTop:5,marginBottom:8}}>
         <BrandMark size={44}/>
         <View style={{alignItems:'flex-start'}}>
