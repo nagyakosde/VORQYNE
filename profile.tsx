@@ -239,10 +239,6 @@ export default function Profile() {
           </View>
         )}
 
-        <TouchableOpacity onPress={shareProfile} accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 17, padding: 10 }}>
-          <Ionicons name="share-social-outline" size={17} color="#D8A5F0" />
-          <Text style={{ color: '#D8A5F0', fontSize: 11, fontWeight: '800' }}>Profil megosztása</Text>
-        </TouchableOpacity>
       </ScrollView>
       <PrimaryNav />
     </SafeAreaView>

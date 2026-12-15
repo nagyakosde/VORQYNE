@@ -25,7 +25,7 @@ export default function Login() {
   const failedAttempts = useRef(0);
   const [remember,setRemember]=useState(false);
   const [autoLogin,setAutoLogin]=useState(false);
-  useEffect(()=>{void (async()=>{const [e,r,a]=await Promise.all([AsyncStorage.getItem('@vorqyne/remember-email'),AsyncStorage.getItem('@vorqyne/remember'),AsyncStorage.getItem('@vorqyne/auto-login')]);if(e)setEmail(e);setRemember(r==='true');setAutoLogin(a==='true');if(a==='true'){const {data}=await supabase.auth.getSession();if(data.session)router.replace('/home');}})();},[]);
+  useEffect(()=>{void (async()=>{const [e,r,a,pw]=await Promise.all([AsyncStorage.getItem('@vorqyne/remember-email'),AsyncStorage.getItem('@vorqyne/remember'),AsyncStorage.getItem('@vorqyne/auto-login'),AsyncStorage.getItem('@vorqyne/remember-password')]);if(e)setEmail(e);if(pw)setPassword(pw);setRemember(r==='true');setAutoLogin(a==='true');if(a==='true'){const {data}=await supabase.auth.getSession();if(data.session)router.replace('/home');}})();},[]);
 
   async function signIn() {
     if (!email.trim() || !password) {
@@ -39,7 +39,7 @@ export default function Login() {
         password,
       });
       if (error) throw error;
-      await AsyncStorage.multiSet([['@vorqyne/remember',String(remember||autoLogin)],['@vorqyne/auto-login',String(autoLogin)],['@vorqyne/remember-email',(remember||autoLogin)?email.trim().toLowerCase():'']]);
+      await AsyncStorage.multiSet([['@vorqyne/remember',String(remember||autoLogin)],['@vorqyne/auto-login',String(autoLogin)],['@vorqyne/remember-email',(remember||autoLogin)?email.trim().toLowerCase():''],['@vorqyne/remember-password',(remember||autoLogin)?password:'']]);
       router.replace('/home');
     } catch (error) {
       failedAttempts.current += 1;

@@ -71,19 +71,7 @@ export default function Settings(){
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>MEGJELENÉS ÉS HASZNÁLAT</Text>
-    <View style={{flexDirection:'row',alignItems:'center',paddingVertical:14}}>
-     <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#A855F722',alignItems:'center',justifyContent:'center'}}>
-      <Ionicons name="moon-outline" size={20} color={C.purple}/>
-     </View>
-     <View style={{marginLeft:12,flex:1}}>
-      <Text style={{color:C.white,fontWeight:'800',fontSize:13}}>Sötét megjelenés</Text>
-      <Text style={{color:C.muted,fontSize:10,marginTop:3}}>A VORQYNE jelenlegi alapértelmezett témája</Text>
-     </View>
-     <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:12,backgroundColor:'#281A40',borderWidth:1,borderColor:'#7044A0'}}>
-      <Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'900'}}>AKTÍV</Text>
-     </View>
-    </View>
-    <View style={{height:1,backgroundColor:C.line}}/>
+
     <View style={{flexDirection:'row',alignItems:'center',paddingVertical:14}}>
      <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#A855F722',alignItems:'center',justifyContent:'center'}}>
       <Ionicons name="sparkles-outline" size={20} color={C.purple}/>
@@ -98,8 +86,9 @@ export default function Settings(){
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>TÁMOGATÁS</Text>
     <Link icon="help-circle-outline" label="Súgó és támogatás" description="Segítség és hibabejelentés" route="/report"/>
-    <Link icon="information-circle-outline" label="A VORQYNE-ról" description="Információ az alkalmazásról" route="/premium"/>
-    <Link icon="musical-notes-outline" label="Hang és ajándékok" description="LIVE-hangélmény beállításai" route="/audio-settings"/>
+    <Link icon="information-circle-outline" label="A VORQYNE-ról" description="Verzió és alkalmazásinformáció" route="/about"/>
+    <Link icon="chatbubble-ellipses-outline" label="Kapcsolat" description="Kérdés küldése a VORQYNE csapatának" route="/report"/>
+    <Link icon="shield-checkmark-outline" label="Biztonsági központ" description="Fiókvédelem és jelentések" route="/privacy"/>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5}}>BIZTONSÁGI BEÁLLÍTÁSOK</Text><View style={{flexDirection:'row',alignItems:'center',paddingTop:14}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800'}}>Automatikus belépés</Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>Kikapcsolva az app nem lép be automatikusan.</Text></View><Switch value={autoLogin} onValueChange={toggleAutoLogin}/></View></GlassCard>
    <TouchableOpacity onPress={signOut} activeOpacity={.82} style={{borderRadius:17,borderWidth:1,borderColor:'#9F315B',padding:16,alignItems:'center',backgroundColor:'#321326',flexDirection:'row',justifyContent:'center',gap:9}}>

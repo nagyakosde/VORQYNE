@@ -1,5 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Switch, TextInput } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, router } from 'expo-router';
 import { C } from '@/lib/theme';
@@ -16,6 +17,10 @@ export default function Notifications(){
  const [active,setActive]=useState('all');
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
+ const [prefs,setPrefs]=useState<Record<string,boolean>>({like:true,comment:true,share:true,live:true});
+ const [watchNames,setWatchNames]=useState('');
+ useEffect(()=>{AsyncStorage.multiGet(['@vorqyne/notify-prefs','@vorqyne/notify-live-names']).then(([a,b])=>{if(a[1])setPrefs(JSON.parse(a[1]));if(b[1])setWatchNames(b[1]);});},[]);
+ async function togglePref(key:string,value:boolean){const next={...prefs,[key]:value};setPrefs(next);await AsyncStorage.setItem('@vorqyne/notify-prefs',JSON.stringify(next));}
  const unread=useMemo(()=>rows.filter(x=>!x.read_at).length,[rows]);
  const visible=useMemo(()=>rows.filter(x=>active==='all'||(active==='follow'&&x.notification_type==='follow')||(active==='gift'&&x.notification_type==='gift')||(active==='system'&&x.notification_type==='system')),[rows,active]);
  const load=useCallback(async()=>{
@@ -52,6 +57,9 @@ export default function Notifications(){
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
     <TouchableOpacity onPress={markAll} disabled={!unread||busy} style={{padding:8,opacity:unread?1:.4}}><Ionicons name="checkmark-done" size={22} color={C.cyan}/></TouchableOpacity>
    </View>
+   <GlassCard style={{marginBottom:14}}><Text style={{color:'white',fontWeight:'900',marginBottom:8}}>Miről kérsz értesítést?</Text>
+   {[['like','Kedvelik a videómat'],['comment','Hozzászólnak'],['share','Megosztják'],['live','Kijelölt személy LIVE-ot indít']].map(([k,label])=><View key={k} style={{flexDirection:'row',alignItems:'center',paddingVertical:7}}><Text style={{color:C.muted,flex:1}}>{label}</Text><Switch value={!!prefs[k]} onValueChange={v=>togglePref(k,v)}/></View>)}
+   <TextInput value={watchNames} onChangeText={async v=>{setWatchNames(v);await AsyncStorage.setItem('@vorqyne/notify-live-names',v);}} placeholder="@név, @név2 — LIVE értesítéshez" placeholderTextColor={C.muted} style={{color:'white',borderWidth:1,borderColor:C.line,borderRadius:14,padding:12,marginTop:8}}/></GlassCard>
    <H title="Neked szól" sub={unread?unread+' olvasatlan értesítés':'Minden értesítésed naprakész.'}/>
    <View style={{flexDirection:'row',flexWrap:'wrap',marginBottom:10}}>{filters.map(f=><Chip key={f.key} label={f.label} active={active===f.key} onPress={()=>setActive(f.key)}/>)}</View>
    {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:visible.length===0?
