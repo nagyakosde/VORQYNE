@@ -22,12 +22,19 @@ import WelcomeNeonBackdrop from './components/WelcomeNeonBackdrop';
 
 // High-density Android hero artwork; its outer edge is softened into the vector backdrop.
 const heroArtwork = require('./assets/login-hero.png');
-const filmStripFrames = [
-  require('./assets/welcome-creator.jpg'),
-  require('./assets/gifts/prisma.jpg'),
-  require('./assets/login-hero.jpg'),
-  require('./assets/gifts/velocity.jpg'),
-  require('./assets/gifts/noctis.jpg'),
+const topFilmStripFrames = [
+  { source: require('./assets/welcome-creator.jpg'), scale: 1.25, x: -8, y: 0 },
+  { source: require('./assets/gifts/aether.jpg'), scale: 1.35, x: 6, y: -4 },
+  { source: require('./assets/gifts/prisma.jpg'), scale: 1.3, x: -5, y: 3 },
+  { source: require('./assets/gifts/ignis.jpg'), scale: 1.4, x: 7, y: 0 },
+  { source: require('./assets/gifts/velocity.jpg'), scale: 1.28, x: -7, y: -3 },
+];
+const bottomFilmStripFrames = [
+  { source: require('./assets/gifts/noctis.jpg'), scale: 1.36, x: 6, y: 2 },
+  { source: require('./assets/login-hero.jpg'), scale: 1.45, x: -10, y: 0 },
+  { source: require('./assets/gifts/nexus.jpg'), scale: 1.32, x: 5, y: -4 },
+  { source: require('./assets/gifts/gift-atlas.jpg'), scale: 1.5, x: -12, y: 4 },
+  { source: require('./assets/welcome-creator.jpg'), scale: 1.55, x: 12, y: -6 },
 ];
 
 const providers = [
@@ -197,9 +204,9 @@ export default function Welcome() {
                 shadowColor: '#B23BEF', shadowOpacity: 0.42, shadowRadius: 18, elevation: 7,
               }}
             >
-              {filmStripFrames.map((frame, index) => (
+              {topFilmStripFrames.map((frame, index) => (
                 <View key={index} style={{ flex: 1, borderRadius: 7, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: '#17112B' }}>
-                  <Image source={frame} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.92 }} />
+                  <Image source={frame.source} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.94, transform: [{ scale: frame.scale }, { translateX: frame.x }, { translateY: frame.y }] }} />
                   <View style={{ position: 'absolute', top: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
                     {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
                   </View>
@@ -222,9 +229,9 @@ export default function Welcome() {
                 shadowColor: '#B23BEF', shadowOpacity: 0.42, shadowRadius: 18, elevation: 7,
               }}
             >
-              {filmStripFrames.map((frame, index) => (
+              {bottomFilmStripFrames.map((frame, index) => (
                 <View key={index} style={{ flex: 1, borderRadius: 7, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: '#17112B' }}>
-                  <Image source={frame} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.92 }} />
+                  <Image source={frame.source} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.94, transform: [{ scale: frame.scale }, { translateX: frame.x }, { translateY: frame.y }] }} />
                   <View style={{ position: 'absolute', top: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
                     {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
                   </View>
