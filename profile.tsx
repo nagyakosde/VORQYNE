@@ -150,10 +150,10 @@ export default function Profile() {
           </TouchableOpacity>
         </View>
 
-        <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:32,borderWidth:1,borderColor:'#F02BAF88',paddingTop:18,paddingBottom:20,paddingHorizontal:16,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
+        <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:32,borderWidth:1,borderColor:'#FFFFFF14',paddingTop:18,paddingBottom:20,paddingHorizontal:16,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
           <Image source={stageArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.28}}/><View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#05040DAA'}}/><Text pointerEvents="none" style={{position:'absolute',right:-8,top:-28,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
           <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:14}}>CREATE · CONNECT · INSPIRE</Text>
-          <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:i%3===0?'#F02BAF':i%3===1?'#8A4EFF':'#259AFF'}}/>)}</View>
+          <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:'#FFFFFF22'}}/>)}</View>
         <View style={{ alignItems: 'center' }}>
           <LinearGradient colors={['#FF39C5', '#8A4EFF', '#259AFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 124, height: 124, borderRadius: 62, padding: 3, alignItems: 'center', justifyContent: 'center', shadowColor: '#E52BCE', shadowOpacity: 0.4, shadowRadius: 20, elevation: 8 }}>
             <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: '#090816', borderWidth: 1, borderColor: '#F5B7F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -168,7 +168,7 @@ export default function Profile() {
         </View>
         </LinearGradient>
 
-        <View style={{ flexDirection: 'row', marginTop: 21, marginBottom: 18, paddingVertical: 15, borderWidth: 1, borderRadius: 24, backgroundColor: '#120A24', borderColor: '#F02BAF66' }}>
+        <View style={{ flexDirection: 'row', marginTop: 21, marginBottom: 18, paddingVertical: 15, borderWidth: 1, borderRadius: 24, backgroundColor: '#120A24', borderColor: '#FFFFFF14' }}>
           {[
             { value: following, label: 'Követés' },
             { value: followers, label: 'Követő' },
