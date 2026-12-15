@@ -142,3 +142,25 @@ $$;
 
 revoke all on function public.send_gift(uuid, text, integer, uuid, uuid) from public;
 grant execute on function public.send_gift(uuid, text, integer, uuid, uuid) to authenticated;
+
+-- Restore an unlimited wallet after any deduction. This also protects the
+-- owner test balance if another server path updates the wallet directly.
+create or replace function public.restore_unlimited_coin()
+returns trigger
+language plpgsql
+as $x$
+begin
+  if old.unlimited and new.balance < old.balance then
+    new.balance := old.balance;
+  end if;
+  return new;
+end;
+$x$;
+
+drop trigger if exists coin_wallets_restore_unlimited
+on public.coin_wallets;
+
+create trigger coin_wallets_restore_unlimited
+before update on public.coin_wallets
+for each row
+execute function public.restore_unlimited_coin();
