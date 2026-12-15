@@ -114,7 +114,7 @@ export default function Welcome() {
   const [loading, setLoading] = useState(false);
   const { width, height } = useWindowDimensions();
   const compact = height < 760;
-  const artworkWidth = Math.min(width * 0.86, 370);
+  const artworkWidth = Math.min(width * 0.82, 355);
 
   async function socialSignIn(provider: 'google' | 'apple' | 'facebook') {
     if (loading) return;
@@ -158,7 +158,7 @@ export default function Welcome() {
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: 24,
-            paddingTop: compact ? 42 : 50,
+            paddingTop: compact ? 58 : 68,
             paddingBottom: compact ? 50 : 64,
           }}
         >
@@ -169,7 +169,7 @@ export default function Welcome() {
               marginBottom: compact ? 19 : 25,
             }}
           >
-            <BrandMark size={compact ? 46 : 52} />
+            <BrandMark size={compact ? 42 : 48} />
             <View style={{ alignItems: 'center', marginTop: 4 }}>
               <Wordmark small />
               <Text
@@ -187,7 +187,7 @@ export default function Welcome() {
             <View
               pointerEvents="none"
               style={{
-                position: 'absolute', left: -18, right: -18, top: '18%', height: 92,
+                position: 'absolute', left: -34, right: -34, top: '8%', height: 128,
                 transform: [{ rotate: '-7deg' }],
                 backgroundColor: 'rgba(8,6,20,0.92)',
                 borderTopWidth: 1.2, borderBottomWidth: 1.2,
@@ -279,9 +279,6 @@ export default function Welcome() {
             <View style={{ position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(213,43,190,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#FFFFFF' }} />
               <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>LIVE</Text>
-            </View>
-            <View style={{ position: 'absolute', width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(24,16,48,0.62)', borderWidth: 1.2, borderColor: 'rgba(255,255,255,0.72)', shadowColor: '#D92BD8', shadowOpacity: 0.55, shadowRadius: 16, elevation: 8 }}>
-              <Ionicons name="play" size={27} color="#FFFFFF" style={{ marginLeft: 3 }} />
             </View>
           </View>
           </View>
