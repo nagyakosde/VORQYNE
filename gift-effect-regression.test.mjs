@@ -139,3 +139,19 @@ test("gift shop and LIVE avoid heavy catalogue animations and preload only selec
   assert.match(viewer, /\['tap-like', \.\.\.\(selectedGift \? \[selectedGift\.name\.toLowerCase\(\)\] : \[\]\)\]/);
   assert.doesNotMatch(viewer, /\['aether','prisma','ignis','velocity','noctis','nexus','tap-like'\]/);
 });
+
+test("premium login concept uses pill social buttons and login-first CTA order", () => {
+  const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+  assert.match(welcome, /flex: 1, height: 52, borderRadius: 26/);
+  assert.match(welcome, /label=\{item\.label\}/);
+  assert.ok(welcome.indexOf("Bejelentkezés") < welcome.indexOf("Fiók létrehozása"));
+  assert.match(welcome, />LIVE<\/Text>/);
+  assert.match(welcome, /transform: \[\{ rotate: '-2deg' \}\]/);
+});
+
+test("premium login hero has a community film strip behind the main creator", () => {
+  const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+  assert.match(welcome, /const filmStripFrames = \[/);
+  assert.match(welcome, /filmStripFrames\.map/);
+  assert.match(welcome, /transform: \[\{ rotate: '-7deg' \}\]/);
+});

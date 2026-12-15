@@ -22,6 +22,13 @@ import WelcomeNeonBackdrop from './components/WelcomeNeonBackdrop';
 
 // High-density Android hero artwork; its outer edge is softened into the vector backdrop.
 const heroArtwork = require('./assets/login-hero.png');
+const filmStripFrames = [
+  require('./assets/welcome-creator.jpg'),
+  require('./assets/gifts/prisma.jpg'),
+  require('./assets/login-hero.jpg'),
+  require('./assets/gifts/velocity.jpg'),
+  require('./assets/gifts/noctis.jpg'),
+];
 
 const providers = [
   { provider: 'google', label: 'Google' },
@@ -54,27 +61,30 @@ function GoogleMark() {
 
 function SocialButton({
   provider,
+  label,
   loading,
   onPress,
 }: {
   provider: 'google' | 'apple' | 'facebook';
+  label: string;
   loading: boolean;
   onPress: () => void;
 }) {
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={'Folytatás ' + provider + '-fiókkal'}
+      accessibilityLabel={'Folytatás ' + label + '-fiókkal'}
       activeOpacity={0.78}
       disabled={loading}
       onPress={onPress}
       style={{
-        width: 54, height: 54, borderRadius: 27,
+        flex: 1, height: 52, borderRadius: 26,
+        flexDirection: 'row', gap: 7,
         alignItems: 'center', justifyContent: 'center',
-        backgroundColor: '#090817',
-        borderWidth: 1.4, borderColor: '#7543A8',
-        shadowColor: '#B23BEF', shadowOpacity: 0.32,
-        shadowRadius: 11, shadowOffset: { width: 0, height: 0 },
+        backgroundColor: 'rgba(9,8,23,0.88)',
+        borderWidth: 1.2, borderColor: '#8B6CC9',
+        shadowColor: '#B23BEF', shadowOpacity: 0.28,
+        shadowRadius: 12, shadowOffset: { width: 0, height: 0 },
         elevation: 5, opacity: loading ? 0.62 : 1,
       }}
     >
@@ -95,6 +105,7 @@ function SocialButton({
       ) : (
         <Ionicons name="logo-apple" size={25} color="#FFFFFF" />
       )}
+      {!loading && <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>{label}</Text>}
     </TouchableOpacity>
   );
 }
@@ -103,7 +114,7 @@ export default function Welcome() {
   const [loading, setLoading] = useState(false);
   const { width, height } = useWindowDimensions();
   const compact = height < 760;
-  const artworkWidth = Math.min(width * 0.76, 330);
+  const artworkWidth = Math.min(width * 0.86, 370);
 
   async function socialSignIn(provider: 'google' | 'apple' | 'facebook') {
     if (loading) return;
@@ -172,12 +183,44 @@ export default function Welcome() {
             </View>
           </View>
 
+          <View style={{ width: '112%', alignItems: 'center', justifyContent: 'center', marginBottom: compact ? 16 : 21 }}>
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute', left: -18, right: -18, top: '18%', height: 92,
+                transform: [{ rotate: '-7deg' }],
+                backgroundColor: 'rgba(8,6,20,0.92)',
+                borderTopWidth: 1.2, borderBottomWidth: 1.2,
+                borderColor: 'rgba(216,167,255,0.72)',
+                paddingVertical: 9, paddingHorizontal: 8,
+                flexDirection: 'row', gap: 7,
+                shadowColor: '#B23BEF', shadowOpacity: 0.42, shadowRadius: 18, elevation: 7,
+              }}
+            >
+              {filmStripFrames.map((frame, index) => (
+                <View key={index} style={{ flex: 1, borderRadius: 7, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: '#17112B' }}>
+                  <Image source={frame} resizeMode="cover" style={{ width: '100%', height: '100%', opacity: 0.92 }} />
+                  <View style={{ position: 'absolute', top: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
+                  </View>
+                  <View style={{ position: 'absolute', bottom: 3, left: 4, right: 4, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {[0,1,2].map(dot => <View key={dot} style={{ width: 5, height: 3, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.72)' }} />)}
+                  </View>
+                </View>
+              ))}
+            </View>
           <View
             style={{
               width: artworkWidth,
               height: artworkWidth * 379 / 584,
-              maxWidth: 330,
-              marginBottom: compact ? 16 : 21,
+              maxWidth: 370,
+              borderRadius: 28,
+              borderWidth: 1.2,
+              borderColor: 'rgba(216,167,255,0.72)',
+              backgroundColor: 'rgba(16,12,34,0.72)',
+              transform: [{ rotate: '-2deg' }],
+              marginBottom: 0,
+              zIndex: 2,
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
@@ -233,6 +276,14 @@ export default function Welcome() {
               end={{ x: 0.5, y: 1 }}
               style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '19%' }}
             />
+            <View style={{ position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(213,43,190,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }}>
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#FFFFFF' }} />
+              <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>LIVE</Text>
+            </View>
+            <View style={{ position: 'absolute', width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(24,16,48,0.62)', borderWidth: 1.2, borderColor: 'rgba(255,255,255,0.72)', shadowColor: '#D92BD8', shadowOpacity: 0.55, shadowRadius: 16, elevation: 8 }}>
+              <Ionicons name="play" size={27} color="#FFFFFF" style={{ marginLeft: 3 }} />
+            </View>
+          </View>
           </View>
 
           <View style={{ alignItems: 'center', width: '100%', maxWidth: 410 }}>
@@ -274,9 +325,9 @@ export default function Welcome() {
 
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel="Fiók létrehozása"
+              accessibilityLabel="Bejelentkezés"
               activeOpacity={0.86}
-              onPress={() => router.push('/register')}
+              onPress={() => router.push('/login')}
               style={{
                 width: '100%', height: compact ? 54 : 58,
                 borderRadius: 32, overflow: 'hidden',
@@ -295,16 +346,16 @@ export default function Welcome() {
                 }}
               >
                 <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 14, letterSpacing: 0.8 }}>
-                  FIÓK LÉTREHOZÁSA
+                  Bejelentkezés
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
 
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel="Bejelentkezés"
+              accessibilityLabel="Fiók létrehozása"
               activeOpacity={0.82}
-              onPress={() => router.push('/login')}
+              onPress={() => router.push('/register')}
               style={{
                 width: '100%', height: compact ? 52 : 56,
                 borderRadius: 32, marginTop: 11,
@@ -317,7 +368,7 @@ export default function Welcome() {
               }}
             >
               <Text style={{ color: '#F9F6FF', fontWeight: '900', fontSize: 14, letterSpacing: 1 }}>
-                BEJELENTKEZÉS
+                Fiók létrehozása
               </Text>
             </TouchableOpacity>
 
@@ -334,11 +385,12 @@ export default function Welcome() {
               <View style={{ flex: 1, height: 1, backgroundColor: '#6A587D' }} />
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
+            <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 }}>
               {providers.map((item) => (
                 <SocialButton
                   key={item.provider}
                   provider={item.provider}
+                  label={item.label}
                   loading={loading}
                   onPress={() => void socialSignIn(item.provider)}
                 />
