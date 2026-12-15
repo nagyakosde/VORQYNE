@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
 
 const filters = [
   { icon: 'flame-outline', label: 'Trend' },
@@ -125,6 +126,17 @@ export default function Explore() {
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button"><Ionicons name="close-circle" size={20} color="#B5A2C7" /></TouchableOpacity>}
         </View>
 
+        <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:30,borderWidth:1,borderColor:'#F02BAF88',padding:16,marginBottom:18,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
+          <Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3}}>CREATE · CONNECT · INSPIRE</Text>
+          <Text style={{color:'white',fontSize:27,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>Fedezd fel a pillanatot</Text>
+          <Text style={{color:'#CFC4E4',fontSize:12,marginTop:6}}>Alkotók, LIVE közösség és trendek egy színpadon.</Text>
+          <View style={{flexDirection:'row',gap:7,marginTop:15,transform:[{rotate:'-2deg'}]}}>
+            {loginFilmstripFrameSources.slice(0,5).map((src,i)=><Image key={i} source={src as any} resizeMode="cover" style={{flex:1,height:74,borderRadius:14,borderWidth:1,borderColor:i%2?'#259AFF':'#F02BAF'}}/>)}
+          </View>
+          <View style={{flexDirection:'row',gap:6,marginTop:12}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{flex:1,height:5,borderRadius:3,backgroundColor:i%3===0?'#F02BAF':i%3===1?'#8A4EFF':'#259AFF'}}/>)}</View>
+        </LinearGradient>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 48, marginBottom: 18 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
           {filters.map(item => {
             const selected = active === item.label;
@@ -181,7 +193,18 @@ export default function Explore() {
               <TouchableOpacity onPress={() => setActive('Kategóriák')}><Text style={{ color: '#F14CC3', fontSize: 13, fontWeight: '800' }}>Összes ›</Text></TouchableOpacity>
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, paddingBottom: 6 }}>
+            <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:30,borderWidth:1,borderColor:'#F02BAF88',padding:16,marginBottom:18,overflow:'hidden',shadowColor:'#F02BAF',shadowOpacity:.35,shadowRadius:22}}>
+          <Text pointerEvents="none" style={{position:'absolute',right:-6,top:-34,color:'#FFFFFF14',fontSize:150,fontWeight:'900'}}>V</Text>
+          <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3}}>CREATE · CONNECT · INSPIRE</Text>
+          <Text style={{color:'white',fontSize:27,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>Fedezd fel a pillanatot</Text>
+          <Text style={{color:'#CFC4E4',fontSize:12,marginTop:6}}>Alkotók, LIVE közösség és trendek egy színpadon.</Text>
+          <View style={{flexDirection:'row',gap:7,marginTop:15,transform:[{rotate:'-2deg'}]}}>
+            {loginFilmstripFrameSources.slice(0,5).map((src,i)=><Image key={i} source={src as any} resizeMode="cover" style={{flex:1,height:74,borderRadius:14,borderWidth:1,borderColor:i%2?'#259AFF':'#F02BAF'}}/>)}
+          </View>
+          <View style={{flexDirection:'row',gap:6,marginTop:12}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{flex:1,height:5,borderRadius:3,backgroundColor:i%3===0?'#F02BAF':i%3===1?'#8A4EFF':'#259AFF'}}/>)}</View>
+        </LinearGradient>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, paddingBottom: 6 }}>
               {topics.map(item => (
                 <TouchableOpacity key={item.label} onPress={() => setTopic(topic === item.label ? '' : item.label)} activeOpacity={0.84}
                   style={{ width: 86, minHeight: 90, borderRadius: 17, backgroundColor: '#100C20', borderWidth: 1, borderColor: topic === item.label ? item.color : item.color + '99', alignItems: 'center', justifyContent: 'center', shadowColor: item.color, shadowOpacity: 0.16, shadowRadius: 10 }}>
