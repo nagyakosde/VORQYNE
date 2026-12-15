@@ -13,8 +13,8 @@ export default function StartupScreen(){
  useEffect(()=>{const a=Animated.loop(Animated.sequence([Animated.timing(wave,{toValue:1,duration:2300,useNativeDriver:true}),Animated.timing(wave,{toValue:0,duration:2300,useNativeDriver:true})]));a.start();return()=>a.stop();},[wave]);
  useEffect(()=>{let active=true;const started=Date.now();
   const launch=async()=>{try{setStep(0);await wait(200);if(!active)return;
-   if(Platform.OS==='android'&&Updates.isEnabled){setStep(1);const update=await timeout(Updates.checkForUpdateAsync(),4500);if(!active)return;
-    if(update?.isAvailable){setStep(2);const fetched=await timeout(Updates.fetchUpdateAsync(),8000);if(!active)return;
+   if(Platform.OS==='android'&&Updates.isEnabled){setStep(1);const update=await timeout(Updates.checkForUpdateAsync(),15000);if(!active)return;
+    if(update?.isAvailable){setStep(2);const fetched=await timeout(Updates.fetchUpdateAsync(),60000);if(!active)return;
      if(fetched?.isNew){setStep(3);await wait(250);void Updates.reloadAsync().catch(e=>{console.warn('VORQYNE reload',e);if(active)router.replace('/welcome');});return;}
     }
    }
