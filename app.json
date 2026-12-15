@@ -3,7 +3,7 @@
     "name": "VORQYNE",
     "slug": "vorqyne",
     "scheme": "vorqyne",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -26,8 +26,8 @@
       "bundleIdentifier": "com.vorqyne.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "A VORQYNE LIVE közvetítéshez kamerahozzáférés szükséges.",
-        "NSMicrophoneUsageDescription": "A VORQYNE LIVE közvetítéshez mikrofonhozzáférés szükséges."
+        "NSCameraUsageDescription": "A VORQYNE LIVE k\u00f6zvet\u00edt\u00e9shez kamerahozz\u00e1f\u00e9r\u00e9s sz\u00fcks\u00e9ges.",
+        "NSMicrophoneUsageDescription": "A VORQYNE LIVE k\u00f6zvet\u00edt\u00e9shez mikrofonhozz\u00e1f\u00e9r\u00e9s sz\u00fcks\u00e9ges."
       }
     },
     "plugins": [

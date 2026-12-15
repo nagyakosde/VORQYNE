@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Image as NativeImage, type ImageSourcePropType } from 'react-native';
+import { View, StyleSheet, type ImageSourcePropType } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 
 type LoadedImageInfo = {
   isAnimated: boolean;
@@ -34,21 +35,21 @@ export function GiftEffectPreloader({ source, onReady, onError, onTimeout, timeo
   }, [source, timeoutMs]);
 
   return (
-    <NativeImage
-      source={source}
-      resizeMode="contain"
-      onLoad={() => {
+    <ExpoImage
+      source={source as any}
+      contentFit="contain"
+      autoplay={false}
+      onLoad={({ source: loaded }) => {
         settledRef.current = true;
-        const resolved = NativeImage.resolveAssetSource(source as any);
         callbacksRef.current.onReady?.({
-          isAnimated: true,
-          width: resolved?.width ?? 0,
-          height: resolved?.height ?? 0,
+          isAnimated: !!loaded?.isAnimated,
+          width: loaded?.width ?? 0,
+          height: loaded?.height ?? 0,
         });
       }}
-      onError={({ nativeEvent }) => {
+      onError={({ error }) => {
         settledRef.current = true;
-        callbacksRef.current.onError?.(nativeEvent?.error || 'Gift animation load failed');
+        callbacksRef.current.onError?.(error || 'Gift animation load failed');
       }}
       style={styles.preloader}
     />
@@ -132,32 +133,34 @@ export function GiftEffectPlayer({
 
   return (
     <View pointerEvents="none" style={[styles.stage, { width, height }]}>
-      <NativeImage
+      <ExpoImage
         ref={imageRef}
         key={eventId}
-        source={source}
-        resizeMode="contain"
+        recyclingKey={eventId}
+        source={source as any}
+        contentFit="contain"
+        autoplay
         accessibilityLabel={accessibilityLabel}
-        onLoad={() => {
-          const resolved = NativeImage.resolveAssetSource(source as any);
+        onLoad={({ source: loaded }) => {
+          const resolved = loaded;
           console.info('[GiftEffectMetrics] loaded', JSON.stringify({
             eventId,
             loadMs: Date.now() - startedAt.current,
-            isAnimated: true,
+            isAnimated: !!resolved?.isAnimated,
             width: resolved?.width ?? width,
             height: resolved?.height ?? height,
           }));
           startVisiblePlayback();
         }}
-        onLoadEnd={() => {
+        onDisplay={() => {
           console.info('[GiftEffectMetrics] displayed', JSON.stringify({
             eventId,
             displayMs: Date.now() - startedAt.current,
           }));
           startVisiblePlayback();
         }}
-        onError={({ nativeEvent }) => {
-          const error = nativeEvent?.error || 'Gift animation load failed';
+        onError={({ error: nativeError }) => {
+          const error = nativeError || 'Gift animation load failed';
           console.warn('[GiftEffectMetrics] error', eventId, error);
           onError?.(error);
         }}
