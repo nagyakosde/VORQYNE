@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,20 +24,37 @@ export default function Gifts() {
   const [active, setActive] = useState('all');
   const [gifts, setGifts] = useState<Gift[]>(fallback);
   const [balance, setBalance] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [unlimitedCoins, setUnlimitedCoins] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const refreshInFlight = useRef(false);
   const visible = useMemo(() => active === 'all' ? gifts : gifts.filter(g => g.rarity === active), [active, gifts]);
 
   const refreshStore = useCallback(async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    if (auth.user) {
-      const { data: wallet, error: walletError } = await supabase.from('coin_wallets').select('balance').eq('user_id', auth.user.id).maybeSingle();
-      if (!walletError) setBalance(wallet ? Number(wallet.balance) : 0);
-    } else {
-      setBalance(null);
+    if (refreshInFlight.current) return;
+    refreshInFlight.current = true;
+    try {
+      const work = (async () => {
+        const { data: auth } = await supabase.auth.getUser();
+        if (auth.user) {
+          const { data: wallet, error: walletError } = await supabase.from('coin_wallets').select('*').eq('user_id', auth.user.id).maybeSingle();
+          if (!walletError) {
+            setBalance(wallet ? Number(wallet.balance) : 0);
+            setUnlimitedCoins(!!wallet?.unlimited);
+          }
+        } else {
+          setBalance(null);
+          setUnlimitedCoins(false);
+        }
+        const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
+        if (!error && data?.length) setGifts(data as Gift[]);
+      })();
+      // The catalogue fallback is already rendered. Never let a slow network
+      // request leave the gift shop blank or blocked.
+      await Promise.race([work, new Promise(resolve => setTimeout(resolve, 5000))]);
+    } finally {
+      refreshInFlight.current = false;
+      setLoading(false);
     }
-    const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
-    if (!error && data?.length) setGifts(data as Gift[]);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -51,11 +68,11 @@ export default function Gifts() {
   }, [refreshStore]));
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><Screen>
-    <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
+    <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
     <H title="Ajándékbolt" sub="Egyedi VORQYNE-ajándékok az élő alkotóknak." />
     <LinearGradient colors={['#302052', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A78BFA66' }}>
       <CoinMark size={34} />
-      <View><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető egyenleg</Text></View>
+      <View><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető egyenleg</Text></View>
       <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: '#7139C7' }}><Ionicons name="add-circle-outline" size={17} color="white"/><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>FELTÖLTÉS</Text></TouchableOpacity>
     </LinearGradient>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{tabs.map(t => <Chip key={t.key} label={t.label} active={active === t.key} onPress={() => setActive(t.key)} />)}</View>

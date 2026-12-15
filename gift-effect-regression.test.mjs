@@ -118,3 +118,13 @@ test("owner unlimited COIN wallet is server-controlled and shown as infinity in 
   assert.match(viewer, /unlimitedCoins \? '∞'/);
   assert.match(viewer, /canAffordGiftCombo\(balance, selectedGift\.coin_cost, giftQuantity, unlimitedCoins\)/);
 });
+
+test("gift shop renders fallback catalogue immediately and cannot stay blank on slow network", () => {
+  const giftsPage = readFileSync(new URL("./gifts.tsx", import.meta.url), "utf8");
+  assert.match(giftsPage, /const \[gifts, setGifts\] = useState<Gift\[\]>\(fallback\)/);
+  assert.match(giftsPage, /const \[loading, setLoading\] = useState\(false\)/);
+  assert.match(giftsPage, /Promise\.race\(\[work, new Promise/);
+  assert.match(giftsPage, /refreshInFlight\.current/);
+  assert.match(giftsPage, /unlimitedCoins \? '∞'/);
+  assert.match(giftsPage, /accessibilityRole="button" onPress=\{\(\) => router\.canGoBack\(\)/);
+});
