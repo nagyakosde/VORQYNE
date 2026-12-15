@@ -19,23 +19,12 @@ import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from './Brand';
 import { supabase } from './supabase';
 import WelcomeNeonBackdrop from './components/WelcomeNeonBackdrop';
+import { loginFilmstripFrameSources } from './components/LoginFilmstripFrames';
 
 // High-density Android hero artwork; its outer edge is softened into the vector backdrop.
 const heroArtwork = require('./assets/login-hero.png');
-const topFilmStripFrames = [
-  { source: require('./assets/welcome-creator.jpg'), scale: 1.25, x: -8, y: 0 },
-  { source: require('./assets/gifts/aether.jpg'), scale: 1.35, x: 6, y: -4 },
-  { source: require('./assets/gifts/prisma.jpg'), scale: 1.3, x: -5, y: 3 },
-  { source: require('./assets/gifts/ignis.jpg'), scale: 1.4, x: 7, y: 0 },
-  { source: require('./assets/gifts/velocity.jpg'), scale: 1.28, x: -7, y: -3 },
-];
-const bottomFilmStripFrames = [
-  { source: require('./assets/gifts/noctis.jpg'), scale: 1.36, x: 6, y: 2 },
-  { source: require('./assets/login-hero.jpg'), scale: 1.45, x: -10, y: 0 },
-  { source: require('./assets/gifts/nexus.jpg'), scale: 1.32, x: 5, y: -4 },
-  { source: require('./assets/gifts/gift-atlas.jpg'), scale: 1.5, x: -12, y: 4 },
-  { source: require('./assets/welcome-creator.jpg'), scale: 1.55, x: 12, y: -6 },
-];
+const topFilmStripFrames = loginFilmstripFrameSources.slice(0, 5).map(source => ({ source, scale: 1, x: 0, y: 0 }));
+const bottomFilmStripFrames = loginFilmstripFrameSources.slice(5, 10).map(source => ({ source, scale: 1, x: 0, y: 0 }));
 
 const providers = [
   { provider: 'google', label: 'Google' },
