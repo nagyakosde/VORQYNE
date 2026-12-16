@@ -274,13 +274,13 @@ export default function Home() {
           </TouchableOpacity>
         </View>
       </View>
-      {!!post && <View style={{ position: 'absolute', right: 12, bottom: 28, alignItems: 'center', gap: 17 }}>
+      {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push({ pathname: '/comments', params: { postId: post.id } })}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):Alert.alert('Komment','A Movie-hoz hamarosan hozzászólhatsz.')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
         <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? 'Mentve' : 'Mentés'}</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => post?router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } }):router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
 
       {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
