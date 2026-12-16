@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -31,6 +31,8 @@ export default function Profile() {
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
   const [unlimitedCoins, setUnlimitedCoins] = useState(false);
   const [frameId,setFrameId]=useState('');
+  const sparkle=useRef(new Animated.Value(0)).current;
+  useEffect(()=>{const loop=Animated.loop(Animated.sequence([Animated.timing(sparkle,{toValue:1,duration:900,useNativeDriver:true}),Animated.timing(sparkle,{toValue:0,duration:900,useNativeDriver:true})]));loop.start();return ()=>loop.stop();},[]);
   useFocusEffect(useCallback(()=>{AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>setFrameId(v||''));},[]));
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
@@ -165,6 +167,7 @@ export default function Profile() {
             <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: '#090816', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 116, height: 116, borderRadius: 58 }} /> : <BrandMark size={75} />}
             </View>
+            {frameId.startsWith('prem')&&<Animated.Text style={{position:'absolute',fontSize:22,opacity:sparkle,transform:[{scale:sparkle.interpolate({inputRange:[0,1],outputRange:[0.7,1.4]})}]}}>✨ 🔥 ✨</Animated.Text>}
             {!!frameId&&<Image source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} style={{position:'absolute',width:150,height:150,borderRadius:75}}/>}
           </View>
           {userId && <View style={{ position: 'absolute', top: 86, right: '31%', width: 27, height: 27, borderRadius: 14, backgroundColor: '#168CEB', borderWidth: 2, borderColor: '#05040D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
