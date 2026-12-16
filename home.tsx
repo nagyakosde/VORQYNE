@@ -32,13 +32,14 @@ export default function Home() {
   const [authorVerified, setAuthorVerified] = useState(false);
   const [shareOpen,setShareOpen]=useState(false);
   const [sharePeople,setSharePeople]=useState<any[]>([]);
+  const [paused,setPaused]=useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(0);
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
 
-  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); } catch {} }, [movieIndex, tab, post?.id]);
+  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); setPaused(false); } catch {} }, [movieIndex, tab, post?.id]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -231,7 +232,7 @@ export default function Home() {
 
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
-  function onVideoTap(){const now=Date.now();if(now-lastTap.current<350&&!liked)void toggleLike();lastTap.current=now;}
+  function onVideoTap(){const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
 
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
@@ -259,6 +260,7 @@ export default function Home() {
               )}
             </View>}
 
+      {paused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
         <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
