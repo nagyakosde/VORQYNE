@@ -5,6 +5,8 @@ import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
+import {Image} from 'react-native';
+import {wheelArtwork} from '@/components/WheelArtwork';
 const FRAMES=[
  {id:'basic1',group:'Alap dizájnos',name:'Neon Kör',price:50,color:'#38BDF8'},
  {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fény',price:80,color:'#F02BAF'},
@@ -41,9 +43,7 @@ export default function Frames(){
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
   <Text style={{color:'white',fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
   <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként</Text>
-  <Animated.View style={{width:170,height:170,borderRadius:85,borderWidth:10,borderColor:'#F02BAF',backgroundColor:'#1A1030',alignItems:'center',justifyContent:'center',marginVertical:16,transform:[{rotate}]}}>
-   <Text style={{color:'white',fontWeight:'900',textAlign:'center'}}>1 · 3 · 5 COIN{"\n"}KERET</Text>
-  </Animated.View>
+  <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
   <TouchableOpacity onPress={spin} style={{backgroundColor:'#8B35F2',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>Pörgetés ingyen</Text></TouchableOpacity>
  </GlassCard>
@@ -52,7 +52,7 @@ export default function Frames(){
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
   {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:'#120E24',borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
    <View style={{width:74,height:74,borderRadius:37,borderWidth:group==='Prémium'?6:4,borderColor:f.color,backgroundColor:'#24163F',alignItems:'center',justifyContent:'center',shadowColor:f.color,shadowOpacity:group==='Prémium'?0.9:0.3,shadowRadius:16,elevation:8}}>
-    <Ionicons name="person" size={34} color="white"/>
+    {group==='Prémium'?<Image source={wheelArtwork} style={{width:66,height:66,borderRadius:33}}/>:<Ionicons name="person" size={34} color="white"/>}
    </View>
    <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
    <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' COIN'}</Text>
