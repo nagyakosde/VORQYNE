@@ -177,10 +177,8 @@ export default function Home() {
   }), [posts, postIndex, currentUserId, tab]);
 
   async function toggleLike() {
-    if (!post || !currentUserId) {
-      Alert.alert('Bejelentkezés szükséges', 'A kedveléshez jelentkezz be.');
-      return;
-    }
+    if (!post) { const next=!liked; setLiked(next); setLikeCount(v=>Math.max(0,v+(next?1:-1))); return; }
+    if (!currentUserId) { const {data}=await supabase.auth.getSession(); if(!data.session){Alert.alert('Bejelentkezés szükséges','A kedveléshez jelentkezz be.');return;} setCurrentUserId(data.session.user.id); }
     const next = !liked;
     setLiked(next);
     setLikeCount(value => Math.max(0, value + (next ? 1 : -1)));
@@ -195,10 +193,8 @@ export default function Home() {
   }
 
   async function toggleBookmark() {
-    if (!post || !currentUserId) {
-      Alert.alert('Bejelentkezés szükséges', 'A mentéshez jelentkezz be.');
-      return;
-    }
+    if (!post) { setSaved(!saved); return; }
+    if (!currentUserId) { Alert.alert('Bejelentkezés szükséges','A mentéshez jelentkezz be.'); return; }
     const next = !saved;
     setSaved(next);
     const result = next
@@ -225,10 +221,10 @@ export default function Home() {
 
   async function sharePost() {
     Alert.alert('Megosztás','Hogyan szeretnéd megosztani a videót?',[
+      {text:'Mégsem',style:'cancel'},
       {text:'Külső megosztás',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
       {text:'Privát üzenetben',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {text:'Újraközlés',onPress:async()=>{if(post&&currentUserId){const {error}=await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});Alert.alert(error?'Újraközlés':'Újraközölve',error?error.message:'A követőid is látni fogják ezt a videót.');}}},
-      {text:'Mégsem',style:'cancel'},
     ]);
   }
   const lastTap=React.useRef(0);
@@ -269,6 +265,9 @@ export default function Home() {
               {tab===item&&<View style={{height:2,backgroundColor:item==='Neked'?'#F02BAF':item==='Trending'?'#F6C453':C.cyan,borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
+          <TouchableOpacity onPress={() => router.push('/private-messages')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Üzenetek">
+            <Ionicons name="chatbubble-ellipses-outline" size={21} color="white"/>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
             <Ionicons name="search" size={21} color="white"/>
           </TouchableOpacity>
@@ -285,7 +284,7 @@ export default function Home() {
         </View>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):Alert.alert('Komment','A Movie-hoz hamarosan hozzászólhatsz.')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
         <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? 'Mentve' : 'Mentés'}</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => post?router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } }):router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>

@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string };
 export default function Comments() {
@@ -14,6 +15,7 @@ export default function Comments() {
   const [sending, setSending] = useState(false);
   async function load() {
     if (!postId) { setLoading(false); return; }
+    if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); setItems(raw?JSON.parse(raw):[]); setLoading(false); return; }
     const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
     else setItems((data ?? []) as Comment[]);
@@ -25,6 +27,7 @@ export default function Comments() {
     if (!postId || !text || sending) return;
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { Alert.alert('Bejelentkezés szükséges', 'Kommenteléshez jelentkezz be.'); return; }
+    if (postId.startsWith('movie-')) { const item={id:String(Date.now()),body:text,created_at:new Date().toISOString(),user_id:auth.user.id}; const next=[...items,item]; setItems(next); setBody(''); await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next)); return; }
     setSending(true);
     const { error } = await supabase.from('comments').insert({ post_id: postId, user_id: auth.user.id, body: text });
     setSending(false);
