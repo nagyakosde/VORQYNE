@@ -12,6 +12,7 @@ import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import {useT} from '@/lib/i18n/translations';
+import VorqyneDialog from '@/components/VorqyneDialog';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -29,6 +30,7 @@ export default function Home() {
   const [authorAvatar, setAuthorAvatar] = useState<string|null>(null);
   const [ownAvatar, setOwnAvatar] = useState<string|null>(null);
   const [authorVerified, setAuthorVerified] = useState(false);
+  const [shareOpen,setShareOpen]=useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(0);
@@ -226,14 +228,7 @@ export default function Home() {
     }
   }
 
-  async function sharePost() {
-    Alert.alert('Megosztás','Hogyan szeretnéd megosztani a videót?',[
-      {text:'Mégsem',style:'cancel'},
-      {text:'Külső megosztás',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
-      {text:'Privát üzenetben',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
-      {text:'Újraközlés',onPress:async()=>{if(post&&currentUserId){const {error}=await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});Alert.alert(error?'Újraközlés':'Újraközölve',error?error.message:'A követőid is látni fogják ezt a videót.');}}},
-    ]);
-  }
+  function sharePost(){setShareOpen(true);}
   const lastTap=React.useRef(0);
   function onVideoTap(){const now=Date.now();if(now-lastTap.current<350&&!liked)void toggleLike();lastTap.current=now;}
 
@@ -304,6 +299,11 @@ export default function Home() {
       </View>}
 
     </View>
+    <VorqyneDialog visible={shareOpen} title="Megosztás" message="Hogyan szeretnéd megosztani a videót?" onClose={()=>setShareOpen(false)} options={[
+      {label:'Külső megosztás',icon:'share-social-outline',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
+      {label:'Privát üzenetben',icon:'chatbubble-ellipses-outline',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
+      {label:'Újraközlés',icon:'repeat-outline',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
+    ]}/>
     <PrimaryNav />
   </SafeAreaView>;
 }
