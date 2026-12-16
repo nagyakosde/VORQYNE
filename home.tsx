@@ -224,13 +224,19 @@ export default function Home() {
   }
 
   async function sharePost() {
-    try { await Share.share({ message: post?.caption ? post.caption + '\n\nVORQYNE' : 'Nézd meg a VORQYNE közösségét!' }); }
-    catch { Alert.alert('Megosztás', 'A megosztás most nem sikerült.'); }
+    Alert.alert('Megosztás','Hogyan szeretnéd megosztani a videót?',[
+      {text:'Külső megosztás',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
+      {text:'Privát üzenetben',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
+      {text:'Újraközlés',onPress:async()=>{if(post&&currentUserId){const {error}=await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});Alert.alert(error?'Újraközlés':'Újraközölve',error?error.message:'A követőid is látni fogják ezt a videót.');}}},
+      {text:'Mégsem',style:'cancel'},
+    ]);
   }
+  const lastTap=React.useRef(0);
+  function onVideoTap(){const now=Date.now();if(now-lastTap.current<350&&!liked)void toggleLike();lastTap.current=now;}
 
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers}>
+    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchEnd={onVideoTap}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
