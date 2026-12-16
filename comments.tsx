@@ -13,6 +13,30 @@ export default function Comments() {
   const [body, setBody] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [myId,setMyId]=useState<string|null>(null);
+  useEffect(()=>{supabase.auth.getUser().then(({data})=>setMyId(data.user?.id??null));},[]);
+  async function persist(next:Comment[]){setItems(next);if(postId?.startsWith('movie-'))await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next));}
+  function longPress(item:Comment){
+    if(item.user_id===myId){
+      Alert.alert('Saját hozzászólás',item.body,[
+        {text:'Módosítás',onPress:()=>setBody(item.body)},
+        {text:'Törlés',style:'destructive',onPress:async()=>{await persist(items.filter(x=>x.id!==item.id));if(postId&&!postId.startsWith('movie-'))await supabase.from('comments').delete().eq('id',item.id);}},
+        {text:'Mégsem',style:'cancel'}]);
+    } else {
+      Alert.alert('Hozzászólás','Válasz vagy jelentés?',[
+        {text:'Válasz',onPress:()=>setBody('@VORQYNE-tag ')},
+        {text:'Jelentés',onPress:()=>report(item)},
+        {text:'Mégsem',style:'cancel'}]);
+    }
+  }
+  function report(item:Comment){
+    const cats=['Zaklatás','Gyűlöletbeszéd','Spam','Csalás','Szexuális tartalom','Erőszak','Egyéb'];
+    Alert.alert('Jelentés oka','Válassz kategóriát',cats.map(c=>({text:c,onPress:async()=>{
+      const {data:auth}=await supabase.auth.getUser();
+      await supabase.from('complaints').insert({reporter_id:auth.user?.id,reported_user_id:item.user_id,content_type:'comment',content_id:item.id,category:c,details:item.body,link:'vorqyne://comments?postId='+postId});
+      Alert.alert('Jelentés elküldve','Köszönjük, az OWNER megkapta a bejelentést.');
+    }})));
+  }
   async function load() {
     if (!postId) { setLoading(false); return; }
     if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); setItems(raw?JSON.parse(raw):[]); setLoading(false); return; }
@@ -50,7 +74,7 @@ export default function Comments() {
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
           <FlatList data={items} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <View style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12' }}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>VORQYNE-tag</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View>} />}
+            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12' }}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>VORQYNE-tag</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></TouchableOpacity>} />}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color: 'white', backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
