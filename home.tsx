@@ -25,6 +25,7 @@ export default function Home() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
   const [authorAvatar, setAuthorAvatar] = useState<string|null>(null);
+  const [ownAvatar, setOwnAvatar] = useState<string|null>(null);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(0);
@@ -46,6 +47,7 @@ export default function Home() {
         const { data: auth } = await supabase.auth.getSession();
         const uid = auth.session?.user?.id ?? null;
         if (active) setCurrentUserId(uid);
+        if (uid) { const { data: own } = await supabase.from('profiles').select('avatar_url').eq('id', uid).maybeSingle(); if (active) setOwnAvatar((own as any)?.avatar_url || null); }
 
         let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
           .eq('status', 'published').eq('visibility', 'public');
@@ -278,7 +280,7 @@ export default function Home() {
       {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
         <View style={{alignItems:'center'}}>
           <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')}>
-            <AvatarWithFrame size={48} uri={authorAvatar} name={authorName} userId={post?.user_id||null}/>
+            <AvatarWithFrame size={48} uri={post?authorAvatar:ownAvatar} name={post?authorName:'@nagyakos'} userId={post?.user_id||currentUserId}/>
           </TouchableOpacity>
           <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
             <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>
