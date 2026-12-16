@@ -246,7 +246,7 @@ export default function Home() {
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
                   <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/>
                   <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />
-                  <View style={{position:'absolute',left:16,bottom:112}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@nagyakos</Text><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
+                  <View style={{position:'absolute',left:16,bottom:112}}><TouchableOpacity onPress={()=>router.push('/profile')}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@nagyakos</Text></TouchableOpacity><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
                 </View>
               ) : (
                 <>
@@ -275,6 +275,14 @@ export default function Home() {
         </View>
       </View>
       {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
+        <View style={{alignItems:'center'}}>
+          <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')} style={{width:48,height:48,borderRadius:24,borderWidth:2,borderColor:'white',backgroundColor:'#8B35F2',alignItems:'center',justifyContent:'center'}}>
+            <Text style={{color:'white',fontWeight:'900',fontSize:18}}>{(authorName||'@V').replace('@','').charAt(0).toUpperCase()}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
+            <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>
+          </TouchableOpacity>
+        </View>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):Alert.alert('Komment','A Movie-hoz hamarosan hozzászólhatsz.')}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
@@ -284,7 +292,7 @@ export default function Home() {
       </View>}
 
       {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text>
+        <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text></TouchableOpacity>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
