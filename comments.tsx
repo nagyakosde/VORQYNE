@@ -52,7 +52,7 @@ export default function Comments() {
           <FlatList data={items} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
             <View style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12' }}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>VORQYNE-tag</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View>} />}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color: 'white', backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
             <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
           </View>
