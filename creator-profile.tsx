@@ -4,8 +4,9 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import AvatarWithFrame from '@/components/AvatarWithFrame';
 
-type Profile = { id: string; username: string | null; display_name: string; bio: string | null };
+type Profile = { id: string; username: string | null; display_name: string; bio: string | null; avatar_url?: string | null };
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 export default function CreatorProfile() {
   const { userId } = useLocalSearchParams<{ userId?: string }>();
@@ -26,7 +27,7 @@ export default function CreatorProfile() {
       const viewer = auth.user?.id ?? null;
       if (alive) setViewerId(viewer);
       const [p, content, followers, follows] = await Promise.all([
-        supabase.from('profiles').select('id,username,display_name,bio').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('id,username,display_name,bio,avatar_url').eq('id', userId).maybeSingle(),
         supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', userId).eq('status', 'published').eq('visibility', 'public').order('created_at', { ascending: false }),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
@@ -64,7 +65,7 @@ export default function CreatorProfile() {
     <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderColor: C.line }}><TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity><Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginLeft: 12 }}>Alkotói profil</Text></View>
     {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }} /> : !profile ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.muted }}>A profil nem található.</Text></View> :
       <FlatList data={posts} numColumns={2} keyExtractor={item => item.id} contentContainerStyle={{ padding: 14 }} ListHeaderComponent={<View style={{ padding: 16, backgroundColor: C.panel, borderRadius: 20, marginBottom: 16 }}>
-        <Text style={{ color: C.white, fontSize: 23, fontWeight: '900' }}>{profile.display_name}</Text>
+        <View style={{alignItems:'center',marginBottom:10}}><AvatarWithFrame size={84} uri={profile.avatar_url} name={profile.display_name} userId={profile.id}/></View><Text style={{ color: C.white, fontSize: 23, fontWeight: '900', textAlign:'center' }}>{profile.display_name}</Text>
         <Text style={{ color: C.muted, marginTop: 4 }}>@{profile.username || 'alkoto'}</Text>
         {!!profile.bio && <Text style={{ color: C.white, marginTop: 12 }}>{profile.bio}</Text>}
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{posts.length} videó</Text></View>

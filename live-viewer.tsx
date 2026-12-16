@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { setMiniLive } from '@/lib/miniLive';
 import { GiftAnimationPreloader, GiftArtwork, GiftEffect, LiveTapLikeArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { appendGiftEffectQueue, canFinishGiftEffect, getGiftEffectDuration, type GiftEffectEvent } from './lib/giftEffectQueue';
@@ -387,7 +388,7 @@ export default function LiveViewer() {
       </View>
       {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
         <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
-          {hostProfile?.avatar_url ? <Image source={{uri:hostProfile.avatar_url}} style={{width:38,height:38,borderRadius:19,borderWidth:2,borderColor:'#E879F9'}}/> : <View style={{width:38,height:38,borderRadius:19,backgroundColor:'#5B21B6',borderWidth:2,borderColor:'#E879F9',alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{(hostProfile?.display_name||hostProfile?.username||'V').slice(0,1).toUpperCase()}</Text></View>}
+          <AvatarWithFrame size={38} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session.host_id}/>
           <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>@{hostProfile?.username||'vorqyne'}</Text></View>
         </TouchableOpacity>
         {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
@@ -452,7 +453,7 @@ export default function LiveViewer() {
             <Text style={{color:'white',fontWeight:'900',fontSize:22,marginTop:3}}>{selectedGift.name}</Text>
             <Text style={{color:'#CDBCE9',fontSize:11,marginTop:3}}>{hostProfile?.display_name ? hostProfile.display_name+' kapja meg' : 'Az élőző kapja meg'} · {selectedGift.coin_cost.toLocaleString('hu-HU')} COIN</Text>
           </View>
-          {hostProfile?.avatar_url ? <Image source={{uri:hostProfile.avatar_url}} style={{width:42,height:42,borderRadius:21,borderWidth:2,borderColor:'#E879F9'}}/> : null}
+          <AvatarWithFrame size={42} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session?.host_id}/>
         </View>}
         <FlatList
           ref={giftListRef}

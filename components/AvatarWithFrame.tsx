@@ -1,0 +1,39 @@
+import React,{useEffect,useState} from 'react';
+import {View,Text,Image} from 'react-native';
+import {Image as ExpoImage} from 'expo-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {frameArtwork,frameBasic,frameMid,frameAdv} from './WheelArtwork';
+import {supabase} from '../supabase';
+
+const cache=new Map<string,string>();
+export function frameSource(frameId?:string|null){
+ if(!frameId)return null;
+ return frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic;
+}
+export default function AvatarWithFrame({size=44,uri,name,userId,frameId}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null}){
+ const [resolved,setResolved]=useState<string>(frameId||(userId?cache.get(userId)||'':''));
+ useEffect(()=>{
+  let alive=true;
+  if(frameId){setResolved(frameId);return;}
+  if(!userId){AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>{if(alive)setResolved(v||'');});return;}
+  if(cache.has(userId)){setResolved(cache.get(userId)||'');return;}
+  (async()=>{
+   try{
+    const {data:auth}=await supabase.auth.getUser();
+    if(auth.user?.id===userId){const own=await AsyncStorage.getItem('@vorqyne/frame-selected');if(own){cache.set(userId,own);if(alive)setResolved(own);return;}}
+    const {data}=await supabase.from('profiles').select('frame_id').eq('id',userId).maybeSingle();
+    const value=(data as any)?.frame_id||'';cache.set(userId,value);if(alive)setResolved(value);
+   }catch{if(alive)setResolved('');}
+  })();
+  return ()=>{alive=false;};
+ },[userId,frameId]);
+ const source=frameSource(resolved);
+ const frameSize=Math.round(size*1.69);
+ return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
+  {uri?<Image source={{uri}} style={{width:size,height:size,borderRadius:size/2}}/>:
+   <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#5B21B6',alignItems:'center',justifyContent:'center'}}>
+    <Text style={{color:'white',fontWeight:'900',fontSize:Math.max(12,size*0.42)}}>{(name||'V').replace('@','').slice(0,1).toUpperCase()}</Text>
+   </View>}
+  {!!source&&<ExpoImage source={source as any} contentFit="contain" style={{position:'absolute',width:frameSize,height:frameSize}}/>}
+ </View>;
+}

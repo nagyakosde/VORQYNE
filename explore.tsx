@@ -7,6 +7,7 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
+import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
 import { filmstripArtwork } from '@/components/PremiumArtwork';
@@ -54,7 +55,7 @@ export default function Explore() {
     const timer = setTimeout(async () => {
       try {
         const { data, error } = await supabase.from('profiles')
-          .select('id,username,display_name')
+          .select('id,username,display_name,avatar_url')
           .or('username.ilike.%' + term + '%,display_name.ilike.%' + term + '%')
           .limit(20);
         if (error) throw error;
@@ -163,7 +164,7 @@ export default function Explore() {
               results.map(profile => (
                 <TouchableOpacity key={profile.id} onPress={() => router.push({ pathname: '/creator-profile', params: { userId: profile.id } })} activeOpacity={0.8}
                   style={{ flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 9, backgroundColor: '#111020', borderRadius: 18, borderWidth: 1, borderColor: '#68447A' }}>
-                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#2A1742', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E34BC5' }}><Ionicons name="person" size={21} color="#FF79D4" /></View>
+                  <AvatarWithFrame size={44} uri={(profile as any).avatar_url} name={profile.display_name} userId={profile.id}/>
                   <View style={{ marginLeft: 12, flex: 1 }}>
                     <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{profile.display_name}</Text>
                     <Text style={{ color: '#B9ACCA', fontSize: 11, marginTop: 3 }}>@{profile.username || 'alkoto'}</Text>

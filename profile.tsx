@@ -12,7 +12,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
-import {Image as ExpoImage} from 'expo-image';
+import AvatarWithFrame from '@/components/AvatarWithFrame';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -165,12 +165,7 @@ export default function Profile() {
           <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:'#FFFFFF22'}}/>)}</View>
         <View style={{ alignItems: 'center' }}>
           <View style={{width:150,height:150,alignItems:'center',justifyContent:'center'}}>
-            <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: '#090816', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 116, height: 116, borderRadius: 58 }} /> : <BrandMark size={75} />}
-            </View>
-            {frameId.startsWith('prem')&&[0,1,2,3,4,5,6,7].map(i=><Animated.View key={i} style={{position:'absolute',left:18+i*16,bottom:8,width:i%2?5:7,height:i%2?5:7,borderRadius:4,backgroundColor:i%3?'#F6C453':'#B8C4D6',opacity:sparkle.interpolate({inputRange:[0,0.5,1],outputRange:[0,0.9,0]}),transform:[{translateY:sparkle.interpolate({inputRange:[0,1],outputRange:[0,-46-i*4]})},{translateX:sparkle.interpolate({inputRange:[0,1],outputRange:[0,(i%2?10:-10)]})}]}}/>)}
-            {frameId.startsWith('prem')&&[0,1,2,3,4,5,6,7,8,9].map(i=><Animated.View key={i} style={{position:'absolute',left:8+i*15,bottom:4,width:i%2?4:6,height:i%2?4:6,borderRadius:3,backgroundColor:i%3?'#F6C453':'#B8C4D6',opacity:sparkle.interpolate({inputRange:[0,0.5,1],outputRange:[0,0.95,0]}),transform:[{translateY:sparkle.interpolate({inputRange:[0,1],outputRange:[0,-70-i*5]})},{translateX:sparkle.interpolate({inputRange:[0,1],outputRange:[0,(i%2?12:-12)]})}]}}/>)}
-            {!!frameId&&<ExpoImage source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} contentFit="contain" style={{position:'absolute',width:196,height:196}}/>}
+            <AvatarWithFrame size={116} uri={avatarUrl} name={displayName} userId={userId} frameId={frameId}/>
           </View>
           {userId && <View style={{ position: 'absolute', top: 86, right: '31%', width: 27, height: 27, borderRadius: 14, backgroundColor: '#168CEB', borderWidth: 2, borderColor: '#05040D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
           <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 13, textAlign: 'center' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>

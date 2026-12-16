@@ -10,6 +10,7 @@ import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
+import AvatarWithFrame from '@/components/AvatarWithFrame';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -23,6 +24,7 @@ export default function Home() {
   const [postIndex, setPostIndex] = useState(0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
+  const [authorAvatar, setAuthorAvatar] = useState<string|null>(null);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(0);
@@ -87,9 +89,9 @@ export default function Home() {
         setPost(selected);
         if (!selected) return;
 
-        const { data: profile } = await supabase.from('profiles').select('username,display_name')
+        const { data: profile } = await supabase.from('profiles').select('username,display_name,avatar_url')
           .eq('id', selected.user_id).maybeSingle();
-        if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+        if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null);
 
         if (uid) {
           const [{ data: existingLike }, { data: relation }, { count }, { data: existingBookmark }] = await Promise.all([
@@ -155,10 +157,10 @@ export default function Home() {
       setAuthorName('@VORQYNE alkotó');
       void (async () => {
         const [{ data: profile }, { count }] = await Promise.all([
-          supabase.from('profiles').select('username,display_name').eq('id', nextPost.user_id).maybeSingle(),
+          supabase.from('profiles').select('username,display_name,avatar_url').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
-        setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó');
+        setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null);
         setLikeCount(count ?? 0);
         if (currentUserId && currentUserId !== nextPost.user_id) {
           const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
@@ -275,8 +277,8 @@ export default function Home() {
       </View>
       {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
         <View style={{alignItems:'center'}}>
-          <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')} style={{width:48,height:48,borderRadius:24,borderWidth:2,borderColor:'white',backgroundColor:'#8B35F2',alignItems:'center',justifyContent:'center'}}>
-            <Text style={{color:'white',fontWeight:'900',fontSize:18}}>{(authorName||'@V').replace('@','').charAt(0).toUpperCase()}</Text>
+          <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')}>
+            <AvatarWithFrame size={48} uri={authorAvatar} name={authorName} userId={post?.user_id||null}/>
           </TouchableOpacity>
           <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
             <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>

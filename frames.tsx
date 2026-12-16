@@ -7,6 +7,7 @@ import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {Image} from 'react-native';
 import {wheelArtwork,frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
+import {supabase} from './supabase';
 const FRAMES=[
  {id:'basic1',group:'Alap dizájnos',name:'Neon Kör',price:50,color:'#38BDF8'},
  {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fény',price:80,color:'#F02BAF'},
@@ -22,7 +23,7 @@ export default function Frames(){
  const [lastSpin,setLastSpin]=useState(0);const [prize,setPrize]=useState('');
  const spinAnim=useRef(new Animated.Value(0)).current;
  useEffect(()=>{AsyncStorage.multiGet(['@vorqyne/frames-owned','@vorqyne/frame-selected','@vorqyne/wheel-last']).then(([a,b,c])=>{if(a[1])setOwned(JSON.parse(a[1]));if(b[1])setSelected(b[1]);if(c[1])setLastSpin(Number(c[1]));});},[]);
- async function choose(id:string){setSelected(id);await AsyncStorage.setItem('@vorqyne/frame-selected',id);}
+ async function choose(id:string){setSelected(id);await AsyncStorage.setItem('@vorqyne/frame-selected',id);try{const {data}=await supabase.auth.getUser();if(data.user)await supabase.from('profiles').update({frame_id:id}).eq('id',data.user.id);}catch{}}
  async function buy(f:any){if(owned.includes(f.id))return choose(f.id);
   Alert.alert('Keret vásárlása',`${f.name} · ${f.price} COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{const next=[...owned,f.id];setOwned(next);await AsyncStorage.setItem('@vorqyne/frames-owned',JSON.stringify(next));void choose(f.id);}}]);}
  function spin(){
