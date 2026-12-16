@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {View,Text,Image} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
 import {Image as ExpoImage} from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {frameArtwork,frameBasic,frameMid,frameAdv} from './WheelArtwork';
@@ -10,7 +11,7 @@ export function frameSource(frameId?:string|null){
  if(!frameId)return null;
  return frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic;
 }
-export default function AvatarWithFrame({size=44,uri,name,userId,frameId}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null}){
+export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean}){
  const [resolved,setResolved]=useState<string>(frameId||(userId?cache.get(userId)||'':''));
  useEffect(()=>{
   let alive=true;
@@ -34,6 +35,7 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId}:{size?
    <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#5B21B6',alignItems:'center',justifyContent:'center'}}>
     <Text style={{color:'white',fontWeight:'900',fontSize:Math.max(12,size*0.42)}}>{(name||'V').replace('@','').slice(0,1).toUpperCase()}</Text>
    </View>}
+  {!!verified&&<View style={{position:'absolute',right:-2,bottom:-2,width:Math.max(14,size*0.36),height:Math.max(14,size*0.36),borderRadius:99,backgroundColor:'#168CEB',borderWidth:1.5,borderColor:'#05040D',alignItems:'center',justifyContent:'center',zIndex:2}}><Ionicons name="checkmark" size={Math.max(9,size*0.22)} color="white"/></View>}
   {!!source&&<ExpoImage source={source as any} contentFit="contain" style={{position:'absolute',width:frameSize,height:frameSize}}/>}
  </View>;
 }
