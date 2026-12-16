@@ -12,7 +12,7 @@ import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import {useT} from '@/lib/i18n/translations';
-import VorqyneDialog from '@/components/VorqyneDialog';
+import ShareSheet from '@/components/ShareSheet';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -299,10 +299,12 @@ export default function Home() {
       </View>}
 
     </View>
-    <VorqyneDialog visible={shareOpen} title="Megosztás" message="Hogyan szeretnéd megosztani a videót?" onClose={()=>setShareOpen(false)} options={[
-      {label:'Külső megosztás',icon:'share-social-outline',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
-      {label:'Privát üzenetben',icon:'chatbubble-ellipses-outline',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
-      {label:'Újraközlés',icon:'repeat-outline',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
+    <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} actions={[
+      {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
+      {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#8B35F2',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
+      {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
+      {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
+      {label:'Bejelentés',icon:'warning',color:'#A51D4D',onPress:()=>router.push('/report')},
     ]}/>
     <PrimaryNav />
   </SafeAreaView>;
