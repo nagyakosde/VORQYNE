@@ -31,6 +31,7 @@ export default function Home() {
   const [ownAvatar, setOwnAvatar] = useState<string|null>(null);
   const [authorVerified, setAuthorVerified] = useState(false);
   const [shareOpen,setShareOpen]=useState(false);
+  const [sharePeople,setSharePeople]=useState<any[]>([]);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(0);
@@ -228,7 +229,7 @@ export default function Home() {
     }
   }
 
-  function sharePost(){setShareOpen(true);}
+  async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   function onVideoTap(){const now=Date.now();if(now-lastTap.current<350&&!liked)void toggleLike();lastTap.current=now;}
 
@@ -299,7 +300,7 @@ export default function Home() {
       </View>}
 
     </View>
-    <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} actions={[
+    <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
       {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#8B35F2',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
