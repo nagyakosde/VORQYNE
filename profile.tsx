@@ -12,6 +12,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
+import {Image as ExpoImage} from 'expo-image';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -168,7 +169,7 @@ export default function Profile() {
               {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 116, height: 116, borderRadius: 58 }} /> : <BrandMark size={75} />}
             </View>
             {frameId.startsWith('prem')&&[0,1,2,3,4,5,6,7].map(i=><Animated.View key={i} style={{position:'absolute',left:18+i*16,bottom:8,width:i%2?5:7,height:i%2?5:7,borderRadius:4,backgroundColor:i%3?'#F6C453':'#B8C4D6',opacity:sparkle.interpolate({inputRange:[0,0.5,1],outputRange:[0,0.9,0]}),transform:[{translateY:sparkle.interpolate({inputRange:[0,1],outputRange:[0,-46-i*4]})},{translateX:sparkle.interpolate({inputRange:[0,1],outputRange:[0,(i%2?10:-10)]})}]}}/>)}
-            {!!frameId&&<Animated.Image source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} style={{position:'absolute',width:150,height:150,borderRadius:75,opacity:frameId.startsWith('prem')?sparkle.interpolate({inputRange:[0,1],outputRange:[0.88,1]}):1}}/>}
+            {!!frameId&&<ExpoImage source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} contentFit="contain" style={{position:'absolute',width:196,height:196}}/>}
           </View>
           {userId && <View style={{ position: 'absolute', top: 86, right: '31%', width: 27, height: 27, borderRadius: 14, backgroundColor: '#168CEB', borderWidth: 2, borderColor: '#05040D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
           <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 13, textAlign: 'center' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
