@@ -11,10 +11,12 @@ import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
+import {useT} from '@/lib/i18n/translations';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
 export default function Home() {
+  const t=useT();
   const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>('Neked');
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -266,7 +268,7 @@ export default function Home() {
         <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
             <TouchableOpacity key={item} onPress={() => setTab(item)} style={{alignItems:'center',paddingVertical:4}}>
-              <Text style={{color:tab===item?C.white:'#AFA6C4',fontWeight:'900',fontSize:12}}>{item}</Text>
+              <Text style={{color:tab===item?C.white:'#AFA6C4',fontWeight:'900',fontSize:12}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
               {tab===item&&<View style={{height:2,backgroundColor:item==='Neked'?'#F02BAF':item==='Trending'?'#F6C453':C.cyan,borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
@@ -287,11 +289,11 @@ export default function Home() {
             <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>
           </TouchableOpacity>
         </View>
-        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? 'Követed' : 'Követés'}</Text></TouchableOpacity>}
+        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? t('following') : t('follow')}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Komment</Text></TouchableOpacity>
-        <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? 'Mentve' : 'Mentés'}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Megosztás</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('comment')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? t('saved') : t('save')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('share')}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => post?router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } }):router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
 
