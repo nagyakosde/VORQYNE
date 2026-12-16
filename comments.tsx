@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 
-type Comment = { id: string; body: string; created_at: string; user_id: string };
+type Comment = { id: string; body: string; created_at: string; user_id: string; avatar_url?: string|null; author_name?: string };
 export default function Comments() {
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const [items, setItems] = useState<Comment[]>([]);
@@ -41,10 +41,19 @@ export default function Comments() {
   }
   async function load() {
     if (!postId) { setLoading(false); return; }
-    if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); setItems(raw?JSON.parse(raw):[]); setLoading(false); return; }
+    if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); const rows:Comment[]=raw?JSON.parse(raw):[];
+      const ids=[...new Set(rows.map(r=>r.user_id))];
+      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+        const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=pr?.username?'@'+pr.username:(pr?.display_name||'VORQYNE-tag');}); }
+      setItems(rows); setLoading(false); return; }
     const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
-    else setItems((data ?? []) as Comment[]);
+    else { const rows=(data ?? []) as Comment[]; const ids=[...new Set(rows.map(r=>r.user_id))];
+      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+        const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=pr?.username?'@'+pr.username:(pr?.display_name||'VORQYNE-tag');}); }
+      setItems(rows); }
     setLoading(false);
   }
   useEffect(() => { setLoading(true); load(); }, [postId]);
@@ -77,7 +86,7 @@ export default function Comments() {
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
           <FlatList data={items} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} name="V" userId={item.user_id}/><View style={{flex:1}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>VORQYNE-tag</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color: 'white', backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
