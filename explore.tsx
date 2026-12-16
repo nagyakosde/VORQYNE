@@ -102,6 +102,7 @@ export default function Explore() {
     : active === 'Trend' ? 'Keresés a VORQYNE-on…' : 'Keresés videókra, alkotókra…', [active]);
 
   const featured = [
+    { icon: 'color-palette-outline', title: 'Keretek és szerencsekerék', sub: 'Ingyenes pörgetés 24 óránként', colors: ['#F6C453', '#F02BAF'] as const, action: () => router.push('/frames') },
     { icon: 'trending-up-outline', title: 'Felkapott', sub: 'Most népszerű', colors: ['#E91FBA', '#F46A88'] as const, action: () => setActive('Trend') },
     { icon: 'pricetag-outline', title: 'Hashtagek', sub: 'Fedezd fel a trendeket', colors: ['#237BFF', '#43DDF3'] as const, action: () => setActive('Kategóriák') },
     { icon: 'people-outline', title: 'Alkotók', sub: 'Népszerű profilok', colors: ['#812DFF', '#2C78FF'] as const, action: () => setActive('Alkotók') },

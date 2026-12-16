@@ -14,12 +14,13 @@ export default function Comments() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [myId,setMyId]=useState<string|null>(null);
+  const [editingId,setEditingId]=useState<string|null>(null);
   useEffect(()=>{supabase.auth.getUser().then(({data})=>setMyId(data.user?.id??null));},[]);
   async function persist(next:Comment[]){setItems(next);if(postId?.startsWith('movie-'))await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next));}
   function longPress(item:Comment){
     if(item.user_id===myId){
       Alert.alert('Saját hozzászólás',item.body,[
-        {text:'Módosítás',onPress:()=>setBody(item.body)},
+        {text:'Módosítás',onPress:()=>{setBody(item.body);setEditingId(item.id);}},
         {text:'Törlés',style:'destructive',onPress:async()=>{await persist(items.filter(x=>x.id!==item.id));if(postId&&!postId.startsWith('movie-'))await supabase.from('comments').delete().eq('id',item.id);}},
         {text:'Mégsem',style:'cancel'}]);
     } else {
@@ -33,7 +34,7 @@ export default function Comments() {
     const cats=['Zaklatás','Gyűlöletbeszéd','Spam','Csalás','Szexuális tartalom','Erőszak','Egyéb'];
     Alert.alert('Jelentés oka','Válassz kategóriát',cats.map(c=>({text:c,onPress:async()=>{
       const {data:auth}=await supabase.auth.getUser();
-      await supabase.from('complaints').insert({reporter_id:auth.user?.id,reported_user_id:item.user_id,content_type:'comment',content_id:item.id,category:c,details:item.body,link:'vorqyne://comments?postId='+postId});
+      await supabase.from('complaints').insert({reporter_id:auth.user?.id,reported_user_id:item.user_id,content_type:'comment',content_id:item.id,category:c,details:c==='Egyéb'?(body.trim()||item.body):item.body,link:'vorqyne://comments?postId='+postId});
       Alert.alert('Jelentés elküldve','Köszönjük, az OWNER megkapta a bejelentést.');
     }})));
   }
@@ -51,6 +52,7 @@ export default function Comments() {
     if (!postId || !text || sending) return;
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { Alert.alert('Bejelentkezés szükséges', 'Kommenteléshez jelentkezz be.'); return; }
+    if (editingId) { const next=items.map(x=>x.id===editingId?{...x,body:text}:x); await persist(next); if(!postId.startsWith('movie-'))await supabase.from('comments').update({body:text}).eq('id',editingId); setBody(''); setEditingId(null); return; }
     if (postId.startsWith('movie-')) { const item={id:String(Date.now()),body:text,created_at:new Date().toISOString(),user_id:auth.user.id}; const next=[...items,item]; setItems(next); setBody(''); await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next)); return; }
     setSending(true);
     const { error } = await supabase.from('comments').insert({ post_id: postId, user_id: auth.user.id, body: text });

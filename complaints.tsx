@@ -7,7 +7,11 @@ import {GlassCard} from '@/components/PremiumUI';
 import {supabase} from './supabase';
 export default function Complaints(){
  const [rows,setRows]=useState<any[]>([]);
- useEffect(()=>{void (async()=>{const {data}=await supabase.from('complaints').select('*').order('created_at',{ascending:false});setRows(data??[]);})();},[]);
+ useEffect(()=>{void (async()=>{const {data}=await supabase.from('complaints').select('*').order('created_at',{ascending:false});
+  const ids=[...new Set((data??[]).flatMap((r:any)=>[r.reporter_id,r.reported_user_id]).filter(Boolean))];
+  const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username,display_name').in('id',ids):{data:[]};
+  const names=new Map((profiles??[]).map((x:any)=>[x.id,'@'+(x.username||x.display_name||'tag')]));
+  setRows((data??[]).map((r:any)=>({...r,reporterName:names.get(r.reporter_id)||r.reporter_id,reportedName:names.get(r.reported_user_id)||r.reported_user_id})));})();},[]);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>Panaszok · OWNER</Text>
@@ -15,7 +19,7 @@ export default function Complaints(){
  rows.map(r=><GlassCard key={r.id} style={{padding:16,marginBottom:10}}>
   <Text style={{color:'white',fontWeight:'900'}}>{r.category}</Text>
   <Text style={{color:C.muted,marginTop:6}}>Típus: {r.content_type} · Tartalom: {r.content_id}</Text>
-  <Text style={{color:C.muted}}>Bejelentő: {r.reporter_id} · Jelentett: {r.reported_user_id}</Text>
+  <Text style={{color:C.muted}}>Bejelentő: {r.reporterName} · Jelentett: {r.reportedName}</Text>
   <Text style={{color:'white',marginTop:8}}>{r.details}</Text>
   <Text style={{color:C.muted,marginTop:6}}>{new Date(r.created_at).toLocaleString('hu-HU')}</Text>
   {!!r.link&&<TouchableOpacity onPress={()=>Linking.openURL(r.link)}><Text style={{color:C.cyan,marginTop:8,fontWeight:'800'}}>Hivatkozás megnyitása</Text></TouchableOpacity>}
