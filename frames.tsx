@@ -14,8 +14,8 @@ const FRAMES=[
  {id:'mid2',group:'Közepes',name:'Kék Hullám',price:300,color:'#237BFF'},
  {id:'adv1',group:'Haladó',name:'Kristály Korona',price:700,color:'#E879F9'},
  {id:'adv2',group:'Haladó',name:'Tűzgyűrű',price:1000,color:'#FB7185'},
- {id:'prem1',group:'Prémium',name:'3D AETHER Keret',price:2500,color:'#F6C453'},
- {id:'prem2',group:'Prémium',name:'3D NEXUS Keret',price:5000,color:'#22D3EE'},
+ {id:'prem1',group:'Prémium',name:'AETHER Lángörvény',price:2500,color:'#F6C453'},
+ {id:'prem2',group:'Prémium',name:'NEXUS Tűzkorona',price:5000,color:'#22D3EE'},
 ];
 export default function Frames(){
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
