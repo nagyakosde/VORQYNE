@@ -9,14 +9,14 @@ import {Image} from 'react-native';
 import {wheelArtwork,frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
 import {supabase} from './supabase';
 const FRAMES=[
- {id:'basic1',group:'Alap dizájnos',name:'Neon Kör',price:50,color:'#38BDF8'},
- {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fény',price:80,color:'#F02BAF'},
- {id:'mid1',group:'Közepes',name:'Lila Aura',price:200,color:'#A855F7'},
- {id:'mid2',group:'Közepes',name:'Kék Hullám',price:300,color:'#237BFF'},
+ {id:'basic1',group:'Alap dizájnos',name:'Neon Kristály',price:50,color:'#38BDF8'},
+ {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fénykorona',price:80,color:'#F02BAF'},
+ {id:'mid1',group:'Közepes',name:'Lila Csillagaura',price:200,color:'#A855F7'},
+ {id:'mid2',group:'Közepes',name:'Kék Gyöngyhullám',price:300,color:'#237BFF'},
  {id:'adv1',group:'Haladó',name:'Kristály Korona',price:700,color:'#E879F9'},
  {id:'adv2',group:'Haladó',name:'Tűzgyűrű',price:1000,color:'#FB7185'},
- {id:'prem1',group:'Prémium',name:'AETHER Lángörvény',price:2500,color:'#F6C453'},
- {id:'prem2',group:'Prémium',name:'NEXUS Tűzkorona',price:5000,color:'#22D3EE'},
+ {id:'prem1',group:'Prémium',name:'Lángörvény',price:2500,color:'#F6C453'},
+ {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:5000,color:'#22D3EE'},
 ];
 export default function Frames(){
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
