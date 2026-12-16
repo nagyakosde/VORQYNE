@@ -167,8 +167,7 @@ export default function Profile() {
             <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: '#090816', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: 116, height: 116, borderRadius: 58 }} /> : <BrandMark size={75} />}
             </View>
-            {frameId.startsWith('prem')&&<Animated.Text style={{position:'absolute',fontSize:22,opacity:sparkle,transform:[{scale:sparkle.interpolate({inputRange:[0,1],outputRange:[0.7,1.4]})}]}}>✨ 🔥 ✨</Animated.Text>}
-            {!!frameId&&<Image source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} style={{position:'absolute',width:150,height:150,borderRadius:75}}/>}
+            {!!frameId&&<Animated.Image source={frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic} style={{position:'absolute',width:150,height:150,borderRadius:75,opacity:frameId.startsWith('prem')?sparkle.interpolate({inputRange:[0,1],outputRange:[0.82,1]}):1,transform:frameId.startsWith('prem')?[{rotate:sparkle.interpolate({inputRange:[0,1],outputRange:['-4deg','4deg']})},{scale:sparkle.interpolate({inputRange:[0,1],outputRange:[1,1.06]})}]:[]}}/>}
           </View>
           {userId && <View style={{ position: 'absolute', top: 86, right: '31%', width: 27, height: 27, borderRadius: 14, backgroundColor: '#168CEB', borderWidth: 2, borderColor: '#05040D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
           <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 13, textAlign: 'center' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
