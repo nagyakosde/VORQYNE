@@ -323,6 +323,7 @@ export default function Shop() {
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
       <ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}}>
         <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6}}>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
           <TouchableOpacity
             accessibilityLabel="Vissza"
             onPress={() => router.back()}
@@ -330,7 +331,6 @@ export default function Shop() {
           >
             <Ionicons name="chevron-back" size={24} color="white" />
           </TouchableOpacity>
-          <View style={{flexDirection: 'row', gap: 10}}>
             <TouchableOpacity
               accessibilityLabel="Keresés a webshopban"
               onPress={() => {
@@ -341,7 +341,8 @@ export default function Shop() {
             >
               <Ionicons name="search-outline" size={21} color="white" />
             </TouchableOpacity>
-            <TouchableOpacity
+          </View>
+          <TouchableOpacity
               accessibilityLabel={`Kosaram, ${totalQuantity} termék`}
               onPress={() => setShowCart(!showCart)}
               style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(23,16,38,0.92)', shadowColor: '#7C3AED', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
@@ -352,8 +353,7 @@ export default function Shop() {
                   <Text style={{color: 'white', fontSize: 11, fontWeight: '900'}}>{totalQuantity}</Text>
                 </View>
               )}
-            </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
         </View>
 
         {searchOpen && (
@@ -374,20 +374,11 @@ export default function Shop() {
           </View>
         )}
 
-        <View style={{alignItems: 'center', paddingTop: 2, paddingBottom: 16, overflow: 'hidden', borderRadius: 24, marginTop: 10}}>
-          <View pointerEvents="none" style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
-            <View style={{width: '50%', height: '100%', overflow: 'hidden'}}>
-              <Image source={shopModels[1 % shopModels.length]} style={{position: 'absolute', left: '-38%', width: '138%', height: '100%', opacity: 0.92}} resizeMode="cover" />
-            </View>
-            <View style={{width: '50%', height: '100%', overflow: 'hidden'}}>
-              <Image source={shopModelsFemale[1 % shopModelsFemale.length]} style={{position: 'absolute', left: 0, width: '138%', height: '100%', opacity: 0.92}} resizeMode="cover" />
-            </View>
-          </View>
-          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.18)', 'rgba(0,0,0,0.62)', '#000000']} locations={[0, 0.58, 1]} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
-          <Image source={productLogo} style={{width: 178, height: 111}} resizeMode="contain" />
-          <View style={{width: '100%', alignItems: 'center', marginTop: -4}}>
-            <Text style={{color: 'white', fontSize: 43, lineHeight: 48, fontWeight: '900', letterSpacing: 4, textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8}}>VORQYNE</Text>
-          </View>
+        <View style={{alignItems: 'center', paddingTop: 6, paddingBottom: 18, overflow: 'hidden', borderRadius: 24, marginTop: 4, backgroundColor: '#000000'}}>
+          <LinearGradient pointerEvents="none" colors={['rgba(240,43,175,0.20)', 'rgba(0,0,0,0)', 'rgba(37,99,235,0.22)']} start={{x: 0, y: 0.5}} end={{x: 1, y: 0.5}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(124,58,237,0.16)', 'rgba(0,0,0,0)']} locations={[0, 0.5, 1]} style={{position: 'absolute', top: 18, left: 0, right: 0, height: 120}} />
+          <Image source={productLogo} style={{width: 190, height: 118}} resizeMode="contain" />
+          <Text style={{color: 'white', fontSize: 44, lineHeight: 50, fontWeight: '900', letterSpacing: 4, marginTop: -4, textShadowColor: 'rgba(124,58,237,0.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 12}}>VORQYNE</Text>
           <Animated.Text style={{fontSize: 13, fontWeight: '900', letterSpacing: 3, marginTop: 5, opacity: glowOpacity}}>
             <Text style={{color: '#FF4FC3'}}>YOUR WORLD. </Text>
             <Text style={{color: '#A855F7'}}>YOUR </Text>
@@ -509,16 +500,31 @@ export default function Shop() {
         </View>
 
         <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
-          <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
-            <Image source={shopModels[2 % shopModels.length]} style={{width: selectedCategory === 'gifts' ? '52%' : '100%', height: '100%'}} resizeMode="cover" />
-            {selectedCategory === 'gifts' && <Image source={shopGiftModels[0]} style={{width: '48%', height: '100%'}} resizeMode="cover" />}
-          </View>
-          <LinearGradient colors={['rgba(0,0,0,0.94)', 'rgba(0,0,0,0.58)', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
-          <View style={{width: selectedCategory === 'gifts' ? '52%' : '100%', padding: 16, justifyContent: 'center'}}>
+          {selectedCategory === 'gifts' ? (
+            <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
+              <View style={{width: '38%'}} />
+              <Image source={shopGiftModels[0]} style={{width: '31%', height: '100%'}} resizeMode="cover" />
+              <Image source={productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-mug'))} style={{width: '31%', height: '100%'}} resizeMode="cover" />
+            </View>
+          ) : (
+            <Image
+              source={
+                selectedCategory === 'shoes'
+                  ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-athletic-shoes'))
+                  : selectedCategory === 'stickers'
+                    ? shopCarSticker
+                    : shopModelsFemale[2 % shopModelsFemale.length]
+              }
+              style={{position: 'absolute', top: 0, right: 0, width: '58%', height: '100%'}}
+              resizeMode="cover"
+            />
+          )}
+          <LinearGradient colors={['rgba(0,0,0,0.96)', 'rgba(0,0,0,0.72)', 'transparent']} locations={[0, 0.48, 1]} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+          <View style={{width: '56%', padding: 16, justifyContent: 'center'}}>
             <Image source={productLogo} style={{width: 82, height: 52}} resizeMode="contain" />
             <Text style={{color: 'white', fontSize: 24, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
             <Text style={{color: '#E9D5FF', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, lineHeight: 15, marginTop: 4}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
-            <TouchableOpacity accessibilityLabel="Fedezd fel a webshop termékeit" onPress={discoverShop} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
+            <TouchableOpacity accessibilityLabel="Fedezd fel a nagyobb katalógust ebben a kategóriában" onPress={discoverShop} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
               <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
                 <Text style={{color: 'white', fontWeight: '900'}}>{expanded ? 'Kisebb katalógus' : 'Fedezd fel'}</Text>
                 <Ionicons name="arrow-forward" size={16} color="white" />
