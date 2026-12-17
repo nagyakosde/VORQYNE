@@ -31,6 +31,6 @@ export default function Shop(){
    <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{p[1]}</Text>
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
- <VorqyneDialog visible={!!sel} title={sel?.[0]||''} message={sel?sel[1]+'\nHamarosan rendelhető európai gyártással.':''} options={[{label:'Értem',icon:'checkmark',onPress:()=>setSel(null)}]} onClose={()=>setSel(null)}/>
+ <VorqyneDialog visible={!!sel} title={sel?.[0]||''} message={sel?sel[1]+'\nMéretek: '+(sel[0].includes('cipő')?'40 · 41 · 42 · 43 · 44 · 45':sel[0].includes('Póló')||sel[0].includes('Kapucnis')?'S · M · L · XL · XXL':'Egy méret')+'\n3D előnézet logóval hamarosan a termékoldalon.\nHamarosan rendelhető európai gyártással.':''} options={[{label:'Értem',icon:'checkmark',onPress:()=>setSel(null)}]} onClose={()=>setSel(null)}/>
  </ScrollView></SafeAreaView>;
 }
