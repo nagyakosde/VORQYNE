@@ -23,6 +23,7 @@ import {shopModelsFemale} from '@/components/ShopModelFemale';
 import {shopGiftModels} from '@/components/ShopGiftModels';
 import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
+import {shopCapBack} from '@/components/ShopCapBack';
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -231,7 +232,9 @@ export default function Shop() {
     const existingImages: GalleryImage[] = [
       {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
       {source: thirdImage(product), label: 'Személyen / kézben'},
-      {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
+      product.id === 'winged-v-cap'
+        ? {source: shopCapBack, label: 'Hátulnézet · állítható pánt fémcsattal'}
+        : {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
     ];
     if (product.categoryId === 'stickers') {
       existingImages.push({source: shopCarSticker, label: 'Autón'});
