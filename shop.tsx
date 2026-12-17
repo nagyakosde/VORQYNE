@@ -7,6 +7,7 @@ import {GlassCard} from '@/components/PremiumUI';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import {Image} from 'react-native';
 import {productLogo} from '@/components/ShopArtwork';
+import {shopIcons} from '@/components/ShopIcons';
 const PRODUCTS=[
  {name:'VORQYNE Póló',desc:'Neon V logó · Printful / SPOD',price:'24,99 €',icon:'shirt-outline',color:'#F02BAF'},
  {name:'VORQYNE Kapucnis',desc:'Prémium hímzett V · Printful',price:'44,99 €',icon:'shirt',color:'#A855F7'},
@@ -24,10 +25,10 @@ export default function Shop(){
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:12}}>VORQYNE Bolt</Text>
- <Text style={{color:C.muted,marginBottom:16}}>Európai gyártás rendelésre · Printful · Gelato · SPOD</Text>
+ <Text style={{color:'#F02BAF',fontWeight:'900',letterSpacing:2,marginBottom:6}}>YOUR WORLD. YOUR STAGE.</Text><Text style={{color:C.muted,marginBottom:16}}>Európai gyártás rendelésre · Printful · Gelato · SPOD</Text>
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
- {PRODUCTS.map(p=><TouchableOpacity key={p.name} onPress={()=>setSel(p)} style={{width:'47%'}}><GlassCard style={{padding:16,alignItems:'center'}}>
-  <View style={{width:76,height:76,borderRadius:38,backgroundColor:'#1B1233',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:p.color}}><Image source={productLogo} style={{width:72,height:52}} resizeMode="contain"/></View>
+ {PRODUCTS.map((p,idx)=><TouchableOpacity key={p.name} onPress={()=>setSel(p)} style={{width:'47%'}}><GlassCard style={{padding:16,alignItems:'center'}}>
+  <Image source={shopIcons[idx%shopIcons.length]} style={{width:'100%',height:130,borderRadius:16}} resizeMode="cover"/>
   <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{p.name}</Text>
   <Text style={{color:C.muted,fontSize:12,marginTop:4,textAlign:'center'}}>{p.desc}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:8}}>{p.price}</Text>
