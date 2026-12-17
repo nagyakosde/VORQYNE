@@ -14,13 +14,15 @@ const {
   colorMedia,
   findProduct,
   formatPriceRange,
+  isVariantAvailable,
   removeFromCart,
   sanitizeCart,
   updateCartQuantity,
+  variantPriceCents,
 } = catalog;
 
-test("shop catalogue has one transparent sticker and prepared shoe types", () => {
-  assert.equal(SHOP_PRODUCTS.length, 7);
+test("shop catalogue has one transparent sticker and exact shoe types", () => {
+  assert.equal(SHOP_PRODUCTS.length, 11);
   assert.deepEqual(
     SHOP_CATEGORIES.map((category) => category.name),
     ["Ruházat", "Cipő", "Ajándéktárgyak", "Matrica"],
@@ -31,53 +33,56 @@ test("shop catalogue has one transparent sticker and prepared shoe types", () =>
   assert.equal(stickers[0].colorOptions.length, 1);
   assert.equal(stickers[0].colorOptions[0].id, "transparent");
   assert.equal(stickers[0].colorOptions[0].label, "Átlátszó háttér");
-  assert.equal(stickers[0].colorOptions[0].confirmed, true);
-  assert.deepEqual(stickers[0].colorOptions[0].mockupImages, []);
-  assert.deepEqual(stickers[0].colorOptions[0].threeDImages, []);
-  assert.deepEqual(stickers[0].colorOptions[0].lifestyleImages, []);
+  assert.deepEqual(stickers[0].variants.map((v) => [v.label, v.priceCents]), [['4" × 4"', 300], ['5,5" × 5,5"', 350]]);
   assert.deepEqual(
-    SHOP_SHOE_TYPES.map((shoe) => shoe.id),
-    ["low-top", "high-top", "slip-on", "athletic"],
+    SHOP_SHOE_TYPES.map((shoe) => [shoe.englishName, shoe.priceMinCents]),
+    [["Athletic", 5150], ["High Top Canvas", 5250], ["Slip-On Canvas", 5000], ["Lace-Up Canvas", 5150]],
   );
-  assert.ok(SHOP_SHOE_TYPES.every((shoe) => shoe.purchasable === false));
-  assert.ok(SHOP_SHOE_TYPES.every((shoe) => shoe.priceMinCents === null));
-  assert.ok(SHOP_SHOE_TYPES.every((shoe) => shoe.sizeListPending === true));
-});
-
-test("known variants are exact and colours/models are not invented", () => {
-  assert.deepEqual(
-    findProduct("winged-v-t-shirt").variants.map((variant) => variant.label),
-    ["S", "M", "L", "XL", "2XL", "3XL"],
-  );
-  assert.deepEqual(
-    findProduct("winged-v-hoodie").variants.map((variant) => variant.label),
-    ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"],
-  );
-  assert.deepEqual(
-    findProduct("winged-v-mug").variants.map((variant) => variant.label),
-    ["11 oz", "15 oz", "20 oz"],
-  );
-  assert.deepEqual(
-    findProduct("winged-v-sticker-transparent").variants.map((variant) => variant.label),
-    ['4" × 4"', '5,5" × 5,5"'],
-  );
-  for (const id of [
-    "winged-v-t-shirt",
-    "winged-v-hoodie",
-    "winged-v-cap",
-    "winged-v-mug",
-    "winged-v-iphone-case",
-    "winged-v-samsung-case",
-  ]) {
-    assert.equal(findProduct(id).colorListPending, true, id);
-    assert.ok(Array.isArray(findProduct(id).colorOptions), id);
+  for (const shoe of SHOP_SHOE_TYPES) {
+    assert.equal(shoe.purchasable, true);
+    assert.equal(shoe.variants.length, 17);
+    assert.equal(shoe.variants[0].label, "US 5");
+    assert.equal(shoe.variants[16].label, "US 13");
+    assert.deepEqual(shoe.colorOptions.map((c) => c.id), ["black", "white"]);
+    assert.ok(shoe.colorOptions.every((c) => c.lifestyleImages.length === 1));
   }
-  assert.equal(findProduct("winged-v-iphone-case").modelListPending, true);
-  assert.equal(findProduct("winged-v-samsung-case").modelListPending, true);
 });
 
-test("price ranges use known starting and maximum prices only", () => {
-  assert.equal(formatPriceRange(findProduct("winged-v-t-shirt")), "14,00 €–24,00 €");
+test("exact Printful colours, sizes, prices and availability", () => {
+  const tee = findProduct("winged-v-t-shirt");
+  assert.equal(tee.printfulProductId, 509916004);
+  assert.deepEqual(tee.colorOptions.map((c) => c.id), ["white", "black-heather", "black", "team-purple", "navy", "pink"]);
+  assert.equal(isVariantAvailable(tee, "white", "xs"), false);
+  assert.equal(isVariantAvailable(tee, "white", "4xl"), true);
+  assert.equal(isVariantAvailable(tee, "black", "3xl"), false);
+  assert.equal(variantPriceCents(tee, "white", "4xl"), 1900);
+  assert.equal(variantPriceCents(tee, "pink", "2xl"), 1550);
+  assert.equal(tee.colorOptions.find((c) => c.id === "black").mockupImages[0].uri,
+    "https://files.cdn.printful.com/files/a47/a47eec7b0fcdbf1b36c5c0b5f9d1b6e2_thumb.png");
+  assert.ok(tee.colorOptions.every((c) => c.lifestyleImages.length === 1));
+
+  const hoodie = findProduct("winged-v-hoodie");
+  assert.deepEqual(hoodie.colorOptions.map((c) => c.id),
+    ["white", "black", "navy", "purple", "royal", "heliconia", "light-pink"]);
+  assert.equal(variantPriceCents(hoodie, "white", "5xl"), 3200);
+  assert.equal(isVariantAvailable(hoodie, "royal", "3xl"), false);
+  assert.ok(hoodie.colorOptions.every((c) => c.lifestyleImages.length === 1));
+
+  assert.deepEqual(findProduct("winged-v-cap").colorOptions.map((c) => c.id), ["black"]);
+  assert.deepEqual(findProduct("winged-v-mug").colorOptions.map((c) => c.id), ["white"]);
+  assert.deepEqual(findProduct("winged-v-mug").variants.map((v) => v.priceCents), [750, 1000, 1300]);
+  for (const id of ["winged-v-iphone-case", "winged-v-samsung-case"]) {
+    assert.deepEqual(findProduct(id).colorOptions.map((c) => c.id), ["clear"]);
+    assert.equal(findProduct(id).modelListPending, true);
+    assert.equal(findProduct(id).colorOptions[0].lifestyleImages.length, 1);
+  }
+  assert.equal(findProduct("winged-v-iphone-case").modelCount, 29);
+  assert.equal(findProduct("winged-v-samsung-case").modelCount, 23);
+});
+
+test("price ranges use exact Printful prices", () => {
+  assert.equal(formatPriceRange(findProduct("winged-v-t-shirt")), "14,00 €–19,00 €");
+  assert.equal(formatPriceRange(findProduct("winged-v-hoodie")), "25,50 €–32,00 €");
   assert.equal(formatPriceRange(findProduct("winged-v-cap")), "19,00 €");
   assert.equal(formatPriceRange(findProduct("winged-v-sticker-transparent")), "3,00 €–3,50 €");
 });
@@ -91,6 +96,8 @@ test("cart merges duplicates, counts quantity and calculates subtotal", () => {
   assert.equal(cart.length, 2);
   assert.equal(cartCount(cart), 5);
   assert.equal(cartSubtotalCents(cart), 3 * 1400 + 2 * 750);
+  assert.equal(cartSubtotalCents(addToCart([], "winged-v-hoodie", "5xl", 1, "white")), 3200);
+  assert.deepEqual(addToCart([], "winged-v-t-shirt", "xs", 1, "white"), []);
 
   cart = updateCartQuantity(cart, "winged-v-mug", "11-oz", 1);
   assert.equal(cartCount(cart), 4);
@@ -122,9 +129,10 @@ test("shop UI persists cart, uses VORQYNE dialog and has no fake shipping total"
   assert.doesNotMatch(source, /alert\(/);
   assert.doesNotMatch(source, /4\.99|4,99/);
   assert.match(source, /Háttérszín nélkül, csak a szárnyas V logóval/);
-  assert.match(source, /visibleShoes\.map/);
-  assert.match(source, /source=\{productLogo\} style=\{\{width:76,height:56\}\}/);
   assert.match(source, /Minden cipőtípuson ugyanaz a szárnyas V logó szerepel/);
+  assert.match(source, /isVariantAvailable\(selected, colorId, variant\.id\)/);
+  assert.match(source, /elfogyott/);
+  assert.doesNotMatch(source, /Hamarosan|Színek és méretek ellenőrzése folyamatban/);
 });
 
 test("backend commerce is disabled by default and refuses unsynced catalogue", () => {

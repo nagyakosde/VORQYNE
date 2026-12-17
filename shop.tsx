@@ -25,17 +25,19 @@ import {shopCarSticker} from '@/components/ShopCarSticker';
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
-  SHOP_SHOE_TYPES,
   addToCart,
   cartCount,
   cartLineDetails,
   cartSubtotalCents,
   colorGalleryImages,
+  firstAvailableVariant,
   formatEuro,
   formatPriceRange,
+  isVariantAvailable,
   removeFromCart,
   sanitizeCart,
   updateCartQuantity,
+  variantPriceCents,
 } from '@/lib/shopCatalog';
 
 const CART_STORAGE_KEY = '@vorqyne/shop-cart-v1';
@@ -62,7 +64,6 @@ export default function Shop() {
   const [favorites, setFavorites] = React.useState<string[]>([]);
   const [variantId, setVariantId] = React.useState('');
   const [colorId, setColorId] = React.useState('');
-  const [shoeInfo, setShoeInfo] = React.useState<any>(null);
   const [qty, setQty] = React.useState(1);
   const [zoomSrc, setZoomSrc] = React.useState<any>(null);
   const [cart, setCart] = React.useState<CartItem[]>([]);
@@ -145,18 +146,21 @@ export default function Shop() {
       ? product.name.toLocaleLowerCase('hu-HU').includes(query)
       : product.categoryId === selectedCategory,
   );
-  const visibleShoes = query
-    ? SHOP_SHOE_TYPES.filter((shoe: any) => shoe.name.toLocaleLowerCase('hu-HU').includes(query))
-    : selectedCategory === 'shoes'
-      ? SHOP_SHOE_TYPES
-      : [];
 
   function openProduct(product: any) {
+    const firstColor = product.colorOptions?.find((color: any) => color.confirmed) || product.colorOptions?.[0];
     setSelected(product);
-    setVariantId(product.variants[0]?.id || '');
-    setColorId(product.colorOptions?.find((color: any) => color.confirmed)?.id || product.colorOptions?.[0]?.id || '');
+    setColorId(firstColor?.id || '');
+    setVariantId(firstAvailableVariant(product, firstColor?.id || '')?.id || product.variants[0]?.id || '');
     setQty(1);
     setZoomSrc(null);
+  }
+
+  function chooseColor(nextColorId: string) {
+    setColorId(nextColorId);
+    if (selected && !isVariantAvailable(selected, nextColorId, variantId)) {
+      setVariantId(firstAvailableVariant(selected, nextColorId)?.id || '');
+    }
   }
 
   function closeProduct() {
@@ -165,7 +169,7 @@ export default function Shop() {
   }
 
   function addSelectedToCart() {
-    if (!selected || !variantId) return;
+    if (!selected || !variantId || !isVariantAvailable(selected, colorId, variantId)) return;
     setCart((current) => addToCart(current, selected.id, variantId, qty, colorId));
     closeProduct();
     setShowCart(true);
@@ -190,11 +194,13 @@ export default function Shop() {
       source: {uri: image.uri},
       label: image.label,
     }));
-    const existingImages: GalleryImage[] = [
-      {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
-      {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
-      {source: thirdImage(product), label: 'Személyen / kézben'},
-    ];
+    const existingImages: GalleryImage[] = exactColorImages.length
+      ? []
+      : [
+          {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
+          {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
+          {source: thirdImage(product), label: 'Személyen / kézben'},
+        ];
     if (product.categoryId === 'stickers') {
       existingImages.push({source: shopCarSticker, label: 'Autón'});
     }
@@ -384,7 +390,7 @@ export default function Shop() {
               lines.map((line: any) => (
                 <View key={`${line.productId}-${line.variantId}-${line.colorId}`} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12}}>
                   <Text style={{color: 'white', flex: 1, lineHeight: 20}}>
-                    {line.product.name} · {line.color.label} · {line.variant.label} · {line.quantity} db · {formatEuro(line.product.priceMinCents * line.quantity)}
+                    {line.product.name} · {line.color.label} · {line.variant.label} · {line.quantity} db · {formatEuro(line.priceCents * line.quantity)}
                   </Text>
                   <TouchableOpacity accessibilityLabel="Darabszám csökkentése" onPress={() => setCart((current) => updateCartQuantity(current, line.productId, line.variantId, line.quantity - 1, line.colorId))}>
                     <Text style={{color: 'white', fontSize: 21, marginHorizontal: 6}}>-</Text>
@@ -400,8 +406,8 @@ export default function Shop() {
             )}
             {lines.length > 0 && (
               <>
-                <Text style={{color: 'white', fontWeight: '900', marginTop: 6}}>Részösszeg kezdő árakkal: {formatEuro(subtotal)}</Text>
-                <Text style={{color: '#AFA6C4', marginTop: 6, lineHeight: 19}}>A pontos változatár és a szállítási költség a rendelés megnyitásakor, fizetés előtt kerül kiszámításra.</Text>
+                <Text style={{color: 'white', fontWeight: '900', marginTop: 6}}>Részösszeg pontos változatárakkal: {formatEuro(subtotal)}</Text>
+                <Text style={{color: '#AFA6C4', marginTop: 6, lineHeight: 19}}>A szállítási költség a rendelés megnyitásakor, fizetés előtt kerül kiszámításra.</Text>
                 <TouchableOpacity onPress={() => setCheckoutDialog(true)} style={{marginTop: 13, borderRadius: 15, overflow: 'hidden'}}>
                   <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 13, alignItems: 'center'}}>
                     <Text style={{color: 'white', fontWeight: '900'}}>Rendelés leadása</Text>
@@ -444,9 +450,9 @@ export default function Shop() {
         </ScrollView>
 
         {!!query && (
-          <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 14}}>Keresési találatok: {visibleProducts.length + visibleShoes.length}</Text>
+          <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 14}}>Keresési találatok: {visibleProducts.length}</Text>
         )}
-        {!visibleProducts.length && !visibleShoes.length && (
+        {!visibleProducts.length && (
           <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 28}}>Nincs találat erre a keresésre.</Text>
         )}
 
@@ -463,32 +469,15 @@ export default function Shop() {
                 <View style={{padding: 12, minHeight: 92}}>
                   <Text style={{color: 'white', fontWeight: '900', fontSize: 15}}>{product.name}</Text>
                   <Text style={{color: 'white', fontWeight: '800', marginTop: 5}}>{formatPriceRange(product)}</Text>
+                  {product.categoryId === 'shoes' && (
+                    <Text style={{color: '#AFA6C4', marginTop: 4, fontSize: 12, lineHeight: 16}}>{product.englishName} · Fekete / Fehér · US 5–13</Text>
+                  )}
                   {colorDots(product)}
                 </View>
               </View>
             </TouchableOpacity>
           ))}
 
-          {visibleShoes.map((shoe: any) => (
-            <TouchableOpacity key={shoe.id} onPress={() => setShoeInfo(shoe)} style={{width: '48.6%', marginBottom: 13}}>
-              <View style={{backgroundColor: '#08080C', borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF24'}}>
-                <View>
-                  <LinearGradient colors={['#151018', '#050507', '#07101F']} style={{height: 168, alignItems: 'center', justifyContent: 'center'}}>
-                    <Image source={shopIcons[shoe.imageIndex % shopIcons.length]} style={{position: 'absolute', width: '100%', height: '100%'}} resizeMode="contain" />
-                    <View style={{backgroundColor: 'rgba(5,2,16,0.58)', borderRadius: 22, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(240,43,175,0.55)'}}>
-                      <Image source={productLogo} style={{width:76,height:56}} resizeMode="contain" />
-                    </View>
-                  </LinearGradient>
-                  {favoriteButton(shoe.id)}
-                </View>
-                <View style={{padding: 12, minHeight: 92}}>
-                  <Text style={{color: 'white', fontWeight: '900', fontSize: 15}}>{shoe.name}</Text>
-                  <Text style={{color: '#FFD166', fontWeight: '900', marginTop: 5}}>Hamarosan</Text>
-                  <Text style={{color: '#AFA6C4', marginTop: 4, fontSize: 12, lineHeight: 16}}>Színek és méretek ellenőrzése folyamatban</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))}
         </View>
 
         <View style={{marginTop: 8, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', backgroundColor: '#050507'}}>
@@ -539,9 +528,12 @@ export default function Shop() {
                   </ScrollView>
                   <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 9}}>Lapozz oldalra · Koppints a kép nagyításához</Text>
                   <Text style={{color: 'white', fontSize: 23, fontWeight: '900', marginTop: 15}}>{selected.name}</Text>
-                  <Text style={{color: 'white', fontSize: 17, fontWeight: '900', marginTop: 6}}>{formatPriceRange(selected)}</Text>
+                  <Text style={{color: 'white', fontSize: 17, fontWeight: '900', marginTop: 6}}>{formatEuro(variantPriceCents(selected, colorId, variantId) || selected.priceMinCents)}</Text>
                   {selected.priceMinCents !== selected.priceMaxCents && (
-                    <Text style={{color: '#AFA6C4', marginTop: 6}}>A pontos ár a választott változattól függ.</Text>
+                    <Text style={{color: '#AFA6C4', marginTop: 6}}>Ártartomány: {formatPriceRange(selected)} · a fenti ár a választott színre és méretre vonatkozik.</Text>
+                  )}
+                  {selected.categoryId === 'shoes' && (
+                    <Text style={{color: '#C8BCD6', marginTop: 6}}>Minden cipőtípuson ugyanaz a szárnyas V logó szerepel.</Text>
                   )}
 
                   <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 16}}>Alapszín</Text>
@@ -550,7 +542,7 @@ export default function Shop() {
                       <TouchableOpacity
                         key={color.id}
                         disabled={!color.confirmed}
-                        onPress={() => setColorId(color.id)}
+                        onPress={() => chooseColor(color.id)}
                         style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#17171F', opacity: color.confirmed ? 1 : 0.62, borderWidth: 1, borderColor: colorId === color.id ? '#F02BAF' : '#FFFFFF24'}}
                       >
                         {colorId === color.id ? (
@@ -569,23 +561,28 @@ export default function Shop() {
                     <Text style={{color: '#C8BCD6', marginTop: 9}}>Háttérszín nélkül, csak a szárnyas V logóval.</Text>
                   )}
                   {selected.colorListPending && selected.categoryId !== 'stickers' && (
-                    <Text style={{color: '#FFD166', marginTop: 9, lineHeight: 19}}>További alapszínek, Printful mockup és 3D képek a katalógus ellenőrzése után kerülnek ide.</Text>
+                    <Text style={{color: '#FFD166', marginTop: 9, lineHeight: 19}}>A további Printful mockup képek színenként feltöltés alatt vannak.</Text>
                   )}
 
                   <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 16}}>{selected.variantLabel}</Text>
                   <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8}}>
-                    {selected.variants.map((variant: any) => (
+                    {selected.variants.map((variant: any) => {
+                      const available = isVariantAvailable(selected, colorId, variant.id);
+                      const soldOut = (selected.colorOptions.find((color: any) => color.id === colorId)?.unavailableVariantIds || []).includes(variant.id);
+                      return (
                       <TouchableOpacity
                         key={variant.id}
+                        disabled={!available}
                         onPress={() => setVariantId(variant.id)}
-                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#17171F', borderWidth: 1, borderColor: variantId === variant.id ? '#F02BAF' : '#FFFFFF24'}}
+                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#17171F', opacity: available ? 1 : 0.42, borderWidth: 1, borderColor: variantId === variant.id ? '#F02BAF' : '#FFFFFF24'}}
                       >
                         {variantId === variant.id ? (
                           <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
                         ) : null}
-                        <Text style={{color: 'white', fontWeight: '900'}}>{variant.label}</Text>
+                        <Text style={{color: 'white', fontWeight: '900'}}>{variant.label}{available ? ` · ${formatEuro(variantPriceCents(selected, colorId, variant.id))}` : soldOut ? ' · elfogyott' : ' · nem elérhető'}</Text>
                       </TouchableOpacity>
-                    ))}
+                      );
+                    })}
                   </View>
                   {selected.modelListPending && (
                     <Text style={{color: '#FFD166', marginTop: 10, lineHeight: 19}}>A pontos telefonmodellek listája a Printful-katalógus szinkronizálása után kerül ide.</Text>
@@ -625,14 +622,6 @@ export default function Shop() {
             </View>
           </Modal>
         )}
-
-        <VorqyneDialog
-          visible={!!shoeInfo}
-          title={shoeInfo ? shoeInfo.name : 'Cipő'}
-          message="Minden cipőtípuson ugyanaz a szárnyas V logó szerepel. Ez a cipőtípus előkészítés alatt van. A Printfulnál ellenőrizzük az elérhetőséget, az alapszíneket, a méreteket és az árat, ezért még nem vásárolható."
-          options={[{label: 'Értem', icon: 'checkmark-circle-outline', onPress: () => {}}]}
-          onClose={() => setShoeInfo(null)}
-        />
 
         <VorqyneDialog
           visible={checkoutDialog}
