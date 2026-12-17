@@ -165,7 +165,7 @@ export default function Profile() {
           <View style={{flexDirection:'row',justifyContent:'center',gap:6,marginBottom:16}}>{[0,1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{width:18,height:5,borderRadius:3,backgroundColor:'#FFFFFF22'}}/>)}</View>
         <View style={{ alignItems: 'center' }}>
           <View style={{width:150,height:150,alignItems:'center',justifyContent:'center'}}>
-            <AvatarWithFrame size={116} uri={avatarUrl} name={displayName} userId={userId} frameId={frameId}/>
+            <AvatarWithFrame size={116} uri={null} name={displayName} userId={userId} frameId={frameId}/>
           </View>
           {userId && <View style={{ position: 'absolute', top: 86, right: '31%', width: 27, height: 27, borderRadius: 14, backgroundColor: '#168CEB', borderWidth: 2, borderColor: '#05040D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
           <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 13, textAlign: 'center' }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
