@@ -214,10 +214,19 @@ export default function Shop() {
   }
 
   function productCardImage(product: any) {
-    const firstVerifiedColor = (product.colorOptions || []).find((color: any) => color.confirmed);
-    const exact = firstVerifiedColor
-      ? colorGalleryImages(product, firstVerifiedColor.id)[0]
-      : null;
+    const preferredColorIds: Record<string, string> = {
+      'winged-v-t-shirt': 'black',
+      'winged-v-hoodie': 'white',
+      'winged-v-cap': 'black',
+      'winged-v-mug': 'white',
+      'winged-v-athletic-shoes': 'white',
+      'winged-v-high-top-shoes': 'white',
+      'winged-v-slip-on-shoes': 'white',
+      'winged-v-lace-up-shoes': 'white',
+    };
+    const colors = (product.colorOptions || []).filter((color: any) => color.confirmed);
+    const cardColor = colors.find((color: any) => color.id === preferredColorIds[product.id]) || colors[0];
+    const exact = cardColor ? colorGalleryImages(product, cardColor.id)[0] : null;
     return exact ? {uri: exact.uri} : shopIcons[product.imageIndex % shopIcons.length];
   }
 
@@ -227,15 +236,15 @@ export default function Shop() {
     );
     if (!verified.length) return null;
     return (
-      <View style={{flexDirection: 'row', gap: 6, marginTop: 8}}>
+      <View style={{flexDirection: 'row', gap: 5, marginTop: 6}}>
         {verified.map((color: any) => (
           <View
             key={color.id}
             accessibilityLabel={color.label}
             style={{
-              width: 15,
-              height: 15,
-              borderRadius: 8,
+              width: 13,
+              height: 13,
+              borderRadius: 7,
               backgroundColor: color.swatch === 'transparent' ? '#171717' : color.swatch,
               borderWidth: 1,
               borderColor: color.id === 'transparent' ? '#A855F7' : '#FFFFFF55',
@@ -286,8 +295,8 @@ export default function Shop() {
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
-      <ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 42}}>
-        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8}}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6}}>
           <TouchableOpacity
             accessibilityLabel="Vissza"
             onPress={() => router.back()}
@@ -339,7 +348,7 @@ export default function Shop() {
           </View>
         )}
 
-        <View style={{alignItems: 'center', paddingTop: 4, paddingBottom: 18, overflow: 'hidden'}}>
+        <View style={{alignItems: 'center', paddingTop: 0, paddingBottom: 14, overflow: 'hidden'}}>
           <Animated.View
             pointerEvents="none"
             style={{
@@ -353,9 +362,9 @@ export default function Shop() {
               transform: [{scaleX: 1.35}],
             }}
           />
-          <Image source={productLogo} style={{width: 168, height: 104}} resizeMode="contain" />
+          <Image source={productLogo} style={{width: 196, height: 122}} resizeMode="contain" />
           <View style={{width: '100%', alignItems: 'center', overflow: 'hidden', marginTop: -4}}>
-            <Text style={{color: 'white', fontSize: 38, lineHeight: 43, fontWeight: '900', letterSpacing: 3}}>VORQYNE</Text>
+            <Text style={{color: 'white', fontSize: 43, lineHeight: 48, fontWeight: '900', letterSpacing: 4}}>VORQYNE</Text>
             <Animated.View
               pointerEvents="none"
               style={{
@@ -375,9 +384,6 @@ export default function Shop() {
             <Text style={{color: '#FF4FC3'}}>YOUR WORLD. </Text>
             <Text style={{color: '#A855F7'}}>YOUR </Text>
             <Text style={{color: '#38BDF8'}}>STAGE.</Text>
-          </Text>
-          <Text style={{color: '#FFD166', fontWeight: '800', marginTop: 9, textAlign: 'center'}}>
-            Előkészített webshop · a rendelés hamarosan nyílik
           </Text>
         </View>
 
@@ -421,11 +427,11 @@ export default function Shop() {
           </View>
         )}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 9, paddingRight: 4, paddingBottom: 4}}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 7, paddingRight: 2, paddingBottom: 2}}>
           {SHOP_CATEGORIES.map((category: any) => {
             const active = !query && selectedCategory === category.id;
             const chip = (
-              <View style={{flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 16, paddingVertical: 11}}>
+              <View style={{flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10}}>
                 <Ionicons name={CATEGORY_ICONS[category.id] as any} size={18} color="white" />
                 <Text style={{color: 'white', fontWeight: '900'}}>{category.name}</Text>
               </View>
@@ -439,7 +445,7 @@ export default function Shop() {
                   setSearch('');
                   setSearchOpen(false);
                 }}
-                style={{borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: active ? 'transparent' : '#FFFFFF2E', backgroundColor: '#0D0D12'}}
+                style={{borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: active ? 'transparent' : '#FFFFFF2E', backgroundColor: '#0D0D12'}}
               >
                 {active ? (
                   <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
@@ -456,53 +462,42 @@ export default function Shop() {
           <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 28}}>Nincs találat erre a keresésre.</Text>
         )}
 
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 14}}>
+        <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10}}>
           {visibleProducts.map((product: any) => (
-            <TouchableOpacity key={product.id} onPress={() => openProduct(product)} style={{width: '48.6%', marginBottom: 13}}>
-              <View style={{backgroundColor: '#08080C', borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF24'}}>
-                <View>
-                  <LinearGradient colors={['#151018', '#050507', '#07101F']} style={{height: 168, alignItems: 'center', justifyContent: 'center'}}>
-                    <Image source={productCardImage(product)} style={{width: '100%', height: '100%'}} resizeMode="contain" />
-                  </LinearGradient>
-                  {favoriteButton(product.id)}
-                </View>
-                <View style={{padding: 12, minHeight: 92}}>
-                  <Text style={{color: 'white', fontWeight: '900', fontSize: 15}}>{product.name}</Text>
-                  <Text style={{color: 'white', fontWeight: '800', marginTop: 5}}>{formatPriceRange(product)}</Text>
-                  {product.categoryId === 'shoes' && (
-                    <Text style={{color: '#AFA6C4', marginTop: 4, fontSize: 12, lineHeight: 16}}>{product.englishName} · Fekete / Fehér · US 5–13</Text>
-                  )}
+            <TouchableOpacity key={product.id} onPress={() => openProduct(product)} style={{width: '48.8%', marginBottom: 9}}>
+              <View style={{height: 198, backgroundColor: '#050507', borderRadius: 15, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF2E'}}>
+                <Image source={productCardImage(product)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%'}} resizeMode="cover" />
+                <LinearGradient colors={['transparent', 'rgba(0,0,0,0.18)', 'rgba(0,0,0,0.92)']} locations={[0.42, 0.68, 1]} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 112}} />
+                {favoriteButton(product.id)}
+                <View style={{position: 'absolute', left: 11, right: 11, bottom: 10}}>
+                  <Text numberOfLines={1} style={{color: 'white', fontWeight: '900', fontSize: 14}}>{product.name}</Text>
+                  <Text style={{color: '#F4F4F5', fontWeight: '800', fontSize: 12, marginTop: 3}}>{formatPriceRange(product)}</Text>
                   {colorDots(product)}
                 </View>
               </View>
             </TouchableOpacity>
           ))}
-
         </View>
 
-        <View style={{marginTop: 8, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', backgroundColor: '#050507'}}>
-          <View style={{flexDirection: 'row', height: 205}}>
-            <View style={{width: '43%', padding: 18, justifyContent: 'center'}}>
-              <Image source={productLogo} style={{width: 92, height: 58}} resizeMode="contain" />
-              <Text style={{color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
-              <Text style={{color: '#E9D5FF', fontSize: 11, fontWeight: '900', letterSpacing: 1.5, lineHeight: 16, marginTop: 5}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
-              <TouchableOpacity
-                onPress={() => hoodie && openProduct(hoodie)}
-                style={{marginTop: 14, borderRadius: 16, overflow: 'hidden', alignSelf: 'flex-start'}}
-              >
-                <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 15, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 7}}>
-                  <Text style={{color: 'white', fontWeight: '900'}}>Fedezd fel</Text>
-                  <Ionicons name="arrow-forward" size={16} color="white" />
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-            <View style={{width: '57%', flexDirection: 'row'}}>
-              <Image source={shopModels[2 % shopModels.length]} style={{width: '50%', height: '100%'}} resizeMode="contain" />
-              <Image source={shopGiftModels[0]} style={{width: '50%', height: '100%'}} resizeMode="contain" />
-            </View>
+        <View style={{marginTop: 3, height: 196, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', backgroundColor: '#050507'}}>
+          <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
+            <Image source={shopModels[2 % shopModels.length]} style={{width: '52%', height: '100%'}} resizeMode="cover" />
+            <Image source={shopGiftModels[0]} style={{width: '48%', height: '100%'}} resizeMode="cover" />
+          </View>
+          <LinearGradient colors={['rgba(0,0,0,0.94)', 'rgba(0,0,0,0.58)', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+          <View style={{width: '52%', padding: 16, justifyContent: 'center'}}>
+            <Image source={productLogo} style={{width: 82, height: 52}} resizeMode="contain" />
+            <Text style={{color: 'white', fontSize: 24, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
+            <Text style={{color: '#E9D5FF', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, lineHeight: 15, marginTop: 4}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
+            <TouchableOpacity onPress={() => hoodie && openProduct(hoodie)} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
+              <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
+                <Text style={{color: 'white', fontWeight: '900'}}>Fedezd fel</Text>
+                <Ionicons name="arrow-forward" size={16} color="white" />
+              </LinearGradient>
+            </TouchableOpacity>
           </View>
         </View>
-
+        <Text style={{color: '#8E849E', fontSize: 11, fontWeight: '700', textAlign: 'center', marginTop: 10}}>Előkészített webshop · a rendelés hamarosan nyílik</Text>
         {selected && (
           <Modal visible transparent animationType="slide" onRequestClose={closeProduct}>
             <View style={{flex: 1, justifyContent: 'center', padding: 16, backgroundColor: 'rgba(0,0,0,0.82)'}}>
