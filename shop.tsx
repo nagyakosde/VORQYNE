@@ -10,6 +10,7 @@ import {shopIcons} from '@/components/ShopIcons';
 import {shopModels} from '@/components/ShopModel';
 import {shopModelsFemale} from '@/components/ShopModelFemale';
 import {shopGiftModels} from '@/components/ShopGiftModels';
+import {shopCarSticker} from '@/components/ShopCarSticker';
 const CATS=[
  {name:'Ruházat',items:[['VORQYNE Póló','24,99 €',1],['VORQYNE Kapucnis','44,99 €',2],['Sapka','22,99 €',3]]},
  {name:'Cipő',items:[['VORQYNE Deszkás cipő','59,99 €',0]]},
@@ -35,7 +36,7 @@ export default function Shop(){
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
  {sel&&<Modal visible transparent animationType="slide"><View style={{flex:1,justifyContent:'center',padding:18,backgroundColor:'rgba(0,0,0,0.75)'}}><View style={{backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
-  <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={e=>setPage(Math.round(e.nativeEvent.contentOffset.x/320))}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/><Image source={shopModels[sel[2]%shopModels.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/><Image source={sel[2]>=4?shopGiftModels[[0,2,3,1][sel[2]-4]]:shopModelsFemale[sel[2]%shopModelsFemale.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/></ScrollView><Text style={{color:C.muted,textAlign:'center',marginTop:8}}>Lapozz oldalra: termék · férfi modellen · női modellen</Text>
+  <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={e=>setPage(Math.round(e.nativeEvent.contentOffset.x/320))}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/><Image source={shopModels[sel[2]%shopModels.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/><Image source={sel[2]>=4?shopGiftModels[[0,2,3,1][sel[2]-4]]:shopModelsFemale[sel[2]%shopModelsFemale.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/>{sel[0].includes('Matrica')&&<Image source={shopCarSticker} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/>}</ScrollView><Text style={{color:C.muted,textAlign:'center',marginTop:8}}>Lapozz oldalra: termék · férfi modellen · női modellen</Text>
   <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
   <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
@@ -43,5 +44,5 @@ export default function Shop(){
   <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
   <TouchableOpacity onPress={()=>{setCart([...cart,{name:sel[0],price:sel[1],size,qty}]);setSel(null);}} style={{marginTop:18,backgroundColor:'#F02BAF',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosárba</Text></TouchableOpacity><TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:10,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
  </View></View></Modal>}
- </ScrollView></SafeAreaView>;
+ {sel[0].includes('Matrica')&&<Image source={shopCarSticker} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/>}</ScrollView></SafeAreaView>;
 }
