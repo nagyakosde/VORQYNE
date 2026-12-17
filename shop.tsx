@@ -14,7 +14,7 @@ import {shopCarSticker} from '@/components/ShopCarSticker';
 const CATS=[
  {name:'Ruházat',items:[['VORQYNE Póló','24,99 €',1],['VORQYNE Kapucnis','44,99 €',2],['Sapka','22,99 €',3]]},
  {name:'Cipő',items:[['VORQYNE Deszkás cipő','59,99 €',0]]},
- {name:'Autós matrica',items:[['VORQYNE Autós matrica','9,99 €',6]]},
+ {name:'Autós matrica',items:[['VORQYNE Autós matrica','9,99 €',6],['VORQYNE név matrica','7,99 €',6]]},
  {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',4],['Telefontok','19,99 €',5],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7]]},
 ];
 export default function Shop(){
@@ -41,7 +41,7 @@ export default function Shop(){
   <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
   <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8}}>{(sel[0].includes('cipő')?['40','41','42','43','44','45']:sel[0].includes('Póló')||sel[0].includes('Kapucnis')?['S','M','L','XL','XXL']:sel[0].includes('Autós matrica')?['10 cm','20 cm','30 cm','40 cm','50 cm']:['Egy méret']).map(s=><TouchableOpacity key={s} onPress={()=>setSize(s)} style={{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:size===s?'#F02BAF':'#241443'}}><Text style={{color:'white',fontWeight:'900'}}>{s}</Text></TouchableOpacity>)}</View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8}}>{(sel[0].includes('cipő')?['40','41','42','43','44','45']:sel[0].includes('Póló')||sel[0].includes('Kapucnis')?['S','M','L','XL','XXL']:sel[0].includes('matrica')?['10 cm','20 cm','30 cm','40 cm','50 cm']:['Egy méret']).map(s=><TouchableOpacity key={s} onPress={()=>setSize(s)} style={{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:size===s?'#F02BAF':'#241443'}}><Text style={{color:'white',fontWeight:'900'}}>{s}</Text></TouchableOpacity>)}</View>
   <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
   <TouchableOpacity onPress={()=>{setCart([...cart,{name:sel[0],price:sel[1],size,qty}]);setSel(null);}} style={{marginTop:18,backgroundColor:'#F02BAF',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosárba</Text></TouchableOpacity><TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:10,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
  </View></View></Modal>}
