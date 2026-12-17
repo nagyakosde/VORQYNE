@@ -13,16 +13,16 @@ const CATS=[
  {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',4],['Telefontok','19,99 €',5],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7]]},
 ];
 export default function Shop(){
- const [sel,setSel]=React.useState<any>(null); const [size,setSize]=React.useState('M'); const [qty,setQty]=React.useState(1); const [zoom,setZoom]=React.useState(false);
+ const [sel,setSel]=React.useState<any>(null); const [size,setSize]=React.useState('M'); const [qty,setQty]=React.useState(1); const [zoom,setZoom]=React.useState(false); const [cart,setCart]=React.useState<any[]>([]); const [showCart,setShowCart]=React.useState(false);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <View style={{marginTop:14,borderRadius:28,padding:24,backgroundColor:'#160B2E',borderWidth:1,borderColor:'#F02BAF',alignItems:'center'}}>
   <Image source={productLogo} style={{width:150,height:110}} resizeMode="contain"/>
   <Text style={{color:'white',fontSize:30,fontWeight:'900',letterSpacing:3}}>VORQYNE</Text>
   <Text style={{color:'#F02BAF',fontWeight:'900',letterSpacing:2,marginTop:6}}>YOUR WORLD. YOUR STAGE.</Text>
-  <Text style={{color:C.muted,marginTop:8}}>Modern márkabolt · Európai gyártás</Text>
+  <Text style={{color:C.muted,marginTop:8}}>Webshop · Európai gyártás</Text>
  </View>
- {CATS.map(cat=><View key={cat.name}>
+ <TouchableOpacity onPress={()=>setShowCart(!showCart)} style={{marginTop:16,backgroundColor:'#241443',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosaram ({cart.length})</Text></TouchableOpacity>{showCart&&<View style={{marginTop:12,backgroundColor:'#160B2E',borderRadius:16,padding:16}}>{cart.length===0?<Text style={{color:C.muted}}>A kosarad üres.</Text>:cart.map((c,i)=><Text key={i} style={{color:'white',marginBottom:8}}>{c.name} · {c.size} · {c.qty} db · {c.price}</Text>)}<Text style={{color:C.muted,marginTop:8}}>Szállítási költség: hamarosan feltüntetjük.</Text></View>}{CATS.map(cat=><View key={cat.name}>
   <Text style={{color:C.cyan,fontSize:20,fontWeight:'900',marginTop:24,marginBottom:12}}>{cat.name}</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
   {cat.items.map((p:any)=><TouchableOpacity key={p[0]} onPress={()=>setSel(p)} style={{width:'47%'}}><GlassCard style={{padding:12,alignItems:'center'}}>
@@ -38,7 +38,7 @@ export default function Shop(){
   <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8}}>{(sel[0].includes('cipő')?['40','41','42','43','44','45']:sel[0].includes('Póló')||sel[0].includes('Kapucnis')?['S','M','L','XL','XXL']:['Egy méret']).map(s=><TouchableOpacity key={s} onPress={()=>setSize(s)} style={{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:size===s?'#F02BAF':'#241443'}}><Text style={{color:'white',fontWeight:'900'}}>{s}</Text></TouchableOpacity>)}</View>
   <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
-  <TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:18,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
+  <TouchableOpacity onPress={()=>{setCart([...cart,{name:sel[0],price:sel[1],size,qty}]);setSel(null);}} style={{marginTop:18,backgroundColor:'#F02BAF',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosárba</Text></TouchableOpacity><TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:10,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
  </View>}
  </ScrollView></SafeAreaView>;
 }
