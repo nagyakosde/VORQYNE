@@ -8,7 +8,7 @@ import VorqyneDialog from '@/components/VorqyneDialog';
 const PRODUCTS=[
  {name:'VORQYNE Póló',desc:'Neon V logó · Printful / SPOD',price:'24,99 €',icon:'shirt-outline',color:'#F02BAF'},
  {name:'VORQYNE Kapucnis',desc:'Prémium hímzett V · Printful',price:'44,99 €',icon:'shirt',color:'#A855F7'},
- {name:'VORQYNE Bögre',desc:'CREATE · CONNECT · INSPIRE',price:'14,99 €',icon:'cafe-outline',color:'#38BDF8'},
+ {name:'VORQYNE Bögre',desc:'YOUR WORLD. YOUR STAGE.',price:'14,99 €',icon:'cafe-outline',color:'#38BDF8'},
  {name:'Telefontok',desc:'Neon rózsaszín-lila-kék V',price:'19,99 €',icon:'phone-portrait-outline',color:'#22D3EE'},
  {name:'Matrica csomag',desc:'V logó, keretek, ajándékok',price:'6,99 €',icon:'pricetag-outline',color:'#F6C453'},
  {name:'Sapka',desc:'Hímzett V logó',price:'22,99 €',icon:'happy-outline',color:'#FB7185'},
