@@ -26,13 +26,13 @@ export default function Shop(){
   <Text style={{color:C.cyan,fontSize:20,fontWeight:'900',marginTop:24,marginBottom:12}}>{cat.name}</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
   {cat.items.map((p:any)=><TouchableOpacity key={p[0]} onPress={()=>setSel(p)} style={{width:'47%'}}><GlassCard style={{padding:12,alignItems:'center'}}>
-   <Image source={shopIcons[p[2]%shopIcons.length]} style={{width:'100%',height:130,borderRadius:16}} resizeMode="cover"/>
+   <Image source={shopIcons[p[2]%shopIcons.length]} style={{width:'100%',height:130,borderRadius:16}} resizeMode="contain"/>
    <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{p[0]}</Text>
    <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{p[1]}</Text>
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
  {sel&&<View style={{marginTop:24,backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
-  <TouchableOpacity onPress={()=>setZoom(!zoom)}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:'100%',height:zoom?420:260,borderRadius:18}} resizeMode={zoom?'contain':'cover'}/></TouchableOpacity>
+  <TouchableOpacity onPress={()=>setZoom(!zoom)}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:'100%',height:zoom?420:260,borderRadius:18}} resizeMode="contain"/></TouchableOpacity>
   <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
   <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
