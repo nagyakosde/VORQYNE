@@ -9,6 +9,7 @@ const {
   SHOP_SHOE_TYPES,
   addToCart,
   cartCount,
+  cartLineDetails,
   cartSubtotalCents,
   colorGalleryImages,
   colorMedia,
@@ -78,6 +79,18 @@ test("exact Printful colours, sizes, prices and availability", () => {
   assert.deepEqual(findProduct("winged-v-cap").colorOptions.map((c) => c.id), ["black"]);
   assert.deepEqual(findProduct("winged-v-mug").colorOptions.map((c) => c.id), ["white"]);
   assert.deepEqual(findProduct("winged-v-mug").variants.map((v) => v.priceCents), [750, 1000, 1300]);
+  assert.deepEqual(
+    findProduct("winged-v-mug").variants.map((v) => [v.id, v.displayLabel, v.printfulLabel]),
+    [["11-oz", "325 ml", "11 oz"], ["15-oz", "443 ml", "15 oz"], ["20-oz", "591 ml", "20 oz"]],
+  );
+  assert.deepEqual(
+    expandedCatalogEntries("gifts").filter((entry) => entry.product.id === "winged-v-mug").map((entry) => entry.subtitle),
+    ["325 ml", "443 ml", "591 ml"],
+  );
+  assert.equal(
+    cartLineDetails([{ productId: "winged-v-mug", variantId: "15-oz", colorId: "white", quantity: 1 }])[0].variant.displayLabel,
+    "443 ml",
+  );
   for (const id of ["winged-v-iphone-case", "winged-v-samsung-case"]) {
     assert.deepEqual(findProduct(id).colorOptions.map((c) => c.id), ["clear"]);
     assert.equal(findProduct(id).modelListPending, true);
