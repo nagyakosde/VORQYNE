@@ -32,7 +32,7 @@ test("shop catalogue has one transparent sticker and exact shoe types", () => {
   assert.equal(stickers[0].id, "winged-v-sticker-transparent");
   assert.equal(stickers[0].colorOptions.length, 1);
   assert.equal(stickers[0].colorOptions[0].id, "transparent");
-  assert.equal(stickers[0].colorOptions[0].label, "Átlátszó háttér");
+  assert.equal(stickers[0].colorOptions[0].label, "Logó háttérszín nélkül");
   assert.deepEqual(stickers[0].variants.map((v) => [v.label, v.priceCents]), [['4" × 4"', 300], ['5,5" × 5,5"', 350]]);
   assert.deepEqual(
     SHOP_SHOE_TYPES.map((shoe) => [shoe.englishName, shoe.priceMinCents]),
@@ -50,15 +50,16 @@ test("shop catalogue has one transparent sticker and exact shoe types", () => {
 
 test("exact Printful colours, sizes, prices and availability", () => {
   const tee = findProduct("winged-v-t-shirt");
-  assert.equal(tee.printfulProductId, 509916004);
+  assert.equal(tee.printfulProductId, 509979821);
   assert.deepEqual(tee.colorOptions.map((c) => c.id), ["white", "black-heather", "black", "team-purple", "navy", "pink"]);
   assert.equal(isVariantAvailable(tee, "white", "xs"), false);
   assert.equal(isVariantAvailable(tee, "white", "4xl"), true);
   assert.equal(isVariantAvailable(tee, "black", "3xl"), false);
   assert.equal(variantPriceCents(tee, "white", "4xl"), 1900);
   assert.equal(variantPriceCents(tee, "pink", "2xl"), 1550);
-  assert.equal(tee.colorOptions.find((c) => c.id === "black").mockupImages[0].uri,
-    "https://files.cdn.printful.com/files/a47/a47eec7b0fcdbf1b36c5c0b5f9d1b6e2_thumb.png");
+  assert.equal(tee.colorOptions.find((c) => c.id === "white").mockupImages[0].uri,
+    "https://files.cdn.printful.com/files/502/5025417d1f220565edede774b38563f0_thumb.png");
+  assert.deepEqual(tee.colorOptions.find((c) => c.id === "black").mockupImages, []);
   assert.ok(tee.colorOptions.every((c) => c.lifestyleImages.length === 1));
 
   const hoodie = findProduct("winged-v-hoodie");
@@ -67,6 +68,13 @@ test("exact Printful colours, sizes, prices and availability", () => {
   assert.equal(variantPriceCents(hoodie, "white", "5xl"), 3200);
   assert.equal(isVariantAvailable(hoodie, "royal", "3xl"), false);
   assert.ok(hoodie.colorOptions.every((c) => c.lifestyleImages.length === 1));
+  assert.equal(hoodie.colorOptions.find((c) => c.id === "black").mockupImages[0].uri,
+    "https://files.cdn.printful.com/files/bf4/bf46f9c74c2495c19d4b96dc968aec08_thumb.png");
+  assert.equal(findProduct("winged-v-cap").colorOptions[0].mockupImages[0].uri,
+    "https://files.cdn.printful.com/files/01d/01d19ad252ad80d6730ee0ffad8bc67b_thumb.png");
+  assert.equal(findProduct("winged-v-lace-up-shoes").colorOptions.find((c) => c.id === "white").mockupImages[0].uri,
+    "https://files.cdn.printful.com/files/4b1/4b178fdc52cda0929a3ed9bb293bf554_thumb.png");
+  assert.deepEqual(findProduct("winged-v-mug").colorOptions[0].mockupImages, []);
 
   assert.deepEqual(findProduct("winged-v-cap").colorOptions.map((c) => c.id), ["black"]);
   assert.deepEqual(findProduct("winged-v-mug").colorOptions.map((c) => c.id), ["white"]);
@@ -113,6 +121,7 @@ test("persisted cart sanitisation drops unknown products and variants", () => {
       { productId: "winged-v-cap", variantId: "one-size", quantity: 2 },
       { productId: "invented", variantId: "x", quantity: 1 },
       { productId: "winged-v-cap", variantId: "invented", quantity: 1 },
+      { productId: "winged-v-cap", variantId: "one-size", colorId: "invented", quantity: 1 },
       { productId: "winged-v-cap", variantId: "one-size", quantity: 0 },
     ]),
     [{ productId: "winged-v-cap", variantId: "one-size", colorId: "black", quantity: 2 }],
@@ -128,7 +137,9 @@ test("shop UI persists cart, uses VORQYNE dialog and has no fake shipping total"
   assert.match(source, /ELSTER adóügyi regisztráció/);
   assert.doesNotMatch(source, /alert\(/);
   assert.doesNotMatch(source, /4\.99|4,99/);
-  assert.match(source, /Háttérszín nélkül, csak a szárnyas V logóval/);
+  assert.match(source, /design háttérszín nélkül, csak a szárnyas V logóval/);
+  assert.match(source, /fizikai matricaalapja fehér/);
+  assert.match(source, /selected\.modelListPending/);
   assert.match(source, /Minden cipőtípuson ugyanaz a szárnyas V logó szerepel/);
   assert.match(source, /isVariantAvailable\(selected, colorId, variant\.id\)/);
   assert.match(source, /elfogyott/);

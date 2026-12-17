@@ -140,10 +140,11 @@ export default function Shop() {
   const lines = cartLineDetails(cart);
   const totalQuantity = cartCount(cart);
   const subtotal = cartSubtotalCents(cart);
-  const query = search.trim().toLocaleLowerCase('hu-HU');
+  const normalizeSearch = (value: string) => value.toLocaleLowerCase('hu-HU').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const query = normalizeSearch(search.trim());
   const visibleProducts = SHOP_PRODUCTS.filter((product: any) =>
     query
-      ? product.name.toLocaleLowerCase('hu-HU').includes(query)
+      ? normalizeSearch(`${product.name} ${product.englishName || ''} ${SHOP_CATEGORIES.find((category: any) => category.id === product.categoryId)?.name || ''}`).includes(query)
       : product.categoryId === selectedCategory,
   );
 
@@ -169,7 +170,7 @@ export default function Shop() {
   }
 
   function addSelectedToCart() {
-    if (!selected || !variantId || !isVariantAvailable(selected, colorId, variantId)) return;
+    if (!selected || selected.modelListPending || !variantId || !isVariantAvailable(selected, colorId, variantId)) return;
     setCart((current) => addToCart(current, selected.id, variantId, qty, colorId));
     closeProduct();
     setShowCart(true);
@@ -553,7 +554,7 @@ export default function Shop() {
                     ))}
                   </View>
                   {selected.categoryId === 'stickers' && (
-                    <Text style={{color: '#C8BCD6', marginTop: 9}}>Háttérszín nélkül, csak a szárnyas V logóval.</Text>
+                    <Text style={{color: '#C8BCD6', marginTop: 9, lineHeight: 19}}>A design háttérszín nélkül, csak a szárnyas V logóval készül. A Printful fizikai matricaalapja fehér; valódi átlátszó autós matricához külön gyártó szükséges.</Text>
                   )}
                   {selected.colorListPending && selected.categoryId !== 'stickers' && (
                     <Text style={{color: '#FFD166', marginTop: 9, lineHeight: 19}}>A további Printful mockup képek színenként feltöltés alatt vannak.</Text>
@@ -594,9 +595,9 @@ export default function Shop() {
                     </TouchableOpacity>
                   </View>
 
-                  <TouchableOpacity onPress={addSelectedToCart} style={{marginTop: 18, borderRadius: 16, overflow: 'hidden'}}>
+                  <TouchableOpacity disabled={!!selected.modelListPending} onPress={addSelectedToCart} style={{marginTop: 18, borderRadius: 16, overflow: 'hidden', opacity: selected.modelListPending ? 0.55 : 1}}>
                     <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 14, alignItems: 'center'}}>
-                      <Text style={{color: 'white', fontWeight: '900'}}>Kosárba</Text>
+                      <Text style={{color: 'white', fontWeight: '900'}}>{selected.modelListPending ? 'Modelllista szinkronizálása után rendelhető' : 'Kosárba'}</Text>
                     </LinearGradient>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={closeProduct} style={{marginTop: 10, backgroundColor: '#17171F', borderRadius: 16, padding: 14, alignItems: 'center', borderWidth: 1, borderColor: '#FFFFFF24'}}>
