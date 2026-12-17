@@ -8,9 +8,9 @@ import VorqyneDialog from '@/components/VorqyneDialog';
 import {productLogo} from '@/components/ProductLogo';
 import {shopIcons} from '@/components/ShopIcons';
 const CATS=[
- {name:'Ruházat',items:[['VORQYNE Póló','24,99 €',1],['VORQYNE Kapucnis','44,99 €',2],['Sapka','22,99 €',5]]},
+ {name:'Ruházat',items:[['VORQYNE Póló','24,99 €',1],['VORQYNE Kapucnis','44,99 €',2],['Sapka','22,99 €',3]]},
  {name:'Cipő',items:[['VORQYNE Deszkás cipő','59,99 €',0]]},
- {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',3],['Telefontok','19,99 €',4],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7],['Vászontáska','16,99 €',6],['Jegyzetfüzet','11,99 €',7]]},
+ {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',4],['Telefontok','19,99 €',5],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7]]},
 ];
 export default function Shop(){
  const [sel,setSel]=React.useState<any>(null);
