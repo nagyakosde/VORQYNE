@@ -241,3 +241,23 @@ test("expanded catalogue stays inside each category with real variants", () => {
   assert.equal(pinkShirt.colorId, "pink");
   assert.equal(pinkShirt.subtitle, "Pink");
 });
+
+test("product galleries never contain another product image", () => {
+  const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /relatedImages|categoryId === product\.categoryId/);
+  assert.match(source, /only this product in the selected colour/);
+  const owners = new Map();
+  for (const product of SHOP_PRODUCTS) {
+    for (const color of product.colorOptions) {
+      for (const image of colorGalleryImages(product, color.id)) {
+        const previous = owners.get(image.uri);
+        assert.ok(!previous || previous === product.id, `${product.id} reuses ${previous} image`);
+        owners.set(image.uri, product.id);
+      }
+    }
+  }
+  const hoodieWhite = colorGalleryImages(findProduct("winged-v-hoodie"), "white");
+  const shirtWhite = colorGalleryImages(findProduct("winged-v-t-shirt"), "white");
+  assert.equal(hoodieWhite.length, 1);
+  assert.notEqual(hoodieWhite[0].uri, shirtWhite[0].uri);
+});

@@ -216,24 +216,17 @@ export default function Shop() {
       source: {uri: image.uri},
       label: image.label,
     }));
-    // No blurry Printful thumbnails and no 360px artwork in galleries:
-    // only 720px embedded lifestyle/product images are pageable.
-    const relatedImages: GalleryImage[] = [];
-    for (const related of SHOP_PRODUCTS.filter((item: any) => item.categoryId === product.categoryId)) {
-      for (const color of related.colorOptions || []) {
-        for (const image of color.lifestyleImages || []) {
-          relatedImages.push({source: {uri: image.uri}, label: image.label || 'VORQYNE személyes kép'});
-        }
-      }
-    }
+    // Gallery guard: only this product in the selected colour may appear.
+    // Never fill paging with other products from the same category.
+    const ownProductImages: GalleryImage[] = [];
     if (product.id === 'winged-v-cap') {
-      relatedImages.splice(1, 0, {source: shopCapBack, label: 'Hátulnézet · állítható pánt fémcsattal'});
+      ownProductImages.push({source: shopCapBack, label: 'Hátulnézet · állítható pánt fémcsattal'});
     }
-    if (product.categoryId === 'stickers') {
-      relatedImages.unshift({source: shopCarSticker, label: 'Autón'});
+    if (product.id === 'winged-v-sticker-transparent') {
+      ownProductImages.unshift({source: shopCarSticker, label: 'Autón'});
     }
     const seen = new Set<string>();
-    return [...exactColorImages, ...relatedImages].filter((image) => {
+    return [...exactColorImages, ...ownProductImages].filter((image) => {
       const key = imageKey(image.source);
       if (seen.has(key)) return false;
       seen.add(key);
