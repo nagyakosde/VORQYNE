@@ -17,10 +17,6 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import {productLogo} from '@/components/ProductLogo';
-import {shopIcons} from '@/components/ShopIcons';
-import {shopModels} from '@/components/ShopModel';
-import {shopModelsFemale} from '@/components/ShopModelFemale';
-import {shopGiftModels} from '@/components/ShopGiftModels';
 import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
 import {shopCapBack} from '@/components/ShopCapBack';
@@ -215,37 +211,34 @@ export default function Shop() {
     );
   }
 
-  function thirdImage(product: any) {
-    if (product.categoryId === 'stickers') return shopGiftModels[1];
-    if (product.id === 'winged-v-mug') return shopGiftModels[0];
-    if (product.id.includes('case')) return shopGiftModels[2];
-    return shopModelsFemale[product.imageIndex % shopModelsFemale.length];
-  }
-
   function productGallery(product: any, selectedColorId: string): GalleryImage[] {
     const exactColorImages = colorGalleryImages(product, selectedColorId).map((image: any) => ({
       source: {uri: image.uri},
       label: image.label,
     }));
-    // Every product gets several distinct, pageable images. Exact-colour
-    // lifestyle artwork leads; the Printful thumbnail stays later.
-    const existingImages: GalleryImage[] = [
-      {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
-      {source: thirdImage(product), label: 'Személyen / kézben'},
-      product.id === 'winged-v-cap'
-        ? {source: shopCapBack, label: 'Hátulnézet · állítható pánt fémcsattal'}
-        : {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
-    ];
+    // No blurry Printful thumbnails and no 360px artwork in galleries:
+    // only 720px embedded lifestyle/product images are pageable.
+    const relatedImages: GalleryImage[] = [];
+    for (const related of SHOP_PRODUCTS.filter((item: any) => item.categoryId === product.categoryId)) {
+      for (const color of related.colorOptions || []) {
+        for (const image of color.lifestyleImages || []) {
+          relatedImages.push({source: {uri: image.uri}, label: image.label || 'VORQYNE személyes kép'});
+        }
+      }
+    }
+    if (product.id === 'winged-v-cap') {
+      relatedImages.splice(1, 0, {source: shopCapBack, label: 'Hátulnézet · állítható pánt fémcsattal'});
+    }
     if (product.categoryId === 'stickers') {
-      existingImages.push({source: shopCarSticker, label: 'Autón'});
+      relatedImages.unshift({source: shopCarSticker, label: 'Autón'});
     }
     const seen = new Set<string>();
-    return [...exactColorImages, ...existingImages].filter((image) => {
+    return [...exactColorImages, ...relatedImages].filter((image) => {
       const key = imageKey(image.source);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    });
+    }).slice(0, 6);
   }
 
   function productCardImage(product: any, requestedColorId = '') {
@@ -262,7 +255,7 @@ export default function Shop() {
     const colors = (product.colorOptions || []).filter((color: any) => color.confirmed);
     const cardColor = colors.find((color: any) => color.id === requestedColorId) || colors.find((color: any) => color.id === preferredColorIds[product.id]) || colors[0];
     const exact = cardColor ? colorGalleryImages(product, cardColor.id)[0] : null;
-    return exact ? {uri: exact.uri} : shopIcons[product.imageIndex % shopIcons.length];
+    return exact ? {uri: exact.uri} : shopCarSticker;
   }
 
   function colorDots(product: any) {
@@ -515,7 +508,7 @@ export default function Shop() {
                   ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-athletic-shoes'))
                   : selectedCategory === 'stickers'
                     ? shopCarSticker
-                    : shopModelsFemale[2 % shopModelsFemale.length]
+                    : productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie'), 'black')
               }
               style={{position: 'absolute', top: 0, right: 0, width: '58%', height: '100%'}}
               resizeMode="cover"
