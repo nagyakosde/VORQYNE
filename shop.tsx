@@ -72,6 +72,7 @@ export default function Shop() {
   const [checkoutDialog, setCheckoutDialog] = React.useState(false);
   const [galleryPage, setGalleryPage] = React.useState(0);
   const scrollRef = React.useRef<ScrollView>(null);
+  const categoriesY = React.useRef(0);
   const glow = React.useRef(new Animated.Value(0)).current;
 
   React.useEffect(() => {
@@ -168,6 +169,17 @@ export default function Shop() {
     closeProduct();
     setShowCart(true);
     scrollRef.current?.scrollTo({y: 0, animated: true});
+  }
+
+  function discoverShop() {
+    setSearch('');
+    setSearchOpen(false);
+    setSelectedCategory('clothing');
+    setShowCart(false);
+    closeProduct();
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({y: Math.max(0, categoriesY.current - 8), animated: true});
+    });
   }
 
   function toggleFavorite(id: string) {
@@ -281,7 +293,6 @@ export default function Shop() {
 
   const glowOpacity = glow.interpolate({inputRange: [0, 1], outputRange: [0.82, 1]});
   const galleryWidth = Math.min(320, Dimensions.get('window').width - 72);
-  const hoodie = SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie');
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
@@ -400,7 +411,7 @@ export default function Shop() {
           </View>
         )}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 7, paddingRight: 2, paddingBottom: 2}}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} onLayout={(event) => { categoriesY.current = event.nativeEvent.layout.y; }} contentContainerStyle={{gap: 7, paddingRight: 2, paddingBottom: 2}}>
           {SHOP_CATEGORIES.map((category: any) => {
             const active = !query && selectedCategory === category.id;
             const chip = (
@@ -467,7 +478,7 @@ export default function Shop() {
             <Image source={productLogo} style={{width: 82, height: 52}} resizeMode="contain" />
             <Text style={{color: 'white', fontSize: 24, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
             <Text style={{color: '#E9D5FF', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, lineHeight: 15, marginTop: 4}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
-            <TouchableOpacity onPress={() => hoodie && openProduct(hoodie)} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
+            <TouchableOpacity accessibilityLabel="Fedezd fel a webshop termékeit" onPress={discoverShop} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
               <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
                 <Text style={{color: 'white', fontWeight: '900'}}>Fedezd fel</Text>
                 <Ionicons name="arrow-forward" size={16} color="white" />
