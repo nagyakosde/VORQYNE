@@ -14,6 +14,7 @@ const PRODUCTS=[
  {name:'Sapka',desc:'Hímzett V logó',price:'22,99 €',icon:'happy-outline',color:'#FB7185'},
  {name:'Vászontáska',desc:'VORQYNE felirat',price:'16,99 €',icon:'bag-outline',color:'#34D399'},
  {name:'Gravírozott kulcstartó',desc:'Fém, gravírozott V logó',price:'12,99 €',icon:'key-outline',color:'#E879F9'},
+ {name:'VORQYNE Deszkás cipő',desc:'YOUR WORLD. YOUR STAGE. · Printify',price:'59,99 €',icon:'footsteps-outline',color:'#F02BAF'},
  {name:'Jegyzetfüzet',desc:'Sötét prémium borító',price:'11,99 €',icon:'book-outline',color:'#818CF8'},
 ];
 export default function Shop(){
