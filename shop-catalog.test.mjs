@@ -12,6 +12,7 @@ const {
   cartSubtotalCents,
   colorGalleryImages,
   colorMedia,
+  expandedCatalogEntries,
   findProduct,
   formatPriceRange,
   isVariantAvailable,
@@ -226,4 +227,21 @@ test("clothing sizes display EU labels while Printful variant ids stay stable", 
   assert.match(source, /displayLabel \|\| line\.variant\.label/);
   assert.match(source, /displayLabel \|\| variant\.label/);
   assert.doesNotMatch(source, /sweepX|backgroundColor: '#7C3AED',\n              opacity: glowOpacity/);
+});
+
+test("expanded catalogue stays inside each category with real variants", () => {
+  assert.equal(expandedCatalogEntries("clothing").length, 14);
+  assert.equal(expandedCatalogEntries("shoes").length, 8);
+  assert.equal(expandedCatalogEntries("gifts").length, 5);
+  assert.equal(expandedCatalogEntries("stickers").length, 2);
+  for (const category of SHOP_CATEGORIES) {
+    for (const entry of expandedCatalogEntries(category.id)) {
+      assert.equal(entry.product.categoryId, category.id);
+      assert.ok(entry.priceMinCents > 0);
+      assert.ok(entry.priceMaxCents >= entry.priceMinCents);
+    }
+  }
+  const pinkShirt = expandedCatalogEntries("clothing").find((entry) => entry.id === "winged-v-t-shirt-pink");
+  assert.equal(pinkShirt.colorId, "pink");
+  assert.equal(pinkShirt.subtitle, "Pink");
 });

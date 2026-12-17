@@ -30,6 +30,7 @@ import {
   cartLineDetails,
   cartSubtotalCents,
   colorGalleryImages,
+  expandedCatalogEntries,
   firstAvailableVariant,
   formatEuro,
   formatPriceRange,
@@ -71,6 +72,7 @@ export default function Shop() {
   const [showCart, setShowCart] = React.useState(false);
   const [checkoutDialog, setCheckoutDialog] = React.useState(false);
   const [galleryPage, setGalleryPage] = React.useState(0);
+  const [expandedCategory, setExpandedCategory] = React.useState<string | null>(null);
   const scrollRef = React.useRef<ScrollView>(null);
   const categoriesY = React.useRef(0);
   const glow = React.useRef(new Animated.Value(0)).current;
@@ -140,11 +142,31 @@ export default function Shop() {
       : product.categoryId === selectedCategory,
   );
 
-  function openProduct(product: any) {
-    const firstColor = product.colorOptions?.find((color: any) => color.confirmed) || product.colorOptions?.[0];
+  const expanded = !query && expandedCategory === selectedCategory;
+  const visibleEntries = expanded
+    ? expandedCatalogEntries(selectedCategory)
+    : visibleProducts.map((product: any) => ({
+        id: product.id,
+        product,
+        colorId: '',
+        variantId: '',
+        title: product.name,
+        subtitle: '',
+        priceMinCents: product.priceMinCents,
+        priceMaxCents: product.priceMaxCents,
+      }));
+
+  function openProduct(product: any, preselectedColorId = '', preselectedVariantId = '') {
+    const firstColor = product.colorOptions?.find((color: any) => color.id === preselectedColorId && color.confirmed)
+      || product.colorOptions?.find((color: any) => color.confirmed)
+      || product.colorOptions?.[0];
     setSelected(product);
     setColorId(firstColor?.id || '');
-    setVariantId(firstAvailableVariant(product, firstColor?.id || '')?.id || product.variants[0]?.id || '');
+    setVariantId(
+      preselectedVariantId && isVariantAvailable(product, firstColor?.id || '', preselectedVariantId)
+        ? preselectedVariantId
+        : firstAvailableVariant(product, firstColor?.id || '')?.id || product.variants[0]?.id || '',
+    );
     setQty(1);
     setGalleryPage(0);
     setZoomSrc(null);
@@ -172,11 +194,14 @@ export default function Shop() {
   }
 
   function discoverShop() {
+    // Fedezd fel opens the bigger catalogue inside the current category:
+    // colour/type variants become their own cards. It never jumps to
+    // another category and never opens a single product.
     setSearch('');
     setSearchOpen(false);
-    setSelectedCategory('clothing');
     setShowCart(false);
     closeProduct();
+    setExpandedCategory((current) => (current === selectedCategory ? null : selectedCategory));
     requestAnimationFrame(() => {
       scrollRef.current?.scrollTo({y: Math.max(0, categoriesY.current - 8), animated: true});
     });
@@ -219,7 +244,7 @@ export default function Shop() {
     });
   }
 
-  function productCardImage(product: any) {
+  function productCardImage(product: any, requestedColorId = '') {
     const preferredColorIds: Record<string, string> = {
       'winged-v-t-shirt': 'black',
       'winged-v-hoodie': 'white',
@@ -231,7 +256,7 @@ export default function Shop() {
       'winged-v-lace-up-shoes': 'white',
     };
     const colors = (product.colorOptions || []).filter((color: any) => color.confirmed);
-    const cardColor = colors.find((color: any) => color.id === preferredColorIds[product.id]) || colors[0];
+    const cardColor = colors.find((color: any) => color.id === requestedColorId) || colors.find((color: any) => color.id === preferredColorIds[product.id]) || colors[0];
     const exact = cardColor ? colorGalleryImages(product, cardColor.id)[0] : null;
     return exact ? {uri: exact.uri} : shopIcons[product.imageIndex % shopIcons.length];
   }
@@ -426,6 +451,7 @@ export default function Shop() {
                 accessibilityLabel={`${category.name} kategória`}
                 onPress={() => {
                   setSelectedCategory(category.id);
+                  setExpandedCategory(null);
                   setSearch('');
                   setSearchOpen(false);
                 }}
@@ -447,40 +473,54 @@ export default function Shop() {
         {!!query && (
           <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 14}}>Keresési találatok: {visibleProducts.length}</Text>
         )}
+        {!query && (
+          <Text style={{color: '#C8BCD6', fontWeight: '800', marginTop: 14}}>
+            {SHOP_CATEGORIES.find((category: any) => category.id === selectedCategory)?.name} · {expanded ? `${visibleEntries.length} változat a nagyobb katalógusban` : `${visibleProducts.length} termék`}
+          </Text>
+        )}
+        {!query && (
+          <TouchableOpacity accessibilityLabel={expanded ? 'Kisebb katalógus mutatása' : 'Fedezd fel a nagyobb katalógust ebben a kategóriában'} onPress={discoverShop} style={{marginTop: 10, borderRadius: 16, overflow: 'hidden', alignSelf: 'flex-start'}}>
+            <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 15, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 7}}>
+              <Text style={{color: 'white', fontWeight: '900'}}>{expanded ? 'Kisebb katalógus' : 'Fedezd fel a nagyobb katalógust'}</Text>
+              <Ionicons name={expanded ? 'chevron-up' : 'arrow-forward'} size={16} color="white" />
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
         {!visibleProducts.length && (
           <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 28}}>Nincs találat erre a keresésre.</Text>
         )}
 
         <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10}}>
-          {visibleProducts.map((product: any) => (
-            <TouchableOpacity key={product.id} onPress={() => openProduct(product)} style={{width: '48.8%', marginBottom: 9}}>
+          {visibleEntries.map((entry: any) => { const product = entry.product; return (
+            <TouchableOpacity key={entry.id} onPress={() => openProduct(product, entry.colorId, entry.variantId)} style={{width: '48.8%', marginBottom: 9}}>
               <View style={{height: 224, backgroundColor: '#050507', borderRadius: 20, overflow: 'hidden', shadowColor: '#7C3AED', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
-                <Image source={productCardImage(product)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%'}} resizeMode="cover" />
+                <Image source={productCardImage(product, entry.colorId)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%'}} resizeMode="cover" />
                 <LinearGradient colors={['transparent', 'rgba(0,0,0,0.18)', 'rgba(0,0,0,0.92)']} locations={[0.42, 0.68, 1]} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 112}} />
                 {favoriteButton(product.id)}
                 <View style={{position: 'absolute', left: 11, right: 11, bottom: 10}}>
-                  <Text numberOfLines={1} style={{color: 'white', fontWeight: '900', fontSize: 14}}>{product.name}</Text>
-                  <Text style={{color: '#F4F4F5', fontWeight: '800', fontSize: 12, marginTop: 3}}>{formatPriceRange(product)}</Text>
-                  {colorDots(product)}
+                  <Text numberOfLines={1} style={{color: 'white', fontWeight: '900', fontSize: 14}}>{entry.title}</Text>
+                  {!!entry.subtitle && <Text numberOfLines={1} style={{color: '#E9D5FF', fontWeight: '800', fontSize: 12, marginTop: 2}}>{entry.subtitle}</Text>}
+                  <Text style={{color: '#F4F4F5', fontWeight: '800', fontSize: 12, marginTop: 3}}>{formatPriceRange(entry)}</Text>
+                  {expanded ? null : colorDots(product)}
                 </View>
               </View>
             </TouchableOpacity>
-          ))}
+          ); })}
         </View>
 
         <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
-            <Image source={shopModels[2 % shopModels.length]} style={{width: '52%', height: '100%'}} resizeMode="cover" />
-            <Image source={shopGiftModels[0]} style={{width: '48%', height: '100%'}} resizeMode="cover" />
+            <Image source={shopModels[2 % shopModels.length]} style={{width: selectedCategory === 'gifts' ? '52%' : '100%', height: '100%'}} resizeMode="cover" />
+            {selectedCategory === 'gifts' && <Image source={shopGiftModels[0]} style={{width: '48%', height: '100%'}} resizeMode="cover" />}
           </View>
           <LinearGradient colors={['rgba(0,0,0,0.94)', 'rgba(0,0,0,0.58)', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
-          <View style={{width: '52%', padding: 16, justifyContent: 'center'}}>
+          <View style={{width: selectedCategory === 'gifts' ? '52%' : '100%', padding: 16, justifyContent: 'center'}}>
             <Image source={productLogo} style={{width: 82, height: 52}} resizeMode="contain" />
             <Text style={{color: 'white', fontSize: 24, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
             <Text style={{color: '#E9D5FF', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, lineHeight: 15, marginTop: 4}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
             <TouchableOpacity accessibilityLabel="Fedezd fel a webshop termékeit" onPress={discoverShop} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
               <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
-                <Text style={{color: 'white', fontWeight: '900'}}>Fedezd fel</Text>
+                <Text style={{color: 'white', fontWeight: '900'}}>{expanded ? 'Kisebb katalógus' : 'Fedezd fel'}</Text>
                 <Ionicons name="arrow-forward" size={16} color="white" />
               </LinearGradient>
             </TouchableOpacity>
