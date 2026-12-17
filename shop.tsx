@@ -247,8 +247,6 @@ export default function Shop() {
               height: 13,
               borderRadius: 7,
               backgroundColor: color.swatch === 'transparent' ? '#171717' : color.swatch,
-              borderWidth: 1,
-              borderColor: color.id === 'transparent' ? '#A855F7' : '#FFFFFF55',
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -279,9 +277,8 @@ export default function Shop() {
           borderRadius: 17,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: 'rgba(0,0,0,0.48)',
-          borderWidth: 1,
-          borderColor: 'rgba(255,255,255,0.28)',
+          backgroundColor: 'rgba(10,4,24,0.72)',
+          shadowColor: '#F02BAF', shadowOpacity: 0.5, shadowRadius: 8, shadowOffset: {width: 0, height: 3}, elevation: 6,
         }}
       >
         <Ionicons name={active ? 'heart' : 'heart-outline'} size={19} color={active ? '#F02BAF' : 'white'} />
@@ -301,7 +298,7 @@ export default function Shop() {
           <TouchableOpacity
             accessibilityLabel="Vissza"
             onPress={() => router.back()}
-            style={{width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#FFFFFF2E', alignItems: 'center', justifyContent: 'center'}}
+            style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(23,16,38,0.92)', shadowColor: '#7C3AED', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
           >
             <Ionicons name="chevron-back" size={24} color="white" />
           </TouchableOpacity>
@@ -312,14 +309,14 @@ export default function Shop() {
                 setSearchOpen(!searchOpen);
                 if (searchOpen) setSearch('');
               }}
-              style={{width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#FFFFFF2E', alignItems: 'center', justifyContent: 'center'}}
+              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(23,16,38,0.92)', shadowColor: '#7C3AED', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
             >
               <Ionicons name="search-outline" size={21} color="white" />
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityLabel={`Kosaram, ${totalQuantity} termék`}
               onPress={() => setShowCart(!showCart)}
-              style={{width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#FFFFFF2E', alignItems: 'center', justifyContent: 'center'}}
+              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(23,16,38,0.92)', shadowColor: '#7C3AED', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
             >
               <Ionicons name="bag-outline" size={21} color="white" />
               {totalQuantity > 0 && (
@@ -332,7 +329,7 @@ export default function Shop() {
         </View>
 
         {searchOpen && (
-          <View style={{marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 18, borderWidth: 1, borderColor: '#A855F766', backgroundColor: '#0D0D12', paddingHorizontal: 14}}>
+          <View style={{marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 18, backgroundColor: '#171126', paddingHorizontal: 14, shadowColor: '#7C3AED', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: {width: 0, height: 4}, elevation: 6}}>
             <Ionicons name="search-outline" size={19} color="#C8BCD6" />
             <TextInput
               value={search}
@@ -349,7 +346,12 @@ export default function Shop() {
           </View>
         )}
 
-        <View style={{alignItems: 'center', paddingTop: 0, paddingBottom: 14, overflow: 'hidden'}}>
+        <View style={{alignItems: 'center', paddingTop: 2, paddingBottom: 16, overflow: 'hidden', borderRadius: 24, marginTop: 10}}>
+          <View pointerEvents="none" style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
+            <Image source={shopModels[1 % shopModels.length]} style={{width: '50%', height: '100%', opacity: 0.5}} resizeMode="cover" />
+            <Image source={shopModelsFemale[1 % shopModelsFemale.length]} style={{width: '50%', height: '100%', opacity: 0.5}} resizeMode="cover" />
+          </View>
+          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.72)', 'rgba(10,4,24,0.88)', '#000000']} locations={[0, 0.62, 1]} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
           <Animated.View
             pointerEvents="none"
             style={{
@@ -389,13 +391,14 @@ export default function Shop() {
         </View>
 
         {showCart && (
-          <View style={{marginBottom: 18, backgroundColor: '#0B0B10', borderRadius: 22, padding: 16, borderWidth: 1, borderColor: '#A855F755'}}>
+          <View style={{marginBottom: 18, backgroundColor: '#120B22', borderRadius: 24, padding: 16, shadowColor: '#7C3AED', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
             <Text style={{color: 'white', fontSize: 19, fontWeight: '900', marginBottom: 12}}>Kosaram ({totalQuantity})</Text>
             {lines.length === 0 ? (
               <Text style={{color: '#AFA6C4'}}>A kosarad üres.</Text>
             ) : (
               lines.map((line: any) => (
-                <View key={`${line.productId}-${line.variantId}-${line.colorId}`} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12}}>
+                <View key={`${line.productId}-${line.variantId}-${line.colorId}`} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 8}}>
+                  <Image source={productCardImage(line.product)} style={{width: 46, height: 46, borderRadius: 12, marginRight: 10}} resizeMode="cover" />
                   <Text style={{color: 'white', flex: 1, lineHeight: 20}}>
                     {line.product.name} · {line.color.label} · {line.variant.label} · {line.quantity} db · {formatEuro(line.priceCents * line.quantity)}
                   </Text>
@@ -446,11 +449,16 @@ export default function Shop() {
                   setSearch('');
                   setSearchOpen(false);
                 }}
-                style={{borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: active ? 'transparent' : '#FFFFFF2E', backgroundColor: '#0D0D12'}}
+                style={{borderRadius: 16, overflow: 'hidden', backgroundColor: '#171126', shadowColor: active ? '#F02BAF' : '#000000', shadowOpacity: active ? 0.65 : 0.4, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 6}}
               >
                 {active ? (
                   <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
-                ) : chip}
+                ) : (
+                  <View>
+                    <Image source={productCardImage(SHOP_PRODUCTS.find((product: any) => product.categoryId === category.id))} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%', opacity: 0.55}} resizeMode="cover" />
+                    <LinearGradient colors={['rgba(20,8,40,0.55)', 'rgba(0,0,0,0.88)']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
+                  </View>
+                )}
               </TouchableOpacity>
             );
           })}
@@ -466,7 +474,7 @@ export default function Shop() {
         <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10}}>
           {visibleProducts.map((product: any) => (
             <TouchableOpacity key={product.id} onPress={() => openProduct(product)} style={{width: '48.8%', marginBottom: 9}}>
-              <View style={{height: 198, backgroundColor: '#050507', borderRadius: 15, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF2E'}}>
+              <View style={{height: 224, backgroundColor: '#050507', borderRadius: 20, overflow: 'hidden', shadowColor: '#7C3AED', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
                 <Image source={productCardImage(product)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%'}} resizeMode="cover" />
                 <LinearGradient colors={['transparent', 'rgba(0,0,0,0.18)', 'rgba(0,0,0,0.92)']} locations={[0.42, 0.68, 1]} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 112}} />
                 {favoriteButton(product.id)}
@@ -480,7 +488,7 @@ export default function Shop() {
           ))}
         </View>
 
-        <View style={{marginTop: 3, height: 196, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#A855F766', backgroundColor: '#050507'}}>
+        <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
             <Image source={shopModels[2 % shopModels.length]} style={{width: '52%', height: '100%'}} resizeMode="cover" />
             <Image source={shopGiftModels[0]} style={{width: '48%', height: '100%'}} resizeMode="cover" />
@@ -502,7 +510,7 @@ export default function Shop() {
         {selected && (
           <Modal visible transparent animationType="slide" onRequestClose={closeProduct}>
             <View style={{flex: 1, justifyContent: 'center', padding: 16, backgroundColor: 'rgba(0,0,0,0.82)'}}>
-              <View style={{backgroundColor: '#050507', borderRadius: 26, padding: 18, borderWidth: 1, borderColor: '#A855F766', maxHeight: '96%'}}>
+              <View style={{backgroundColor: '#0D0718', borderRadius: 28, padding: 18, maxHeight: '96%', shadowColor: '#7C3AED', shadowOpacity: 0.7, shadowRadius: 24, shadowOffset: {width: 0, height: 8}, elevation: 12}}>
                 <ScrollView showsVerticalScrollIndicator={false}>
                   <ScrollView
                     key={`${selected.id}-${colorId}`}
@@ -513,9 +521,10 @@ export default function Shop() {
                   >
                     {productGallery(selected, colorId).map((image) => (
                       <TouchableOpacity key={imageKey(image.source)} onPress={() => setZoomSrc(image.source)} style={{width: galleryWidth}}>
-                        <LinearGradient colors={['#151018', '#050507', '#07101F']} style={{borderRadius: 20, overflow: 'hidden'}}>
+                        <LinearGradient colors={['#1B0B33', '#050507', '#071A33']} style={{borderRadius: 22, overflow: 'hidden'}}>
+                          <Image source={image.source} style={{position: 'absolute', top: 0, left: 0, width: galleryWidth, height: galleryWidth, opacity: 0.38}} resizeMode="cover" />
                           <Image source={image.source} style={{width: galleryWidth, height: galleryWidth}} resizeMode="contain" />
-                          <View style={{position: 'absolute', left: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.62)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: '#FFFFFF2E'}}>
+                          <View style={{position: 'absolute', left: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.62)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5}}>
                             <Text style={{color: 'white', fontSize: 11, fontWeight: '900'}}>{image.label}</Text>
                           </View>
                         </LinearGradient>
@@ -539,14 +548,14 @@ export default function Shop() {
                         key={color.id}
                         disabled={!color.confirmed}
                         onPress={() => chooseColor(color.id)}
-                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#17171F', opacity: color.confirmed ? 1 : 0.62, borderWidth: 1, borderColor: colorId === color.id ? '#F02BAF' : '#FFFFFF24'}}
+                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#211636', opacity: color.confirmed ? 1 : 0.62}}
                       >
                         {colorId === color.id ? (
                           <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
                         ) : null}
                         <View style={{flexDirection: 'row', alignItems: 'center', gap: 7}}>
                           {!!color.swatch && (
-                            <View style={{width: 14, height: 14, borderRadius: 7, backgroundColor: color.swatch === 'transparent' ? '#171717' : color.swatch, borderWidth: 1, borderColor: '#FFFFFF66'}} />
+                            <View style={{width: 14, height: 14, borderRadius: 7, backgroundColor: color.swatch === 'transparent' ? '#171717' : color.swatch}} />
                           )}
                           <Text style={{color: 'white', fontWeight: '900'}}>{color.label}</Text>
                         </View>
@@ -570,7 +579,7 @@ export default function Shop() {
                         key={variant.id}
                         disabled={!available}
                         onPress={() => setVariantId(variant.id)}
-                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#17171F', opacity: available ? 1 : 0.42, borderWidth: 1, borderColor: variantId === variant.id ? '#F02BAF' : '#FFFFFF24'}}
+                        style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: '#211636', opacity: available ? 1 : 0.42}}
                       >
                         {variantId === variant.id ? (
                           <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
@@ -586,12 +595,12 @@ export default function Shop() {
 
                   <View style={{flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 17}}>
                     <Text style={{color: '#C8BCD6', fontWeight: '800'}}>Darab</Text>
-                    <TouchableOpacity accessibilityLabel="Darabszám csökkentése" onPress={() => setQty(Math.max(1, qty - 1))}>
-                      <Text style={{color: 'white', fontSize: 25}}>-</Text>
+                    <TouchableOpacity accessibilityLabel="Darabszám csökkentése" onPress={() => setQty(Math.max(1, qty - 1))} style={{width: 38, height: 38, borderRadius: 19, backgroundColor: '#211636', alignItems: 'center', justifyContent: 'center'}}>
+                      <Text style={{color: 'white', fontSize: 22, fontWeight: '900'}}>-</Text>
                     </TouchableOpacity>
                     <Text style={{color: 'white', fontWeight: '900'}}>{qty}</Text>
-                    <TouchableOpacity accessibilityLabel="Darabszám növelése" onPress={() => setQty(Math.min(99, qty + 1))}>
-                      <Text style={{color: 'white', fontSize: 25}}>+</Text>
+                    <TouchableOpacity accessibilityLabel="Darabszám növelése" onPress={() => setQty(Math.min(99, qty + 1))} style={{width: 38, height: 38, borderRadius: 19, backgroundColor: '#211636', alignItems: 'center', justifyContent: 'center'}}>
+                      <Text style={{color: 'white', fontSize: 22, fontWeight: '900'}}>+</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -600,7 +609,7 @@ export default function Shop() {
                       <Text style={{color: 'white', fontWeight: '900'}}>{selected.modelListPending ? 'Modelllista szinkronizálása után rendelhető' : 'Kosárba'}</Text>
                     </LinearGradient>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={closeProduct} style={{marginTop: 10, backgroundColor: '#17171F', borderRadius: 16, padding: 14, alignItems: 'center', borderWidth: 1, borderColor: '#FFFFFF24'}}>
+                  <TouchableOpacity onPress={closeProduct} style={{marginTop: 10, backgroundColor: '#211636', borderRadius: 16, padding: 14, alignItems: 'center'}}>
                     <Text style={{color: 'white', fontWeight: '900'}}>Bezárás</Text>
                   </TouchableOpacity>
                 </ScrollView>
