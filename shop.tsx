@@ -7,13 +7,14 @@ import {GlassCard} from '@/components/PremiumUI';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import {productLogo} from '@/components/ProductLogo';
 import {shopIcons} from '@/components/ShopIcons';
+import {shopModel} from '@/components/ShopModel';
 const CATS=[
  {name:'Ruházat',items:[['VORQYNE Póló','24,99 €',1],['VORQYNE Kapucnis','44,99 €',2],['Sapka','22,99 €',3]]},
  {name:'Cipő',items:[['VORQYNE Deszkás cipő','59,99 €',0]]},
  {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',4],['Telefontok','19,99 €',5],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7]]},
 ];
 export default function Shop(){
- const [sel,setSel]=React.useState<any>(null); const [size,setSize]=React.useState('M'); const [qty,setQty]=React.useState(1); const [zoom,setZoom]=React.useState(false); const [cart,setCart]=React.useState<any[]>([]); const [showCart,setShowCart]=React.useState(false);
+ const [sel,setSel]=React.useState<any>(null); const [size,setSize]=React.useState('M'); const [qty,setQty]=React.useState(1); const [zoom,setZoom]=React.useState(false); const [page,setPage]=React.useState(0); const [cart,setCart]=React.useState<any[]>([]); const [showCart,setShowCart]=React.useState(false);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <View style={{marginTop:14,borderRadius:28,padding:24,backgroundColor:'#160B2E',borderWidth:1,borderColor:'#F02BAF',alignItems:'center'}}>
@@ -32,7 +33,7 @@ export default function Shop(){
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
  {sel&&<Modal visible transparent animationType="slide"><View style={{flex:1,justifyContent:'center',padding:18,backgroundColor:'rgba(0,0,0,0.75)'}}><View style={{backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
-  <TouchableOpacity onPress={()=>setZoom(!zoom)}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:'100%',height:zoom?420:260,borderRadius:18}} resizeMode="contain"/></TouchableOpacity>
+  <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={e=>setPage(Math.round(e.nativeEvent.contentOffset.x/320))}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/><Image source={shopModel} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/></ScrollView><Text style={{color:C.muted,textAlign:'center',marginTop:8}}>Lapozz oldalra: termék · modellen</Text>
   <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
   <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
