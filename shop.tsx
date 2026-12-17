@@ -22,6 +22,7 @@ import {shopModels} from '@/components/ShopModel';
 import {shopModelsFemale} from '@/components/ShopModelFemale';
 import {shopGiftModels} from '@/components/ShopGiftModels';
 import {shopCarSticker} from '@/components/ShopCarSticker';
+import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -374,16 +375,18 @@ export default function Shop() {
           </View>
         )}
 
-        <View style={{alignItems: 'center', paddingTop: 6, paddingBottom: 18, overflow: 'hidden', borderRadius: 24, marginTop: 4, backgroundColor: '#000000'}}>
-          <LinearGradient pointerEvents="none" colors={['rgba(240,43,175,0.20)', 'rgba(0,0,0,0)', 'rgba(37,99,235,0.22)']} start={{x: 0, y: 0.5}} end={{x: 1, y: 0.5}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
-          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(124,58,237,0.16)', 'rgba(0,0,0,0)']} locations={[0, 0.5, 1]} style={{position: 'absolute', top: 18, left: 0, right: 0, height: 120}} />
-          <Image source={productLogo} style={{width: 190, height: 118}} resizeMode="contain" />
-          <Text style={{color: 'white', fontSize: 44, lineHeight: 50, fontWeight: '900', letterSpacing: 4, marginTop: -4, textShadowColor: 'rgba(124,58,237,0.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 12}}>VORQYNE</Text>
-          <Animated.Text style={{fontSize: 13, fontWeight: '900', letterSpacing: 3, marginTop: 5, opacity: glowOpacity}}>
-            <Text style={{color: '#FF4FC3'}}>YOUR WORLD. </Text>
-            <Text style={{color: '#A855F7'}}>YOUR </Text>
-            <Text style={{color: '#38BDF8'}}>STAGE.</Text>
-          </Animated.Text>
+        <View style={{alignItems: 'center', paddingTop: 2, paddingBottom: 14, backgroundColor: '#000000'}}>
+          <Image source={productLogo} style={{width: 116, height: 72}} resizeMode="contain" />
+          <Text style={{color: 'white', fontSize: 33, lineHeight: 38, fontWeight: '900', letterSpacing: 3, marginTop: -2, textShadowColor: 'rgba(124,58,237,0.75)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 9}}>VORQYNE</Text>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4}}>
+            <LinearGradient pointerEvents="none" colors={['transparent', '#F02BAF']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
+            <Animated.Text style={{fontSize: 10, fontWeight: '900', letterSpacing: 2.4, opacity: glowOpacity}}>
+              <Text style={{color: '#FF4FC3'}}>YOUR WORLD. </Text>
+              <Text style={{color: '#A855F7'}}>YOUR </Text>
+              <Text style={{color: '#38BDF8'}}>STAGE.</Text>
+            </Animated.Text>
+            <LinearGradient pointerEvents="none" colors={['#2563EB', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
+          </View>
         </View>
 
         {showCart && (
@@ -501,11 +504,7 @@ export default function Shop() {
 
         <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           {selectedCategory === 'gifts' ? (
-            <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
-              <View style={{width: '38%'}} />
-              <Image source={shopGiftModels[0]} style={{width: '31%', height: '100%'}} resizeMode="cover" />
-              <Image source={productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-mug'))} style={{width: '31%', height: '100%'}} resizeMode="cover" />
-            </View>
+            <Image source={shopCoupleBanner} style={{position: 'absolute', top: 0, right: 0, width: '76%', height: '100%'}} resizeMode="cover" />
           ) : (
             <Image
               source={
