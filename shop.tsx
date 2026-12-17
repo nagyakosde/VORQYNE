@@ -4,7 +4,9 @@ import {
   Dimensions,
   Image,
   Modal,
+  Platform,
   SafeAreaView,
+  StatusBar,
   ScrollView,
   Text,
   TextInput,
@@ -326,7 +328,7 @@ export default function Shop() {
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
       <ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}}>
-        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0) + 18, paddingHorizontal: 2}}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
           <TouchableOpacity
             accessibilityLabel="Vissza"
