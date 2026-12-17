@@ -13,7 +13,7 @@ const CATS=[
  {name:'Ajándéktárgyak',items:[['VORQYNE Bögre','14,99 €',4],['Telefontok','19,99 €',5],['Matrica csomag','6,99 €',6],['Gravírozott kulcstartó','12,99 €',7]]},
 ];
 export default function Shop(){
- const [sel,setSel]=React.useState<any>(null);
+ const [sel,setSel]=React.useState<any>(null); const [size,setSize]=React.useState('M'); const [qty,setQty]=React.useState(1); const [zoom,setZoom]=React.useState(false);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <View style={{marginTop:14,borderRadius:28,padding:24,backgroundColor:'#160B2E',borderWidth:1,borderColor:'#F02BAF',alignItems:'center'}}>
@@ -31,6 +31,14 @@ export default function Shop(){
    <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{p[1]}</Text>
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
- <VorqyneDialog visible={!!sel} title={sel?.[0]||''} message={sel?sel[1]+'\nMéretek: '+(sel[0].includes('cipő')?'40 · 41 · 42 · 43 · 44 · 45':sel[0].includes('Póló')||sel[0].includes('Kapucnis')?'S · M · L · XL · XXL':'Egy méret')+'\n3D előnézet logóval hamarosan a termékoldalon.\nHamarosan rendelhető európai gyártással.':''} options={[{label:'Értem',icon:'checkmark',onPress:()=>setSel(null)}]} onClose={()=>setSel(null)}/>
+ {sel&&<View style={{marginTop:24,backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
+  <TouchableOpacity onPress={()=>setZoom(!zoom)}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:'100%',height:zoom?420:260,borderRadius:18}} resizeMode={zoom?'contain':'cover'}/></TouchableOpacity>
+  <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
+  <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
+  <Text style={{color:C.muted,marginTop:10}}>Méret</Text>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8}}>{(sel[0].includes('cipő')?['40','41','42','43','44','45']:sel[0].includes('Póló')||sel[0].includes('Kapucnis')?['S','M','L','XL','XXL']:['Egy méret']).map(s=><TouchableOpacity key={s} onPress={()=>setSize(s)} style={{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:size===s?'#F02BAF':'#241443'}}><Text style={{color:'white',fontWeight:'900'}}>{s}</Text></TouchableOpacity>)}</View>
+  <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
+  <TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:18,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
+ </View>}
  </ScrollView></SafeAreaView>;
 }
