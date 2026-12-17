@@ -41,8 +41,10 @@ test("shop catalogue has one transparent sticker and exact shoe types", () => {
   for (const shoe of SHOP_SHOE_TYPES) {
     assert.equal(shoe.purchasable, true);
     assert.equal(shoe.variants.length, 17);
-    assert.equal(shoe.variants[0].label, "US 5");
-    assert.equal(shoe.variants[16].label, "US 13");
+    assert.equal(shoe.variants[0].label, "EU 37,5");
+    assert.equal(shoe.variants[0].id, "us-5");
+    assert.equal(shoe.variants[0].printfulLabel, "US 5");
+    assert.equal(shoe.variants[16].label, "EU 47,5");
     assert.deepEqual(shoe.colorOptions.map((c) => c.id), ["black", "white"]);
     assert.ok(shoe.colorOptions.every((c) => c.lifestyleImages.length === 1));
   }
@@ -188,7 +190,7 @@ test("colour media plumbing accepts verified mockup, 3D and lifestyle images per
   ]);
   assert.deepEqual(
     colorGalleryImages(product, "white").map((image) => image.label),
-    ["Printful mockup", "3D elöl", "VORQYNE személyes kép"],
+    ["VORQYNE személyes kép", "3D elöl", "Printful mockup"],
   );
   for (const item of SHOP_PRODUCTS) {
     for (const color of item.colorOptions) {
@@ -211,4 +213,17 @@ test("approved black animated webshop design is present without concept prices",
   assert.match(source, /Fedezd fel/);
   assert.match(source, /@vorqyne\/shop-favorites-v1/);
   assert.doesNotMatch(source, /\bFt\b|3 990|8 990|14 990/);
+});
+
+test("clothing sizes display EU labels while Printful variant ids stay stable", () => {
+  const tee = findProduct("winged-v-t-shirt");
+  assert.deepEqual(tee.variants.map((v) => [v.id, v.displayLabel]), [
+    ["xs", "EU 44"], ["s", "EU 46"], ["m", "EU 48"], ["l", "EU 50"],
+    ["xl", "EU 52"], ["2xl", "EU 54"], ["3xl", "EU 56"], ["4xl", "EU 58"],
+  ]);
+  assert.equal(findProduct("winged-v-hoodie").variants.at(-1).displayLabel, "EU 60");
+  const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
+  assert.match(source, /displayLabel \|\| line\.variant\.label/);
+  assert.match(source, /displayLabel \|\| variant\.label/);
+  assert.doesNotMatch(source, /sweepX|backgroundColor: '#7C3AED',\n              opacity: glowOpacity/);
 });

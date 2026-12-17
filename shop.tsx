@@ -70,31 +70,22 @@ export default function Shop() {
   const [cartLoaded, setCartLoaded] = React.useState(false);
   const [showCart, setShowCart] = React.useState(false);
   const [checkoutDialog, setCheckoutDialog] = React.useState(false);
+  const [galleryPage, setGalleryPage] = React.useState(0);
   const scrollRef = React.useRef<ScrollView>(null);
-  const sweep = React.useRef(new Animated.Value(0)).current;
   const glow = React.useRef(new Animated.Value(0)).current;
 
   React.useEffect(() => {
-    const sweepLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(sweep, {toValue: 1, duration: 2600, useNativeDriver: true}),
-        Animated.timing(sweep, {toValue: 0, duration: 0, useNativeDriver: true}),
-        Animated.delay(900),
-      ]),
-    );
     const glowLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(glow, {toValue: 1, duration: 1800, useNativeDriver: true}),
         Animated.timing(glow, {toValue: 0, duration: 1800, useNativeDriver: true}),
       ]),
     );
-    sweepLoop.start();
     glowLoop.start();
     return () => {
-      sweepLoop.stop();
       glowLoop.stop();
     };
-  }, [glow, sweep]);
+  }, [glow]);
 
   React.useEffect(() => {
     let alive = true;
@@ -154,10 +145,12 @@ export default function Shop() {
     setColorId(firstColor?.id || '');
     setVariantId(firstAvailableVariant(product, firstColor?.id || '')?.id || product.variants[0]?.id || '');
     setQty(1);
+    setGalleryPage(0);
     setZoomSrc(null);
   }
 
   function chooseColor(nextColorId: string) {
+    setGalleryPage(0);
     setColorId(nextColorId);
     if (selected && !isVariantAvailable(selected, nextColorId, variantId)) {
       setVariantId(firstAvailableVariant(selected, nextColorId)?.id || '');
@@ -195,13 +188,13 @@ export default function Shop() {
       source: {uri: image.uri},
       label: image.label,
     }));
-    const existingImages: GalleryImage[] = exactColorImages.length
-      ? []
-      : [
-          {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
-          {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
-          {source: thirdImage(product), label: 'Személyen / kézben'},
-        ];
+    // Every product gets several distinct, pageable images. Exact-colour
+    // lifestyle artwork leads; the Printful thumbnail stays later.
+    const existingImages: GalleryImage[] = [
+      {source: shopModels[product.imageIndex % shopModels.length], label: 'Személyen'},
+      {source: thirdImage(product), label: 'Személyen / kézben'},
+      {source: shopIcons[product.imageIndex % shopIcons.length], label: 'Termékkép'},
+    ];
     if (product.categoryId === 'stickers') {
       existingImages.push({source: shopCarSticker, label: 'Autón'});
     }
@@ -286,8 +279,7 @@ export default function Shop() {
     );
   }
 
-  const sweepX = sweep.interpolate({inputRange: [0, 1], outputRange: [-190, 360]});
-  const glowOpacity = glow.interpolate({inputRange: [0, 1], outputRange: [0.22, 0.52]});
+  const glowOpacity = glow.interpolate({inputRange: [0, 1], outputRange: [0.82, 1]});
   const galleryWidth = Math.min(320, Dimensions.get('window').width - 72);
   const hoodie = SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie');
 
@@ -348,46 +340,23 @@ export default function Shop() {
 
         <View style={{alignItems: 'center', paddingTop: 2, paddingBottom: 16, overflow: 'hidden', borderRadius: 24, marginTop: 10}}>
           <View pointerEvents="none" style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
-            <Image source={shopModels[1 % shopModels.length]} style={{width: '50%', height: '100%', opacity: 0.5}} resizeMode="cover" />
-            <Image source={shopModelsFemale[1 % shopModelsFemale.length]} style={{width: '50%', height: '100%', opacity: 0.5}} resizeMode="cover" />
+            <View style={{width: '50%', height: '100%', overflow: 'hidden'}}>
+              <Image source={shopModels[1 % shopModels.length]} style={{position: 'absolute', left: '-38%', width: '138%', height: '100%', opacity: 0.92}} resizeMode="cover" />
+            </View>
+            <View style={{width: '50%', height: '100%', overflow: 'hidden'}}>
+              <Image source={shopModelsFemale[1 % shopModelsFemale.length]} style={{position: 'absolute', left: 0, width: '138%', height: '100%', opacity: 0.92}} resizeMode="cover" />
+            </View>
           </View>
-          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.72)', 'rgba(10,4,24,0.88)', '#000000']} locations={[0, 0.62, 1]} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: 12,
-              width: 190,
-              height: 105,
-              borderRadius: 95,
-              backgroundColor: '#7C3AED',
-              opacity: glowOpacity,
-              transform: [{scaleX: 1.35}],
-            }}
-          />
-          <Image source={productLogo} style={{width: 196, height: 122}} resizeMode="contain" />
-          <View style={{width: '100%', alignItems: 'center', overflow: 'hidden', marginTop: -4}}>
-            <Text style={{color: 'white', fontSize: 43, lineHeight: 48, fontWeight: '900', letterSpacing: 4}}>VORQYNE</Text>
-            <Animated.View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                top: 18,
-                left: 0,
-                width: 130,
-                height: 3,
-                borderRadius: 2,
-                backgroundColor: '#F02BAF',
-                opacity: 0.9,
-                transform: [{translateX: sweepX}],
-              }}
-            />
+          <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.18)', 'rgba(0,0,0,0.62)', '#000000']} locations={[0, 0.58, 1]} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+          <Image source={productLogo} style={{width: 178, height: 111}} resizeMode="contain" />
+          <View style={{width: '100%', alignItems: 'center', marginTop: -4}}>
+            <Text style={{color: 'white', fontSize: 43, lineHeight: 48, fontWeight: '900', letterSpacing: 4, textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8}}>VORQYNE</Text>
           </View>
-          <Text style={{fontSize: 13, fontWeight: '900', letterSpacing: 3, marginTop: 5}}>
+          <Animated.Text style={{fontSize: 13, fontWeight: '900', letterSpacing: 3, marginTop: 5, opacity: glowOpacity}}>
             <Text style={{color: '#FF4FC3'}}>YOUR WORLD. </Text>
             <Text style={{color: '#A855F7'}}>YOUR </Text>
             <Text style={{color: '#38BDF8'}}>STAGE.</Text>
-          </Text>
+          </Animated.Text>
         </View>
 
         {showCart && (
@@ -400,7 +369,7 @@ export default function Shop() {
                 <View key={`${line.productId}-${line.variantId}-${line.colorId}`} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 8}}>
                   <Image source={productCardImage(line.product)} style={{width: 46, height: 46, borderRadius: 12, marginRight: 10}} resizeMode="cover" />
                   <Text style={{color: 'white', flex: 1, lineHeight: 20}}>
-                    {line.product.name} · {line.color.label} · {line.variant.label} · {line.quantity} db · {formatEuro(line.priceCents * line.quantity)}
+                    {line.product.name} · {line.color.label} · {line.variant.displayLabel || line.variant.label} · {line.quantity} db · {formatEuro(line.priceCents * line.quantity)}
                   </Text>
                   <TouchableOpacity accessibilityLabel="Darabszám csökkentése" onPress={() => setCart((current) => updateCartQuantity(current, line.productId, line.variantId, line.quantity - 1, line.colorId))}>
                     <Text style={{color: 'white', fontSize: 21, marginHorizontal: 6}}>-</Text>
@@ -517,6 +486,7 @@ export default function Shop() {
                     horizontal
                     pagingEnabled
                     showsHorizontalScrollIndicator={false}
+                    onMomentumScrollEnd={(event) => setGalleryPage(Math.round(event.nativeEvent.contentOffset.x / galleryWidth))}
                     style={{width: galleryWidth, alignSelf: 'center'}}
                   >
                     {productGallery(selected, colorId).map((image) => (
@@ -531,7 +501,12 @@ export default function Shop() {
                       </TouchableOpacity>
                     ))}
                   </ScrollView>
-                  <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 9}}>Lapozz oldalra · Koppints a kép nagyításához</Text>
+                  <View style={{flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10}}>
+                    {productGallery(selected, colorId).map((image, index) => (
+                      <View key={imageKey(image.source)} style={{width: index === galleryPage ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: index === galleryPage ? '#F02BAF' : 'rgba(255,255,255,0.35)'}} />
+                    ))}
+                  </View>
+                  <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 8}}>Lapozz oldalra ({Math.min(galleryPage + 1, productGallery(selected, colorId).length)}/{productGallery(selected, colorId).length}) · Koppints a kép nagyításához</Text>
                   <Text style={{color: 'white', fontSize: 23, fontWeight: '900', marginTop: 15}}>{selected.name}</Text>
                   <Text style={{color: 'white', fontSize: 17, fontWeight: '900', marginTop: 6}}>{formatEuro(variantPriceCents(selected, colorId, variantId) || selected.priceMinCents)}</Text>
                   {selected.priceMinCents !== selected.priceMaxCents && (
@@ -584,7 +559,7 @@ export default function Shop() {
                         {variantId === variant.id ? (
                           <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
                         ) : null}
-                        <Text style={{color: 'white', fontWeight: '900'}}>{variant.label}{available ? ` · ${formatEuro(variantPriceCents(selected, colorId, variant.id))}` : soldOut ? ' · elfogyott' : ' · nem elérhető'}</Text>
+                        <Text style={{color: 'white', fontWeight: '900'}}>{variant.displayLabel || variant.label}{available ? ` · ${formatEuro(variantPriceCents(selected, colorId, variant.id))}` : soldOut ? ' · elfogyott' : ' · nem elérhető'}</Text>
                       </TouchableOpacity>
                       );
                     })}
