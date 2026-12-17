@@ -5,6 +5,8 @@ import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import VorqyneDialog from '@/components/VorqyneDialog';
+import {Image} from 'react-native';
+import {shoeArtwork} from '@/components/ShopArtwork';
 const PRODUCTS=[
  {name:'VORQYNE Póló',desc:'Neon V logó · Printful / SPOD',price:'24,99 €',icon:'shirt-outline',color:'#F02BAF'},
  {name:'VORQYNE Kapucnis',desc:'Prémium hímzett V · Printful',price:'44,99 €',icon:'shirt',color:'#A855F7'},
@@ -25,7 +27,7 @@ export default function Shop(){
  <Text style={{color:C.muted,marginBottom:16}}>Európai gyártás rendelésre · Printful · Gelato · SPOD</Text>
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
  {PRODUCTS.map(p=><TouchableOpacity key={p.name} onPress={()=>setSel(p)} style={{width:'47%'}}><GlassCard style={{padding:16,alignItems:'center'}}>
-  <View style={{width:76,height:76,borderRadius:38,backgroundColor:'#1B1233',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:p.color}}><Ionicons name={p.icon as any} size={36} color={p.color}/></View>
+  {p.name.includes('cipő')?<Image source={shoeArtwork} style={{width:120,height:90,borderRadius:14}} resizeMode="cover"/>:<View style={{width:76,height:76,borderRadius:38,backgroundColor:'#1B1233',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:p.color}}><Ionicons name={p.icon as any} size={36} color={p.color}/></View>}
   <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{p.name}</Text>
   <Text style={{color:C.muted,fontSize:12,marginTop:4,textAlign:'center'}}>{p.desc}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:8}}>{p.price}</Text>
