@@ -45,5 +45,5 @@ export default function Shop(){
   <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
   <TouchableOpacity onPress={()=>{setCart([...cart,{name:sel[0],price:sel[1],size,qty}]);setSel(null);}} style={{marginTop:18,backgroundColor:'#F02BAF',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosárba</Text></TouchableOpacity><TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:10,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
  </View></View></Modal>}
- {sel[0].includes('Matrica')&&<Image source={shopCarSticker} style={{width:320,height:320,borderRadius:18}} resizeMode="contain"/>}</ScrollView></SafeAreaView>;
+ </ScrollView></SafeAreaView>;
 }
