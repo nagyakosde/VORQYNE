@@ -16,6 +16,8 @@ export default function Settings(){
  const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
  const [savingPreference,setSavingPreference]=useState(false);
+ const [isOwner,setIsOwner]=useState(false);
+ useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setIsOwner(profile?.role==='owner');});},[]);
  useEffect(()=>{
   let alive=true;
   Promise.all([AsyncStorage.getItem(REDUCE_MOTION_KEY),AsyncStorage.getItem(AUTO_LOGIN_KEY)]).then(([v,a])=>{if(alive){setReduceMotion(v==='true');setAutoLogin(a==='true');}})
@@ -88,7 +90,7 @@ export default function Settings(){
     <Link icon="help-circle-outline" label="Súgó és támogatás" description="Segítség és hibabejelentés" route="/report"/>
     <Link icon="information-circle-outline" label="A VORQYNE-ról" description="Verzió és alkalmazásinformáció" route="/about"/>
     <Link icon="chatbubble-ellipses-outline" label="Kapcsolat" description="Kérdés küldése a VORQYNE csapatának" route="/report"/>
-    <Link icon="flag-outline" label="Panaszok · OWNER" description="Bejelentések részletei és hivatkozások" route="/complaints"/>
+    {isOwner&&<Link icon="flag-outline" label="Panaszok · OWNER" description="Bejelentések részletei és hivatkozások" route="/complaints"/>}
     <Link icon="shield-checkmark-outline" label="Biztonsági központ" description="Fiókvédelem és jelentések" route="/privacy"/>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5}}>BIZTONSÁGI BEÁLLÍTÁSOK</Text><View style={{flexDirection:'row',alignItems:'center',paddingTop:14}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800'}}>Automatikus belépés</Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>Kikapcsolva az app nem lép be automatikusan.</Text></View><Switch value={autoLogin} onValueChange={toggleAutoLogin}/></View></GlassCard>

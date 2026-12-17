@@ -21,33 +21,73 @@ const FRAMES=[
 ];
 export default function Frames(){
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
- const [lastSpin,setLastSpin]=useState(0);const [prize,setPrize]=useState('');
+ const [nextSpin,setNextSpin]=useState(0);const [prize,setPrize]=useState('');
+ const [balance,setBalance]=useState<number|null>(null);const [unlimited,setUnlimited]=useState(false);
+ const [busy,setBusy]=useState(false);const [now,setNow]=useState(Date.now());
  const spinAnim=useRef(new Animated.Value(0)).current;
- useEffect(()=>{AsyncStorage.multiGet(['@vorqyne/frames-owned','@vorqyne/frame-selected','@vorqyne/wheel-last']).then(([a,b,c])=>{if(a[1])setOwned(JSON.parse(a[1]));if(b[1])setSelected(b[1]);if(c[1])setLastSpin(Number(c[1]));});},[]);
- async function choose(id:string){setSelected(id);await AsyncStorage.setItem('@vorqyne/frame-selected',id);try{const {data}=await supabase.auth.getUser();if(data.user)await supabase.from('profiles').update({frame_id:id}).eq('id',data.user.id);}catch{}}
- async function buy(f:any){if(owned.includes(f.id))return choose(f.id);
-  Alert.alert('Keret vásárlása',`${f.name} · ${f.price} COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{const next=[...owned,f.id];setOwned(next);await AsyncStorage.setItem('@vorqyne/frames-owned',JSON.stringify(next));void choose(f.id);}}]);}
- function spin(){
-  const remain=lastSpin+86400000-Date.now();
-  if(remain>0){Alert.alert('Szerencsekerék',`Még ${Math.ceil(remain/3600000)} óra a következő ingyenes pörgetésig.`);return;}
+ async function load(){
+  const {data:auth}=await supabase.auth.getUser();
+  if(!auth.user){setOwned([]);setSelected('');setBalance(null);return;}
+  const [{data:frames,error:framesError},{data:profile},{data:wallet},{data:wheel}] = await Promise.all([
+   supabase.from('user_frames').select('frame_id').eq('user_id',auth.user.id),
+   supabase.from('profiles').select('frame_id').eq('id',auth.user.id).maybeSingle(),
+   supabase.from('coin_wallets').select('balance,unlimited').eq('user_id',auth.user.id).maybeSingle(),
+   supabase.from('wheel_state').select('last_spin_at').eq('user_id',auth.user.id).maybeSingle(),
+  ]);
+  if(framesError){setOwned([]);}
+  else setOwned((frames??[]).map((x:any)=>x.frame_id));
+  setSelected(profile?.frame_id||'');
+  setBalance(typeof wallet?.balance==='number'?wallet.balance:null);
+  setUnlimited(!!wallet?.unlimited);
+  setNextSpin(wheel?.last_spin_at?new Date(wheel.last_spin_at).getTime()+86400000:0);
+ }
+ useEffect(()=>{void load();const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
+ async function choose(id:string){
+  if(busy)return;setBusy(true);
+  const {error}=await supabase.rpc('select_frame',{p_frame_id:id});
+  setBusy(false);
+  if(error){Alert.alert('Keret választása',error.message);return;}
+  setSelected(id);await AsyncStorage.setItem('@vorqyne/frame-selected',id);
+ }
+ async function buy(f:any){
+  if(owned.includes(f.id))return choose(f.id);
+  Alert.alert('Keret vásárlása',`${f.name} · ${f.price} COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
+   setBusy(true);const {data,error}=await supabase.rpc('buy_frame',{p_frame_id:f.id});setBusy(false);
+   if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?'Nincs elég COIN egyenleged.':error.message);return;}
+   if(typeof data?.balance==='number')setBalance(data.balance);
+   setOwned(current=>[...new Set([...current,f.id])]);await load();void choose(f.id);
+  }}]);
+ }
+ async function spin(){
+  if(busy||nextSpin>now)return;
+  setBusy(true);setPrize('');
+  const {data,error}=await supabase.rpc('spin_wheel');
+  if(error){setBusy(false);Alert.alert('Szerencsekerék',error.message);await load();return;}
   spinAnim.setValue(0);
   Animated.timing(spinAnim,{toValue:1,duration:3500,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start(async()=>{
-   const r=Math.random();
-   const won=r<0.45?'1 COIN':r<0.70?'3 COIN':r<0.85?'5 COIN':r<0.97?'Modern keret':'Prémium keret';
-   setPrize(won);const now=Date.now();setLastSpin(now);await AsyncStorage.setItem('@vorqyne/wheel-last',String(now));
-   if(won.includes('keret')){const id=won.startsWith('Prémium')?'prem1':'mid1';const next=[...new Set([...owned,id])];setOwned(next);await AsyncStorage.setItem('@vorqyne/frames-owned',JSON.stringify(next));}
+   const won=data?.prize_type==='frame'
+     ? (data.frame_id==='prem1'?'Prémium keret · Lángörvény':'Modern keret · Lila Csillagaura')
+     : data?.prize_type==='duplicate_frame_coin'
+       ? `${data.amount} COIN (már megvolt a keret)`
+       : `${data?.amount||0} COIN`;
+   setPrize(won);
+   if(typeof data?.balance==='number')setBalance(data.balance);
+   if(data?.next_spin_at)setNextSpin(new Date(data.next_spin_at).getTime());
+   await load();setBusy(false);
   });
  }
+ const remain=Math.max(0,nextSpin-now);
+ const countdown=remain>0?`${String(Math.floor(remain/3600000)).padStart(2,'0')}:${String(Math.floor(remain%3600000/60000)).padStart(2,'0')}:${String(Math.floor(remain%60000/1000)).padStart(2,'0')}`:'';
  const rotate=spinAnim.interpolate({inputRange:[0,1],outputRange:['0deg','1440deg']});
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
   <Text style={{color:'white',fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
-  <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként</Text>
+  <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · Egyenleg: {unlimited?'∞':balance??'—'} COIN</Text>
   <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
-  <TouchableOpacity onPress={spin} style={{backgroundColor:'#8B35F2',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>Pörgetés ingyen</Text></TouchableOpacity>
+  <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#40345E':'#8B35F2',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:'Pörgetés ingyen'}</Text></TouchableOpacity>
  </GlassCard>
  {['Alap dizájnos','Közepes','Haladó','Prémium'].map(group=><View key={group}>
   <Text style={{color:C.cyan,fontWeight:'900',marginVertical:12}}>{group}</Text>

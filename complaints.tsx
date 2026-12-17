@@ -6,16 +6,16 @@ import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {supabase} from './supabase';
 export default function Complaints(){
- const [rows,setRows]=useState<any[]>([]);
- useEffect(()=>{void (async()=>{const {data}=await supabase.from('complaints').select('*').order('created_at',{ascending:false});
+ const [rows,setRows]=useState<any[]>([]);const [loading,setLoading]=useState(true);const [errorText,setErrorText]=useState('');const [isOwner,setIsOwner]=useState<boolean|null>(null);
+ useEffect(()=>{void (async()=>{const {data:auth}=await supabase.auth.getUser();if(!auth.user){setIsOwner(false);setLoading(false);return;}const {data:profile}=await supabase.from('profiles').select('role').eq('id',auth.user.id).maybeSingle();if(profile?.role!=='owner'){setIsOwner(false);setLoading(false);return;}setIsOwner(true);const {data,error}=await supabase.from('complaints').select('*').order('created_at',{ascending:false});if(error){setErrorText(error.message);setLoading(false);return;}
   const ids=[...new Set((data??[]).flatMap((r:any)=>[r.reporter_id,r.reported_user_id]).filter(Boolean))];
   const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username,display_name').in('id',ids):{data:[]};
-  const names=new Map((profiles??[]).map((x:any)=>[x.id,'@'+(x.username||x.display_name||'tag')]));
-  setRows((data??[]).map((r:any)=>({...r,reporterName:names.get(r.reporter_id)||r.reporter_id,reportedName:names.get(r.reported_user_id)||r.reported_user_id})));})();},[]);
+  const names=new Map((profiles??[]).map((x:any)=>[x.id,x.username?'@'+x.username:(x.display_name||'VORQYNE-tag')]));
+  setRows((data??[]).map((r:any)=>({...r,reporterName:names.get(r.reporter_id)||'VORQYNE-tag',reportedName:names.get(r.reported_user_id)||'VORQYNE-tag'})));setLoading(false);})();},[]);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>Panaszok · OWNER</Text>
- {rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Nincs panaszbejelentés.</Text></GlassCard>:
+ {loading?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Betöltés…</Text></GlassCard>:isOwner===false?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></GlassCard>:errorText?<GlassCard style={{padding:18}}><Text style={{color:'#FF8BB5'}}>Nem sikerült betölteni: {errorText}</Text></GlassCard>:rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Nincs panaszbejelentés.</Text></GlassCard>:
  rows.map(r=><GlassCard key={r.id} style={{padding:16,marginBottom:10}}>
   <Text style={{color:'white',fontWeight:'900'}}>{r.category}</Text>
   <Text style={{color:C.muted,marginTop:6}}>Típus: {r.content_type} · Tartalom: {r.content_id}</Text>

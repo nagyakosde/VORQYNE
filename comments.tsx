@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
 
-type Comment = { id: string; body: string; created_at: string; user_id: string; avatar_url?: string|null; author_name?: string };
+type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string };
 export default function Comments() {
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const [items, setItems] = useState<Comment[]>([]);
@@ -17,6 +17,9 @@ export default function Comments() {
   const [sending, setSending] = useState(false);
   const [myId,setMyId]=useState<string|null>(null);
   const [editingId,setEditingId]=useState<string|null>(null);
+  const [replyTo,setReplyTo]=useState<Comment|null>(null);
+  const [reportOther,setReportOther]=useState<Comment|null>(null);
+  const [reportText,setReportText]=useState('');
   const [menu,setMenu]=useState<{title:string;message?:string;options:any[]}|null>(null);
   useEffect(()=>{supabase.auth.getUser().then(({data})=>setMyId(data.user?.id??null));},[]);
   async function persist(next:Comment[]){setItems(next);if(postId?.startsWith('movie-'))await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next));}
@@ -24,21 +27,28 @@ export default function Comments() {
     if(item.user_id===myId){
       setMenu({title:'Saját hozzászólás',message:item.body,options:[
         {label:'Módosítás',icon:'create-outline',onPress:()=>{setBody(item.body);setEditingId(item.id);}},
-        {label:'Törlés',icon:'trash-outline',destructive:true,onPress:async()=>{await persist(items.filter(x=>x.id!==item.id));if(postId&&!postId.startsWith('movie-'))await supabase.from('comments').delete().eq('id',item.id);}},
+        {label:'Törlés',icon:'trash-outline',destructive:true,onPress:async()=>{if(postId&&!postId.startsWith('movie-')){const {data,error}=await supabase.from('comments').delete().eq('id',item.id).eq('user_id',myId).select('id');if(error||!data?.length){setMenu({title:'Nem sikerült törölni',message:error?.message||'A hozzászólás nem található.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});return;}}await persist(items.filter(x=>x.id!==item.id&&x.parent_id!==item.id));}},
       ]});
     } else {
       setMenu({title:'Hozzászólás',message:item.body,options:[
-        {label:'Válasz',icon:'arrow-undo-outline',onPress:()=>setBody('@VORQYNE-tag ')},
+        {label:'Válasz',icon:'arrow-undo-outline',onPress:()=>{setReplyTo(item.parent_id?items.find(x=>x.id===item.parent_id)||item:item);setBody((item.author_name||'@VORQYNE-tag')+' ');}},
         {label:'Jelentés',icon:'flag-outline',destructive:true,onPress:()=>report(item)},
       ]});
     }
   }
+  async function submitReport(item:Comment,category:string,details:string){
+    const {data:auth}=await supabase.auth.getUser();
+    if(!auth.user){setMenu({title:'Bejelentkezés szükséges',message:'Jelentéshez jelentkezz be.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});return;}
+    const clean=details.trim().slice(0,1000);
+    if(!clean){setMenu({title:'Hiányzó indoklás',message:'Írd le saját szavaiddal, mi a probléma.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});return;}
+    const {error}=await supabase.from('complaints').insert({reporter_id:auth.user.id,reported_user_id:item.user_id,content_type:'comment',content_id:item.id,category,details:clean,link:'vorqyne://comments?postId='+postId});
+    setMenu({title:error?'Nem sikerült':'Jelentés elküldve',message:error?error.message:'Köszönjük, az OWNER megkapta a bejelentést.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});
+  }
   function report(item:Comment){
     const cats=['Zaklatás','Gyűlöletbeszéd','Spam','Csalás','Szexuális tartalom','Erőszak','Egyéb'];
-    setMenu({title:'Jelentés oka',message:'Válassz kategóriát',options:cats.map(c=>({label:c,icon:'flag-outline',onPress:async()=>{
-      const {data:auth}=await supabase.auth.getUser();
-      const {error}=await supabase.from('complaints').insert({reporter_id:auth.user?.id,reported_user_id:item.user_id,content_type:'comment',content_id:item.id,category:c,details:c==='Egyéb'?(body.trim()||item.body):item.body,link:'vorqyne://comments?postId='+postId});
-      setMenu({title:error?'Nem sikerült':'Jelentés elküldve',message:error?error.message:'Köszönjük, az OWNER megkapta a bejelentést.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});
+    setMenu({title:'Jelentés oka',message:'Válassz kategóriát',options:cats.map(c=>({label:c,icon:'flag-outline',onPress:()=>{
+      if(c==='Egyéb'){setReportText('');setReportOther(item);}
+      else void submitReport(item,c,item.body);
     }}))});
   }
   async function load() {
@@ -49,7 +59,7 @@ export default function Comments() {
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
         rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=pr?.username?'@'+pr.username:(pr?.display_name||'VORQYNE-tag');}); }
       setItems(rows); setLoading(false); return; }
-    const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id').eq('post_id', postId).order('created_at', { ascending: true });
+    const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id,parent_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
     else { const rows=(data ?? []) as Comment[]; const ids=[...new Set(rows.map(r=>r.user_id))];
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
@@ -64,13 +74,13 @@ export default function Comments() {
     if (!postId || !text || sending) return;
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { Alert.alert('Bejelentkezés szükséges', 'Kommenteléshez jelentkezz be.'); return; }
-    if (editingId) { const next=items.map(x=>x.id===editingId?{...x,body:text}:x); await persist(next); if(!postId.startsWith('movie-'))await supabase.from('comments').update({body:text}).eq('id',editingId); setBody(''); setEditingId(null); return; }
-    if (postId.startsWith('movie-')) { const item={id:String(Date.now()),body:text,created_at:new Date().toISOString(),user_id:auth.user.id}; const next=[...items,item]; setItems(next); setBody(''); await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next)); return; }
+    if (editingId) { if(!postId.startsWith('movie-')){const {data,error}=await supabase.from('comments').update({body:text}).eq('id',editingId).eq('user_id',auth.user.id).select('id');if(error||!data?.length){Alert.alert('Nem sikerült módosítani',error?.message||'A hozzászólás nem található.');return;}} await persist(items.map(x=>x.id===editingId?{...x,body:text}:x)); setBody(''); setEditingId(null); return; }
+    if (postId.startsWith('movie-')) { const item={id:String(Date.now()),body:text,created_at:new Date().toISOString(),user_id:auth.user.id,parent_id:replyTo?.id||null}; const next=[...items,item]; setItems(next); setBody(''); setReplyTo(null); await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next)); return; }
     setSending(true);
-    const { error } = await supabase.from('comments').insert({ post_id: postId, user_id: auth.user.id, body: text });
+    const { error } = await supabase.from('comments').insert({ post_id: postId, user_id: auth.user.id, body: text, parent_id: replyTo?.id || null });
     setSending(false);
     if (error) Alert.alert('Nem sikerült elküldeni', error.message);
-    else { setBody(''); await load(); }
+    else { setBody(''); setReplyTo(null); await load(); }
   }
   return <View style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end' }}>
     <Stack.Screen options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }}/>
@@ -87,8 +97,9 @@ export default function Comments() {
         <Text style={{ color: C.muted, textAlign: 'center', marginTop: 6, lineHeight: 19 }}>Nyiss meg egy közzétett videót, majd annak komment ikonjával lépj be a hozzászólásokhoz.</Text>
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
-          <FlatList data={items} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+          <FlatList data={[...items.filter(x=>!x.parent_id),...items.filter(x=>x.parent_id)].sort((a,b)=>{const root=(x:Comment)=>x.parent_id||x.id;const ra=items.find(x=>x.id===root(a));const rb=items.find(x=>x.id===root(b));return String(ra?.created_at||a.created_at).localeCompare(String(rb?.created_at||b.created_at))||String(a.created_at).localeCompare(String(b.created_at));})} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
+            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+        {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan,flex:1}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color: 'white', backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
@@ -97,6 +108,7 @@ export default function Comments() {
         </KeyboardAvoidingView>
       </>}
     </View>
+    {!!reportOther&&<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#000000B8',alignItems:'center',justifyContent:'center',padding:24}}><View style={{width:'100%',maxWidth:380,backgroundColor:'#0B0F1C',borderRadius:24,padding:20,borderWidth:1,borderColor:'#A855F766'}}><Text style={{color:'white',fontSize:19,fontWeight:'900'}}>Jelentés · Egyéb</Text><Text style={{color:C.muted,marginTop:8}}>Írd le saját szavaiddal, mi a probléma.</Text><TextInput value={reportText} onChangeText={setReportText} multiline maxLength={1000} placeholder="Indoklás" placeholderTextColor={C.muted} style={{color:'white',backgroundColor:'#171D2C',borderRadius:16,padding:14,minHeight:110,marginTop:14,textAlignVertical:'top'}}/><TouchableOpacity disabled={!reportText.trim()} onPress={()=>{const item=reportOther;setReportOther(null);void submitReport(item,'Egyéb',reportText);}} style={{backgroundColor:reportText.trim()?'#8B35F2':'#40345E',borderRadius:16,padding:14,alignItems:'center',marginTop:14}}><Text style={{color:'white',fontWeight:'900'}}>Jelentés elküldése</Text></TouchableOpacity><TouchableOpacity onPress={()=>setReportOther(null)} style={{alignItems:'center',padding:12}}><Text style={{color:C.muted,fontWeight:'800'}}>Mégsem</Text></TouchableOpacity></View></View>}
     {!!menu&&<VorqyneDialog visible title={menu.title} message={menu.message} options={menu.options} onClose={()=>setMenu(null)}/>}
   </View>;
 }
