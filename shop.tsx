@@ -248,7 +248,21 @@ export default function Shop() {
     const colors = (product.colorOptions || []).filter((color: any) => color.confirmed);
     const cardColor = colors.find((color: any) => color.id === requestedColorId) || colors.find((color: any) => color.id === preferredColorIds[product.id]) || colors[0];
     const exact = cardColor ? colorGalleryImages(product, cardColor.id)[0] : null;
-    return exact ? {uri: exact.uri} : shopCarSticker;
+    if (exact) return {uri: exact.uri};
+    // Only the sticker uses the car illustration. Never borrow another
+    // product's image as a fallback for a missing product image.
+    return product.id === 'winged-v-sticker-transparent' ? shopCarSticker : productLogo;
+  }
+
+  function categoryChipImage(categoryId: string) {
+    const representative: Record<string, [string, string]> = {
+      clothing: ['winged-v-t-shirt', 'black'],
+      shoes: ['winged-v-athletic-shoes', 'white'],
+      gifts: ['winged-v-mug', 'white'],
+      stickers: ['winged-v-sticker-transparent', 'transparent'],
+    };
+    const [productId, colorId] = representative[categoryId] || representative.clothing;
+    return productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === productId), colorId);
   }
 
   function colorDots(product: any) {
@@ -386,7 +400,7 @@ export default function Shop() {
             ) : (
               lines.map((line: any) => (
                 <View key={`${line.productId}-${line.variantId}-${line.colorId}`} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 8}}>
-                  <Image source={productCardImage(line.product)} style={{width: 46, height: 46, borderRadius: 12, marginRight: 10}} resizeMode="cover" />
+                  <Image source={productCardImage(line.product, line.colorId)} style={{width: 46, height: 46, borderRadius: 12, marginRight: 10}} resizeMode="cover" />
                   <Text style={{color: 'white', flex: 1, lineHeight: 20}}>
                     {line.product.name} · {line.color.label} · {line.variant.displayLabel || line.variant.label} · {line.quantity} db · {formatEuro(line.priceCents * line.quantity)}
                   </Text>
@@ -444,7 +458,7 @@ export default function Shop() {
                   <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
                 ) : (
                   <View>
-                    <Image source={productCardImage(SHOP_PRODUCTS.find((product: any) => product.categoryId === category.id))} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%', opacity: 0.55}} resizeMode="cover" />
+                    <Image source={categoryChipImage(category.id)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%', opacity: 0.55}} resizeMode="cover" />
                     <LinearGradient colors={['rgba(20,8,40,0.55)', 'rgba(0,0,0,0.88)']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
                   </View>
                 )}
@@ -491,6 +505,7 @@ export default function Shop() {
           ); })}
         </View>
 
+        {!query && (
         <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           {selectedCategory === 'gifts' ? (
             <Image source={shopCoupleBanner} style={{position: 'absolute', top: 0, right: 0, width: '76%', height: '100%'}} resizeMode="cover" />
@@ -498,7 +513,7 @@ export default function Shop() {
             <Image
               source={
                 selectedCategory === 'shoes'
-                  ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-athletic-shoes'))
+                  ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-athletic-shoes'), 'white')
                   : selectedCategory === 'stickers'
                     ? shopCarSticker
                     : productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie'), 'black')
@@ -520,6 +535,7 @@ export default function Shop() {
             </TouchableOpacity>
           </View>
         </View>
+        )}
         <Text style={{color: '#8E849E', fontSize: 11, fontWeight: '700', textAlign: 'center', marginTop: 10}}>Előkészített webshop · a rendelés hamarosan nyílik</Text>
         {selected && (
           <Modal visible transparent animationType="slide" onRequestClose={closeProduct}>

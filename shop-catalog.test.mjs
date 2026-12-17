@@ -261,3 +261,75 @@ test("product galleries never contain another product image", () => {
   assert.equal(hoodieWhite.length, 1);
   assert.notEqual(hoodieWhite[0].uri, shirtWhite[0].uri);
 });
+
+test("full category audit: products, expanded entries and images never mix", () => {
+  const expected = {
+    clothing: ["winged-v-t-shirt", "winged-v-hoodie", "winged-v-cap"],
+    shoes: [
+      "winged-v-athletic-shoes",
+      "winged-v-high-top-shoes",
+      "winged-v-slip-on-shoes",
+      "winged-v-lace-up-shoes",
+    ],
+    gifts: ["winged-v-mug", "winged-v-iphone-case", "winged-v-samsung-case"],
+    stickers: ["winged-v-sticker-transparent"],
+  };
+  const imageOwners = new Map();
+  for (const [categoryId, productIds] of Object.entries(expected)) {
+    assert.deepEqual(
+      SHOP_PRODUCTS.filter((product) => product.categoryId === categoryId).map((product) => product.id),
+      productIds,
+    );
+    for (const entry of expandedCatalogEntries(categoryId)) {
+      assert.equal(entry.product.categoryId, categoryId, entry.id);
+      assert.ok(productIds.includes(entry.product.id), entry.id);
+      assert.ok(entry.product.colorOptions.some((color) => color.id === entry.colorId), entry.id);
+      const gallery = colorGalleryImages(entry.product, entry.colorId);
+      if (entry.product.id === "winged-v-sticker-transparent") {
+        assert.equal(gallery.length, 0, "sticker gallery is the dedicated car image in shop.tsx");
+      } else {
+        assert.equal(gallery.length, 1, `${entry.id} must have exactly its own colour image`);
+        const owner = `${entry.product.id}/${entry.colorId}`;
+        assert.ok(!imageOwners.has(gallery[0].uri) || imageOwners.get(gallery[0].uri) === owner, `${owner} reuses ${imageOwners.get(gallery[0].uri)}`);
+        imageOwners.set(gallery[0].uri, owner);
+      }
+    }
+  }
+  assert.equal(imageOwners.size, 25);
+
+  // Each shoe type is isolated: black/white only, one own image per colour,
+  // and no image is shared with another shoe type.
+  const shoeImages = new Set();
+  for (const shoe of SHOP_SHOE_TYPES) {
+    assert.deepEqual(shoe.colorOptions.map((color) => color.id), ["black", "white"]);
+    for (const color of shoe.colorOptions) {
+      const gallery = colorGalleryImages(shoe, color.id);
+      assert.equal(gallery.length, 1, `${shoe.id}/${color.id}`);
+      assert.ok(!shoeImages.has(gallery[0].uri), `${shoe.id}/${color.id} shares another shoe image`);
+      shoeImages.add(gallery[0].uri);
+    }
+  }
+  assert.equal(shoeImages.size, 8);
+
+  const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
+  // Cards/search use the entry product+colour; cart keeps its exact colour.
+  assert.match(source, /productCardImage\(product, entry\.colorId\)/);
+  assert.match(source, /productCardImage\(line\.product, line\.colorId\)/);
+  // Detail gallery is exact product+colour, with only cap-back/car own extras.
+  assert.match(source, /colorGalleryImages\(product, selectedColorId\)/);
+  assert.match(source, /product\.id === 'winged-v-cap'[\s\S]*shopCapBack/);
+  assert.match(source, /product\.id === 'winged-v-sticker-transparent'[\s\S]*shopCarSticker/);
+  // Category chips and banners are explicitly category-specific.
+  assert.match(source, /clothing: \['winged-v-t-shirt', 'black'\]/);
+  assert.match(source, /shoes: \['winged-v-athletic-shoes', 'white'\]/);
+  assert.match(source, /gifts: \['winged-v-mug', 'white'\]/);
+  assert.match(source, /stickers: \['winged-v-sticker-transparent', 'transparent'\]/);
+  assert.match(source, /selectedCategory === 'gifts'[\s\S]*shopCoupleBanner/);
+  assert.match(source, /selectedCategory === 'shoes'[\s\S]*winged-v-athletic-shoes'\), 'white'\)/);
+  assert.match(source, /selectedCategory === 'stickers'[\s\S]*shopCarSticker/);
+  assert.match(source, /winged-v-hoodie'\), 'black'\)/);
+  // Cross-category search results must not show a category banner underneath.
+  assert.match(source, /\{!query && \(\s*<View style=\{\{marginTop: 3, height: 210/);
+  // Missing-image fallback never borrows the sticker/car image.
+  assert.match(source, /product\.id === 'winged-v-sticker-transparent' \? shopCarSticker : productLogo/);
+});
