@@ -44,9 +44,6 @@ export default function Explore() {
   const [active, setActive] = useState('Trend');
   const [topic, setTopic] = useState('');
   const [liveViewers, setLiveViewers] = useState<number | null>(null);
-  const [liveOpen, setLiveOpen] = useState(false);
-  const [liveRows, setLiveRows] = useState<any[]>([]);
-  const [liveLoading, setLiveLoading] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -99,7 +96,6 @@ export default function Explore() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      setLiveLoading(true);
       try {
         const { data, error } = await supabase.from('live_sessions')
           .select('id,host_id,title,category,current_viewers')
@@ -115,13 +111,11 @@ export default function Explore() {
           real.forEach((r: any) => { const pr: any = byId.get(r.host_id); r.username = pr?.username; r.display_name = pr?.display_name; r.avatar_url = pr?.avatar_url; });
         }
         if (alive) {
-          setLiveRows(real);
           setLiveViewers(real.length ? real.reduce((sum: number, r: any) => sum + (Number(r.current_viewers) || 0), 0) : null);
         }
       } catch {
-        if (alive) { setLiveRows([]); setLiveViewers(null); }
+        if (alive) setLiveViewers(null);
       } finally {
-        if (alive) setLiveLoading(false);
       }
     })();
     return () => { alive = false; };
@@ -172,7 +166,7 @@ export default function Explore() {
           </TouchableOpacity>
         </LinearGradient>
 
-        <TouchableOpacity onPress={() => setLiveOpen(open => !open)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Élő adások megnyitása" accessibilityState={{ expanded: liveOpen }} style={{ height: 255, borderRadius: 26, overflow: 'hidden', marginBottom: 16, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 20, elevation: 8 }}>
+        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Élő adások megnyitása"  style={{ height: 255, borderRadius: 26, overflow: 'hidden', marginBottom: 16, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 20, elevation: 8 }}>
           <Image source={filmstripArtwork as any} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} />
           <LinearGradient colors={['#030008F2', '#03000899', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
           <LinearGradient colors={['transparent', '#030008D9']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120 }} />
@@ -194,52 +188,6 @@ export default function Explore() {
             </LinearGradient>
           </View>
         </TouchableOpacity>
-
-        {liveOpen && (
-          <View style={{ marginBottom: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
-              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>Élő most</Text>
-              <TouchableOpacity onPress={() => router.push('/live')} accessibilityRole="button"><Text style={{ color: '#FF5BCB', fontSize: 13, fontWeight: '800' }}>Összes LIVE ›</Text></TouchableOpacity>
-            </View>
-            {liveLoading ? <ActivityIndicator color="#F04FA8" style={{ margin: 22 }} /> :
-              liveRows.length === 0 ? (
-                <View style={{ padding: 20, borderRadius: 22, backgroundColor: '#120826', alignItems: 'center' }}>
-                  <Ionicons name="radio-outline" size={30} color="#FF5BCB" />
-                  <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, marginTop: 9 }}>Még nincs aktív élő közvetítés</Text>
-                  <Text style={{ color: '#B9ACCA', fontSize: 12, marginTop: 5, textAlign: 'center' }}>Amint elindul egy LIVE, itt választhatod ki, kit nézel.</Text>
-                  <TouchableOpacity onPress={() => router.push('/live-studio' as any)} accessibilityRole="button" style={{ marginTop: 13 }}>
-                    <LinearGradient colors={['#FF2EAA', '#7C3AED']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999 }}>
-                      <Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>LIVE indítása</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-                  {liveRows.map((live: any, index: number) => (
-                    <TouchableOpacity key={live.id} onPress={() => router.push({ pathname: '/live-viewer', params: { sessionId: live.id } })} activeOpacity={0.92} accessibilityRole="button" accessibilityLabel={`${live.display_name || live.username || 'Alkotó'} élő adása`} style={{ width: '48.5%', height: 205, borderRadius: 24, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#D82FC2', shadowOpacity: 0.28, shadowRadius: 14, elevation: 5 }}>
-                      <Image source={loginFilmstripFrameSources[index % loginFilmstripFrameSources.length] as any} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} />
-                      <LinearGradient colors={['transparent', '#030008F2']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 125 }} />
-                      <View style={{ position: 'absolute', top: 11, left: 11, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                        <LinearGradient colors={['#FF2EAA', '#E11D8F']} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}>
-                          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: 'white' }} />
-                          <Text style={{ color: 'white', fontSize: 11, fontWeight: '900' }}>LIVE</Text>
-                        </LinearGradient>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#03000899', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999 }}>
-                          <Ionicons name="eye-outline" size={14} color="white" />
-                          <Text style={{ color: 'white', fontSize: 11, fontWeight: '800' }}>{Number(live.current_viewers) || 0}</Text>
-                        </View>
-                      </View>
-                      <View style={{ position: 'absolute', left: 13, right: 13, bottom: 13 }}>
-                        <AvatarWithFrame size={38} uri={live.avatar_url} name={live.display_name || live.username} userId={live.host_id} />
-                        <Text numberOfLines={1} style={{ color: 'white', fontSize: 15, fontWeight: '900', marginTop: 7 }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text>
-                        <Text numberOfLines={1} style={{ color: '#D8CFE8', fontSize: 12, marginTop: 2 }}>{live.title || live.category || 'Élő közvetítés'}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-          </View>
-        )}
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 52, marginBottom: 16 }} contentContainerStyle={{ gap: 10, alignItems: 'center', paddingRight: 4 }}>
           {filters.map(item => {
