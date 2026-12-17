@@ -1,5 +1,5 @@
 import React from 'react';
-import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,Image} from 'react-native';
+import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,Image,Modal} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
@@ -31,7 +31,7 @@ export default function Shop(){
    <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{p[1]}</Text>
   </GlassCard></TouchableOpacity>)}
   </View></View>)}
- {sel&&<View style={{marginTop:24,backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
+ {sel&&<Modal visible transparent animationType="slide"><View style={{flex:1,justifyContent:'center',padding:18,backgroundColor:'rgba(0,0,0,0.75)'}}><View style={{backgroundColor:'#160B2E',borderRadius:24,padding:18,borderWidth:1,borderColor:'#F02BAF'}}>
   <TouchableOpacity onPress={()=>setZoom(!zoom)}><Image source={shopIcons[sel[2]%shopIcons.length]} style={{width:'100%',height:zoom?420:260,borderRadius:18}} resizeMode="contain"/></TouchableOpacity>
   <Text style={{color:'white',fontSize:22,fontWeight:'900',marginTop:14}}>{sel[0]}</Text>
   <Text style={{color:'#F6C453',fontWeight:'900',marginTop:6}}>{sel[1]}</Text>
@@ -39,6 +39,6 @@ export default function Shop(){
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8}}>{(sel[0].includes('cipő')?['40','41','42','43','44','45']:sel[0].includes('Póló')||sel[0].includes('Kapucnis')?['S','M','L','XL','XXL']:['Egy méret']).map(s=><TouchableOpacity key={s} onPress={()=>setSize(s)} style={{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:size===s?'#F02BAF':'#241443'}}><Text style={{color:'white',fontWeight:'900'}}>{s}</Text></TouchableOpacity>)}</View>
   <View style={{flexDirection:'row',alignItems:'center',gap:16,marginTop:16}}><Text style={{color:C.muted}}>Darab</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Text style={{color:'white',fontSize:24}}>-</Text></TouchableOpacity><Text style={{color:'white',fontWeight:'900'}}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Text style={{color:'white',fontSize:24}}>+</Text></TouchableOpacity></View>
   <TouchableOpacity onPress={()=>{setCart([...cart,{name:sel[0],price:sel[1],size,qty}]);setSel(null);}} style={{marginTop:18,backgroundColor:'#F02BAF',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Kosárba</Text></TouchableOpacity><TouchableOpacity onPress={()=>setSel(null)} style={{marginTop:10,backgroundColor:'#7C3AED',borderRadius:16,padding:14,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900'}}>Bezárás</Text></TouchableOpacity>
- </View>}
+ </View></View></Modal>}
  </ScrollView></SafeAreaView>;
 }
