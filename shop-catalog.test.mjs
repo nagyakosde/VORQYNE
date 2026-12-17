@@ -10,6 +10,8 @@ const {
   addToCart,
   cartCount,
   cartSubtotalCents,
+  colorGalleryImages,
+  colorMedia,
   findProduct,
   formatPriceRange,
   removeFromCart,
@@ -26,9 +28,13 @@ test("shop catalogue has one transparent sticker and prepared shoe types", () =>
   const stickers = SHOP_PRODUCTS.filter((product) => product.categoryId === "stickers");
   assert.equal(stickers.length, 1);
   assert.equal(stickers[0].id, "winged-v-sticker-transparent");
-  assert.deepEqual(stickers[0].colorOptions, [
-    { id: "transparent", label: "Átlátszó háttér", confirmed: true },
-  ]);
+  assert.equal(stickers[0].colorOptions.length, 1);
+  assert.equal(stickers[0].colorOptions[0].id, "transparent");
+  assert.equal(stickers[0].colorOptions[0].label, "Átlátszó háttér");
+  assert.equal(stickers[0].colorOptions[0].confirmed, true);
+  assert.deepEqual(stickers[0].colorOptions[0].mockupImages, []);
+  assert.deepEqual(stickers[0].colorOptions[0].threeDImages, []);
+  assert.deepEqual(stickers[0].colorOptions[0].lifestyleImages, []);
   assert.deepEqual(
     SHOP_SHOE_TYPES.map((shoe) => shoe.id),
     ["low-top", "high-top", "slip-on", "athletic"],
@@ -116,7 +122,7 @@ test("shop UI persists cart, uses VORQYNE dialog and has no fake shipping total"
   assert.doesNotMatch(source, /alert\(/);
   assert.doesNotMatch(source, /4\.99|4,99/);
   assert.match(source, /Háttérszín nélkül, csak a szárnyas V logóval/);
-  assert.match(source, /SHOP_SHOE_TYPES\.map/);
+  assert.match(source, /visibleShoes\.map/);
   assert.match(source, /source=\{productLogo\} style=\{\{width:76,height:56\}\}/);
   assert.match(source, /Minden cipőtípuson ugyanaz a szárnyas V logó szerepel/);
 });
@@ -142,4 +148,48 @@ test("backend commerce is disabled by default and refuses unsynced catalogue", (
   assert.match(webhook, /verifyStripeSignature/);
   assert.match(webhook, /blocked_disabled/);
   assert.doesNotMatch(checkout + webhook + shared, /sk_live_|sk_test_/);
+});
+
+
+test("colour media plumbing accepts verified mockup, 3D and lifestyle images per colour", () => {
+  const product = {
+    colorOptions: [
+      {
+        id: "white",
+        label: "Fehér",
+        confirmed: true,
+        mockupImages: ["https://example.invalid/mockup.jpg", "https://example.invalid/mockup.jpg"],
+        threeDImages: [{ uri: "https://example.invalid/3d.jpg", label: "3D elöl" }],
+        lifestyleImages: ["https://example.invalid/person.jpg"],
+      },
+    ],
+  };
+  assert.deepEqual(colorMedia(product, "white").mockupImages, [
+    { uri: "https://example.invalid/mockup.jpg", label: "Printful mockup", kind: "Printful mockup" },
+  ]);
+  assert.deepEqual(
+    colorGalleryImages(product, "white").map((image) => image.label),
+    ["Printful mockup", "3D elöl", "VORQYNE személyes kép"],
+  );
+  for (const item of SHOP_PRODUCTS) {
+    for (const color of item.colorOptions) {
+      assert.ok(Array.isArray(color.mockupImages), item.id);
+      assert.ok(Array.isArray(color.threeDImages), item.id);
+      assert.ok(Array.isArray(color.lifestyleImages), item.id);
+    }
+  }
+});
+
+test("approved black animated webshop design is present without concept prices", () => {
+  const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
+  assert.match(source, /backgroundColor: '#000000'/);
+  assert.match(source, /Animated\.loop/);
+  assert.match(source, /YOUR WORLD\./);
+  assert.match(source, /YOUR /);
+  assert.match(source, /STAGE\./);
+  assert.match(source, /selectedCategory/);
+  assert.match(source, /colorGalleryImages\(product, selectedColorId\)/);
+  assert.match(source, /Fedezd fel/);
+  assert.match(source, /@vorqyne\/shop-favorites-v1/);
+  assert.doesNotMatch(source, /\bFt\b|3 990|8 990|14 990/);
 });
