@@ -1,0 +1,106 @@
+import React, { useCallback, useState } from 'react';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { router, useFocusEffect } from 'expo-router';
+import { BrandMark, CoinMark } from './Brand';
+import { supabase } from './supabase';
+import { PrimaryNav } from '@/components/PrimaryNav';
+
+export default function ProfileMenu() {
+  const [coinBalance, setCoinBalance] = useState<number | null>(null);
+  const [unlimitedCoins, setUnlimitedCoins] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [displayName, setDisplayName] = useState('VORQYNE');
+  const [username, setUsername] = useState('@nagyakos');
+  const [role, setRole] = useState('member');
+
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    (async () => {
+      const { data: auth } = await supabase.auth.getSession();
+      const user = auth.session?.user;
+      if (!user) {
+        if (alive) { setCoinBalance(null); setUnlimitedCoins(false); setUnreadNotifications(0); }
+        return;
+      }
+      const [{ data: wallet }, { count: unreadCount }, { data: profile }] = await Promise.all([
+        supabase.from('coin_wallets').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
+        supabase.from('profiles').select('username,display_name,role').eq('id', user.id).maybeSingle(),
+      ]);
+      if (!alive) return;
+      setCoinBalance(wallet ? Number(wallet.balance) : 0);
+      setUnlimitedCoins(Boolean((wallet as any)?.unlimited));
+      setUnreadNotifications(unreadCount ?? 0);
+      if (profile) { setDisplayName(profile.display_name || 'VORQYNE'); setUsername('@' + String(profile.username || 'nagyakos').replace(/^@/,'')); setRole(profile.role || 'member'); }
+    })();
+    return () => { alive = false; };
+  }, []));
+
+  const items = [
+    { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F6F1FB' },
+    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : unlimitedCoins ? '∞ COIN' : coinBalance.toLocaleString('hu-HU') + ' COIN', route: '/wallet', coin: true, color: '#FFDA78' },
+    { icon: 'cash-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', route: '/payouts', coin: false, color: '#F6F1FB' },
+    { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', route: '/gifts', coin: false, color: '#F14AC7' },
+    { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F6F1FB' },
+    { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F6F1FB' },
+    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', route: '/notifications', coin: false, color: '#F6F1FB' },
+    { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#38BDF8' },
+  ] as const;
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
+          <BrandMark size={46} />
+          <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
+          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Bezárás" style={{ padding: 7 }}>
+            <Ionicons name="close" size={28} color="white" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={{flexDirection:'row',alignItems:'flex-end',marginTop:14,marginBottom:16}}>
+          <Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>Profil </Text>
+          <Text style={{ color: '#FF5BCB', fontSize: 30, fontWeight: '900' }}>menü</Text>
+          <Text style={{ color: '#B9AEC8', fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
+        </View>
+
+        <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
+          <View style={{width:64,height:64,borderRadius:32,backgroundColor:'#05040D',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>
+          <View style={{flex:1}}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:17,fontWeight:'900'}}>{displayName}{role==='owner' ? '  ✓' : ''}</Text>
+            <Text style={{color:'#C8BCD6',fontSize:12,marginTop:3}}>{username}</Text>
+            {role==='owner' && <Text style={{color:'#FF8AD9',fontSize:10,fontWeight:'900',marginTop:6}}>♛ OWNER</Text>}
+          </View>
+          <View style={{alignItems:'flex-end'}}>
+            <Text style={{color:'white',fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>
+            <Text style={{color:'#B9AEC8',fontSize:10,marginTop:2}}>COIN egyenleg</Text>
+          </View>
+        </LinearGradient>
+
+        <LinearGradient colors={['#2A0E3D', '#120A2E', '#071B3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#E72CC5', shadowOpacity: 0.22, shadowRadius: 16 }}>
+          {items.map(item => (
+            <TouchableOpacity
+              key={item.label}
+              onPress={() => router.push(item.route as any)}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: item.coin ? '#2A0E3D' : '#0A081566', marginBottom: 8 }}
+            >
+              <LinearGradient colors={item.coin ? ['#F12AB4','#663BEB'] : ['#3B1A6E','#123B7A']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: 'white', fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
+                <Text numberOfLines={1} style={{ color: '#AFA3BD', fontSize: 11, marginTop: 3 }}>{item.detail}</Text>
+              </View>
+              {item.coin && coinBalance !== null && <Text style={{ color: '#FFDA78', fontSize: 15, fontWeight: '900' }}>{unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>}
+              <Ionicons name="chevron-forward" size={20} color="#E7C7F5" />
+            </TouchableOpacity>
+          ))}
+        </LinearGradient>
+      </ScrollView>
+      <PrimaryNav />
+    </SafeAreaView>
+  );
+}

@@ -24,7 +24,7 @@ export function PrimaryNav() {
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
       >
         {items.map(item => {
-          const selected = item.label === 'Felfedezés' ? pathname === '/explore' : item.label === 'Főoldal' ? pathname === '/home' || pathname === '/' : pathname === item.path;
+          const selected = item.label === 'Felfedezés' ? pathname === '/explore' : item.label === 'Főoldal' ? pathname === '/home' || pathname === '/' : item.label === 'Profil' ? pathname === '/profile' || pathname === '/profile-menu' : pathname === item.path;
           const center = item.path === '/create';
           return (
             <TouchableOpacity
