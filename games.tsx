@@ -18,6 +18,49 @@ const questions = [
   { q: 'Melyik szín tartozik a VORQYNE világához?', a: ['Neon rózsaszín', 'Bézs', 'Olívazöld'], correct: 0 },
 ];
 const memoryColors = ['#FF2EAA', '#7C3AED', '#2563EB', '#22D3EE'];
+const MATCH_COLS = 7;
+const MATCH_ROWS = 7;
+const gems = [
+  { icon: '◆', colors: ['#FF2EAA', '#FF7AD7'] },
+  { icon: '●', colors: ['#7C3AED', '#A78BFA'] },
+  { icon: '▲', colors: ['#2563EB', '#22D3EE'] },
+  { icon: '■', colors: ['#F59E0B', '#FDE68A'] },
+  { icon: '★', colors: ['#22C55E', '#86EFAC'] },
+  { icon: '♥', colors: ['#EF4444', '#FDA4AF'] },
+] as const;
+function randomGem() { return Math.floor(Math.random() * gems.length); }
+function createMatchBoard(): number[] {
+  const board: number[] = [];
+  for (let i = 0; i < MATCH_COLS * MATCH_ROWS; i++) {
+    let gem = randomGem();
+    while ((i % MATCH_COLS >= 2 && board[i - 1] === gem && board[i - 2] === gem) || (i >= MATCH_COLS * 2 && board[i - MATCH_COLS] === gem && board[i - MATCH_COLS * 2] === gem)) gem = randomGem();
+    board.push(gem);
+  }
+  return board;
+}
+function findMatches(board: number[]): Set<number> {
+  const matched = new Set<number>();
+  for (let row = 0; row < MATCH_ROWS; row++) for (let col = 0; col < MATCH_COLS - 2; col++) {
+    const i = row * MATCH_COLS + col;
+    if (board[i] >= 0 && board[i] === board[i + 1] && board[i] === board[i + 2]) { matched.add(i); matched.add(i + 1); matched.add(i + 2); }
+  }
+  for (let col = 0; col < MATCH_COLS; col++) for (let row = 0; row < MATCH_ROWS - 2; row++) {
+    const i = row * MATCH_COLS + col;
+    if (board[i] >= 0 && board[i] === board[i + MATCH_COLS] && board[i] === board[i + MATCH_COLS * 2]) { matched.add(i); matched.add(i + MATCH_COLS); matched.add(i + MATCH_COLS * 2); }
+  }
+  return matched;
+}
+function collapseBoard(board: number[], matched: Set<number>): number[] {
+  const next = [...board];
+  matched.forEach(i => { next[i] = -1; });
+  for (let col = 0; col < MATCH_COLS; col++) {
+    const kept: number[] = [];
+    for (let row = MATCH_ROWS - 1; row >= 0; row--) { const value = next[row * MATCH_COLS + col]; if (value >= 0) kept.push(value); }
+    for (let row = MATCH_ROWS - 1, k = 0; row >= 0; row--, k++) next[row * MATCH_COLS + col] = k < kept.length ? kept[k] : randomGem();
+  }
+  return next;
+}
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function Games() {
   const [balance, setBalance] = useState<number | null>(null);
@@ -46,6 +89,17 @@ export default function Games() {
   const [runnerObjects, setRunnerObjects] = useState<{id:number;x:number;kind:'coin'|'barrier'|'sign'}[]>([]);
   const runnerRef = useRef({y:0,vy:0,slide:0,tick:0,speed:5,coins:0,score:0,objects:[] as {id:number;x:number;kind:'coin'|'barrier'|'sign'}[],next:70});
   const runnerTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [matchBoard, setMatchBoard] = useState<number[]>(() => createMatchBoard());
+  const [matchSelected, setMatchSelected] = useState(-1);
+  const [matchScore, setMatchScore] = useState(0);
+  const [matchBotScore, setMatchBotScore] = useState(0);
+  const [matchTime, setMatchTime] = useState(60);
+  const [matchRunning, setMatchRunning] = useState(false);
+  const [matchMatched, setMatchMatched] = useState<Set<number>>(new Set());
+  const [matchCombo, setMatchCombo] = useState(0);
+  const matchBusy = useRef(false);
+  const matchTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const matchState = useRef({ score: 0, bot: 0, running: false });
 
   useEffect(() => {
     let alive = true;
@@ -57,7 +111,7 @@ export default function Games() {
       setBalance(typeof data?.balance === 'number' ? data.balance : null);
       setUnlimited(!!data?.unlimited);
     })();
-    return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current); };
+    return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current); if (matchTimer.current) clearInterval(matchTimer.current); };
   }, []);
 
   function settle(win: boolean, text: string) {
@@ -175,6 +229,58 @@ export default function Games() {
   function runnerJump(){ const r=runnerRef.current; if(!runnerOn) return startRunner(); if(r.y===0){r.vy=15;r.slide=0;} }
   function runnerDuck(){ const r=runnerRef.current; if(runnerOn&&r.y===0) r.slide=13; }
 
+  function endMatch() {
+    if (matchTimer.current) clearInterval(matchTimer.current);
+    matchTimer.current = null; matchState.current.running = false; setMatchRunning(false); setMatchSelected(-1);
+    const { score, bot } = matchState.current;
+    settle(score >= bot, `VORQYNE Match vége: te ${score}, bot ${bot} pont. ${score >= bot ? 'Te nyertél!' : 'A bot nyert.'}`);
+  }
+  function startMatch() {
+    if (matchTimer.current) clearInterval(matchTimer.current);
+    setMatchBoard(createMatchBoard()); setMatchSelected(-1); setMatchScore(0); setMatchBotScore(0); setMatchTime(60); setMatchCombo(0); setMatchMatched(new Set());
+    matchState.current = { score: 0, bot: 0, running: true }; setMatchRunning(true);
+    setResult('VORQYNE Match: cserélj szomszédos köveket, gyűjts 3 vagy több egyformát 60 másodperc alatt!');
+    let seconds = 60;
+    matchTimer.current = setInterval(() => {
+      seconds -= 1; setMatchTime(seconds);
+      if (seconds % 3 === 0) { matchState.current.bot += 30 + Math.floor(Math.random() * 70); setMatchBotScore(matchState.current.bot); }
+      if (seconds <= 0) endMatch();
+    }, 1000);
+  }
+  async function resolveMatch(board: number[]) {
+    let current = board; let combo = 0; let gained = 0;
+    while (matchState.current.running) {
+      const matched = findMatches(current);
+      if (!matched.size) break;
+      combo += 1; gained += matched.size * 10 * combo;
+      setMatchMatched(matched); setMatchCombo(combo);
+      await sleep(280);
+      current = collapseBoard(current, matched);
+      setMatchBoard(current); setMatchMatched(new Set());
+      await sleep(220);
+    }
+    if (gained) { matchState.current.score += gained; setMatchScore(matchState.current.score); setResult(`Találat! +${gained} pont${combo > 1 ? `, ${combo}× kombó` : ''}.`); }
+    return gained;
+  }
+  async function tapGem(index: number) {
+    if (!matchRunning || matchBusy.current) return;
+    if (matchSelected < 0) { setMatchSelected(index); return; }
+    if (matchSelected === index) { setMatchSelected(-1); return; }
+    const a = matchSelected; const rowA = Math.floor(a / MATCH_COLS); const colA = a % MATCH_COLS;
+    const rowB = Math.floor(index / MATCH_COLS); const colB = index % MATCH_COLS;
+    if (Math.abs(rowA - rowB) + Math.abs(colA - colB) !== 1) { setMatchSelected(index); return; }
+    matchBusy.current = true; setMatchSelected(-1);
+    const swapped = [...matchBoard]; [swapped[a], swapped[index]] = [swapped[index], swapped[a]];
+    setMatchBoard(swapped); await sleep(180);
+    if (!findMatches(swapped).size) {
+      setMatchBoard(matchBoard); setResult('Ez a csere nem ad találatot, próbálj másikat!');
+      await sleep(160);
+    } else {
+      await resolveMatch(swapped);
+    }
+    matchBusy.current = false;
+  }
+
   const card = { backgroundColor: '#120826', borderRadius: 20, padding: 16, marginBottom: 12, shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 } as const;
   const button = { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11, alignItems: 'center' as const };
 
@@ -233,6 +339,28 @@ export default function Games() {
           </View>
           <Text style={{ color: '#FFD6F2', marginTop: 12, lineHeight: 19 }}>{result}</Text>
         </LinearGradient>
+
+        <View style={card}>
+          <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>🧩 VORQYNE Match</Text>
+          <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Match Master jellegű párbaj saját VORQYNE dizájnnal: cserélj szomszédos köveket, a találatok láncreakcióban pontot adnak. Tét: {stake} VORQYNE COIN.</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+            <Text style={{ color: '#FF7AD7', fontWeight: '900' }}>Te: {matchScore}</Text>
+            <Text style={{ color: 'white', fontWeight: '900' }}>⏱ {matchTime} mp{matchCombo > 1 ? ` · ${matchCombo}× kombó` : ''}</Text>
+            <Text style={{ color: '#7DD3FC', fontWeight: '900' }}>Bot: {matchBotScore}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            {matchBoard.map((gem, index) => (
+              <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`Kő ${index + 1}`} style={{ width: '13.2%', aspectRatio: 1, marginBottom: 5, opacity: matchMatched.has(index) ? 0.15 : 1, transform: [{ scale: matchMatched.has(index) ? 0.55 : matchSelected === index ? 1.14 : 1 }] }}>
+                <LinearGradient colors={gems[gem].colors as unknown as [string, string]} style={{ flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', shadowColor: gems[gem].colors[0], shadowOpacity: matchSelected === index ? 0.95 : 0.35, shadowRadius: matchSelected === index ? 12 : 5, elevation: matchSelected === index ? 8 : 3 }}>
+                  <Text style={{ color: 'white', fontSize: 21, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 4 }}>{gems[gem].icon}</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE Match indítása" style={{ marginTop: 8 }}>
+            <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ Match párbaj indítása'}</Text></LinearGradient>
+          </TouchableOpacity>
+        </View>
 
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>⚡ Reakció párbaj</Text>
