@@ -51,7 +51,14 @@ test('gemstorm booster shop winner earns coin buy inventory use',()=>{
 
 test('gemstorm cosmic illustration layout no clipping hidden online error bot fallback',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['Kozmikus háttér a látványterv szerint','star-','paddingBottom: 104','windowHeight - 442','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
+ for(const text of ['Kozmikus háttér a látványterv szerint','star-','paddingBottom: 100','windowHeight - 456','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/return `Online hiba:/);
  assert.doesNotMatch(g,/backgroundColor: '#030008' \}\}>\n        <View style=\{\{ flex: 1, paddingHorizontal: 10, paddingTop:.*paddingBottom: 84/);
+});
+
+test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ for(const text of ['windowHeight - 456','paddingBottom: 100','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
+ assert.doesNotMatch(g,/VORQYNE GEMSTORM vége: Te/);
+ assert.doesNotMatch(g,/🎆/);
 });
