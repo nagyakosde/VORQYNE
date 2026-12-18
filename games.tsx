@@ -184,7 +184,7 @@ function Fireworks({ active }: { active: boolean }) {
         const dist = 44 + (i % 3) * 20;
         return <Animated.View key={i} style={{ position: 'absolute', width: i % 4 === 0 ? 8 : 5, height: i % 4 === 0 ? 8 : 5, borderRadius: 4, shadowColor: colors[i % colors.length], shadowOpacity: 1, shadowRadius: 8, elevation: 6, backgroundColor: colors[i % colors.length], opacity: anim.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }), transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * dist] }) }, { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * dist] }) }, { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.3] }) }] }} />;
       })}
-      <View pointerEvents="none" style={{ position: 'absolute', width: 92, height: 92, borderRadius: 46, backgroundColor: 'rgba(255,46,170,0.16)', shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 24, elevation: 4 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 88, height: 84, borderRadius: 46, backgroundColor: 'rgba(255,46,170,0.16)', shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 24, elevation: 4 }} />
     </View>
   );
 }
@@ -905,7 +905,7 @@ export default function Games() {
     // options panels filled the scrollable screen and the game "disappeared".)
     const inventoryRows = BOOSTER_SHOP.some(b => (boosterInventory[b.id] || 0) > 0) ? 36 : 0;
     // Reserve measured from screenshot: header+status+VS+info+progress+BOOSTER BOLT row+PrimaryNav (64 high, bottom 30).
-    const boardSide = Math.max(210, Math.min(windowWidth - 40, windowHeight - 486 - inventoryRows)); // tábla mérete: fejléc+VS+info+BOOSTER BOLT+PrimaryNav fölött minden elfér, vágás nélkül
+    const boardSide = Math.max(210, Math.min(windowWidth - 28, windowHeight - 548 - inventoryRows)); // tábla mérete: fejléc+VS+info+BOOSTER BOLT+PrimaryNav fölött minden elfér, vágás nélkül
     const cell = boardSide / matchSize;
     const startChosen = () => { setGemOptionsOpen(false); if (gemOpponent === 'online') startOnlineMatch(); else startMatch(); };
     const optBtn = (active: boolean) => ({ flex: 1, borderRadius: 12, paddingVertical: 9, alignItems: 'center' as const, backgroundColor: active ? '#7C3AED' : '#24103F' });
@@ -915,11 +915,13 @@ export default function Games() {
             és előre beállított profilkép-keret sem. Minden változó/mozgó rész
             (tábla, idő, pont, avatárok) élő rétegként animálódik rá. */}
         <Image source={gemstormScreenArtwork as any} resizeMode="cover" accessibilityLabel="VORQYNE GEMSTORM statikus kozmikus háttér" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: windowWidth, height: windowHeight }} />
-        <View style={{ flex: 1, paddingHorizontal: 6, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 2, paddingBottom: 100 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: -70, top: 90, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,46,170,0.20)', shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 60, elevation: 1 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: -70, top: 90, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(34,211,238,0.18)', shadowColor: '#22D3EE', shadowOpacity: 0.9, shadowRadius: 60, elevation: 1 }} />
+        <View style={{ flex: 1, paddingHorizontal: 6, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 2, paddingBottom: 104 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="menu" size={22} color="white" /></TouchableOpacity>
             <View style={{ alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><BrandMark size={26} /><Text style={{ color: 'white', fontSize: 17, lineHeight: 20, fontWeight: '900', letterSpacing: 1, textShadowColor: '#A78BFA', textShadowRadius: 14 }}>VORQYNE <Text style={{ color: '#FF2EAA', fontStyle: 'italic', textShadowColor: '#FF2EAA', textShadowRadius: 16 }}>GEMSTORM</Text></Text><Text style={{ fontSize: 14 }}>💎</Text></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><BrandMark size={34} /><Text style={{ color: 'white', fontSize: 21, lineHeight: 24, fontWeight: '900', letterSpacing: 1, textShadowColor: '#A78BFA', textShadowRadius: 18 }}>VORQYNE <Text style={{ color: '#FF2EAA', fontStyle: 'italic', textShadowColor: '#FF2EAA', textShadowRadius: 16 }}>GEMSTORM</Text></Text><Text style={{ fontSize: 14 }}>💎</Text></View>
               <View style={{ backgroundColor: '#2A0A3D', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 1, marginTop: 1 }}><Text style={{ color: 'white', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>⚔ PÁRBAJ</Text></View>
             </View>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -935,7 +937,7 @@ export default function Games() {
                 <Fireworks active={gemWinner === 'player'} />
                 {/* Fenntartott profilkép-hely: előre nincs keret beállítva sehova.
                     Belépéskor a játékos profilképe kerül ide a saját keretével. */}
-                <View accessibilityLabel="Saját profilkép helye" style={{ width: 92, height: 92, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                <View accessibilityLabel="Saját profilkép helye" style={{ width: 88, height: 84, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   <AvatarWithFrame size={52} uri={ownAvatarUrl} name="Te" userId={onlineUserId} frameId={ownFrameId} />
                 </View>
               </Animated.View>
@@ -962,7 +964,7 @@ export default function Games() {
                 <Fireworks active={gemWinner === 'bot'} />
                 {/* Fenntartott ellenfél-hely: online játékos profilképe a saját
                     keretével kerül ide, előre beállított keret nincs. */}
-                <View accessibilityLabel="Ellenfél profilkép helye" style={{ width: 92, height: 92, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                <View accessibilityLabel="Ellenfél profilkép helye" style={{ width: 88, height: 84, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   {onlineMatch
                     ? <AvatarWithFrame size={52} uri={opponentAvatarUrl} name={onlineOpponentName} userId={onlineMatch.player1 === onlineUserId ? onlineMatch.player2 : onlineMatch.player1} frameId={opponentFrameId} />
                     : <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#071B3D', alignItems: 'center', justifyContent: 'center' }}><Text accessibilityLabel="Ellenfél avatar" style={{ fontSize: 26 }}>🤖</Text></View>}
@@ -976,7 +978,7 @@ export default function Games() {
             </View>
           </View>
 
-          <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ alignSelf: 'center', width: boardSide + 16, height: boardSide + 16, borderRadius: 24, padding: 4, marginTop: 5, shadowColor: '#FF2EAA', shadowOpacity: 0.95, shadowRadius: 26, elevation: 9 }}><LinearGradient colors={['#160B38', '#0B0530', '#071B3D']} style={{ flex: 1, borderRadius: 21, padding: 4 }}>
+          <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ alignSelf: 'center', width: boardSide + 16, height: boardSide + 16, borderRadius: 26, padding: 5, marginTop: 4, shadowColor: '#FF2EAA', shadowOpacity: 1, shadowRadius: 34, elevation: 9 }}><LinearGradient colors={['#160B38', '#0B0530', '#071B3D']} style={{ flex: 1, borderRadius: 21, padding: 4 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: boardSide, height: boardSide }}>
               {matchBoard.map((value, index) => {
                 const gem = gems[gemBase(value)]; const special = value >= 10;

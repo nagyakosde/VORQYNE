@@ -51,14 +51,14 @@ test('gemstorm booster shop winner earns coin buy inventory use',()=>{
 
 test('gemstorm cosmic illustration layout no clipping hidden online error bot fallback',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['Háttér CSAK statikus kozmikus díszítés','paddingBottom: 100','windowHeight - 486 - inventoryRows','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
+ for(const text of ['Háttér CSAK statikus kozmikus díszítés','paddingBottom: 104','windowHeight - 548 - inventoryRows','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/return `Online hiba:/);
  assert.doesNotMatch(g,/backgroundColor: '#030008' \}\}>\n        <View style=\{\{ flex: 1, paddingHorizontal: 10, paddingTop:.*paddingBottom: 84/);
 });
 
 test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 486 - inventoryRows','paddingBottom: 100','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight - 548 - inventoryRows','paddingBottom: 104','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/VORQYNE GEMSTORM vége: Te/);
  assert.doesNotMatch(g,/🎆/);
 });
@@ -66,25 +66,27 @@ test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
 test('gemstorm no stake only winner loser profile frame booster visible',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
  const sql=fs.readFileSync(new URL('./supabase/migrations/202612180007_gemstorm_no_stake.sql',import.meta.url),'utf8');
- for(const text of ['MATCH_WINNER_REWARD = 6','Nincs tét: csak győztes és vesztes','GYŐZTES · VESZTES','AvatarWithFrame size={52}','ownFrameId','opponentFrameId','profilképe kerül ide a saját keretével','BOOSTER BOLT','windowHeight - 486 - inventoryRows']) assert.ok(g.includes(text),text);
+ for(const text of ['MATCH_WINNER_REWARD = 6','Nincs tét: csak győztes és vesztes','GYŐZTES · VESZTES','AvatarWithFrame size={52}','ownFrameId','opponentFrameId','profilképe kerül ide a saját keretével','BOOSTER BOLT','windowHeight - 548 - inventoryRows']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/VORQYNE COIN TÉT|Válassz tétet|Tét \(VORQYNE COIN\)|kétszeres tét|setStake/);
  for(const text of ['p_stake := 0','stake in (0, 1, 3, 5, 10)','vc_apply(p_winner, 6']) assert.ok(sql.includes(text),text);
 });
 
 test('gemstorm larger board premium header shop no clipping',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 486 - inventoryRows','windowWidth - 40','vágás nélkül','GEMSTORM','textShadowRadius: 16','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight - 548 - inventoryRows','windowWidth - 28','vágás nélkül','GEMSTORM','textShadowRadius: 16','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
 });
 
 test('gemstorm static background only reserved avatar slots no preset frame no duplication',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
  const art=fs.readFileSync(new URL('./components/GemstormScreenArtwork.ts',import.meta.url),'utf8');
- for(const text of ['gemstormScreenArtwork','Háttér CSAK statikus kozmikus díszítés','előre nincs keret beállítva sehova','Saját profilkép helye','Ellenfél profilkép helye','width: 92, height: 92','AvatarWithFrame size={52}','ownFrameId','opponentFrameId','Fireworks active={gemWinner','Szuper','kombó!','BOOSTER BOLT','<PrimaryNav />','windowHeight - 486 - inventoryRows','paddingBottom: 100']) assert.ok(g.includes(text),text);
+ for(const text of ['gemstormScreenArtwork','Háttér CSAK statikus kozmikus díszítés','előre nincs keret beállítva sehova','Saját profilkép helye','Ellenfél profilkép helye','width: 88, height: 84','AvatarWithFrame size={52}','ownFrameId','opponentFrameId','Fireworks active={gemWinner','Szuper','kombó!','BOOSTER BOLT','<PrimaryNav />','windowHeight - 548 - inventoryRows','paddingBottom: 104']) assert.ok(g.includes(text),text);
  assert.ok(art.includes('data:image/webp;base64'));
- assert.ok(art.includes('CSAK kozmikus díszítés'));
+ assert.ok(art.includes('CSAK gazdag kozmikus díszítés'));
  assert.ok(art.includes('előre beállított keret sem'));
  // No baked HUD/board in background, no hidden duplicate header, no preset avatar rings.
  assert.doesNotMatch(g,/opacity: 0 \}\}>/);
  assert.doesNotMatch(g,/windowHeight \* 0\.148/);
  assert.doesNotMatch(g,/width: 64, height: 64, borderRadius: 32/);
 });
+
+test('gemstorm premium illustration surface booster above nav',()=>{const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');for(const text of ['windowHeight - 548 - inventoryRows','paddingBottom: 104','BrandMark size={34}','shadowRadius: 34','rgba(255,46,170,0.20)','rgba(34,211,238,0.18)','BOOSTER BOLT','Saját profilkép helye','előre nincs keret beállítva sehova'])assert.ok(g.includes(text),text);});
