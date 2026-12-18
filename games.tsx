@@ -8,6 +8,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { gamesBannerArtwork, vorqyneCoinArtwork } from '@/components/GamesArtwork';
 import { futamCardArtwork, gemstormCardArtwork, reakcioCardArtwork, kvizCardArtwork, koppintasCardArtwork, memoriaCardArtwork, ermeKockaCardArtwork } from '@/components/GameCardArtwork';
 import { runnerFrames } from '@/components/RunnerArtwork';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 
 const stakes = [1, 3, 5, 10];
@@ -20,16 +21,19 @@ const questions = [
 ];
 const memoryColors = ['#FF2EAA', '#7C3AED', '#2563EB', '#22D3EE'];
 const MATCH_SIZES = [7, 8, 9] as const;
-const MATCH_TIMES = [60, 90, 120] as const;
-const MATCH_PLAYER_MODES = [2, 4] as const;
+const MATCH_ROUNDS = 4;
+const MATCH_MOVES_PER_TURN = 2;
+const MATCH_TURN_SECONDS = 30;
+const MATCH_BOOSTER_CHARGE = 6;
+const MATCH_GOAL = 2500;
 const MATCH_DIFFICULTIES = ['Könnyű', 'Normál', 'Nehéz'] as const;
-const MATCH_BOT_NAMES = ['Neon Bot', 'Lila Bot', 'Kék Bot'];
+const MATCH_BOT_NAME = 'Neon Bot';
 const gems = [
   { icon: '◆', colors: ['#FF2EAA', '#FF7AD7'] },
   { icon: '●', colors: ['#7C3AED', '#A78BFA'] },
-  { icon: '▲', colors: ['#2563EB', '#22D3EE'] },
+  { icon: '★', colors: ['#2563EB', '#22D3EE'] },
   { icon: '■', colors: ['#F59E0B', '#FDE68A'] },
-  { icon: '★', colors: ['#22C55E', '#86EFAC'] },
+  { icon: '▲', colors: ['#22C55E', '#86EFAC'] },
   { icon: '♥', colors: ['#EF4444', '#FDA4AF'] },
 ] as const;
 function randomGem() { return Math.floor(Math.random() * gems.length); }
@@ -45,17 +49,55 @@ function createMatchBoard(size = 7): number[] {
   }
   return Array.from({ length: size * size }, (_, i) => i % gems.length);
 }
+function gemBase(value: number) { return value >= 10 ? value - 10 : value; }
+function findMatchGroups(board: number[], size = 7): number[][] {
+  const groups: number[][] = [];
+  for (let row = 0; row < size; row++) {
+    let col = 0;
+    while (col < size) {
+      const value = gemBase(board[row * size + col]); let end = col + 1;
+      while (end < size && gemBase(board[row * size + end]) === value) end++;
+      if (value >= 0 && end - col >= 3) groups.push(Array.from({ length: end - col }, (_, k) => row * size + col + k));
+      col = end;
+    }
+  }
+  for (let col = 0; col < size; col++) {
+    let row = 0;
+    while (row < size) {
+      const value = gemBase(board[row * size + col]); let end = row + 1;
+      while (end < size && gemBase(board[end * size + col]) === value) end++;
+      if (value >= 0 && end - row >= 3) groups.push(Array.from({ length: end - row }, (_, k) => (row + k) * size + col));
+      row = end;
+    }
+  }
+  return groups;
+}
 function findMatches(board: number[], size = 7): Set<number> {
   const matched = new Set<number>();
-  for (let row = 0; row < size; row++) for (let col = 0; col < size - 2; col++) {
-    const i = row * size + col;
-    if (board[i] >= 0 && board[i] === board[i + 1] && board[i] === board[i + 2]) { matched.add(i); matched.add(i + 1); matched.add(i + 2); }
-  }
-  for (let col = 0; col < size; col++) for (let row = 0; row < size - 2; row++) {
-    const i = row * size + col;
-    if (board[i] >= 0 && board[i] === board[i + size] && board[i] === board[i + size * 2]) { matched.add(i); matched.add(i + size); matched.add(i + size * 2); }
-  }
+  findMatchGroups(board, size).forEach(group => group.forEach(i => matched.add(i)));
   return matched;
+}
+function evaluateMatchMove(board: number[], size: number, a: number, b: number) {
+  const swapped = [...board]; [swapped[a], swapped[b]] = [swapped[b], swapped[a]];
+  const groups = findMatchGroups(swapped, size);
+  if (!groups.length) return -1;
+  const matched = new Set<number>(); groups.forEach(group => group.forEach(i => matched.add(i)));
+  const blueStars = [...matched].filter(i => gemBase(swapped[i]) === 2).length;
+  const longest = Math.max(...groups.map(group => group.length));
+  const specials = [...matched].filter(i => swapped[i] >= 10).length;
+  return matched.size * 50 + blueStars * 35 + (longest >= 4 ? 220 : 0) + specials * 180;
+}
+function findBestMatchMoves(board: number[], size = 7): { move: [number, number]; score: number }[] {
+  const moves: { move: [number, number]; score: number }[] = [];
+  for (let i = 0; i < board.length; i++) {
+    const row = Math.floor(i / size); const col = i % size;
+    for (const j of [col + 1 < size ? i + 1 : -1, row + 1 < size ? i + size : -1]) {
+      if (j < 0) continue;
+      const score = evaluateMatchMove(board, size, i, j);
+      if (score >= 0) moves.push({ move: [i, j], score });
+    }
+  }
+  return moves.sort((a, b) => b.score - a.score);
 }
 function findPossibleMove(board: number[], size = 7): [number, number] | null {
   for (let i = 0; i < board.length; i++) {
@@ -130,27 +172,35 @@ export default function Games() {
   const runnerRef = useRef({y:0,vy:0,slide:0,tick:0,speed:5,coins:0,score:0,objects:[] as {id:number;x:number;kind:'coin'|'barrier'|'sign'}[],next:70});
   const runnerTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [matchSize, setMatchSize] = useState(7);
-  const [matchDuration, setMatchDuration] = useState(60);
-  const [matchPlayers, setMatchPlayers] = useState(2);
   const [matchDifficulty, setMatchDifficulty] = useState<(typeof MATCH_DIFFICULTIES)[number]>('Normál');
   const [matchBoard, setMatchBoard] = useState<number[]>(() => createMatchBoard(7));
   const [matchSelected, setMatchSelected] = useState(-1);
   const [matchScore, setMatchScore] = useState(0);
-  const [matchBotScores, setMatchBotScores] = useState<number[]>([0]);
-  const [matchTime, setMatchTime] = useState(60);
+  const [matchBotScore, setMatchBotScore] = useState(0);
+  const [matchTime, setMatchTime] = useState(MATCH_TURN_SECONDS);
   const [matchRunning, setMatchRunning] = useState(false);
   const [matchMatched, setMatchMatched] = useState<Set<number>>(new Set());
   const [matchHint, setMatchHint] = useState<number[]>([]);
   const [matchCombo, setMatchCombo] = useState(0);
+  const [matchRound, setMatchRound] = useState(1);
+  const [matchTurn, setMatchTurn] = useState<'player' | 'bot'>('player');
+  const [matchMovesLeft, setMatchMovesLeft] = useState(MATCH_MOVES_PER_TURN);
+  const [matchPlayerCharge, setMatchPlayerCharge] = useState(0);
+  const [matchBotCharge, setMatchBotCharge] = useState(0);
+  const [matchHammerReady, setMatchHammerReady] = useState(true);
+  const [matchShuffleReady, setMatchShuffleReady] = useState(true);
+  const [matchHammerMode, setMatchHammerMode] = useState(false);
+  const [matchTrophies, setMatchTrophies] = useState(0);
   const matchBusy = useRef(false);
   const matchTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const matchBoardRef = useRef(matchBoard);
-  const matchSecondsRef = useRef(60);
+  const matchSecondsRef = useRef(MATCH_TURN_SECONDS);
   const matchLastMoveRef = useRef(Date.now());
-  const matchState = useRef({ score: 0, bots: [0], running: false, size: 7, players: 2, difficulty: 'Normál' as (typeof MATCH_DIFFICULTIES)[number] });
-
+  const matchGeneration = useRef(0);
+  const matchState = useRef({ score: 0, botScore: 0, running: false, size: 7, difficulty: 'Normál' as (typeof MATCH_DIFFICULTIES)[number], round: 1, turn: 'player' as 'player' | 'bot', movesLeft: MATCH_MOVES_PER_TURN, playerCharge: 0, botCharge: 0, playerHammer: true, playerShuffle: true, botHammer: true, botShuffle: true, trophies: 0 });
   useEffect(() => {
     let alive = true;
+    AsyncStorage.getItem('@vorqyne/gemstorm-trophies').then(value => { if (alive && value) { const trophies = Number(value) || 0; setMatchTrophies(trophies); matchState.current.trophies = trophies; } }).catch(() => {});
     (async () => {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user || !alive) return;
@@ -167,6 +217,8 @@ export default function Games() {
     if (runnerTimer.current) clearInterval(runnerTimer.current);
     if (matchTimer.current) clearInterval(matchTimer.current);
     matchState.current.running = false;
+    matchGeneration.current += 1;
+    matchBusy.current = false;
   }, [selectedGame]);
 
   function settle(win: boolean, text: string) {
@@ -284,86 +336,241 @@ export default function Games() {
   function runnerJump(){ const r=runnerRef.current; if(!runnerOn) return startRunner(); if(r.y===0){r.vy=15;r.slide=0;} }
   function runnerDuck(){ const r=runnerRef.current; if(runnerOn&&r.y===0) r.slide=13; }
 
+  function syncMatchHud() {
+    const state = matchState.current;
+    setMatchScore(state.score); setMatchBotScore(state.botScore); setMatchRound(state.round);
+    setMatchTurn(state.turn); setMatchMovesLeft(state.movesLeft);
+    setMatchPlayerCharge(state.playerCharge); setMatchBotCharge(state.botCharge);
+    setMatchHammerReady(state.playerHammer); setMatchShuffleReady(state.playerShuffle);
+    setMatchTime(matchSecondsRef.current);
+  }
   function chooseMatchSize(size: number) {
     if (matchRunning) return;
     const board = createMatchBoard(size);
     setMatchSize(size); setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchHint([]);
   }
   function showMatchHint() {
+    if (!matchState.current.running || matchState.current.turn !== 'player') return;
     const move = findPossibleMove(matchBoardRef.current, matchState.current.size);
     if (!move) { setResult('AI: nincs lehetséges lépés, újrakeverem a táblát.'); return; }
     setMatchHint(move); matchLastMoveRef.current = Date.now();
     setResult('AI tipp: a világító két követ cseréld fel!');
   }
+  function addMatchScore(actor: 'player' | 'bot', gained: number, blueStars: number) {
+    const state = matchState.current;
+    if (actor === 'player') { state.score += gained; state.playerCharge = Math.min(MATCH_BOOSTER_CHARGE, state.playerCharge + blueStars); }
+    else { state.botScore += gained; state.botCharge = Math.min(MATCH_BOOSTER_CHARGE, state.botCharge + blueStars); }
+    syncMatchHud();
+  }
+  async function resolveMatch(board: number[], actor: 'player' | 'bot', preferred = -1) {
+    let current = board; let combo = 0; let gained = 0; let blueStars = 0; let extraMove = false;
+    const size = matchState.current.size;
+    while (matchState.current.running) {
+      const groups = findMatchGroups(current, size);
+      if (!groups.length) break;
+      combo += 1;
+      const matched = new Set<number>(); groups.forEach(group => group.forEach(i => matched.add(i)));
+      const longest = groups.reduce((best, group) => group.length > best.length ? group : best, groups[0]);
+      if (longest.length >= 4) extraMove = true;
+      // Special pieces explode across their row and column when matched.
+      let expanded = true;
+      while (expanded) {
+        expanded = false;
+        [...matched].forEach(i => {
+          if (current[i] < 10) return;
+          const row = Math.floor(i / size); const col = i % size;
+          for (let k = 0; k < size; k++) {
+            if (!matched.has(row * size + k)) { matched.add(row * size + k); expanded = true; }
+            if (!matched.has(k * size + col)) { matched.add(k * size + col); expanded = true; }
+          }
+        });
+      }
+      let specialCell = -1;
+      if (longest.length >= 4) {
+        specialCell = longest.includes(preferred) ? preferred : longest[Math.floor(longest.length / 2)];
+        if (current[specialCell] >= 10) specialCell = -1;
+      }
+      const cleared = new Set([...matched].filter(i => i !== specialCell));
+      blueStars += [...cleared].filter(i => gemBase(current[i]) === 2).length;
+      gained += cleared.size * 50 * combo + (longest.length >= 4 ? 200 : 0);
+      setMatchMatched(cleared); setMatchCombo(combo);
+      await sleep(300);
+      const next = [...current];
+      if (specialCell >= 0) next[specialCell] = gemBase(next[specialCell]) + 10;
+      current = collapseBoard(next, cleared, size);
+      setMatchBoard(current); matchBoardRef.current = current; setMatchMatched(new Set());
+      await sleep(230);
+      preferred = -1;
+    }
+    if (matchState.current.running && !findPossibleMove(current, size)) {
+      current = shuffleMatchBoard(current, size);
+      setMatchBoard(current); matchBoardRef.current = current;
+      setResult('AI: nem maradt lehetséges lépés, újrakevertem a közös kőtáblát!');
+    }
+    if (gained || blueStars) addMatchScore(actor, gained, blueStars);
+    return { board: current, gained, blueStars, extraMove, combo };
+  }
+  async function clearMatchCells(cells: Set<number>, actor: 'player' | 'bot', label: string) {
+    const size = matchState.current.size;
+    const board = matchBoardRef.current;
+    const blueStars = [...cells].filter(i => gemBase(board[i]) === 2).length;
+    const gained = cells.size * 60;
+    setMatchMatched(cells);
+    await sleep(300);
+    const collapsed = collapseBoard(board, cells, size);
+    setMatchBoard(collapsed); matchBoardRef.current = collapsed; setMatchMatched(new Set());
+    addMatchScore(actor, gained, blueStars);
+    const resolved = await resolveMatch(collapsed, actor);
+    setResult(`${label} +${gained + resolved.gained} pont${resolved.combo > 1 ? ` · Szuper kombó ×${resolved.combo}` : ''}.`);
+    return resolved;
+  }
+  async function useMatchBooster(actor: 'player' | 'bot') {
+    const state = matchState.current;
+    const charge = actor === 'player' ? state.playerCharge : state.botCharge;
+    if (!state.running || charge < MATCH_BOOSTER_CHARGE) return null;
+    if (actor === 'player') state.playerCharge = 0; else state.botCharge = 0;
+    syncMatchHud();
+    const counts = gems.map((_, gem) => matchBoardRef.current.filter(value => gemBase(value) === gem).length);
+    const target = counts.indexOf(Math.max(...counts));
+    const cells = new Set(matchBoardRef.current.map((value, i) => gemBase(value) === target ? i : -1).filter(i => i >= 0));
+    return clearMatchCells(cells, actor, actor === 'player' ? '⚡ Neon Vihar booster, lépés nélkül!' : '⚡ A bot Neon Vihar boostert használt, lépés nélkül!');
+  }
+  async function usePlayerBooster() {
+    if (!matchRunning || matchBusy.current || matchState.current.turn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE) return;
+    matchBusy.current = true;
+    const resolved = await useMatchBooster('player');
+    if (resolved?.extraMove) { matchState.current.movesLeft += 1; syncMatchHud(); setResult('⚡ Booster kész, és a 4+ találat extra lépést adott!'); }
+    matchBusy.current = false;
+  }
+  async function usePlayerShuffle() {
+    const state = matchState.current;
+    if (!state.running || matchBusy.current || state.turn !== 'player' || !state.playerShuffle) return;
+    state.playerShuffle = false; syncMatchHud();
+    const board = shuffleMatchBoard(matchBoardRef.current, state.size);
+    setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchHint([]);
+    setResult('🔀 Keverés perk használva, lépés nélkül. Ez meccsenként egyszer jár.');
+  }
   function endMatch() {
     if (matchTimer.current) clearInterval(matchTimer.current);
-    matchTimer.current = null; matchState.current.running = false; setMatchRunning(false); setMatchSelected(-1); setMatchHint([]);
-    const { score, bots, players } = matchState.current;
-    const bestBot = Math.max(...bots);
-    const ranking = [{ name: 'Te', score }, ...bots.map((bot, i) => ({ name: MATCH_BOT_NAMES[i], score: bot }))].sort((a, b) => b.score - a.score).map((entry, i) => `${i + 1}. ${entry.name} ${entry.score}`).join(' · ');
-    settle(score >= bestBot, `VORQYNE GEMSTORM vége (${players} játékos): ${ranking}. ${score >= bestBot ? 'Te nyertél!' : 'Bot nyert.'}`);
+    matchTimer.current = null; matchGeneration.current += 1;
+    matchState.current.running = false; matchBusy.current = false;
+    setMatchRunning(false); setMatchSelected(-1); setMatchHint([]); setMatchHammerMode(false);
+    const { score, botScore } = matchState.current;
+    const won = score >= botScore;
+    const trophyChange = won ? 10 + stake : -Math.min(5, matchState.current.trophies);
+    matchState.current.trophies = Math.max(0, matchState.current.trophies + trophyChange);
+    setMatchTrophies(matchState.current.trophies);
+    AsyncStorage.setItem('@vorqyne/gemstorm-trophies', String(matchState.current.trophies)).catch(() => {});
+    settle(won, `VORQYNE GEMSTORM vége: Te ${score} · ${MATCH_BOT_NAME} ${botScore}. ${won ? 'Te nyertél!' : 'A bot nyert.'} 🏆 ${trophyChange >= 0 ? '+' : ''}${trophyChange} trófea, jutalom ${won ? stake * 2 : 0} VORQYNE COIN játékpont.`);
+  }
+  function finishMatchTurn(actor: 'player' | 'bot', generation: number) {
+    const state = matchState.current;
+    if (!state.running || generation !== matchGeneration.current) return;
+    setMatchSelected(-1); setMatchHint([]); setMatchHammerMode(false); setMatchCombo(0);
+    if (actor === 'player') {
+      state.turn = 'bot'; state.movesLeft = MATCH_MOVES_PER_TURN; matchSecondsRef.current = MATCH_TURN_SECONDS; syncMatchHud();
+      setResult(`🤖 ${MATCH_BOT_NAME} köre a közös táblán, ${MATCH_MOVES_PER_TURN} lépéssel.`);
+      setTimeout(() => { void botMatchTurn(generation); }, 750);
+    } else if (state.round >= MATCH_ROUNDS) {
+      endMatch();
+    } else {
+      state.round += 1; state.turn = 'player'; state.movesLeft = MATCH_MOVES_PER_TURN; matchSecondsRef.current = MATCH_TURN_SECONDS; matchLastMoveRef.current = Date.now(); syncMatchHud();
+      setResult(`▶ ${state.round}. kör: te jössz, ${MATCH_MOVES_PER_TURN} lépésed van.`);
+    }
+  }
+  async function afterMatchMove(actor: 'player' | 'bot', extraMove: boolean, generation: number) {
+    const state = matchState.current;
+    state.movesLeft = state.movesLeft - 1 + (extraMove ? 1 : 0);
+    if (actor === 'player' && matchSecondsRef.current <= 0) state.movesLeft = 0;
+    syncMatchHud();
+    if (extraMove) setResult('✨ 4 vagy több kő: extra lépést kaptál!');
+    await sleep(350);
+    if (!state.running || generation !== matchGeneration.current) return;
+    if (state.movesLeft <= 0) finishMatchTurn(actor, generation);
+    else if (actor === 'player') setResult(`Még ${state.movesLeft} lépésed van ebben a körben.`);
+  }
+  async function botMatchTurn(generation: number) {
+    const state = matchState.current;
+    if (!state.running || generation !== matchGeneration.current || state.turn !== 'bot') return;
+    matchBusy.current = true;
+    if (state.botCharge >= MATCH_BOOSTER_CHARGE) {
+      const boosted = await useMatchBooster('bot');
+      if (boosted?.extraMove) state.movesLeft += 1;
+      syncMatchHud(); await sleep(450);
+    }
+    if (state.botHammer && state.round >= 3 && state.botScore + 150 < state.score) {
+      state.botHammer = false;
+      const target = matchBoardRef.current.findIndex(value => value >= 10 || gemBase(value) === 2);
+      if (target >= 0) await clearMatchCells(new Set([target]), 'bot', '🔨 A bot kalapács perket használt, lépés nélkül!');
+      await sleep(400);
+    }
+    while (state.running && generation === matchGeneration.current && state.turn === 'bot' && state.movesLeft > 0) {
+      const moves = findBestMatchMoves(matchBoardRef.current, state.size);
+      if (!moves.length) {
+        if (state.botShuffle) { state.botShuffle = false; setResult('🔀 A bot keverés perket használt.'); }
+        const board = shuffleMatchBoard(matchBoardRef.current, state.size);
+        setMatchBoard(board); matchBoardRef.current = board; await sleep(500); continue;
+      }
+      const pick = state.difficulty === 'Könnyű' ? moves[Math.floor(Math.random() * moves.length)] : state.difficulty === 'Normál' ? moves[Math.floor(Math.random() * Math.min(3, moves.length))] : moves[0];
+      const [a, b] = pick.move;
+      setMatchHint([a, b]); await sleep(700);
+      if (!state.running || generation !== matchGeneration.current) break;
+      const swapped = [...matchBoardRef.current]; [swapped[a], swapped[b]] = [swapped[b], swapped[a]];
+      setMatchBoard(swapped); matchBoardRef.current = swapped; setMatchHint([]);
+      await sleep(220);
+      const resolved = await resolveMatch(swapped, 'bot', b);
+      setResult(`🤖 ${MATCH_BOT_NAME}: +${resolved.gained} pont${resolved.combo > 1 ? ` · Szuper kombó ×${resolved.combo}` : ''}${resolved.blueStars ? ` · +${resolved.blueStars} kék csillag` : ''}.`);
+      await afterMatchMove('bot', resolved.extraMove, generation);
+    }
+    matchBusy.current = false;
   }
   function startMatch() {
     if (matchTimer.current) clearInterval(matchTimer.current);
+    const generation = matchGeneration.current + 1; matchGeneration.current = generation;
     const board = createMatchBoard(matchSize);
-    const bots = Array.from({ length: matchPlayers - 1 }, () => 0);
-    setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchScore(0); setMatchBotScores(bots); setMatchTime(matchDuration); setMatchCombo(0); setMatchMatched(new Set()); setMatchHint([]);
-    matchSecondsRef.current = matchDuration; matchLastMoveRef.current = Date.now();
-    matchState.current = { score: 0, bots, running: true, size: matchSize, players: matchPlayers, difficulty: matchDifficulty }; setMatchRunning(true);
-    setResult(`VORQYNE GEMSTORM: ${matchSize}×${matchSize} tábla, ${matchPlayers} játékos, ${matchDuration} másodperc, ${matchDifficulty} nehézség. Cserélj szomszédos köveket!`);
+    matchState.current = { score: 0, botScore: 0, running: true, size: matchSize, difficulty: matchDifficulty, round: 1, turn: 'player', movesLeft: MATCH_MOVES_PER_TURN, playerCharge: 0, botCharge: 0, playerHammer: true, playerShuffle: true, botHammer: true, botShuffle: true, trophies: matchState.current.trophies };
+    matchBoardRef.current = board; matchSecondsRef.current = MATCH_TURN_SECONDS; matchLastMoveRef.current = Date.now(); matchBusy.current = false;
+    setMatchBoard(board); setMatchSelected(-1); setMatchCombo(0); setMatchMatched(new Set()); setMatchHint([]); setMatchHammerMode(false); setMatchRunning(true); syncMatchHud();
+    setResult(`⚔ VORQYNE GEMSTORM párbaj: közös tábla, ${MATCH_ROUNDS} kör, körönként ${MATCH_MOVES_PER_TURN} lépés. Te kezdesz!`);
     matchTimer.current = setInterval(() => {
-      matchSecondsRef.current -= 1; setMatchTime(Math.max(0, matchSecondsRef.current));
-      if (matchSecondsRef.current % 3 === 0 && matchSecondsRef.current > 0) {
-        const factor = matchState.current.difficulty === 'Könnyű' ? 0.6 : matchState.current.difficulty === 'Nehéz' ? 1.5 : 1;
-        matchState.current.bots = matchState.current.bots.map(bot => bot + Math.round((25 + Math.random() * 65) * factor));
-        setMatchBotScores([...matchState.current.bots]);
+      const state = matchState.current;
+      if (!state.running || generation !== matchGeneration.current) return;
+      matchSecondsRef.current = Math.max(0, matchSecondsRef.current - 1); setMatchTime(matchSecondsRef.current);
+      if (state.turn === 'player' && state.running && Date.now() - matchLastMoveRef.current > 9000 && !matchBusy.current) showMatchHint();
+      if (matchSecondsRef.current <= 0 && state.turn === 'player' && !matchBusy.current) {
+        setResult('⏱ Lejárt a köridőd, a bot jön a közös táblán.');
+        finishMatchTurn('player', generation);
       }
-      if (matchState.current.running && Date.now() - matchLastMoveRef.current > 9000) showMatchHint();
-      if (matchSecondsRef.current <= 0) endMatch();
     }, 1000);
   }
-  async function resolveMatch(board: number[]) {
-    let current = board; let combo = 0; let gained = 0; let bonusSeconds = 0;
-    const size = matchState.current.size;
-    while (matchState.current.running) {
-      const matched = findMatches(current, size);
-      if (!matched.size) break;
-      combo += 1; gained += matched.size * 10 * combo;
-      if (matched.size >= 4) { gained += 40; bonusSeconds += 2; }
-      setMatchMatched(matched); setMatchCombo(combo);
-      await sleep(280);
-      current = collapseBoard(current, matched, size);
-      setMatchBoard(current); matchBoardRef.current = current; setMatchMatched(new Set());
-      await sleep(220);
-    }
-    if (!findPossibleMove(current, size)) {
-      current = shuffleMatchBoard(current, size);
-      setMatchBoard(current); matchBoardRef.current = current;
-      setResult('AI: nem maradt lehetséges lépés, újrakevertem a kőtáblát!');
-    } else if (gained) {
-      if (bonusSeconds) { matchSecondsRef.current += bonusSeconds; setMatchTime(matchSecondsRef.current); }
-      setResult(`Találat! +${gained} pont${combo > 1 ? `, ${combo}× kombó` : ''}${bonusSeconds ? ` · Bónusz +${bonusSeconds} mp` : ''}.`);
-    }
-    if (gained) { matchState.current.score += gained; setMatchScore(matchState.current.score); }
-    return gained;
-  }
   async function tapGem(index: number) {
-    if (!matchRunning || matchBusy.current) return;
+    const state = matchState.current;
+    if (!state.running || state.turn !== 'player' || matchBusy.current) return;
+    const generation = matchGeneration.current;
+    if (matchHammerMode) {
+      if (!state.playerHammer) return;
+      state.playerHammer = false; setMatchHammerMode(false); syncMatchHud(); matchBusy.current = true;
+      const resolved = await clearMatchCells(new Set([index]), 'player', '🔨 Kalapács perk, lépés nélkül!');
+      if (resolved.extraMove) { state.movesLeft += 1; syncMatchHud(); }
+      matchBusy.current = false; return;
+    }
     if (matchSelected < 0) { setMatchSelected(index); return; }
     if (matchSelected === index) { setMatchSelected(-1); return; }
-    const size = matchState.current.size;
+    const size = state.size;
     const a = matchSelected; const rowA = Math.floor(a / size); const colA = a % size;
     const rowB = Math.floor(index / size); const colB = index % size;
     if (Math.abs(rowA - rowB) + Math.abs(colA - colB) !== 1) { setMatchSelected(index); return; }
     matchBusy.current = true; setMatchSelected(-1); setMatchHint([]); matchLastMoveRef.current = Date.now();
-    const swapped = [...matchBoard]; [swapped[a], swapped[index]] = [swapped[index], swapped[a]];
-    setMatchBoard(swapped); matchBoardRef.current = swapped; await sleep(180);
+    const before = matchBoardRef.current;
+    const swapped = [...before]; [swapped[a], swapped[index]] = [swapped[index], swapped[a]];
+    setMatchBoard(swapped); matchBoardRef.current = swapped; await sleep(200);
     if (!findMatches(swapped, size).size) {
-      setMatchBoard(matchBoard); matchBoardRef.current = matchBoard; setResult('Ez a csere nem ad találatot, próbálj másikat!');
-      await sleep(160);
-    } else {
-      await resolveMatch(swapped);
+      setMatchBoard(before); matchBoardRef.current = before; setResult('Ez a csere nem ad találatot, nem számít lépésnek. Próbálj másikat!');
+      await sleep(180); matchBusy.current = false; return;
     }
+    const resolved = await resolveMatch(swapped, 'player', index);
+    setResult(`+${resolved.gained} pont${resolved.combo > 1 ? ` · Szuper kombó ×${resolved.combo}` : ''}${resolved.blueStars ? ` · +${resolved.blueStars} kék csillag a boosterhez` : ''}.`);
+    await afterMatchMove('player', resolved.extraMove, generation);
     matchBusy.current = false;
   }
 
@@ -449,39 +656,84 @@ export default function Games() {
 
         {selectedGame === 'gemstorm' && (<>
           {stakePanel}
-        <View style={card}>
-          <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>🧩 VORQYNE GEMSTORM</Text>
-          <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Színes kövek párbaja saját VORQYNE dizájnnal. Válassz táblát, játékidőt, játékosszámot és nehézséget. Tét: {stake} VORQYNE COIN. Online játékosok helyett jelenleg bot ellenfelek vannak, szerveroldali elszámolás még nincs.</Text>
-          <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Kőtábla</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} disabled={matchRunning} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={{ flex: 1, opacity: matchRunning ? 0.55 : 1 }}><LinearGradient colors={matchSize === size ? ['#FF2EAA', '#7C3AED'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></LinearGradient></TouchableOpacity>)}</View>
-          <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Játékidő</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_TIMES.map(seconds => <TouchableOpacity key={seconds} disabled={matchRunning} onPress={() => { setMatchDuration(seconds); setMatchTime(seconds); }} accessibilityRole="button" accessibilityState={{ selected: matchDuration === seconds }} style={{ flex: 1, opacity: matchRunning ? 0.55 : 1 }}><LinearGradient colors={matchDuration === seconds ? ['#7C3AED', '#2563EB'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{seconds} mp</Text></LinearGradient></TouchableOpacity>)}</View>
-          <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Párbaj mód</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_PLAYER_MODES.map(players => <TouchableOpacity key={players} disabled={matchRunning} onPress={() => { setMatchPlayers(players); setMatchBotScores(Array.from({ length: players - 1 }, () => 0)); }} accessibilityRole="button" accessibilityState={{ selected: matchPlayers === players }} style={{ flex: 1, opacity: matchRunning ? 0.55 : 1 }}><LinearGradient colors={matchPlayers === players ? ['#FF2EAA', '#2563EB'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{players} játékos</Text></LinearGradient></TouchableOpacity>)}</View>
-          <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>AI nehézség</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{MATCH_DIFFICULTIES.map(level => <TouchableOpacity key={level} disabled={matchRunning} onPress={() => setMatchDifficulty(level)} accessibilityRole="button" accessibilityState={{ selected: matchDifficulty === level }} style={{ flex: 1, opacity: matchRunning ? 0.55 : 1 }}><LinearGradient colors={matchDifficulty === level ? ['#F59E0B', '#FF2EAA'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{level}</Text></LinearGradient></TouchableOpacity>)}</View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 10 }}>
-            <Text style={{ color: '#FF7AD7', fontWeight: '900' }}>Te: {matchScore}</Text>
-            <Text style={{ color: 'white', fontWeight: '900' }}>⏱ {matchTime} mp{matchCombo > 1 ? ` · ${matchCombo}× kombó` : ''}</Text>
-            {matchBotScores.map((score, i) => <Text key={i} style={{ color: '#7DD3FC', fontWeight: '900' }}>{MATCH_BOT_NAMES[i]}: {score}</Text>)}
+        <LinearGradient colors={['#1B0538', '#070218', '#031B4D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 14, marginBottom: 12, shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 20, elevation: 9 }}>
+          <Text style={{ color: 'white', fontSize: 27, fontWeight: '900', textAlign: 'center', letterSpacing: 1 }}>VORQYNE <Text style={{ color: '#FF7AD7' }}>GEMSTORM</Text></Text>
+          <View style={{ alignSelf: 'center', marginTop: 7, marginBottom: 12, backgroundColor: '#24103F', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 6 }}><Text style={{ color: '#FFD6F2', fontWeight: '900' }}>⚔ PÁRBAJ · {matchRound}/{MATCH_ROUNDS} KÖR</Text></View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <View style={{ width: '31%', alignItems: 'center' }}>
+              <View style={{ width: 82, height: 82, borderRadius: 41, backgroundColor: '#2A0A3D', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><BrandMark size={58} /></View>
+              <View style={{ backgroundColor: '#160B28', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }}>Te</Text><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>🏆 {matchTrophies}</Text></View>
+              <Text style={{ color: '#FF7AD7', fontSize: 19, fontWeight: '900', marginTop: 7 }}>◆ {matchScore.toLocaleString('hu-HU')}</Text>
+              <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: '#24103F', marginTop: 5, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, matchScore / MATCH_GOAL * 100)}%`, height: 6, backgroundColor: '#FF2EAA' }} /></View>
+              <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900', marginTop: 6 }}>★ Booster {matchPlayerCharge}/{MATCH_BOOSTER_CHARGE}</Text>
+            </View>
+
+            <View style={{ width: '34%', alignItems: 'center' }}>
+              <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: '#0B1238', alignItems: 'center', justifyContent: 'center', shadowColor: '#2563EB', shadowOpacity: 0.8, shadowRadius: 16, elevation: 8 }}>
+                <Text style={{ color: '#B9B0C9', fontSize: 15 }}>◷</Text>
+                <Text style={{ color: 'white', fontSize: 25, fontWeight: '900' }}>{String(Math.floor(matchTime / 60)).padStart(2, '0')}:{String(matchTime % 60).padStart(2, '0')}</Text>
+                <Text style={{ color: '#B9B0C9', fontSize: 9, fontWeight: '900' }}>KÖRIDŐ</Text>
+              </View>
+              <LinearGradient colors={['#3B0A4D', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 7, marginTop: 9 }}>
+                <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 34, height: 34 }} />
+                <View style={{ marginLeft: 6 }}><Text style={{ color: '#FFD6F2', fontSize: 10, fontWeight: '900' }}>VORQYNE COIN</Text><Text style={{ color: 'white', fontWeight: '900' }}>TÉT {stake}</Text></View>
+              </LinearGradient>
+              <Text style={{ color: 'white', fontSize: 27, fontWeight: '900', fontStyle: 'italic', marginTop: 5, textShadowColor: '#FF2EAA', textShadowRadius: 10 }}>VS</Text>
+              <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 12 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${MATCH_BOT_NAME} JÖN` : 'KÉSZEN ÁLLSZ?'}</Text>
+            </View>
+
+            <View style={{ width: '31%', alignItems: 'center' }}>
+              <View style={{ width: 82, height: 82, borderRadius: 41, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Neon Bot avatar" style={{ width: '100%', height: '100%' }} /></View>
+              <View style={{ backgroundColor: '#071B3D', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }}>{MATCH_BOT_NAME}</Text><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>{matchDifficulty}</Text></View>
+              <Text style={{ color: '#7DD3FC', fontSize: 19, fontWeight: '900', marginTop: 7 }}>◆ {matchBotScore.toLocaleString('hu-HU')}</Text>
+              <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: '#24103F', marginTop: 5, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, matchBotScore / MATCH_GOAL * 100)}%`, height: 6, backgroundColor: '#22D3EE' }} /></View>
+              <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900', marginTop: 6 }}>★ Booster {matchBotCharge}/{MATCH_BOOSTER_CHARGE}</Text>
+            </View>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            {matchBoard.map((gem, index) => (
-              <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`Kő ${index + 1}`} style={{ width: `${100 / matchSize - 1.1}%`, aspectRatio: 1, marginBottom: 5, opacity: matchMatched.has(index) ? 0.15 : 1, transform: [{ scale: matchMatched.has(index) ? 0.55 : matchSelected === index || matchHint.includes(index) ? 1.14 : 1 }] }}>
-                <LinearGradient colors={gems[gem].colors as unknown as [string, string]} style={{ flex: 1, borderRadius: matchSize === 9 ? 9 : 12, alignItems: 'center', justifyContent: 'center', shadowColor: matchHint.includes(index) ? '#FFFFFF' : gems[gem].colors[0], shadowOpacity: matchSelected === index || matchHint.includes(index) ? 0.95 : 0.35, shadowRadius: matchSelected === index || matchHint.includes(index) ? 12 : 5, elevation: matchSelected === index || matchHint.includes(index) ? 8 : 3 }}>
-                  <Text style={{ color: 'white', fontSize: matchSize === 9 ? 16 : matchSize === 8 ? 18 : 21, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 4 }}>{gems[gem].icon}</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            ))}
+
+          {!matchRunning && <>
+            <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Kőtábla</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={{ flex: 1 }}><LinearGradient colors={matchSize === size ? ['#FF2EAA', '#7C3AED'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></LinearGradient></TouchableOpacity>)}</View>
+            <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Bot nehézsége</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{MATCH_DIFFICULTIES.map(level => <TouchableOpacity key={level} onPress={() => setMatchDifficulty(level)} accessibilityRole="button" accessibilityState={{ selected: matchDifficulty === level }} style={{ flex: 1 }}><LinearGradient colors={matchDifficulty === level ? ['#F59E0B', '#FF2EAA'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{level}</Text></LinearGradient></TouchableOpacity>)}</View>
+          </>}
+
+          <View style={{ backgroundColor: '#05001A', borderRadius: 20, padding: 8, marginTop: 12, shadowColor: '#7C3AED', shadowOpacity: 0.65, shadowRadius: 18, elevation: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+              {matchBoard.map((value, index) => {
+                const gem = gems[gemBase(value)]; const special = value >= 10;
+                return (
+                <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`${special ? 'Speciális kő' : 'Kő'} ${index + 1}`} style={{ width: `${100 / matchSize - 1.1}%`, aspectRatio: 1, marginBottom: 5, opacity: matchMatched.has(index) ? 0.12 : 1, transform: [{ scale: matchMatched.has(index) ? 0.5 : matchSelected === index || matchHint.includes(index) ? 1.15 : 1 }] }}>
+                  <LinearGradient colors={gem.colors as unknown as [string, string]} style={{ flex: 1, borderRadius: matchSize === 9 ? 9 : 12, alignItems: 'center', justifyContent: 'center', shadowColor: special || matchHint.includes(index) ? '#FFFFFF' : gem.colors[0], shadowOpacity: special || matchSelected === index || matchHint.includes(index) ? 0.95 : 0.4, shadowRadius: special || matchSelected === index || matchHint.includes(index) ? 13 : 5, elevation: special || matchSelected === index || matchHint.includes(index) ? 8 : 3 }}>
+                    <Text style={{ color: 'white', fontSize: matchSize === 9 ? 16 : matchSize === 8 ? 18 : 21, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 }}>{special ? '✦' : gem.icon}</Text>
+                  </LinearGradient>
+                </TouchableOpacity>);
+              })}
+            </View>
+            {matchCombo > 1 && <View style={{ position: 'absolute', right: 2, top: '38%', backgroundColor: '#2A0A3D', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, transform: [{ rotate: '-6deg' }], shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 14, elevation: 9 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Szuper{'\n'}kombó! <Text style={{ color: '#F59E0B', fontSize: 20 }}>×{matchCombo}</Text></Text></View>}
           </View>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-            <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ flex: 1, opacity: matchRunning ? 1 : 0.55 }}><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900' }}>💡 AI tipp</Text></LinearGradient></TouchableOpacity>
-            <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE GEMSTORM indítása" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ GEMSTORM párbaj indítása'}</Text></LinearGradient></TouchableOpacity>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <View style={{ flex: 1, backgroundColor: '#160B28', borderRadius: 16, padding: 11 }}><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '900' }}>◎ CÉL</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{MATCH_GOAL.toLocaleString('hu-HU')} pont</Text></View>
+            <View style={{ flex: 1, backgroundColor: '#0B1238', borderRadius: 16, padding: 11 }}><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '900' }}>⇄ LÉPÉS</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{matchMovesLeft} / {MATCH_MOVES_PER_TURN} · {matchRound}. kör</Text></View>
+            <View style={{ flex: 1.15, backgroundColor: '#24103F', borderRadius: 16, padding: 11 }}><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '900' }}>🎁 JUTALOM</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{stake * 2} VORQYNE COIN</Text></View>
           </View>
-        </View>
+          <View style={{ height: 7, borderRadius: 4, backgroundColor: '#24103F', marginTop: 10, overflow: 'hidden' }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, Math.max(matchScore, matchBotScore) / MATCH_GOAL * 100)}%`, height: 7 }} /></View>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <TouchableOpacity onPress={usePlayerBooster} disabled={!matchRunning || matchTurn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE} accessibilityRole="button" accessibilityLabel="Neon Vihar booster használata lépés nélkül" style={{ flex: 1.25, opacity: matchRunning && matchTurn === 'player' && matchPlayerCharge >= MATCH_BOOSTER_CHARGE ? 1 : 0.5 }}><LinearGradient colors={['#2563EB', '#22D3EE']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>⚡ BOOSTER ★{matchPlayerCharge}/{MATCH_BOOSTER_CHARGE}</Text></LinearGradient></TouchableOpacity>
+            <TouchableOpacity onPress={() => setMatchHammerMode(value => !value)} disabled={!matchRunning || matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' && matchHammerReady ? 1 : 0.5 }}><LinearGradient colors={matchHammerMode ? ['#F59E0B', '#FF2EAA'] : ['#3B1160', '#24103F']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>🔨 {matchHammerReady ? 'KALAPÁCS' : 'HASZNÁLT'}</Text></LinearGradient></TouchableOpacity>
+            <TouchableOpacity onPress={usePlayerShuffle} disabled={!matchRunning || matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' && matchShuffleReady ? 1 : 0.5 }}><LinearGradient colors={['#7C3AED', '#FF2EAA']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>🔀 {matchShuffleReady ? 'KEVERÉS' : 'HASZNÁLT'}</Text></LinearGradient></TouchableOpacity>
+          </View>
+          <Text style={{ color: '#B9B0C9', fontSize: 12, lineHeight: 17, marginTop: 10 }}>Közös tábla, felváltva léptek. 4+ kő extra lépést és ✦ speciális követ ad. A kék ★ kövek töltik a boostert; a booster és a perkek nem fogyasztanak lépést. Online ellenfél helyett jelenleg bot játszik ugyanazon a táblán.</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning || matchTurn !== 'player'} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' ? 1 : 0.55 }}><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900' }}>💡 AI tipp</Text></LinearGradient></TouchableOpacity>
+            <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE GEMSTORM párbaj indítása" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ GEMSTORM párbaj indítása'}</Text></LinearGradient></TouchableOpacity>
+          </View>
+        </LinearGradient>
 
         </>)}
-
         {selectedGame === 'reakcio' && (<>
           {stakePanel}
         <View style={card}>
