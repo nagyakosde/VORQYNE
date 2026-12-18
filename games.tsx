@@ -133,14 +133,11 @@ function collapseBoard(board: number[], matched: Set<number>, size = MATCH_DEFAU
 }
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// Ákos döntése (2026-12-18): egyetlen játék marad, a VORQYNE GEMSTORM,
+// arra összpontosítunk prémium szinten. A többi játék nem jelenik meg a
+// menüben és mélylinkkel sem érhető el (selectedGame csak innen választható).
 const gameCards = [
-  { id: 'futam', title: 'VORQYNE Futam', subtitle: 'Futás · ugrás · csúszás', artwork: futamCardArtwork },
-  { id: 'gemstorm', title: 'VORQYNE GEMSTORM', subtitle: 'Kőpárosító párbaj', artwork: gemstormCardArtwork },
-  { id: 'reakcio', title: 'Reakció párbaj', subtitle: 'Ki koppint gyorsabban?', artwork: reakcioCardArtwork },
-  { id: 'kviz', title: 'VORQYNE Kvíz', subtitle: '5 kérdés bot ellen', artwork: kvizCardArtwork },
-  { id: 'koppintas', title: 'Koppintás párbaj', subtitle: '5 másodperces sebesség', artwork: koppintasCardArtwork },
-  { id: 'memoria', title: 'Memória színek', subtitle: 'Jegyezd meg a sorrendet', artwork: memoriaCardArtwork },
-  { id: 'erme-kocka', title: 'Érme és kocka', subtitle: 'Gyors szerencsepárbaj', artwork: ermeKockaCardArtwork },
+  { id: 'gemstorm', title: 'VORQYNE GEMSTORM', subtitle: 'Online kőpárosító párbaj · 4 kör · közös tábla', artwork: gemstormCardArtwork },
 ] as const;
 type GameId = typeof gameCards[number]['id'];
 
@@ -738,7 +735,7 @@ export default function Games() {
   const stakePanel = (
         <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, marginBottom: 12 }}>
           <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {balance ?? '—'}{escrowed ? ` · zárolva tétben: ${escrowed}` : ''}</Text>
-          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A GEMSTORM online párbajban a tét a szerveren zárolódik, a győztes kapja a kétszeres tétet. A többi játék és a bot gyakorló mód nem változtatja az egyenleget.</Text>
+          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A GEMSTORM online párbajban a tét a szerveren zárolódik, a győztes kapja a kétszeres tétet. A bot gyakorló mód nem változtatja az egyenleget.</Text>
           <Text style={{ color: 'white', fontWeight: '800', marginTop: 12, marginBottom: 8 }}>Tét</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {stakes.map(value => (
@@ -873,7 +870,7 @@ export default function Games() {
           <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 54, height: 54 }} />
         </View>
         <Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>{selectedCard ? selectedCard.title : 'Játékok'}</Text>
-        <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 3, marginBottom: 10 }}>{selectedCard ? selectedCard.subtitle : 'Válassz egy játékot a képes kártyák közül.'} · VORQYNE COIN tétben, pénzbeli érték nélkül.</Text>
+        <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 3, marginBottom: 10 }}>{selectedCard ? selectedCard.subtitle : 'Egyetlen játék, prémium szinten.'} · VORQYNE COIN tétben, pénzbeli érték nélkül.</Text>
         </>}
 
         {!selectedGame && <Image source={gamesBannerArtwork as any} resizeMode="cover" accessibilityLabel="Játékok banner VORQYNE COIN-nal" style={{ width: '100%', height: 154, borderRadius: 18, marginBottom: 12 }} />}
@@ -886,7 +883,7 @@ export default function Games() {
                 <LinearGradient colors={['transparent', 'rgba(3,0,8,0.88)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14, paddingTop: 42 }}>
                   <Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>{game.title}</Text>
                   <Text style={{ color: '#E9DFF7', fontSize: 12, marginTop: 3 }}>{game.subtitle}</Text>
-                  <Text style={{ color: '#FF7AD7', fontSize: 13, fontWeight: '900', marginTop: 7 }}>▶ Játék megnyitása</Text>
+                  <Text style={{ color: '#FF7AD7', fontSize: 13, fontWeight: '900', marginTop: 7 }}>▶ Párbaj megnyitása</Text>
                 </LinearGradient>
               </TouchableOpacity>
             ))}
