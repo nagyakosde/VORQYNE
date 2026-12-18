@@ -9,6 +9,7 @@ import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { exploreCreatorsArtwork, exploreHashtagArtwork, exploreHeroArtwork, exploreShopArtwork, exploreWheelArtwork } from '@/components/ExploreConceptArtwork';
+import { gamesBannerArtwork } from '@/components/GamesArtwork';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
@@ -167,6 +168,10 @@ export default function Explore() {
               <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: '#03000899', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999 }}>
                 <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>Új kollekció</Text>
               </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => router.push('/games' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Játékok, párbajozz VORQYNE COIN tétben" style={{ height: 150, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+              <Image source={gamesBannerArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
             </TouchableOpacity>
 
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
