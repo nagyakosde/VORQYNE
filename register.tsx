@@ -10,12 +10,14 @@ import { supabase } from './supabase';
 import { ageBandFromBirthdate, canUseGeneral, declareBirthdate } from '@/lib/ageAssurance';
 import { kaiAgeCheck, kaiConfigured, kaiStatusLabel } from '@/lib/kaiAgeCheck';
 import KaiAgeGateStep from '@/components/KaiAgeGate';
+import { validateRealName } from '@/lib/realName';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
 export default function Register() {
   const [username,setUsername]=useState('');
   const [nickname,setNickname]=useState('');
+  const [realName,setRealName]=useState('');
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
   const [confirmPassword,setConfirmPassword]=useState('');
@@ -55,10 +57,12 @@ export default function Register() {
   async function signUp(skipKaiGate=false) {
     const cleanUsername=username.trim().replace(/^@/,'');
     const cleanNickname=nickname.trim();
+    const cleanRealName=validateRealName(realName);
     if(cleanUsername.length<3||cleanUsername.length>24||!/^[a-zA-Z0-9_]+$/.test(cleanUsername)){
       Alert.alert('Hibás felhasználónév','3–24 karaktert használj: angol betűk, számok és aláhúzás.');return;
     }
     if(cleanNickname.length<2||cleanNickname.length>30){Alert.alert('Hibás becenév','A becenév 2–30 karakter hosszú lehet.');return;}
+    if(!cleanRealName){Alert.alert('Valódi név szükséges','Add meg a valódi nevedet (vezetéknév és keresztnév). Nem jelenik meg másoknak az appban.');return;}
     if(!await checkUsername(cleanUsername)){Alert.alert('Foglalt felhasználónév','Ez a felhasználónév már foglalt, vagy most nem ellenőrizhető. Válassz másikat.');return;}
     if(!email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){Alert.alert('Hibás e-mail cím','Ellenőrizd az e-mail címedet.');return;}
     if(password.length<8){Alert.alert('Túl rövid jelszó','A jelszó legalább 8 karakter legyen.');return;}
@@ -72,9 +76,9 @@ export default function Register() {
     if(kaiConfigured&&!kaiPassed&&!skipKaiGate){setShowKaiGate(true);return;}
     setLoading(true);
     try{
-      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,age_band:band,age_check_provider:ageCheck.provider,age_check_status:ageCheck.status}}});
+      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,real_name_private:cleanRealName,age_band:band,age_check_provider:ageCheck.provider,age_check_status:ageCheck.status}}});
       if(error)throw error;
-      if(data.session){await declareBirthdate(birthdate).catch(()=>{});Alert.alert('Sikeres regisztráció','A VORQYNE-fiókod elkészült.');router.replace('/home');}
+      if(data.session){await declareBirthdate(birthdate).catch(()=>{});if(data.user){await supabase.from('profile_private').upsert({user_id:data.user.id,real_name:cleanRealName}).then(()=>{},()=>{});}Alert.alert('Sikeres regisztráció','A VORQYNE-fiókod elkészült.');router.replace('/home');}
       else{Alert.alert('Ellenőrizd az e-mailjeidet','Küldtünk egy megerősítő levelet. A fiókod aktiválásához nyisd meg a benne lévő hivatkozást.');router.back();}
     }catch(error){Alert.alert('Nem sikerült a regisztráció',error instanceof Error?error.message:'Ismeretlen hiba történt.');}
     finally{setLoading(false);}
@@ -89,6 +93,9 @@ export default function Register() {
       {usernameState!=='idle'&&<Text style={{color:usernameState==='available'?'#34D399':usernameState==='taken'?'#FB7185':C.muted,fontSize:11,marginTop:-5,marginBottom:10}}>{usernameState==='checking'?'Ellenőrzés…':usernameState==='available'?'✓ Ez a név szabad':'Ez a név már foglalt'}</Text>}
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Becenév / megjelenő név · 2–30 karakter</Text>
       <TextInput value={nickname} onChangeText={setNickname} placeholder="Ahogy mások látnak" placeholderTextColor={C.muted} maxLength={30} style={inputStyle}/>
+      <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Valódi név · csak ellenőrzésre</Text>
+      <TextInput value={realName} onChangeText={setRealName} placeholder="Vezetéknév Keresztnév" placeholderTextColor={C.muted} autoCapitalize="words" autoCorrect={false} maxLength={80} style={inputStyle}/>
+      <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginTop:-5,marginBottom:11}}>Nem jelenik meg másoknak az appban.</Text>
       <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle}/>
       <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó (min. 8 karakter)" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Születési dátum · ÉÉÉÉ-HH-NN · csak a korcsoportot tároljuk</Text>
