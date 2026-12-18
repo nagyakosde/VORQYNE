@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { CoinMark } from './Brand';
+import { loadWellbeing, spendingLimitWarning } from '@/lib/wellbeing';
 
 const packages = [
   { id: 'starter', coins: 100, price: '1,19 €', title: 'STARTER', subtitle: 'Első feltöltéshez' },
@@ -17,10 +18,15 @@ const packages = [
 export default function CoinPurchase() {
   const [selected, setSelected] = useState('plus');
   const chosen = packages.find(p => p.id === selected)!;
-  function continuePurchase() {
+  async function continuePurchase() {
+    const priceEur = Number(chosen.price.replace(' €', '').replace(',', '.'));
+    const settings = await loadWellbeing().catch(() => null);
+    const warning = settings ? spendingLimitWarning(settings, priceEur) : null;
+    if (warning) { Alert.alert('Költési limit', warning); return; }
     Alert.alert(
-      'Fizetés még nincs bekötve',
-      'A csomagok és árak a jóváhagyott VORQYNE látványterv szerint jelennek meg. Biztonságos bankkártyás fizetés és szerveroldali jóváírás még nincs csatlakoztatva, ezért most nem indítunk terhelést.'
+      'Vásárlás visszaigazolása',
+      `${chosen.coins.toLocaleString('hu-HU')} COIN · fizetendő összeg: ${chosen.price}. A fizetés még nincs bekötve, ezért most nem történik terhelés. Valódi vásárlás csak egyértelmű visszaigazolás és szerveroldali jóváírás után indulhat.`,
+      [{ text: 'Mégse', style: 'cancel' }, { text: 'Értem' }]
     );
   }
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>

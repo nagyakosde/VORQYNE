@@ -13,6 +13,7 @@ import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
+import { loadWellbeing } from '@/lib/wellbeing';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -38,9 +39,11 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(Math.min(3,Math.max(0,Number(params.movieIndex)||0)));
   const player = useVideoPlayer('', instance => { instance.loop = true; });
-  const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
+  const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; });
+  const [autoplay, setAutoplay] = useState(true);
+  useEffect(() => { let alive = true; loadWellbeing().then(s => { if (alive) setAutoplay(s.autoplay); }).catch(() => {}); return () => { alive = false; }; }, []);
 
-  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; moviePlayer.play(); setPaused(false); } catch {} }, [movieIndex, tab, post?.id]);
+  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [movieIndex, tab, post?.id, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -86,7 +89,8 @@ export default function Home() {
           (recentLikes ?? []).forEach(row => popularity.set(row.post_id, (popularity.get(row.post_id) ?? 0) + 1));
           feedItems = [...recentItems].sort((a, b) => (popularity.get(b.id) ?? 0) - (popularity.get(a.id) ?? 0));
         }
-        if (tab === 'Neked' && uid && feedItems.length > 1) {
+        const wellbeing = await loadWellbeing().catch(() => null);
+        if (tab === 'Neked' && uid && feedItems.length > 1 && wellbeing?.personalizedRecommendations !== false) {
           const { data: likedRows } = await supabase.from('post_likes').select('post_id').eq('user_id', uid).limit(100);
           const likedIds = new Set((likedRows ?? []).map(row => row.post_id));
           const likedAuthors = new Set(recentItems.filter(item => likedIds.has(item.id)).map(item => item.user_id));

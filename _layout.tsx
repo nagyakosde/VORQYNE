@@ -8,6 +8,7 @@ import { registerGlobals } from '@livekit/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/lib/theme';
 import MiniLive from '@/components/MiniLive';
+import WellbeingGuard from '@/components/WellbeingGuard';
 
 registerGlobals();
 
@@ -32,6 +33,6 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" backgroundColor={C.bg} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade', gestureEnabled: false }} />
-    <MiniLive />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:'white',fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
+    <MiniLive /><WellbeingGuard />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:'white',fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
   );
 }

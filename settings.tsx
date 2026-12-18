@@ -7,6 +7,7 @@ import {C} from '@/lib/theme';
 import {GlassCard,H} from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import {supabase} from './supabase';
+import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
@@ -17,6 +18,12 @@ export default function Settings(){
  const [loadingPreference,setLoadingPreference]=useState(true);
  const [savingPreference,setSavingPreference]=useState(false);
  const [isOwner,setIsOwner]=useState(false);
+ const [wellbeing,setWellbeing]=useState<WellbeingSettings>(defaultWellbeing);
+ const [usageToday,setUsageToday]=useState(0);
+ useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
+ async function updateWellbeing(patch:Partial<WellbeingSettings>){const next={...wellbeing,...patch};setWellbeing(next);try{await saveWellbeing(next);}catch{Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
+ const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#7C3AED':'#241A3D'}}><Text style={{color:'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
+ const Toggle=({label,description,value,onChange}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} trackColor={{false:'#40345E',true:'#8B35F2'}} thumbColor="#FFFFFF"/></View>;
  useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setIsOwner(profile?.role==='owner');});},[]);
  useEffect(()=>{
   let alive=true;
@@ -84,6 +91,20 @@ export default function Settings(){
      </View>
      {loadingPreference||savingPreference?<ActivityIndicator color={C.purple}/>:<Switch value={reduceMotion} onValueChange={toggleReduceMotion} trackColor={{false:'#40345E',true:'#8B35F2'}} thumbColor="#FFFFFF"/>}
     </View>
+   </GlassCard>
+   <GlassCard style={{padding:16,marginBottom:13}}>
+    <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>JÓLLÉT ÉS VÉDELEM</Text>
+    <Text style={{color:C.muted,fontSize:11,lineHeight:16}}>Mai használat ezen az eszközön: {usageToday} perc. Az emlékeztetők udvariasak és bármikor bezárhatók, nem zárnak ki az alkalmazásból.</Text>
+    <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:14}}>Napi képernyőidő-cél</Text>
+    <Chips options={[{label:'Ki',value:0},{label:'30 perc',value:30},{label:'60 perc',value:60},{label:'90 perc',value:90},{label:'120 perc',value:120}]} value={wellbeing.screenTimeLimitMin} onPick={v=>updateWellbeing({screenTimeLimitMin:v})}/>
+    <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:14}}>Szünetemlékeztető folyamatos használatnál</Text>
+    <Chips options={[{label:'Ki',value:0},{label:'30 perc',value:30},{label:'60 perc',value:60},{label:'90 perc',value:90}]} value={wellbeing.reminderIntervalMin} onPick={v=>updateWellbeing({reminderIntervalMin:v})}/>
+    <Toggle label="Éjszakai pihenőidő" description="22:00 és 07:00 között pihenésre emlékeztetünk." value={wellbeing.nightRestEnabled} onChange={v=>updateWellbeing({nightRestEnabled:v})}/>
+    <Toggle label="Automatikus videólejátszás" description="Kikapcsolva a videók nem indulnak el maguktól a feedben." value={wellbeing.autoplay} onChange={v=>updateWellbeing({autoplay:v})}/>
+    <Toggle label="Személyre szabott ajánlások" description="A Neked feed jelenleg a kedvelt alkotóid videóit emeli előre, időrendben. Kikapcsolva csak időrendi sorrendet kapsz." value={wellbeing.personalizedRecommendations} onChange={v=>updateWellbeing({personalizedRecommendations:v})}/>
+    <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:8}}>Havi költési limit (COIN-vásárlás)</Text>
+    <Chips options={[{label:'Nincs limit',value:0},{label:'10 €',value:10},{label:'25 €',value:25},{label:'50 €',value:50},{label:'100 €',value:100}]} value={wellbeing.monthlySpendingLimitEur} onPick={v=>updateWellbeing({monthlySpendingLimitEur:v})}/>
+    <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginTop:10}}>A beállítások jelenleg ezen az eszközön tárolódnak. Fiókhoz kötött, szerveroldali érvényesítés előkészítve, jóváhagyás után kapcsolható be.</Text>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>TÁMOGATÁS</Text>
