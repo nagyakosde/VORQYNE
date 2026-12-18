@@ -1,19 +1,21 @@
 import React, { useCallback, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { BrandMark, CoinMark } from './Brand';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { displayAvatarUri } from '@/lib/avatarIdentity';
 
 export default function ProfileMenu() {
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
   const [unlimitedCoins, setUnlimitedCoins] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [displayName, setDisplayName] = useState('VORQYNE');
-  const [username, setUsername] = useState('@nagyakos');
+  const [username, setUsername] = useState('@felhasználó');
   const [role, setRole] = useState('member');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => {
     let alive = true;
@@ -27,13 +29,13 @@ export default function ProfileMenu() {
       const [{ data: wallet }, { count: unreadCount }, { data: profile }] = await Promise.all([
         supabase.from('coin_wallets').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
-        supabase.from('profiles').select('username,display_name,role').eq('id', user.id).maybeSingle(),
+        supabase.from('profiles').select('username,display_name,role,avatar_url').eq('id', user.id).maybeSingle(),
       ]);
       if (!alive) return;
       setCoinBalance(wallet ? Number(wallet.balance) : 0);
       setUnlimitedCoins(Boolean((wallet as any)?.unlimited));
       setUnreadNotifications(unreadCount ?? 0);
-      if (profile) { setDisplayName(profile.display_name || 'VORQYNE'); setUsername('@' + String(profile.username || 'nagyakos').replace(/^@/,'')); setRole(profile.role || 'member'); }
+      if (profile) { setDisplayName(profile.display_name || 'VORQYNE'); setUsername('@' + String(profile.username || user.user_metadata?.username || 'felhasználó').replace(/^@/,'')); setRole(profile.role || 'member'); setAvatarUrl(profile.avatar_url || null); }
     })();
     return () => { alive = false; };
   }, []));
@@ -68,7 +70,7 @@ export default function ProfileMenu() {
         </View>
 
         <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
-          <View style={{width:64,height:64,borderRadius:32,backgroundColor:'#05040D',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>
+          {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'#05040D',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
           <View style={{flex:1}}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:17,fontWeight:'900'}}>{displayName}{role==='owner' ? '  ✓' : ''}</Text>
             <Text style={{color:'#C8BCD6',fontSize:12,marginTop:3}}>{username}</Text>
