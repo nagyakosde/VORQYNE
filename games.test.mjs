@@ -25,7 +25,7 @@ test('games menu keeps only GEMSTORM',()=>{
  assert.ok(!games.includes('A többi játék és a bot gyakorló mód'));
 });
 test('gemstorm online two-user duel wired with bot fallback',()=>{
- for(const text of ['gemstormJoinQueue','gemstormCancelQueue','subscribeGemstormMatch','gemstormMove','gemstormBooster','gemstormHammer','gemstormShuffle','gemstormForfeit','gemstormClaimTimeout','vorqyneCoinBalance','Online párbaj indítása','45 másodpercig nem találtunk online ellenfelet','bot ellen indul a párbaj','nincs szerveroldali tételszámolás','tét zárolva a szerveren','kétszeres tétet','Ellenfél keresése','Párbaj feladása','Gyakorlás bot ellen']) assert.ok(games.includes(text),text);
+ for(const text of ['gemstormJoinQueue','gemstormCancelQueue','subscribeGemstormMatch','gemstormMove','gemstormBooster','gemstormHammer','gemstormShuffle','gemstormForfeit','gemstormClaimTimeout','vorqyneCoinBalance','Online párbaj indítása','45 másodpercig nem találtunk online ellenfelet','bot ellen indul a párbaj','Nincs tét és nincs levonás','gemstormJoinQueue(0, matchSize)','Ellenfél keresése','Párbaj feladása','Gyakorlás bot ellen']) assert.ok(games.includes(text),text);
  assert.ok(!games.includes('jelenleg bot ellen játszhatsz'));
  assert.ok(!games.includes('Online ellenfél helyett jelenleg bot'));
 });
@@ -37,7 +37,7 @@ test('gemstorm fixed non-scrollable board-first screen',()=>{const g=fs.readFile
 test('gemstorm premium animations sounds boosters fireworks',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
  const sounds=fs.readFileSync(new URL('./components/GemstormSounds.ts',import.meta.url),'utf8');
- for(const text of ['playGemSound','superCombo','hurryUp','Fireworks','gemWinner','showGemEffect','Neon Vihar: leggyakoribb szín','HÁTRA VAN','SOROZAT','SZINT','VORQYNE COIN TÉT','GemCell','Animated.spring','ketyegés az utolsó 10']) assert.ok(g.includes(text),text);
+ for(const text of ['playGemSound','superCombo','hurryUp','Fireworks','gemWinner','showGemEffect','Neon Vihar: leggyakoribb szín','HÁTRA VAN','SOROZAT','SZINT','GYŐZTES JUTALMA','GemCell','Animated.spring','ketyegés az utolsó 10']) assert.ok(g.includes(text),text);
  for(const key of ['superCombo','amazing','youWin','hurryUp','tick','booster','hammer','shuffle','fireworks']) assert.ok(sounds.includes(key),key);
  assert.ok(sounds.includes('data:audio/mpeg;base64'));
 });
@@ -45,20 +45,28 @@ test('gemstorm premium animations sounds boosters fireworks',()=>{
 test('gemstorm booster shop winner earns coin buy inventory use',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
  const sql=fs.readFileSync(new URL('./supabase/migrations/202612180006_gemstorm_booster_shop.sql',import.meta.url),'utf8');
- for(const text of ['BOOSTER BOLT','BOOSTER_SHOP','buyBooster','useInventoryBooster','earnShopCoins','boosterInventory','gemstorm_buy_booster','Készlet:','győztes kétszeres tétet nyer','Extra lépés','+15 másodperc','Neon Vihar töltés']) assert.ok(g.includes(text),text);
+ for(const text of ['BOOSTER BOLT','BOOSTER_SHOP','buyBooster','useInventoryBooster','earnShopCoins','boosterInventory','gemstorm_buy_booster','Készlet:','győztes 6 VORQYNE COIN-t nyer','Extra lépés','+15 másodperc','Neon Vihar töltés']) assert.ok(g.includes(text),text);
  for(const text of ['gemstorm_booster_inventory','gemstorm_buy_booster','booster_purchase','Insufficient VORQYNE COIN']) assert.ok(sql.includes(text),text);
 });
 
 test('gemstorm cosmic illustration layout no clipping hidden online error bot fallback',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['Kozmikus háttér a látványterv szerint','star-','paddingBottom: 100','windowHeight - 456','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
+ for(const text of ['Kozmikus háttér a látványterv szerint','star-','paddingBottom: 104','windowHeight - 512','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/return `Online hiba:/);
  assert.doesNotMatch(g,/backgroundColor: '#030008' \}\}>\n        <View style=\{\{ flex: 1, paddingHorizontal: 10, paddingTop:.*paddingBottom: 84/);
 });
 
 test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 456','paddingBottom: 100','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight - 512','paddingBottom: 104','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/VORQYNE GEMSTORM vége: Te/);
  assert.doesNotMatch(g,/🎆/);
+});
+
+test('gemstorm no stake only winner loser profile frame booster visible',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ const sql=fs.readFileSync(new URL('./supabase/migrations/202612180007_gemstorm_no_stake.sql',import.meta.url),'utf8');
+ for(const text of ['MATCH_WINNER_REWARD = 6','Nincs tét: csak győztes és vesztes','GYŐZTES · VESZTES','AvatarWithFrame size={52}','ownFrameId','opponentFrameId','Profilkép a saját keretével','BOOSTER BOLT','windowHeight - 512']) assert.ok(g.includes(text),text);
+ assert.doesNotMatch(g,/VORQYNE COIN TÉT|Válassz tétet|Tét \(VORQYNE COIN\)|kétszeres tét|setStake/);
+ for(const text of ['p_stake := 0','stake in (0, 1, 3, 5, 10)','vc_apply(p_winner, 6']) assert.ok(sql.includes(text),text);
 });
