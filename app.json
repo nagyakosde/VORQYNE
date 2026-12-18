@@ -3,13 +3,9 @@
     "name": "VORQYNE",
     "slug": "vorqyne",
     "scheme": "vorqyne",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
-    "splash": {
-      "backgroundColor": "#090611"
-    },
     "android": {
       "package": "com.vorqyne.app",
       "adaptiveIcon": {
@@ -26,8 +22,8 @@
       "bundleIdentifier": "com.vorqyne.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "A VORQYNE LIVE k\u00f6zvet\u00edt\u00e9shez kamerahozz\u00e1f\u00e9r\u00e9s sz\u00fcks\u00e9ges.",
-        "NSMicrophoneUsageDescription": "A VORQYNE LIVE k\u00f6zvet\u00edt\u00e9shez mikrofonhozz\u00e1f\u00e9r\u00e9s sz\u00fcks\u00e9ges."
+        "NSCameraUsageDescription": "A VORQYNE LIVE közvetítéshez kamerahozzáférés szükséges.",
+        "NSMicrophoneUsageDescription": "A VORQYNE LIVE közvetítéshez mikrofonhozzáférés szükséges."
       }
     },
     "plugins": [
@@ -35,7 +31,21 @@
       "expo-image-picker",
       "expo-video",
       "@livekit/react-native-expo-plugin",
-      "@config-plugins/react-native-webrtc"
+      "@config-plugins/react-native-webrtc",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#090611"
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "@k-id/core-expo",
+      "expo-secure-store"
     ],
     "platforms": [
       "android"

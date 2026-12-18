@@ -41,7 +41,7 @@ export default function VideoPlayerScreen() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#03040A' }}>
     <StatusBar hidden/>
     <View style={{ flex: 1, backgroundColor: '#03040A' }}>
-      <VideoView player={player} style={{ position:'absolute',top:0,left:0,right:0,bottom:0 }} nativeControls contentFit="contain" allowsFullscreen allowsPictureInPicture/>
+      <VideoView player={player} style={{ position:'absolute',top:0,left:0,right:0,bottom:0 }} nativeControls contentFit="contain" fullscreenOptions={{ enable: true }} allowsPictureInPicture/>
       <LinearGradient pointerEvents="none" colors={['#050711D9','#05071100']} style={{position:'absolute',top:0,left:0,right:0,height:136}}/>
       <LinearGradient pointerEvents="none" colors={['#05071100','#050711E8']} style={{position:'absolute',bottom:0,left:0,right:0,height:190}}/>
       <View style={{position:'absolute',top:12,left:16,right:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>

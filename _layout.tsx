@@ -31,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" backgroundColor={C.bg} />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade', gestureEnabled: false }} />
     <MiniLive /><WellbeingGuard />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:'white',fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
   );

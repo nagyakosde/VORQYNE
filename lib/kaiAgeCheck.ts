@@ -6,13 +6,13 @@ import { ageBandFromBirthdate, canUseGeneral, type AgeBand } from './ageAssuranc
 // The secret key (kgs_...) belongs exclusively in backend env
 // (Supabase Edge Function secret KAI_SECRET_KEY) and must never be
 // bundled, logged, or referenced from app code.
-// The native @k-id/core-expo SDK targets Expo SDK 58; VORQYNE is on
-// SDK 54, so until a native build on a compatible SDK, registration
-// uses the declaration fallback below and this module only reports
-// whether Kai is configured.
+// The native @k-id/core-expo SDK targets Expo SDK 58; this branch
+// (feature/expo-sdk58-kai, version/runtime 0.3.0) renders the native
+// Kai age gate in registration when a publishable key is configured,
+// and keeps the declaration fallback when it is not.
 export type KaiMode = 'test' | 'live' | 'unconfigured';
 export type KaiAgeCheckResult =
-  | { provider: 'kai'; mode: Exclude<KaiMode, 'unconfigured'>; band: AgeBand; status: 'configured_declaration_fallback' }
+  | { provider: 'kai'; mode: Exclude<KaiMode, 'unconfigured'>; band: AgeBand; status: 'kai_age_gate' }
   | { provider: 'declaration'; mode: 'unconfigured'; band: AgeBand; status: 'fallback' };
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
@@ -45,6 +45,6 @@ export function kaiAgeCheck(birthdate: string): KaiAgeCheckResult | null {
   const band = ageBandFromBirthdate(birthdate);
   if (!band || !canUseGeneral(band)) return null;
   return kaiMode !== 'unconfigured'
-    ? { provider: 'kai', mode: kaiMode, band, status: 'configured_declaration_fallback' }
+    ? { provider: 'kai', mode: kaiMode, band, status: 'kai_age_gate' }
     : { provider: 'declaration', mode: 'unconfigured', band, status: 'fallback' };
 }

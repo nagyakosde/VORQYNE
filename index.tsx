@@ -138,7 +138,7 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#06040F' }}>
-      <StatusBar style="light" backgroundColor="#06040F" />
+      <StatusBar style="light" />
       <LinearGradient
         colors={['#080611', '#070510', '#090617', '#06040F']}
         locations={[0, 0.38, 0.76, 1]}

@@ -43,3 +43,17 @@ test('secret key stays in backend edge function only', () => {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /kgs_(test|live)_[A-Za-z0-9]{8,}/, file);
   }
 });
+
+test('native Kai age gate wired on SDK58 branch', () => {
+  const gate = read('./components/KaiAgeGate.tsx');
+  assert.match(gate, /KidCoreProvider/);
+  assert.match(gate, /KidAgeGate/);
+  assert.match(gate, /KAI_PUBLISHABLE_KEY/);
+  assert.doesNotMatch(gate, /kgs_(test|live)_[A-Za-z0-9]/);
+  const reg = read('./register.tsx');
+  assert.match(reg, /KaiAgeGateStep/);
+  assert.match(reg, /kaiConfigured/);
+  const appJson = read('./app.json');
+  assert.match(appJson, /@k-id\/core-expo/);
+  assert.match(appJson, /expo-secure-store/);
+});
