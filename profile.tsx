@@ -11,6 +11,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
+import { displayAvatarUri } from '@/lib/avatarIdentity';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -22,7 +23,7 @@ export default function Profile() {
   const [displayName, setDisplayName] = useState('VORQYNE-felhasználó');
   const [username, setUsername] = useState('@felhasználó');
   const [bio, setBio] = useState('Üdvözlünk a VORQYNE közösségében!');
-  const [, setAvatarUrl] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [role, setRole] = useState('member');
   const [followers, setFollowers] = useState('0');
   const [following, setFollowing] = useState('0');
@@ -94,7 +95,7 @@ export default function Profile() {
         }
         if (!alive) return;
         const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'VORQYNE-felhasználó';
-        const resolvedUsername = profile?.username || user.email?.split('@')[0] || 'felhasználó';
+        const resolvedUsername = profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'felhasználó';
         setDisplayName(profile?.display_name || fallbackName);
         setUsername('@' + String(resolvedUsername).replace(/^@/, ''));
         setBio(profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
@@ -186,7 +187,7 @@ export default function Profile() {
             <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:12}}>CREATE · CONNECT · INSPIRE</Text>
             <View style={{ alignItems: 'center' }}>
               <View style={{width:150,height:150,alignItems:'center',justifyContent:'center'}}>
-                <AvatarWithFrame size={116} uri={null} name={displayName} userId={userId} frameId={frameId}/>
+                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} frameId={frameId}/>
                 {userId && role === 'owner' && <View style={{ position: 'absolute', bottom: 18, right: 14, width: 28, height: 28, borderRadius: 14, backgroundColor: '#168CEB', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
               </View>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
