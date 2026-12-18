@@ -12,6 +12,7 @@ import { gamesBannerArtwork, vorqyneCoinArtwork } from '@/components/GamesArtwor
 import { futamCardArtwork, gemstormCardArtwork, reakcioCardArtwork, kvizCardArtwork, koppintasCardArtwork, memoriaCardArtwork, ermeKockaCardArtwork } from '@/components/GameCardArtwork';
 import { runnerFrames } from '@/components/RunnerArtwork';
 import { gemstormGemArtwork } from '@/components/GemstormGemArtwork';
+import { gemstormScreenArtwork } from '@/components/GemstormScreenArtwork';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { gemstormJoinQueue, gemstormCancelQueue, gemstormGetMatch, gemstormMove, gemstormBooster, gemstormHammer, gemstormShuffle, gemstormForfeit, gemstormClaimTimeout, subscribeGemstormMatch, vorqyneCoinBalance, type GemstormMatch } from './lib/gemstormOnline';
@@ -904,27 +905,23 @@ export default function Games() {
     // options panels filled the scrollable screen and the game "disappeared".)
     const inventoryRows = BOOSTER_SHOP.some(b => (boosterInventory[b.id] || 0) > 0) ? 36 : 0;
     // Reserve measured from screenshot: header+status+VS+info+progress+BOOSTER BOLT row+PrimaryNav (64 high, bottom 30).
-    const boardSide = Math.max(220, Math.min(windowWidth - 26, windowHeight - 468 - inventoryRows)); // nagyobb tábla, kompakt fejléc/VS/info mellett vágás nélkül
+    const boardSide = Math.max(220, Math.min(windowWidth - 30, windowHeight * 0.385 - inventoryRows)); // élő tábla a látványterv táblahelyére illesztve
     const cell = boardSide / matchSize;
     const startChosen = () => { setGemOptionsOpen(false); if (gemOpponent === 'online') startOnlineMatch(); else startMatch(); };
     const optBtn = (active: boolean) => ({ flex: 1, borderRadius: 12, paddingVertical: 9, alignItems: 'center' as const, backgroundColor: active ? '#7C3AED' : '#24103F' });
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0530' }}>
-        {/* Kozmikus háttér a látványterv szerint: mélylila-kék köd, csillagok, neon ívek */}
-        <LinearGradient colors={['#1B0640', '#0B0530', '#071B4D', '#12042E']} locations={[0, 0.38, 0.72, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: -90, top: 60, width: 230, height: 230, borderRadius: 115, backgroundColor: 'rgba(255,46,170,0.20)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: -100, top: 180, width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(37,99,235,0.24)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: -70, bottom: 90, width: 210, height: 210, borderRadius: 105, backgroundColor: 'rgba(124,58,237,0.22)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: -60, bottom: -40, width: 190, height: 190, borderRadius: 95, backgroundColor: 'rgba(34,211,238,0.14)' }} />
-        {Array.from({ length: 42 }, (_, i) => (
-          <View key={`star-${i}`} pointerEvents="none" style={{ position: 'absolute', left: `${(i * 37 + 11) % 100}%`, top: `${(i * 53 + 7) % 100}%`, width: i % 5 === 0 ? 3 : 2, height: i % 5 === 0 ? 3 : 2, borderRadius: 2, backgroundColor: i % 4 === 0 ? '#FF7AD7' : i % 4 === 1 ? '#7DD3FC' : 'rgba(255,255,255,0.85)', opacity: 0.35 + (i % 5) * 0.13 }} />
-        ))}
-        <View pointerEvents="none" style={{ position: 'absolute', left: -120, top: 150, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(255,46,170,0.07)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: -130, top: 300, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(34,211,238,0.06)' }} />
+        {/* Ákos látványterve játékképernyő-fájlként: alsó sáv, Szuper kombó jelvény és
+            bekeretezett kövek nélkül, üres profilkép-helyekkel. Az élő tábla, avatárok
+            kerettel, HUD és animációk erre épülnek rá. */}
+        <Image source={gemstormScreenArtwork as any} resizeMode="stretch" accessibilityLabel="VORQYNE GEMSTORM látványterv játékképernyő" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: windowWidth, height: windowHeight }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118, backgroundColor: 'rgba(5,0,24,0.55)' }} />
+        <Text pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: windowHeight * 0.148, color: '#FF2EAA', fontSize: 27, fontWeight: '900', fontStyle: 'italic', letterSpacing: 4, textShadowColor: '#FF2EAA', textShadowRadius: 22, backgroundColor: 'rgba(8,0,32,0.55)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 2, overflow: 'hidden' }}>GEMSTORM</Text>
         <View style={{ flex: 1, paddingHorizontal: 6, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 2, paddingBottom: 104 }}>
+          <View pointerEvents="none" style={{ height: Math.max(0, windowHeight * 0.085) }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="menu" size={22} color="white" /></TouchableOpacity>
-            <View style={{ alignItems: 'center' }}>
+            <View style={{ alignItems: 'center', opacity: 0 }}>
               <View pointerEvents="none" style={{ position: 'absolute', width: 210, height: 62, borderRadius: 31, backgroundColor: 'rgba(124,58,237,0.28)', shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 28, elevation: 4 }} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><BrandMark size={36} /><Text style={{ color: 'white', fontSize: 25, lineHeight: 28, fontWeight: '900', letterSpacing: 1, textShadowColor: '#A78BFA', textShadowRadius: 16 }}>VORQYNE</Text><Text style={{ fontSize: 17 }}>💎</Text></View>
               <Text style={{ color: '#FF2EAA', fontSize: 22, lineHeight: 24, fontWeight: '900', fontStyle: 'italic', letterSpacing: 3, textShadowColor: '#FF2EAA', textShadowRadius: 20 }}>GEMSTORM</Text>
@@ -936,7 +933,7 @@ export default function Games() {
               <TouchableOpacity onPress={() => setResult('Segítség: cserélj két szomszédos követ 3+ találatért. 4+ extra lépés és ✦ speciális kő. ⚡ Neon Vihar: leggyakoribb szín eltűnik, 6 kék ★ tölti. 🔨 Kalapács: egy kő. 🔀 Keverés: új tábla — lépés nélkül, meccsenként egyszer.')} accessibilityRole="button" accessibilityLabel="GEMSTORM segítség" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(36,16,63,0.9)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 17 }}>?</Text></TouchableOpacity>
             </View>
           </View>
-          <Text numberOfLines={2} adjustsFontSizeToFit style={{ color: '#FFD6F2', fontSize: 10, lineHeight: 12, minHeight: 15, fontWeight: '800', textAlign: 'center', marginTop: 2 }}>{queueing ? `🔎 Ellenfél keresése… ${queueSeconds} mp` : /Online hiba|Could not find|public\./.test(result) ? '⚔ Párbajra kész' : result}</Text>
+          <Text numberOfLines={2} adjustsFontSizeToFit style={{ color: '#FFD6F2', fontSize: 10, lineHeight: 12, minHeight: 15, fontWeight: '800', textAlign: 'center', marginTop: 2, backgroundColor: 'rgba(10,2,36,0.72)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, alignSelf: 'center' }}>{queueing ? `🔎 Ellenfél keresése… ${queueSeconds} mp` : /Online hiba|Could not find|public\./.test(result) ? '⚔ Párbajra kész' : result}</Text>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 }}>
             <View style={{ width: '31%', alignItems: 'center' }}>

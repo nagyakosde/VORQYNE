@@ -51,14 +51,14 @@ test('gemstorm booster shop winner earns coin buy inventory use',()=>{
 
 test('gemstorm cosmic illustration layout no clipping hidden online error bot fallback',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['Kozmikus háttér a látványterv szerint','star-','paddingBottom: 104','windowHeight - 468','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
+ for(const text of ['látványterve játékképernyő-fájlként','paddingBottom: 104','windowHeight * 0.385','BOOSTER BOLT','Az online ellenfél most nem elérhető, ezért bot ellen indul','Nyers szerverhiba soha nem jelenik meg']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/return `Online hiba:/);
  assert.doesNotMatch(g,/backgroundColor: '#030008' \}\}>\n        <View style=\{\{ flex: 1, paddingHorizontal: 10, paddingTop:.*paddingBottom: 84/);
 });
 
 test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 468','paddingBottom: 104','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight * 0.385','paddingBottom: 104','BOOSTER BOLT','numberOfLines={2}','Te nyertél!','Fireworks active={gemWinner','zIndex: 0','length: 36']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/VORQYNE GEMSTORM vége: Te/);
  assert.doesNotMatch(g,/🎆/);
 });
@@ -66,12 +66,20 @@ test('gemstorm screenshot fix booster above nav fireworks no clipped text',()=>{
 test('gemstorm no stake only winner loser profile frame booster visible',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
  const sql=fs.readFileSync(new URL('./supabase/migrations/202612180007_gemstorm_no_stake.sql',import.meta.url),'utf8');
- for(const text of ['MATCH_WINNER_REWARD = 6','Nincs tét: csak győztes és vesztes','GYŐZTES · VESZTES','AvatarWithFrame size={58}','ownFrameId','opponentFrameId','Profilkép a saját keretével','BOOSTER BOLT','windowHeight - 468']) assert.ok(g.includes(text),text);
+ for(const text of ['MATCH_WINNER_REWARD = 6','Nincs tét: csak győztes és vesztes','GYŐZTES · VESZTES','AvatarWithFrame size={58}','ownFrameId','opponentFrameId','Profilkép a saját keretével','BOOSTER BOLT','windowHeight * 0.385']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/VORQYNE COIN TÉT|Válassz tétet|Tét \(VORQYNE COIN\)|kétszeres tét|setStake/);
  for(const text of ['p_stake := 0','stake in (0, 1, 3, 5, 10)','vc_apply(p_winner, 6']) assert.ok(sql.includes(text),text);
 });
 
 test('gemstorm larger board premium header shop no clipping',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 468','windowWidth - 26','nagyobb tábla','GEMSTORM','textShadowRadius: 20','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight * 0.385','windowWidth - 30','élő tábla a látványterv táblahelyére','GEMSTORM','textShadowRadius: 20','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
+});
+
+test('gemstorm illustration screen file empty profile places live layers on top',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ const art=fs.readFileSync(new URL('./components/GemstormScreenArtwork.ts',import.meta.url),'utf8');
+ for(const text of ['gemstormScreenArtwork','alsó sáv, Szuper kombó jelvény és','üres profilkép-helyekkel','AvatarWithFrame size={58}','ownFrameId','opponentFrameId','Fireworks active={gemWinner','Szuper','kombó!','BOOSTER BOLT','<PrimaryNav />']) assert.ok(g.includes(text),text);
+ assert.ok(art.includes('data:image/webp;base64'));
+ assert.ok(art.includes('üres profilkép-helyekkel az élő avatároknak/kereteknek'));
 });
