@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import { loadAgeBand, canLiveOrPurchase, ADULT_ONLY_MESSAGE } from '@/lib/ageAssurance';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { setMiniLive } from '@/lib/miniLive';
 import { GiftAnimationPreloader, GiftArtwork, GiftEffect, LiveTapLikeArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
@@ -248,6 +249,7 @@ export default function LiveViewer() {
 
   async function sendGift() {
     if (!myId || !session || !selectedGift || giftSending) return;
+    if (!canLiveOrPurchase(await loadAgeBand())) { Alert.alert('18+ funkció', ADULT_ONLY_MESSAGE); return; }
     if (session.host_id === myId) { Alert.alert('Ajándék', 'Saját magadnak nem küldhetsz ajándékot.'); return; }
     const totalCost = getGiftComboCost(selectedGift.coin_cost, giftQuantity);
     if (!canAffordGiftCombo(balance, selectedGift.coin_cost, giftQuantity, unlimitedCoins)) { Alert.alert('Kevés COIN', 'Ehhez a kombóhoz nincs elegendő COIN az egyenlegeden.'); return; }

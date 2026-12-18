@@ -43,3 +43,25 @@ test('prepared migration has server-side age and spending guard', () => {
     assert.ok(sql.includes(name), name);
   }
 });
+
+test('age model: general 16+, LIVE/gifting/COIN purchase 18+', () => {
+  const lib = read('./lib/ageAssurance.ts');
+  for (const key of ['ageBandFromBirthdate','canUseGeneral','canLiveOrPurchase','minorProtections','declare_age_band','age_assurance']) {
+    assert.ok(lib.includes(key), key);
+  }
+  assert.ok(read('./register.tsx').includes('canUseGeneral(band)'));
+  assert.ok(read('./register.tsx').includes('16 éves kortól'));
+  assert.ok(read('./coin-purchase.tsx').includes('canLiveOrPurchase(await loadAgeBand())'));
+  assert.ok(read('./live-studio.tsx').includes('canLiveOrPurchase(await loadAgeBand())'));
+  assert.ok(read('./live-viewer.tsx').includes('canLiveOrPurchase(await loadAgeBand())'));
+});
+
+test('minor protections: private default, mutual-follow messages, no targeted ads/personalization', () => {
+  assert.ok(read('./private-messages.tsx').includes('isMinor(await loadAgeBand())'));
+  assert.ok(read('./home.tsx').includes('!isMinor(await loadAgeBand())'));
+  assert.ok(read('./settings.tsx').includes('Korcsoport és korhatárok'));
+  const sql = read('./supabase/migrations/202612180004_age_model.sql');
+  for (const name of ['declare_age_band','guard_live_host_adult','guard_gift_sender_adult','guard_minor_direct_message','is_private']) {
+    assert.ok(sql.includes(name), name);
+  }
+});

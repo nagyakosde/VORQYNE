@@ -14,6 +14,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
+import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -90,7 +91,7 @@ export default function Home() {
           feedItems = [...recentItems].sort((a, b) => (popularity.get(b.id) ?? 0) - (popularity.get(a.id) ?? 0));
         }
         const wellbeing = await loadWellbeing().catch(() => null);
-        if (tab === 'Neked' && uid && feedItems.length > 1 && wellbeing?.personalizedRecommendations !== false) {
+        if (tab === 'Neked' && uid && feedItems.length > 1 && wellbeing?.personalizedRecommendations !== false && !isMinor(await loadAgeBand())) {
           const { data: likedRows } = await supabase.from('post_likes').select('post_id').eq('user_id', uid).limit(100);
           const likedIds = new Set((likedRows ?? []).map(row => row.post_id));
           const likedAuthors = new Set(recentItems.filter(item => likedIds.has(item.id)).map(item => item.user_id));

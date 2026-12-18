@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {SafeAreaView,View,Text,TouchableOpacity,ScrollView,Switch,Alert,ActivityIndicator} from 'react-native';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ScrollView,Switch,Alert,ActivityIndicator} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
@@ -8,6 +8,7 @@ import {GlassCard,H} from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import {supabase} from './supabase';
 import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
+import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
@@ -20,6 +21,10 @@ export default function Settings(){
  const [isOwner,setIsOwner]=useState(false);
  const [wellbeing,setWellbeing]=useState<WellbeingSettings>(defaultWellbeing);
  const [usageToday,setUsageToday]=useState(0);
+ const [ageBand,setAgeBand]=useState<AgeBand>('unknown');
+ const [birthdate,setBirthdate]=useState('');
+ useEffect(()=>{loadAgeBand().then(setAgeBand).catch(()=>{});},[]);
+ async function declareAge(){try{const r=await declareBirthdate(birthdate);setAgeBand(r.band);setBirthdate('');Alert.alert('Korcsoport mentve',r.serverStored?'A korcsoportod szerveroldalon rögzítve. A születési dátumodat nem tároljuk.':'A korcsoport ezen az eszközön mentve; szerveroldali rögzítés a következő adatbázis-frissítés után élesedik.');}catch(e){Alert.alert('Korcsoport',e instanceof Error?e.message:'Hiba történt.');}}
  useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
  async function updateWellbeing(patch:Partial<WellbeingSettings>){const next={...wellbeing,...patch};setWellbeing(next);try{await saveWellbeing(next);}catch{Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#7C3AED':'#241A3D'}}><Text style={{color:'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
@@ -104,6 +109,12 @@ export default function Settings(){
     <Toggle label="Személyre szabott ajánlások" description="A Neked feed jelenleg a kedvelt alkotóid videóit emeli előre, időrendben. Kikapcsolva csak időrendi sorrendet kapsz." value={wellbeing.personalizedRecommendations} onChange={v=>updateWellbeing({personalizedRecommendations:v})}/>
     <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:8}}>Havi költési limit (COIN-vásárlás)</Text>
     <Chips options={[{label:'Nincs limit',value:0},{label:'10 €',value:10},{label:'25 €',value:25},{label:'50 €',value:50},{label:'100 €',value:100}]} value={wellbeing.monthlySpendingLimitEur} onPick={v=>updateWellbeing({monthlySpendingLimitEur:v})}/>
+    <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:16}}>Korcsoport és korhatárok</Text>
+    <Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:4}}>Általános használat 16 éves kortól. LIVE indítás, LIVE-ajándék és COIN-vásárlás csak 18 éves kortól. Jelenlegi korcsoportod: {ageBand==='18_plus'?'18+':ageBand==='16_17'?'16–17':'még nincs megadva'}. Csak a korcsoportot tároljuk, a születési dátumot nem.{isMinor(ageBand)?' 16–17 évesen a profilod alapból privát, privát üzenet csak kölcsönös követéssel küldhető, célzott reklámot és személyre szabott ajánlást nem kapsz.':''}</Text>
+    <View style={{flexDirection:'row',gap:8,marginTop:10}}>
+     <TextInput value={birthdate} onChangeText={v=>setBirthdate(v.replace(/[^0-9-]/g,''))} placeholder="Születési dátum · ÉÉÉÉ-HH-NN" placeholderTextColor={C.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={{flex:1,height:46,borderRadius:14,borderWidth:1,borderColor:'#65458C',backgroundColor:'#090D1B',paddingHorizontal:13,color:C.white,fontSize:13}}/>
+     <TouchableOpacity onPress={declareAge} style={{height:46,borderRadius:14,backgroundColor:'#7C3AED',paddingHorizontal:16,alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:12}}>MENTÉS</Text></TouchableOpacity>
+    </View>
     <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginTop:10}}>A beállítások jelenleg ezen az eszközön tárolódnak. Fiókhoz kötött, szerveroldali érvényesítés előkészítve, jóváhagyás után kapcsolható be.</Text>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>

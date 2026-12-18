@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { CoinMark } from './Brand';
 import { loadWellbeing, spendingLimitWarning } from '@/lib/wellbeing';
+import { loadAgeBand, canLiveOrPurchase, ADULT_ONLY_MESSAGE } from '@/lib/ageAssurance';
 
 const packages = [
   { id: 'starter', coins: 100, price: '1,19 €', title: 'STARTER', subtitle: 'Első feltöltéshez' },
@@ -19,6 +20,7 @@ export default function CoinPurchase() {
   const [selected, setSelected] = useState('plus');
   const chosen = packages.find(p => p.id === selected)!;
   async function continuePurchase() {
+    if (!canLiveOrPurchase(await loadAgeBand())) { Alert.alert('18+ funkció', ADULT_ONLY_MESSAGE); return; }
     const priceEur = Number(chosen.price.replace(' €', '').replace(',', '.'));
     const settings = await loadWellbeing().catch(() => null);
     const warning = settings ? spendingLimitWarning(settings, priceEur) : null;

@@ -7,6 +7,7 @@ import {C} from '@/lib/theme';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import {supabase} from './supabase';
+import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 export default function PrivateMessages(){
  const params=useLocalSearchParams<{postId?:string;to?:string}>();
  const [username,setUsername]=useState(params.to??'');
@@ -27,6 +28,12 @@ export default function PrivateMessages(){
   if(!name||!body.trim())return;
   const {data:profile}=await supabase.from('profiles').select('id').eq('username',name).maybeSingle();
   if(!profile){setError('Nem található ilyen felhasználó.');return;}
+  if(isMinor(await loadAgeBand())){
+   const [{data:f1},{data:f2}]=await Promise.all([
+    supabase.from('follows').select('follower_id').eq('follower_id',auth.user.id).eq('following_id',profile.id).maybeSingle(),
+    supabase.from('follows').select('follower_id').eq('follower_id',profile.id).eq('following_id',auth.user.id).maybeSingle()]);
+   if(!f1||!f2){setError('16–17 évesen csak kölcsönös követés esetén küldhetsz privát üzenetet.');return;}
+  }
   const {error:err}=await supabase.from('direct_messages').insert({sender_id:auth.user.id,recipient_id:profile.id,body:body.trim(),post_id:params.postId||null});
   if(err)setError(err.message);else{setBody('');void load();}}
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>

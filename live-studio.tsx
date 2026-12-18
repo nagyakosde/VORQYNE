@@ -12,6 +12,7 @@ import {Screen,H,GlassCard} from '@/components/PremiumUI';
 import {GiftArtwork,GiftEffect} from '@/components/GiftArtwork';
 import {BrandMark,Wordmark} from '@/components/Brand';
 import {supabase} from './supabase';
+import {loadAgeBand,canLiveOrPurchase,ADULT_ONLY_MESSAGE} from '@/lib/ageAssurance';
 import {appendGiftEffectQueue,canFinishGiftEffect,getGiftEffectDuration,type GiftEffectEvent} from './lib/giftEffectQueue';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
@@ -248,7 +249,9 @@ export default function LiveStudio(){
   if(error)throw error;if(data?.error)throw new Error(data.error);return data;
  }
  async function start(){
-  if(loading||!title.trim())return;setLoading(true);
+  if(loading||!title.trim())return;
+  if(!canLiveOrPurchase(await loadAgeBand())){Alert.alert('18+ funkció',ADULT_ONLY_MESSAGE);return;}
+  setLoading(true);
   try{const data=await requestToken('start');if(!data?.token||!data?.serverUrl||!data?.sessionId)throw new Error('A LiveKit nem adott vissza teljes kapcsolati adatokat.');setConnection(data as Connection);}
   catch(error){Alert.alert('Nem sikerült elindítani a LIVE-ot',error instanceof Error?error.message:'Ellenőrizd a LiveKit-beállításokat.');}
   finally{setLoading(false);}

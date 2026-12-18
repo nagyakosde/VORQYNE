@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { ageBandFromBirthdate, canUseGeneral, declareBirthdate } from '@/lib/ageAssurance';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
@@ -20,6 +21,7 @@ export default function Register() {
   const [loading,setLoading]=useState(false);
   const [socialLoading,setSocialLoading]=useState(false);
   const [acceptedTerms,setAcceptedTerms]=useState(false);
+  const [birthdate,setBirthdate]=useState('');
 
   async function socialSignIn(provider:'google'|'apple'|'facebook') {
     if(socialLoading)return;
@@ -57,12 +59,15 @@ export default function Register() {
     if(!email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){Alert.alert('Hibás e-mail cím','Ellenőrizd az e-mail címedet.');return;}
     if(password.length<8){Alert.alert('Túl rövid jelszó','A jelszó legalább 8 karakter legyen.');return;}
     if(password!==confirmPassword){Alert.alert('Nem egyeznek a jelszavak','A két jelszó nem ugyanaz.');return;}
+    const band=ageBandFromBirthdate(birthdate);
+    if(!band){Alert.alert('Születési dátum','Add meg a születési dátumodat ÉÉÉÉ-HH-NN formátumban. Csak a korcsoportodat tároljuk, a dátumot nem.');return;}
+    if(!canUseGeneral(band)){Alert.alert('Korhatár','A VORQYNE általános használata 16 éves kortól érhető el. LIVE indítás, LIVE-ajándék és COIN-vásárlás 18 éves kortól.');return;}
     if(!acceptedTerms){Alert.alert('Elfogadás szükséges','A regisztrációhoz fogadd el a Felhasználási feltételeket és az Adatvédelmi irányelveket.');return;}
     setLoading(true);
     try{
-      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname}}});
+      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,age_band:band}}});
       if(error)throw error;
-      if(data.session){Alert.alert('Sikeres regisztráció','A VORQYNE-fiókod elkészült.');router.replace('/home');}
+      if(data.session){await declareBirthdate(birthdate).catch(()=>{});Alert.alert('Sikeres regisztráció','A VORQYNE-fiókod elkészült.');router.replace('/home');}
       else{Alert.alert('Ellenőrizd az e-mailjeidet','Küldtünk egy megerősítő levelet. A fiókod aktiválásához nyisd meg a benne lévő hivatkozást.');router.back();}
     }catch(error){Alert.alert('Nem sikerült a regisztráció',error instanceof Error?error.message:'Ismeretlen hiba történt.');}
     finally{setLoading(false);}
@@ -79,6 +84,9 @@ export default function Register() {
       <TextInput value={nickname} onChangeText={setNickname} placeholder="Ahogy mások látnak" placeholderTextColor={C.muted} maxLength={30} style={inputStyle}/>
       <TextInput value={email} onChangeText={setEmail} placeholder="E-mail cím" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle}/>
       <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó (min. 8 karakter)" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
+      <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Születési dátum · ÉÉÉÉ-HH-NN · csak a korcsoportot tároljuk</Text>
+      <TextInput value={birthdate} onChangeText={v=>setBirthdate(v.replace(/[^0-9-]/g,''))} placeholder="pl. 2000-01-31" placeholderTextColor={C.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={inputStyle}/>
+      <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginBottom:11}}>Általános használat 16 éves kortól. LIVE indítás, LIVE-ajándék és COIN-vásárlás csak 18 éves kortól. 16–17 évesen a profil alapból privát, üzenet csak kölcsönös követéssel, célzott reklám nélkül.</Text>
       <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Jelszó megerősítése" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <TouchableOpacity onPress={()=>setAcceptedTerms(value=>!value)} activeOpacity={0.85} style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12,paddingVertical:7}}>
         <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C77DFF':'#76658D',backgroundColor:acceptedTerms?'#7139C7':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
