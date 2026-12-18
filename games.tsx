@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions } from 'react-native';
+import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions, Animated, Easing } from 'react-native';
+import { createVideoPlayer } from 'expo-video';
+import { gemstormSounds } from '@/components/GemstormSounds';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -133,6 +135,48 @@ function collapseBoard(board: number[], matched: Set<number>, size = MATCH_DEFAU
 }
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// GEMSTORM prémium hang: expo-video lejátszóval, OTA-val, új natív csomag nélkül.
+function playGemSound(name: string) {
+  try {
+    const player: any = createVideoPlayer({ uri: gemstormSounds[name] } as any);
+    player.volume = 1;
+    player.play();
+    setTimeout(() => { try { player.release?.(); } catch {} }, 6000);
+  } catch {}
+}
+// Kő animáció: pop + esés rugóval minden értékváltozáskor.
+function GemCell({ value, children }: { value: number; children: React.ReactNode }) {
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    anim.setValue(0);
+    Animated.spring(anim, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }).start();
+  }, [value]);
+  return <Animated.View style={{ flex: 1, opacity: anim, transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }, { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-14, 0] }) }] }}>{children}</Animated.View>;
+}
+// Tűzijáték a győztes profilképe mögött.
+function Fireworks({ active }: { active: boolean }) {
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!active) return;
+    anim.setValue(0);
+    const loop = Animated.loop(Animated.timing(anim, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [active]);
+  if (!active) return null;
+  const colors = ['#FF2EAA', '#F59E0B', '#22D3EE', '#A78BFA', '#22C55E', '#FF7AD7'];
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: -46, right: -46, top: -46, bottom: -46, alignItems: 'center', justifyContent: 'center' }}>
+      {Array.from({ length: 24 }, (_, i) => {
+        const angle = (i / 24) * Math.PI * 2;
+        const dist = 34 + (i % 3) * 16;
+        return <Animated.View key={i} style={{ position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: colors[i % colors.length], opacity: anim.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }), transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * dist] }) }, { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * dist] }) }, { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.3] }) }] }} />;
+      })}
+      <Text style={{ position: 'absolute', top: -8, fontSize: 20 }}>🎆</Text>
+    </View>
+  );
+}
+
 // Ákos döntése (2026-12-18): egyetlen játék marad, a VORQYNE GEMSTORM,
 // arra összpontosítunk prémium szinten. A többi játék nem jelenik meg a
 // menüben és mélylinkkel sem érhető el (selectedGame csak innen választható).
@@ -199,6 +243,36 @@ export default function Games() {
   const [gemOptionsOpen, setGemOptionsOpen] = useState(false);
   const [gemOpponent, setGemOpponent] = useState<'online' | 'bot'>('online');
   const [gemPlayers, setGemPlayers] = useState(2);
+  const [gemEffect, setGemEffect] = useState<'booster' | 'hammer' | 'shuffle' | null>(null);
+  const [gemWinner, setGemWinner] = useState<'player' | 'bot' | null>(null);
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+  const comboAnim = useRef(new Animated.Value(0)).current;
+  const effectAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulseAnim, { toValue: 1, duration: 650, useNativeDriver: true }),
+      Animated.timing(pulseAnim, { toValue: 0, duration: 650, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, []);
+  useEffect(() => {
+    if (matchCombo > 1) {
+      comboAnim.setValue(0);
+      Animated.spring(comboAnim, { toValue: 1, friction: 4, tension: 80, useNativeDriver: true }).start();
+    }
+  }, [matchCombo]);
+  function showGemEffect(effect: 'booster' | 'hammer' | 'shuffle') {
+    setGemEffect(effect);
+    effectAnim.setValue(0);
+    Animated.timing(effectAnim, { toValue: 1, duration: 750, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => setGemEffect(null));
+  }
+  // Óra ketyegés az utolsó 10 másodpercben + női angol figyelmeztetés.
+  useEffect(() => {
+    if (selectedGame !== 'gemstorm' || !matchRunning || matchTurn !== 'player') return;
+    if (matchTime === 10) playGemSound('hurryUp');
+    if (matchTime > 0 && matchTime <= 10) playGemSound('tick');
+  }, [matchTime, matchRunning, matchTurn, selectedGame]);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [queueSeconds, setQueueSeconds] = useState(0);
   const onlineRef = useRef<GemstormMatch | null>(null);
@@ -411,6 +485,7 @@ export default function Games() {
       blueStars += [...cleared].filter(i => gemBase(current[i]) === 2).length;
       gained += cleared.size * 50 * combo + (longest.length >= 4 ? 200 : 0);
       setMatchMatched(cleared); setMatchCombo(combo);
+      if (actor === 'player') { if (combo >= 3) playGemSound('amazing'); else if (combo === 2) playGemSound('superCombo'); else playGemSound('match'); }
       await sleep(300);
       const next = [...current];
       if (specialCell >= 0) next[specialCell] = gemBase(next[specialCell]) + 10;
@@ -445,7 +520,7 @@ export default function Games() {
     const state = matchState.current;
     const charge = actor === 'player' ? state.playerCharge : state.botCharge;
     if (!state.running || charge < MATCH_BOOSTER_CHARGE) return null;
-    if (actor === 'player') state.playerCharge = 0; else state.botCharge = 0;
+    if (actor === 'player') { state.playerCharge = 0; playGemSound('booster'); showGemEffect('booster'); } else state.botCharge = 0;
     syncMatchHud();
     const counts = gems.map((_, gem) => matchBoardRef.current.filter(value => gemBase(value) === gem).length);
     const target = counts.indexOf(Math.max(...counts));
@@ -453,7 +528,7 @@ export default function Games() {
     return clearMatchCells(cells, actor, actor === 'player' ? '⚡ Neon Vihar booster, lépés nélkül!' : '⚡ A bot Neon Vihar boostert használt, lépés nélkül!');
   }
   async function usePlayerBooster() {
-    if (onlineRef.current?.status === 'active') { await applyOnlineAction(match => gemstormBooster(match)); return; }
+    if (onlineRef.current?.status === 'active') { playGemSound('booster'); showGemEffect('booster'); await applyOnlineAction(match => gemstormBooster(match)); return; }
     if (!matchRunning || matchBusy.current || matchState.current.turn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE) return;
     matchBusy.current = true;
     const resolved = await useMatchBooster('player');
@@ -461,10 +536,10 @@ export default function Games() {
     matchBusy.current = false;
   }
   async function usePlayerShuffle() {
-    if (onlineRef.current?.status === 'active') { await applyOnlineAction(match => gemstormShuffle(match)); return; }
+    if (onlineRef.current?.status === 'active') { playGemSound('shuffle'); showGemEffect('shuffle'); await applyOnlineAction(match => gemstormShuffle(match)); return; }
     const state = matchState.current;
     if (!state.running || matchBusy.current || state.turn !== 'player' || !state.playerShuffle) return;
-    state.playerShuffle = false; syncMatchHud();
+    state.playerShuffle = false; syncMatchHud(); playGemSound('shuffle'); showGemEffect('shuffle');
     const board = shuffleMatchBoard(matchBoardRef.current, state.size);
     setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchHint([]);
     setResult('🔀 Keverés perk használva, lépés nélkül. Ez meccsenként egyszer jár.');
@@ -476,6 +551,8 @@ export default function Games() {
     setMatchRunning(false); setMatchSelected(-1); setMatchHint([]); setMatchHammerMode(false);
     const { score, botScore } = matchState.current;
     const won = score >= botScore;
+    setGemWinner(won ? 'player' : 'bot');
+    if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); }
     const trophyChange = won ? 10 + stake : -Math.min(5, matchState.current.trophies);
     matchState.current.trophies = Math.max(0, matchState.current.trophies + trophyChange);
     setMatchTrophies(matchState.current.trophies);
@@ -583,6 +660,8 @@ export default function Games() {
     if (match.status === 'finished' && onlineFinishedRef.current !== match.id) {
       onlineFinishedRef.current = match.id;
       const won = match.winner === userId;
+      setGemWinner(match.winner ? (won ? 'player' : 'bot') : null);
+      if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); }
       const draw = !match.winner;
       const reason = match.finish_reason === 'forfeit' ? 'feladás' : match.finish_reason === 'timeout' ? 'időtúllépés' : draw ? 'döntetlen' : 'pontszám';
       setResult(draw
@@ -614,7 +693,7 @@ export default function Games() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setResult('Az online párbajhoz jelentkezz be. Addig bot ellen gyakorolhatsz, szerveroldali elszámolás nélkül.'); return; }
     setOnlineUserId(auth.user.id); onlineUserRef.current = auth.user.id;
-    onlineRef.current = null; setOnlineMatch(null); onlineFinishedRef.current = null;
+    onlineRef.current = null; setOnlineMatch(null); onlineFinishedRef.current = null; setGemWinner(null);
     queueCancelRef.current = false; setQueueing(true);
     const started = Date.now(); const timeoutMs = 45000;
     setResult(`🔎 Ellenfél keresése online: ${stake} VORQYNE COIN tét, ${matchSize}×${matchSize} tábla. Ha 45 másodpercig nincs ellenfél, bot ellen indul gyakorló párbaj.`);
@@ -673,7 +752,7 @@ export default function Games() {
     const board = createMatchBoard(matchSize);
     matchState.current = { score: 0, botScore: 0, running: true, size: matchSize, difficulty: matchDifficulty, round: 1, turn: 'player', movesLeft: MATCH_MOVES_PER_TURN, playerCharge: 0, botCharge: 0, playerHammer: true, playerShuffle: true, botHammer: true, botShuffle: true, trophies: matchState.current.trophies };
     matchBoardRef.current = board; matchSecondsRef.current = MATCH_TURN_SECONDS; matchLastMoveRef.current = Date.now(); matchBusy.current = false;
-    setMatchBoard(board); setMatchSelected(-1); setMatchCombo(0); setMatchMatched(new Set()); setMatchHint([]); setMatchHammerMode(false); setMatchRunning(true); syncMatchHud();
+    setGemWinner(null); setMatchBoard(board); setMatchSelected(-1); setMatchCombo(0); setMatchMatched(new Set()); setMatchHint([]); setMatchHammerMode(false); setMatchRunning(true); syncMatchHud();
     setResult(`⚔ VORQYNE GEMSTORM párbaj: közös tábla, ${MATCH_ROUNDS} kör, körönként ${MATCH_MOVES_PER_TURN} lépés. Te kezdesz!`);
     matchTimer.current = setInterval(() => {
       const state = matchState.current;
@@ -690,7 +769,7 @@ export default function Games() {
     if (onlineRef.current?.status === 'active') {
       const match = onlineRef.current;
       if (match.current_turn !== onlineUserRef.current || matchBusy.current) { if (match.current_turn !== onlineUserRef.current) setResult('Most az ellenfeled köre van a közös táblán.'); return; }
-      if (matchHammerMode) { setMatchHammerMode(false); await applyOnlineAction(current => gemstormHammer(current, index)); return; }
+      if (matchHammerMode) { setMatchHammerMode(false); playGemSound('hammer'); showGemEffect('hammer'); await applyOnlineAction(current => gemstormHammer(current, index)); return; }
       if (matchSelected < 0) { setMatchSelected(index); return; }
       if (matchSelected === index) { setMatchSelected(-1); return; }
       const size = match.board_size; const a = matchSelected;
@@ -704,12 +783,12 @@ export default function Games() {
     const generation = matchGeneration.current;
     if (matchHammerMode) {
       if (!state.playerHammer) return;
-      state.playerHammer = false; setMatchHammerMode(false); syncMatchHud(); matchBusy.current = true;
+      state.playerHammer = false; setMatchHammerMode(false); syncMatchHud(); matchBusy.current = true; playGemSound('hammer'); showGemEffect('hammer');
       const resolved = await clearMatchCells(new Set([index]), 'player', '🔨 Kalapács perk, lépés nélkül!');
       if (resolved.extraMove) { state.movesLeft += 1; syncMatchHud(); }
       matchBusy.current = false; return;
     }
-    if (matchSelected < 0) { setMatchSelected(index); return; }
+    if (matchSelected < 0) { setMatchSelected(index); playGemSound('select'); return; }
     if (matchSelected === index) { setMatchSelected(-1); return; }
     const size = state.size;
     const a = matchSelected; const rowA = Math.floor(a / size); const colA = a % size;
@@ -718,8 +797,8 @@ export default function Games() {
     matchBusy.current = true; setMatchSelected(-1); setMatchHint([]); matchLastMoveRef.current = Date.now();
     const before = matchBoardRef.current;
     const swapped = [...before]; [swapped[a], swapped[index]] = [swapped[index], swapped[a]];
-    setMatchBoard(swapped); matchBoardRef.current = swapped; await sleep(200);
-    if (!findMatches(swapped, size).size) {
+    setMatchBoard(swapped); matchBoardRef.current = swapped; playGemSound('swap'); await sleep(200);
+    if (!findMatches(swapped, size).size) { playGemSound('invalid');
       setMatchBoard(before); matchBoardRef.current = before; setResult('Ez a csere nem ad találatot, nem számít lépésnek. Próbálj másikat!');
       await sleep(180); matchBusy.current = false; return;
     }
@@ -753,7 +832,7 @@ export default function Games() {
     // Fixed, non-scrollable game surface: the board is always rendered immediately.
     // (Previously the board only rendered when matchRunning, so before start the
     // stake/options panels filled the scrollable screen and the game "disappeared".)
-    const boardSide = Math.max(240, Math.min(windowWidth - 20, windowHeight - 360));
+    const boardSide = Math.max(240, Math.min(windowWidth - 20, windowHeight - 430));
     const cell = boardSide / matchSize;
     const startChosen = () => { setGemOptionsOpen(false); if (gemOpponent === 'online') startOnlineMatch(); else startMatch(); };
     const optBtn = (active: boolean) => ({ flex: 1, borderRadius: 12, paddingVertical: 9, alignItems: 'center' as const, backgroundColor: active ? '#7C3AED' : '#24103F' });
@@ -761,59 +840,90 @@ export default function Games() {
       <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
         <View style={{ flex: 1, paddingHorizontal: 10, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 6, paddingBottom: 84 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={22} color="white" /></TouchableOpacity>
-            <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', letterSpacing: 1 }}>VORQYNE <Text style={{ color: '#FF7AD7' }}>GEMSTORM</Text></Text>
-            <TouchableOpacity onPress={() => setGemOptionsOpen(true)} accessibilityRole="button" accessibilityLabel="GEMSTORM opciók megnyitása" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="settings" size={20} color="white" /></TouchableOpacity>
+            <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="menu" size={22} color="white" /></TouchableOpacity>
+            <View style={{ alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><BrandMark size={30} /><Text style={{ color: 'white', fontSize: 21, fontWeight: '900', letterSpacing: 1 }}>VORQYNE</Text><Text style={{ fontSize: 15 }}>💎</Text></View>
+              <Text style={{ color: '#FF2EAA', fontSize: 19, fontWeight: '900', fontStyle: 'italic', letterSpacing: 2, textShadowColor: '#FF2EAA', textShadowRadius: 12 }}>GEMSTORM</Text>
+              <View style={{ backgroundColor: '#2A0A3D', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 2, marginTop: 2 }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>⚔ PÁRBAJ</Text></View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <TouchableOpacity onPress={() => setGemOptionsOpen(true)} accessibilityRole="button" accessibilityLabel="GEMSTORM opciók megnyitása" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="settings" size={20} color="white" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setResult('Segítség: cserélj két szomszédos követ 3+ találatért. 4+ extra lépés és ✦ speciális kő. 6 kék ★ = ⚡ Neon Vihar booster. 🔨 Kalapács és 🔀 Keverés meccsenként egyszer, lépés nélkül.')} accessibilityRole="button" accessibilityLabel="GEMSTORM segítség" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 17 }}>?</Text></TouchableOpacity>
+            </View>
           </View>
           <Text numberOfLines={1} style={{ color: '#FFD6F2', fontSize: 12, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{queueing ? `🔎 Ellenfél keresése… ${queueSeconds} mp` : result}</Text>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
             <View style={{ width: '31%', alignItems: 'center' }}>
-              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#2A0A3D', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.4, shadowRadius: 12, elevation: 6 }}><BrandMark size={38} /></View>
-              <Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>Te · 🏆 {matchTrophies}</Text>
+              <Animated.View style={{ transform: [{ scale: matchTurn === 'player' && matchRunning ? pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.09] }) : 1 }] }}>
+                <Fireworks active={gemWinner === 'player'} />
+                <Text style={{ position: 'absolute', top: -14, alignSelf: 'center', fontSize: 15, zIndex: 2 }}>👑</Text>
+                <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#2A0A3D', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.55, shadowRadius: 14, elevation: 7 }}><BrandMark size={40} /></View>
+              </Animated.View>
+              <Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>Te</Text>
+              <Text style={{ color: '#B9B0C9', fontSize: 10, fontWeight: '900' }}>LVL {1 + Math.floor(matchTrophies / 50)} · 🏆 {matchTrophies}</Text>
               <Text style={{ color: '#FF7AD7', fontSize: 17, fontWeight: '900' }}>◆ {matchScore.toLocaleString('hu-HU')}</Text>
+              <View style={{ width: '86%', height: 5, borderRadius: 3, backgroundColor: '#2A0A3D', overflow: 'hidden' }}><View style={{ width: `${Math.min(100, (matchScore / MATCH_GOAL) * 100)}%`, height: '100%', backgroundColor: '#FF2EAA' }} /></View>
+              <Text style={{ color: '#F59E0B', fontSize: 10, fontWeight: '900', marginTop: 2 }}>🔥 ×{Math.max(1, matchCombo)} SOROZAT</Text>
               <TouchableOpacity onPress={usePlayerBooster} disabled={!matchRunning || matchTurn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE} accessibilityRole="button" accessibilityLabel="Neon Vihar booster használata lépés nélkül"><Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900' }}>⚡★ {matchPlayerCharge}/{MATCH_BOOSTER_CHARGE}</Text></TouchableOpacity>
             </View>
             <View style={{ width: '34%', alignItems: 'center' }}>
-              <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: '#0B1238', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>{String(Math.floor(matchTime / 60)).padStart(2, '0')}:{String(matchTime % 60).padStart(2, '0')}</Text>
-                <Text style={{ color: '#B9B0C9', fontSize: 8, fontWeight: '900' }}>KÖRIDŐ · {matchRound}/{MATCH_ROUNDS}</Text>
+              <Animated.View style={{ width: 66, height: 66, borderRadius: 33, backgroundColor: matchRunning && matchTime <= 10 ? '#3B0A1E' : '#0B1238', alignItems: 'center', justifyContent: 'center', shadowColor: matchRunning && matchTime <= 10 ? '#EF4444' : '#7C3AED', shadowOpacity: 0.9, shadowRadius: 14, elevation: 7, transform: [{ scale: matchRunning && matchTime <= 10 ? pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.13] }) : 1 }] }}>
+                <Text style={{ color: matchRunning && matchTime <= 10 ? '#FCA5A5' : 'white', fontSize: 20, fontWeight: '900' }}>{String(Math.floor(matchTime / 60)).padStart(2, '0')}:{String(matchTime % 60).padStart(2, '0')}</Text>
+                <Text style={{ color: '#B9B0C9', fontSize: 8, fontWeight: '900' }}>HÁTRA VAN · {matchRound}/{MATCH_ROUNDS}</Text>
+              </Animated.View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#24103F', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, marginTop: 5 }}>
+                <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 22, height: 22 }} />
+                <View><Text style={{ color: '#FF7AD7', fontSize: 9, fontWeight: '900' }}>VORQYNE COIN TÉT</Text><Text style={{ color: 'white', fontSize: 13, fontWeight: '900' }}>🪙 {stake}</Text></View>
               </View>
-              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', fontStyle: 'italic', marginTop: 2 }}>VS · TÉT {stake}</Text>
+              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#7C3AED', textShadowRadius: 10 }}>VS</Text>
               <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 11 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${onlineMatch ? onlineOpponentName : MATCH_BOT_NAME} JÖN` : '⚔ PÁRBAJ'}</Text>
             </View>
             <View style={{ width: '31%', alignItems: 'center' }}>
-              <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.4, shadowRadius: 12, elevation: 6 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Ellenfél avatar" style={{ width: '100%', height: '100%' }} /></View>
+              <Animated.View style={{ transform: [{ scale: matchTurn === 'bot' && matchRunning ? pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.09] }) : 1 }] }}>
+                <Fireworks active={gemWinner === 'bot'} />
+                <Text style={{ position: 'absolute', top: -14, alignSelf: 'center', fontSize: 15, zIndex: 2 }}>💎</Text>
+                <View style={{ width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.55, shadowRadius: 14, elevation: 7 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Ellenfél avatar" style={{ width: '100%', height: '100%' }} /></View>
+              </Animated.View>
               <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{onlineMatch ? onlineOpponentName : gemOpponent === 'online' ? 'Online ellenfél' : MATCH_BOT_NAME}</Text>
+              <Text style={{ color: '#B9B0C9', fontSize: 10, fontWeight: '900' }}>LVL 27 · 🛡 SZINT</Text>
               <Text style={{ color: '#7DD3FC', fontSize: 17, fontWeight: '900' }}>◆ {matchBotScore.toLocaleString('hu-HU')}</Text>
+              <View style={{ width: '86%', height: 5, borderRadius: 3, backgroundColor: '#071B3D', overflow: 'hidden' }}><View style={{ width: `${Math.min(100, (matchBotScore / MATCH_GOAL) * 100)}%`, height: '100%', backgroundColor: '#22D3EE' }} /></View>
               <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900' }}>★ {matchBotCharge}/{MATCH_BOOSTER_CHARGE}</Text>
             </View>
           </View>
 
-          <View style={{ alignSelf: 'center', width: boardSide + 12, height: boardSide + 12, backgroundColor: '#05001A', borderRadius: 20, padding: 6, marginTop: 8, shadowColor: '#7C3AED', shadowOpacity: 0.65, shadowRadius: 18, elevation: 8 }}>
+          <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ alignSelf: 'center', width: boardSide + 14, height: boardSide + 14, borderRadius: 22, padding: 3, marginTop: 8, shadowColor: '#7C3AED', shadowOpacity: 0.8, shadowRadius: 20, elevation: 9 }}><View style={{ flex: 1, backgroundColor: '#05001A', borderRadius: 20, padding: 4 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: boardSide, height: boardSide }}>
               {matchBoard.map((value, index) => {
                 const gem = gems[gemBase(value)]; const special = value >= 10;
                 return (
                 <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`${special ? 'Speciális kő' : 'Kő'} ${index + 1}`} style={{ width: cell, height: cell, padding: 2, opacity: matchMatched.has(index) ? 0.12 : 1, transform: [{ scale: matchMatched.has(index) ? 0.5 : matchSelected === index || matchHint.includes(index) ? 1.12 : 1 }] }}>
-                  <View style={{ flex: 1, borderRadius: matchSize === 9 ? 8 : 11, overflow: 'hidden', backgroundColor: '#070218', shadowColor: special || matchHint.includes(index) ? '#FFFFFF' : gem.colors[0], shadowOpacity: special || matchSelected === index || matchHint.includes(index) ? 0.95 : 0.45, shadowRadius: special || matchSelected === index || matchHint.includes(index) ? 12 : 5, elevation: 4 }}>
+                  <GemCell value={value}><View style={{ flex: 1, borderRadius: matchSize === 9 ? 8 : 11, overflow: 'hidden', backgroundColor: '#070218', shadowColor: special || matchHint.includes(index) ? '#FFFFFF' : gem.colors[0], shadowOpacity: special || matchSelected === index || matchHint.includes(index) ? 0.95 : 0.45, shadowRadius: special || matchSelected === index || matchHint.includes(index) ? 12 : 5, elevation: 4 }}>
                     <Image source={gemstormGemArtwork[gemBase(value)] as any} resizeMode="cover" accessibilityLabel={special ? 'Speciális kő prémium 3D' : 'Prémium 3D kő'} style={{ width: '100%', height: '100%' }} />
                     {special && <Text style={{ position: 'absolute', right: 3, top: 1, color: 'white', fontSize: 14, fontWeight: '900' }}>✦</Text>}
                     {(matchSelected === index || matchHint.includes(index)) && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.18)' }} />}
-                  </View>
+                  </View></GemCell>
                 </TouchableOpacity>);
               })}
             </View>
-            {matchCombo > 1 && <View style={{ position: 'absolute', right: 8, top: '38%', backgroundColor: '#2A0A3D', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, transform: [{ rotate: '-6deg' }] }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Szuper{'\n'}kombó! <Text style={{ color: '#F59E0B', fontSize: 20 }}>×{matchCombo}</Text></Text></View>}
+            {gemEffect === 'booster' && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, width: 70, backgroundColor: 'rgba(125,211,252,0.35)', transform: [{ translateX: effectAnim.interpolate({ inputRange: [0, 1], outputRange: [-80, boardSide] }) }, { skewX: '-18deg' }] }}><Text style={{ fontSize: 44, textAlign: 'center', marginTop: '120%' }}>⚡</Text></Animated.View>}
+            {gemEffect === 'hammer' && <Animated.Text pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '34%', fontSize: 64, opacity: effectAnim.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }), transform: [{ translateY: effectAnim.interpolate({ inputRange: [0, 1], outputRange: [-70, 30] }) }, { rotate: effectAnim.interpolate({ inputRange: [0, 1], outputRange: ['-35deg', '25deg'] }) }] }}>🔨</Animated.Text>}
+            {gemEffect === 'shuffle' && <Animated.Text pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '38%', fontSize: 58, opacity: effectAnim.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }), transform: [{ rotate: effectAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }, { scale: effectAnim.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.6, 1.35, 0.9] }) }] }}>🔀✨</Animated.Text>}
+            {matchCombo > 1 && <Animated.View style={{ position: 'absolute', right: 8, top: '38%', backgroundColor: '#2A0A3D', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 16, elevation: 8, transform: [{ rotate: '-6deg' }, { scale: comboAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Szuper{'\n'}kombó! <Text style={{ color: '#F59E0B', fontSize: 20 }}>×{matchCombo} ⚡</Text></Text></Animated.View>}
             {!matchRunning && !queueing && <TouchableOpacity onPress={startChosen} accessibilityRole="button" accessibilityLabel="GEMSTORM párbaj indítása" style={{ position: 'absolute', alignSelf: 'center', top: '44%' }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ borderRadius: 999, paddingHorizontal: 28, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 17 }}>⚔ Párbaj indítása</Text></LinearGradient></TouchableOpacity>}
-          </View>
+          </View></LinearGradient>
 
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             <View style={{ flex: 1, backgroundColor: '#160B28', borderRadius: 14, padding: 9 }}><Text style={{ color: '#FF7AD7', fontSize: 10, fontWeight: '900' }}>◎ CÉL</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{MATCH_GOAL.toLocaleString('hu-HU')} pont</Text></View>
             <View style={{ flex: 1, backgroundColor: '#0B1238', borderRadius: 14, padding: 9 }}><Text style={{ color: '#7DD3FC', fontSize: 10, fontWeight: '900' }}>⇄ LÉPÉS</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{matchMovesLeft}/{MATCH_MOVES_PER_TURN} · {matchRound}. kör</Text></View>
             <View style={{ flex: 1.15, backgroundColor: '#24103F', borderRadius: 14, padding: 9 }}><Text style={{ color: '#FF7AD7', fontSize: 10, fontWeight: '900' }}>🎁 JUTALOM</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{stake * 2} VORQYNE COIN</Text></View>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 9 }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: '#160B28', overflow: 'hidden', marginTop: 9 }}>
+            <LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, Math.max(matchScore, matchBotScore) / MATCH_GOAL * 100)}%`, height: '100%' }} />
+          </View>
+          <Text style={{ color: '#B9B0C9', fontSize: 10, fontWeight: '800', textAlign: 'center', marginTop: 7 }}>⚡ Neon Vihar: leggyakoribb szín eltűnik · 🔨 Kalapács: egy kő · 🔀 Keverés: új tábla — lépés nélkül</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 7 }}>
             <TouchableOpacity onPress={() => setMatchHammerMode(v => !v)} disabled={!matchRunning || matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: matchHammerMode ? '#F59E0B' : '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchHammerReady ? 1 : 0.4 }}><Text>🔨</Text></TouchableOpacity>
             <TouchableOpacity onPress={usePlayerShuffle} disabled={!matchRunning || matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchShuffleReady ? 1 : 0.4 }}><Text>🔀</Text></TouchableOpacity>
             <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning || matchTurn !== 'player'} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' ? 1 : 0.4 }}><Text>💡</Text></TouchableOpacity>

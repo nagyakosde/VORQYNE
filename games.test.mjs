@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const games=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
 const explore=fs.readFileSync(new URL('./explore.tsx',import.meta.url),'utf8');
 test('games page playable modes and honest multiplayer',()=>{
- for(const text of ['Reakció párbaj','VORQYNE Kvíz','Koppintás párbaj','Memória színek','Érme és kocka','bot ellen','nincs pénzbeli értéke','PrimaryNav','VORQYNE Futam','runnerFrames','Ugrás','Csúszás','mozgó lábakkal','VORQYNE GEMSTORM','findMatches','collapseBoard','tapGem','matchBotScore','MATCH_SIZES','MATCH_DEFAULT_SIZE = 8','useState(MATCH_DEFAULT_SIZE)','MATCH_ROUNDS = 4','MATCH_MOVES_PER_TURN = 2','MATCH_TURN_SECONDS = 30','MATCH_BOOSTER_CHARGE = 6','findPossibleMove','shuffleMatchBoard','AI tipp','extra lépést','közös tábla','botMatchTurn','useMatchBooster','Kalapács perk','Keverés perk','trófea','Speciális kő','kék ★','PÁRBAJ','VS','KÖRIDŐ','CÉL','LÉPÉS','JUTALOM','Szuper','Könnyű','Nehéz','kombó','gemstormGemArtwork','Prémium 3D kő','gemOptionsOpen','gemOpponent','Hányan játszanak?','Kivel játszol?','boardSide']) assert.ok(games.includes(text),text);
+ for(const text of ['Reakció párbaj','VORQYNE Kvíz','Koppintás párbaj','Memória színek','Érme és kocka','bot ellen','nincs pénzbeli értéke','PrimaryNav','VORQYNE Futam','runnerFrames','Ugrás','Csúszás','mozgó lábakkal','VORQYNE GEMSTORM','findMatches','collapseBoard','tapGem','matchBotScore','MATCH_SIZES','MATCH_DEFAULT_SIZE = 8','useState(MATCH_DEFAULT_SIZE)','MATCH_ROUNDS = 4','MATCH_MOVES_PER_TURN = 2','MATCH_TURN_SECONDS = 30','MATCH_BOOSTER_CHARGE = 6','findPossibleMove','shuffleMatchBoard','AI tipp','extra lépést','közös tábla','botMatchTurn','useMatchBooster','Kalapács perk','Keverés perk','trófea','Speciális kő','kék ★','PÁRBAJ','VS','HÁTRA VAN','CÉL','LÉPÉS','JUTALOM','Szuper','Könnyű','Nehéz','kombó','gemstormGemArtwork','Prémium 3D kő','gemOptionsOpen','gemOpponent','Hányan játszanak?','Kivel játszol?','boardSide']) assert.ok(games.includes(text),text);
  assert.ok(!games.includes('borderWidth'));
 });
 test('explore games banner opens games',()=>{
@@ -33,3 +33,11 @@ test('gemstorm online two-user duel wired with bot fallback',()=>{
 test('gemstorm compact in-game controls',()=>{const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');assert.doesNotMatch(g,/Közös tábla, felváltva léptek/);assert.doesNotMatch(g,/BOOSTER ★/);assert.match(g,/MATCH_DEFAULT_SIZE = 8/);});
 
 test('gemstorm fixed non-scrollable board-first screen',()=>{const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');const start=g.indexOf("if (selectedGame === 'gemstorm')");const end=g.indexOf('<ScrollView',start);const fixed=g.slice(start,end);assert.ok(start>0&&end>start);assert.doesNotMatch(fixed,/ScrollView/);assert.match(fixed,/matchBoard\.map/);assert.match(fixed,/Párbaj indítása/);});
+
+test('gemstorm premium animations sounds boosters fireworks',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ const sounds=fs.readFileSync(new URL('./components/GemstormSounds.ts',import.meta.url),'utf8');
+ for(const text of ['playGemSound','superCombo','hurryUp','Fireworks','gemWinner','showGemEffect','Neon Vihar: leggyakoribb szín','HÁTRA VAN','SOROZAT','SZINT','VORQYNE COIN TÉT','GemCell','Animated.spring','ketyegés az utolsó 10']) assert.ok(g.includes(text),text);
+ for(const key of ['superCombo','amazing','youWin','hurryUp','tick','booster','hammer','shuffle','fireworks']) assert.ok(sounds.includes(key),key);
+ assert.ok(sounds.includes('data:audio/mpeg;base64'));
+});
