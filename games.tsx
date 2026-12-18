@@ -905,28 +905,22 @@ export default function Games() {
     // options panels filled the scrollable screen and the game "disappeared".)
     const inventoryRows = BOOSTER_SHOP.some(b => (boosterInventory[b.id] || 0) > 0) ? 36 : 0;
     // Reserve measured from screenshot: header+status+VS+info+progress+BOOSTER BOLT row+PrimaryNav (64 high, bottom 30).
-    const boardSide = Math.max(220, Math.min(windowWidth - 30, windowHeight * 0.385 - inventoryRows)); // élő tábla a látványterv táblahelyére illesztve
+    const boardSide = Math.max(210, Math.min(windowWidth - 40, windowHeight - 486 - inventoryRows)); // tábla mérete: fejléc+VS+info+BOOSTER BOLT+PrimaryNav fölött minden elfér, vágás nélkül
     const cell = boardSide / matchSize;
     const startChosen = () => { setGemOptionsOpen(false); if (gemOpponent === 'online') startOnlineMatch(); else startMatch(); };
     const optBtn = (active: boolean) => ({ flex: 1, borderRadius: 12, paddingVertical: 9, alignItems: 'center' as const, backgroundColor: active ? '#7C3AED' : '#24103F' });
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0530' }}>
-        {/* Ákos látványterve játékképernyő-fájlként: alsó sáv, Szuper kombó jelvény és
-            bekeretezett kövek nélkül, üres profilkép-helyekkel. Az élő tábla, avatárok
-            kerettel, HUD és animációk erre épülnek rá. */}
-        <Image source={gemstormScreenArtwork as any} resizeMode="stretch" accessibilityLabel="VORQYNE GEMSTORM látványterv játékképernyő" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: windowWidth, height: windowHeight }} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118, backgroundColor: 'rgba(5,0,24,0.55)' }} />
-        <Text pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: windowHeight * 0.148, color: '#FF2EAA', fontSize: 27, fontWeight: '900', fontStyle: 'italic', letterSpacing: 4, textShadowColor: '#FF2EAA', textShadowRadius: 22, backgroundColor: 'rgba(8,0,32,0.55)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 2, overflow: 'hidden' }}>GEMSTORM</Text>
-        <View style={{ flex: 1, paddingHorizontal: 6, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 2, paddingBottom: 104 }}>
-          <View pointerEvents="none" style={{ height: Math.max(0, windowHeight * 0.085) }} />
+        {/* Háttér CSAK statikus kozmikus díszítés: nincs benne szöveg, HUD, tábla
+            és előre beállított profilkép-keret sem. Minden változó/mozgó rész
+            (tábla, idő, pont, avatárok) élő rétegként animálódik rá. */}
+        <Image source={gemstormScreenArtwork as any} resizeMode="cover" accessibilityLabel="VORQYNE GEMSTORM statikus kozmikus háttér" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: windowWidth, height: windowHeight }} />
+        <View style={{ flex: 1, paddingHorizontal: 6, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 2, paddingBottom: 100 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="menu" size={22} color="white" /></TouchableOpacity>
-            <View style={{ alignItems: 'center', opacity: 0 }}>
-              <View pointerEvents="none" style={{ position: 'absolute', width: 210, height: 62, borderRadius: 31, backgroundColor: 'rgba(124,58,237,0.28)', shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 28, elevation: 4 }} />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><BrandMark size={36} /><Text style={{ color: 'white', fontSize: 25, lineHeight: 28, fontWeight: '900', letterSpacing: 1, textShadowColor: '#A78BFA', textShadowRadius: 16 }}>VORQYNE</Text><Text style={{ fontSize: 17 }}>💎</Text></View>
-              <Text style={{ color: '#FF2EAA', fontSize: 22, lineHeight: 24, fontWeight: '900', fontStyle: 'italic', letterSpacing: 3, textShadowColor: '#FF2EAA', textShadowRadius: 20 }}>GEMSTORM</Text>
-              <LinearGradient colors={['transparent', '#FF2EAA', '#22D3EE', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: 170, height: 2, borderRadius: 1, marginTop: 1 }} />
-              <View style={{ backgroundColor: '#2A0A3D', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 2, marginTop: 2 }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>⚔ PÁRBAJ</Text></View>
+            <View style={{ alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><BrandMark size={26} /><Text style={{ color: 'white', fontSize: 17, lineHeight: 20, fontWeight: '900', letterSpacing: 1, textShadowColor: '#A78BFA', textShadowRadius: 14 }}>VORQYNE <Text style={{ color: '#FF2EAA', fontStyle: 'italic', textShadowColor: '#FF2EAA', textShadowRadius: 16 }}>GEMSTORM</Text></Text><Text style={{ fontSize: 14 }}>💎</Text></View>
+              <View style={{ backgroundColor: '#2A0A3D', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 1, marginTop: 1 }}><Text style={{ color: 'white', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>⚔ PÁRBAJ</Text></View>
             </View>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <TouchableOpacity onPress={() => setGemOptionsOpen(true)} accessibilityRole="button" accessibilityLabel="GEMSTORM opciók megnyitása" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(36,16,63,0.9)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="settings" size={20} color="white" /></TouchableOpacity>
@@ -939,11 +933,10 @@ export default function Games() {
             <View style={{ width: '31%', alignItems: 'center' }}>
               <Animated.View style={{ transform: [{ scale: matchTurn === 'player' && matchRunning ? pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.09] }) : 1 }] }}>
                 <Fireworks active={gemWinner === 'player'} />
-                <Text style={{ position: 'absolute', top: -16, alignSelf: 'center', fontSize: 16, zIndex: 3 }}>👑</Text>
-                <View style={{ width: 70, height: 70, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
-                  <LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} style={{ position: 'absolute', width: 64, height: 64, borderRadius: 32, shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.65, shadowRadius: 16, elevation: 8 }} />
-                  {/* Profilkép a saját keretével a kép körül, mint az adatlapon */}
-                  <AvatarWithFrame size={58} uri={ownAvatarUrl} name="Te" userId={onlineUserId} frameId={ownFrameId} />
+                {/* Fenntartott profilkép-hely: előre nincs keret beállítva sehova.
+                    Belépéskor a játékos profilképe kerül ide a saját keretével. */}
+                <View accessibilityLabel="Saját profilkép helye" style={{ width: 92, height: 92, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                  <AvatarWithFrame size={52} uri={ownAvatarUrl} name="Te" userId={onlineUserId} frameId={ownFrameId} />
                 </View>
               </Animated.View>
               <View style={{ backgroundColor: 'rgba(42,10,61,0.9)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 2, marginTop: 1 }}><Text style={{ color: 'white', fontWeight: '900' }}>Te</Text></View>
@@ -967,12 +960,12 @@ export default function Games() {
             <View style={{ width: '31%', alignItems: 'center' }}>
               <Animated.View style={{ transform: [{ scale: matchTurn === 'bot' && matchRunning ? pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.09] }) : 1 }] }}>
                 <Fireworks active={gemWinner === 'bot'} />
-                <Text style={{ position: 'absolute', top: -16, alignSelf: 'center', fontSize: 15, zIndex: 3 }}>💎</Text>
-                <View style={{ width: 70, height: 70, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
-                  <LinearGradient colors={['#22D3EE', '#2563EB', '#7C3AED']} style={{ position: 'absolute', width: 64, height: 64, borderRadius: 32, shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.65, shadowRadius: 16, elevation: 8 }} />
+                {/* Fenntartott ellenfél-hely: online játékos profilképe a saját
+                    keretével kerül ide, előre beállított keret nincs. */}
+                <View accessibilityLabel="Ellenfél profilkép helye" style={{ width: 92, height: 92, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   {onlineMatch
-                    ? <AvatarWithFrame size={58} uri={opponentAvatarUrl} name={onlineOpponentName} userId={onlineMatch.player1 === onlineUserId ? onlineMatch.player2 : onlineMatch.player1} frameId={opponentFrameId} />
-                    : <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: '#071B3D', alignItems: 'center', justifyContent: 'center' }}><Text accessibilityLabel="Ellenfél avatar" style={{ fontSize: 28 }}>🤖</Text></View>}
+                    ? <AvatarWithFrame size={52} uri={opponentAvatarUrl} name={onlineOpponentName} userId={onlineMatch.player1 === onlineUserId ? onlineMatch.player2 : onlineMatch.player1} frameId={opponentFrameId} />
+                    : <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#071B3D', alignItems: 'center', justifyContent: 'center' }}><Text accessibilityLabel="Ellenfél avatar" style={{ fontSize: 26 }}>🤖</Text></View>}
                 </View>
               </Animated.View>
               <View style={{ backgroundColor: 'rgba(7,27,61,0.9)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, marginTop: 1, maxWidth: '100%' }}><Text numberOfLines={1} style={{ color: 'white', fontWeight: '900' }}>{onlineMatch ? onlineOpponentName : gemOpponent === 'online' ? 'Online ellenfél' : MATCH_BOT_NAME}</Text></View>
