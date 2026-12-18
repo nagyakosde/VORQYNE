@@ -13,3 +13,18 @@ test('explore games banner opens games',()=>{
  assert.ok(!explore.includes('borderWidth'));
 });
 assert.doesNotMatch(games, /VORQYNE Match|Match Master|Match párbaj|VORQYNE PRISMA|PRISMA párbaj/);
+test('games menu image cards open separate game pages',()=>{
+ const artwork=fs.readFileSync(new URL('./components/GameCardArtwork.ts',import.meta.url),'utf8');
+ for(const id of ['futam','gemstorm','reakcio','kviz','koppintas','memoria','erme-kocka']) {
+  assert.ok(games.includes(`id: '${id}'`),id);
+  assert.ok(games.includes(`selectedGame === '${id}'`),id);
+ }
+ for(const name of ['futamCardArtwork','gemstormCardArtwork','reakcioCardArtwork','kvizCardArtwork','koppintasCardArtwork','memoriaCardArtwork','ermeKockaCardArtwork']) {
+  assert.ok(games.includes(name),name);
+  assert.ok(artwork.includes(`export const ${name}`),name);
+ }
+ assert.ok(games.includes('router.push(`/games?game=${game.id}`'));
+ assert.ok(games.includes('gameCards.map'));
+ assert.ok(games.includes('Játék megnyitása'));
+ assert.ok(games.includes('Vissza a játékokhoz'));
+});

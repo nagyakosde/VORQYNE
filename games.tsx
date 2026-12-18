@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { gamesBannerArtwork, vorqyneCoinArtwork } from '@/components/GamesArtwork';
+import { futamCardArtwork, gemstormCardArtwork, reakcioCardArtwork, kvizCardArtwork, koppintasCardArtwork, memoriaCardArtwork, ermeKockaCardArtwork } from '@/components/GameCardArtwork';
 import { runnerFrames } from '@/components/RunnerArtwork';
 import { supabase } from './supabase';
 
@@ -87,12 +88,26 @@ function collapseBoard(board: number[], matched: Set<number>, size = 7): number[
 }
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+const gameCards = [
+  { id: 'futam', title: 'VORQYNE Futam', subtitle: 'Futás · ugrás · csúszás', artwork: futamCardArtwork },
+  { id: 'gemstorm', title: 'VORQYNE GEMSTORM', subtitle: 'Kőpárosító párbaj', artwork: gemstormCardArtwork },
+  { id: 'reakcio', title: 'Reakció párbaj', subtitle: 'Ki koppint gyorsabban?', artwork: reakcioCardArtwork },
+  { id: 'kviz', title: 'VORQYNE Kvíz', subtitle: '5 kérdés bot ellen', artwork: kvizCardArtwork },
+  { id: 'koppintas', title: 'Koppintás párbaj', subtitle: '5 másodperces sebesség', artwork: koppintasCardArtwork },
+  { id: 'memoria', title: 'Memória színek', subtitle: 'Jegyezd meg a sorrendet', artwork: memoriaCardArtwork },
+  { id: 'erme-kocka', title: 'Érme és kocka', subtitle: 'Gyors szerencsepárbaj', artwork: ermeKockaCardArtwork },
+] as const;
+type GameId = typeof gameCards[number]['id'];
+
 export default function Games() {
+  const params = useLocalSearchParams<{ game?: string }>();
+  const selectedGame = gameCards.some(game => game.id === params.game) ? params.game as GameId : null;
+  const selectedCard = gameCards.find(game => game.id === selectedGame);
   const [balance, setBalance] = useState<number | null>(null);
   const [unlimited, setUnlimited] = useState(false);
   const [stake, setStake] = useState(3);
   const [session, setSession] = useState(0);
-  const [result, setResult] = useState('Válassz játékot és tétet. A VORQYNE COIN-nak nincs pénzbeli értéke.');
+  const [result, setResult] = useState('Válassz tétet, majd indítsd a párbajt. A VORQYNE COIN-nak nincs pénzbeli értéke.');
   const [reactionState, setReactionState] = useState<'idle' | 'waiting' | 'ready'>('idle');
   const reactionStart = useRef(0);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -146,6 +161,13 @@ export default function Games() {
     })();
     return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current); if (matchTimer.current) clearInterval(matchTimer.current); };
   }, []);
+
+  useEffect(() => () => {
+    if (reactionTimer.current) clearTimeout(reactionTimer.current);
+    if (runnerTimer.current) clearInterval(runnerTimer.current);
+    if (matchTimer.current) clearInterval(matchTimer.current);
+    matchState.current.running = false;
+  }, [selectedGame]);
 
   function settle(win: boolean, text: string) {
     setSession(value => value + (win ? stake : -stake));
@@ -348,23 +370,56 @@ export default function Games() {
   const card = { backgroundColor: '#120826', borderRadius: 20, padding: 16, marginBottom: 12, shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 } as const;
   const button = { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11, alignItems: 'center' as const };
 
+  const stakePanel = (
+        <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, marginBottom: 12 }}>
+          <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {unlimited ? '∞' : balance ?? '—'}</Text>
+          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A többjátékos online párbaj és a szerveroldali tétel­számolás előkészítve, jelenleg bot ellen játszhatsz, ezért a fiókegyenleg nem változik.</Text>
+          <Text style={{ color: 'white', fontWeight: '800', marginTop: 12, marginBottom: 8 }}>Tét</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {stakes.map(value => (
+              <TouchableOpacity key={value} onPress={() => setStake(value)} accessibilityRole="button" accessibilityState={{ selected: stake === value }} style={{ flex: 1 }}>
+                <LinearGradient colors={stake === value ? ['#FF2EAA', '#7C3AED', '#2563EB'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{value}</Text></LinearGradient>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={{ color: '#FFD6F2', marginTop: 12, lineHeight: 19 }}>{result}</Text>
+        </LinearGradient>
+  );
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Vissza" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Ionicons name="chevron-back" size={23} color="white" /></TouchableOpacity>
+            <TouchableOpacity onPress={() => selectedGame ? router.replace('/games' as any) : router.back()} accessibilityRole="button" accessibilityLabel={selectedGame ? 'Vissza a játékokhoz' : 'Vissza'} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Ionicons name="chevron-back" size={23} color="white" /></TouchableOpacity>
             <BrandMark size={42} />
             <Text style={{ color: 'white', fontSize: 22, fontWeight: '900', marginLeft: 9 }}>VORQYNE</Text>
           </View>
           <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 54, height: 54 }} />
         </View>
-        <Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>Játékok</Text>
-        <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 3, marginBottom: 10 }}>Párbajozz VORQYNE COIN tétben. Nincs pénzbeli értéke, készpénzre nem váltható.</Text>
+        <Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>{selectedCard ? selectedCard.title : 'Játékok'}</Text>
+        <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 3, marginBottom: 10 }}>{selectedCard ? selectedCard.subtitle : 'Válassz egy játékot a képes kártyák közül.'} · VORQYNE COIN tétben, pénzbeli érték nélkül.</Text>
 
-        <Image source={gamesBannerArtwork as any} resizeMode="cover" accessibilityLabel="Játékok banner VORQYNE COIN-nal" style={{ width: '100%', height: 154, borderRadius: 18, marginBottom: 12 }} />
+        {!selectedGame && <Image source={gamesBannerArtwork as any} resizeMode="cover" accessibilityLabel="Játékok banner VORQYNE COIN-nal" style={{ width: '100%', height: 154, borderRadius: 18, marginBottom: 12 }} />}
+
+        {!selectedGame && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            {gameCards.map((game, index) => (
+              <TouchableOpacity key={game.id} onPress={() => router.push(`/games?game=${game.id}` as any)} activeOpacity={0.92} accessibilityRole="button" accessibilityLabel={`${game.title} megnyitása külön oldalon`} style={{ width: index === gameCards.length - 1 ? '100%' : '48.5%', height: index < 2 ? 238 : 205, borderRadius: 20, overflow: 'hidden', marginBottom: 12, backgroundColor: '#120826', shadowColor: '#7C3AED', shadowOpacity: 0.4, shadowRadius: 16, elevation: 7 }}>
+                <Image source={game.artwork as any} resizeMode="cover" accessibilityLabel={`${game.title} játékkép`} style={{ width: '100%', height: '100%' }} />
+                <LinearGradient colors={['transparent', 'rgba(3,0,8,0.88)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14, paddingTop: 42 }}>
+                  <Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>{game.title}</Text>
+                  <Text style={{ color: '#E9DFF7', fontSize: 12, marginTop: 3 }}>{game.subtitle}</Text>
+                  <Text style={{ color: '#FF7AD7', fontSize: 13, fontWeight: '900', marginTop: 7 }}>▶ Játék megnyitása</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
 
+        {selectedGame === 'futam' && (<>
+          {stakePanel}
         <View style={{...card,overflow:'hidden',padding:0}}>
           <View style={{padding:16,paddingBottom:8}}>
             <Text style={{color:'white',fontSize:22,fontWeight:'900'}}>🏃 VORQYNE Futam</Text>
@@ -390,20 +445,10 @@ export default function Games() {
           </View>
         </View>
 
-        <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, marginBottom: 12 }}>
-          <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {unlimited ? '∞' : balance ?? '—'}</Text>
-          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A többjátékos online párbaj és a szerveroldali tétel­számolás előkészítve, jelenleg bot ellen játszhatsz, ezért a fiókegyenleg nem változik.</Text>
-          <Text style={{ color: 'white', fontWeight: '800', marginTop: 12, marginBottom: 8 }}>Tét</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {stakes.map(value => (
-              <TouchableOpacity key={value} onPress={() => setStake(value)} accessibilityRole="button" accessibilityState={{ selected: stake === value }} style={{ flex: 1 }}>
-                <LinearGradient colors={stake === value ? ['#FF2EAA', '#7C3AED', '#2563EB'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{value}</Text></LinearGradient>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <Text style={{ color: '#FFD6F2', marginTop: 12, lineHeight: 19 }}>{result}</Text>
-        </LinearGradient>
+        </>)}
 
+        {selectedGame === 'gemstorm' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>🧩 VORQYNE GEMSTORM</Text>
           <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Színes kövek párbaja saját VORQYNE dizájnnal. Válassz táblát, játékidőt, játékosszámot és nehézséget. Tét: {stake} VORQYNE COIN. Online játékosok helyett jelenleg bot ellenfelek vannak, szerveroldali elszámolás még nincs.</Text>
@@ -435,6 +480,10 @@ export default function Games() {
           </View>
         </View>
 
+        </>)}
+
+        {selectedGame === 'reakcio' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>⚡ Reakció párbaj</Text>
           <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Bot ellen, ki koppint gyorsabban a jelre?</Text>
@@ -443,6 +492,10 @@ export default function Games() {
           </TouchableOpacity>
         </View>
 
+        </>)}
+
+        {selectedGame === 'kviz' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>🧠 VORQYNE Kvíz</Text>
           {!quizStarted ? <>
@@ -455,6 +508,10 @@ export default function Games() {
           </>}
         </View>
 
+        </>)}
+
+        {selectedGame === 'koppintas' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>👆 Koppintás párbaj</Text>
           <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>5 másodperc, bot ellen. Koppintásaid: {tapCount}</Text>
@@ -463,6 +520,10 @@ export default function Games() {
           </TouchableOpacity>
         </View>
 
+        </>)}
+
+        {selectedGame === 'memoria' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>🎨 Memória színek</Text>
           <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Jegyezd meg és ismételd az 5 szín sorrendjét.</Text>
@@ -472,6 +533,10 @@ export default function Games() {
           <TouchableOpacity onPress={startMemory}><LinearGradient colors={['#FF2EAA', '#7C3AED']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>Sorrend mutatása</Text></LinearGradient></TouchableOpacity>
         </View>
 
+        </>)}
+
+        {selectedGame === 'erme-kocka' && (<>
+          {stakePanel}
         <View style={card}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>🪙 Érme és kocka</Text>
           <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Gyors párbaj bot ellen VORQYNE COIN tétben.</Text>
@@ -481,10 +546,8 @@ export default function Games() {
           </View>
         </View>
 
-        <View style={{ backgroundColor: '#160B28', borderRadius: 20, padding: 16 }}>
-          <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>👥 Online párbaj</Text>
-          <Text style={{ color: '#B9B0C9', marginTop: 6, lineHeight: 19 }}>A felület többjátékos párbajra készült. Élő ellenfél és szerveroldali VORQYNE COIN elszámolás még nem aktív, addig bot ellen játszhatsz.</Text>
-        </View>
+        </>)}
+
       </ScrollView>
       <PrimaryNav />
     </SafeAreaView>
