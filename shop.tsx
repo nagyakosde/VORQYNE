@@ -73,7 +73,7 @@ export default function Shop() {
   const [checkoutDialog, setCheckoutDialog] = React.useState(false);
   const [galleryPage, setGalleryPage] = React.useState(0);
   const [expandedCategory, setExpandedCategory] = React.useState<string | null>(null);
-  const scrollRef = React.useRef<ScrollView>(null);
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const categoriesY = React.useRef(0);
   const glow = React.useRef(new Animated.Value(0)).current;
 

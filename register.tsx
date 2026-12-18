@@ -8,7 +8,8 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { ageBandFromBirthdate, canUseGeneral, declareBirthdate } from '@/lib/ageAssurance';
-import { kaiAgeCheck, kaiStatusLabel } from '@/lib/kaiAgeCheck';
+import { kaiAgeCheck, kaiConfigured, kaiStatusLabel } from '@/lib/kaiAgeCheck';
+import KaiAgeGateStep from '@/components/KaiAgeGate';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
@@ -23,6 +24,8 @@ export default function Register() {
   const [socialLoading,setSocialLoading]=useState(false);
   const [acceptedTerms,setAcceptedTerms]=useState(false);
   const [birthdate,setBirthdate]=useState('');
+  const [showKaiGate,setShowKaiGate]=useState(false);
+  const [kaiPassed,setKaiPassed]=useState(false);
 
   async function socialSignIn(provider:'google'|'apple'|'facebook') {
     if(socialLoading)return;
@@ -49,7 +52,7 @@ export default function Register() {
     return available;
   }
 
-  async function signUp() {
+  async function signUp(skipKaiGate=false) {
     const cleanUsername=username.trim().replace(/^@/,'');
     const cleanNickname=nickname.trim();
     if(cleanUsername.length<3||cleanUsername.length>24||!/^[a-zA-Z0-9_]+$/.test(cleanUsername)){
@@ -66,6 +69,7 @@ export default function Register() {
     const ageCheck=kaiAgeCheck(birthdate);
     if(!ageCheck){Alert.alert('Korhatár','A VORQYNE általános használata 16 éves kortól érhető el.');return;}
     if(!acceptedTerms){Alert.alert('Elfogadás szükséges','A regisztrációhoz fogadd el a Felhasználási feltételeket és az Adatvédelmi irányelveket.');return;}
+    if(kaiConfigured&&!kaiPassed&&!skipKaiGate){setShowKaiGate(true);return;}
     setLoading(true);
     try{
       const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,age_band:band,age_check_provider:ageCheck.provider,age_check_status:ageCheck.status}}});
@@ -106,7 +110,8 @@ export default function Register() {
           </TouchableOpacity>
         </View>
       </TouchableOpacity>
-      {loading?<ActivityIndicator color={C.purple} style={{marginTop:16}}/>:<GlowButton title="REGISZTRÁCIÓ" onPress={signUp}/>}
+      {showKaiGate&&kaiConfigured&&<View style={{marginBottom:12}}><KaiAgeGateStep birthdate={birthdate} email={email} onPass={()=>{setKaiPassed(true);setShowKaiGate(false);void signUp(true);}}/></View>}
+      {loading?<ActivityIndicator color={C.purple} style={{marginTop:16}}/>:<GlowButton title="REGISZTRÁCIÓ" onPress={()=>void signUp()}/>}
     </GlassCard>
     <Text style={{color:C.muted,textAlign:'center',marginTop:16,marginBottom:8}}>Vagy regisztrálj közösségi fiókkal</Text>
     <View style={{flexDirection:'row',gap:8}}>
