@@ -41,3 +41,10 @@ test('gemstorm premium animations sounds boosters fireworks',()=>{
  for(const key of ['superCombo','amazing','youWin','hurryUp','tick','booster','hammer','shuffle','fireworks']) assert.ok(sounds.includes(key),key);
  assert.ok(sounds.includes('data:audio/mpeg;base64'));
 });
+
+test('gemstorm booster shop winner earns coin buy inventory use',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ const sql=fs.readFileSync(new URL('./supabase/migrations/202612180006_gemstorm_booster_shop.sql',import.meta.url),'utf8');
+ for(const text of ['BOOSTER BOLT','BOOSTER_SHOP','buyBooster','useInventoryBooster','earnShopCoins','boosterInventory','gemstorm_buy_booster','Készlet:','győztes kétszeres tétet nyer','Extra lépés','+15 másodperc','Neon Vihar töltés']) assert.ok(g.includes(text),text);
+ for(const text of ['gemstorm_booster_inventory','gemstorm_buy_booster','booster_purchase','Insufficient VORQYNE COIN']) assert.ok(sql.includes(text),text);
+});

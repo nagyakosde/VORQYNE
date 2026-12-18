@@ -33,6 +33,15 @@ const MATCH_BOOSTER_CHARGE = 6;
 const MATCH_GOAL = 2500;
 const MATCH_DIFFICULTIES = ['Könnyű', 'Normál', 'Nehéz'] as const;
 const MATCH_BOT_NAME = 'Neon Bot';
+// BOOSTER SHOP: a győztes VORQYNE COIN-t nyer, abból vásárol boostert.
+const BOOSTER_SHOP = [
+  { id: 'hammer', icon: '🔨', name: 'Kalapács', price: 5, ability: 'Egy kiválasztott követ összetör, lépés nélkül.' },
+  { id: 'shuffle', icon: '🔀', name: 'Keverés', price: 5, ability: 'Újrakeveri a táblát, lépés nélkül.' },
+  { id: 'extra_time', icon: '⏰', name: '+15 másodperc', price: 6, ability: '15 másodperccel több köridő.' },
+  { id: 'extra_move', icon: '✨', name: 'Extra lépés', price: 8, ability: '+1 lépés az aktuális körben.' },
+  { id: 'storm', icon: '⚡', name: 'Neon Vihar töltés', price: 10, ability: 'Azonnal feltölti a Neon Vihar boostert.' },
+] as const;
+type BoosterId = typeof BOOSTER_SHOP[number]['id'];
 const gems = [
   { icon: '◆', colors: ['#FF2EAA', '#FF7AD7'] },
   { icon: '●', colors: ['#7C3AED', '#A78BFA'] },
@@ -245,6 +254,63 @@ export default function Games() {
   const [gemPlayers, setGemPlayers] = useState(2);
   const [gemEffect, setGemEffect] = useState<'booster' | 'hammer' | 'shuffle' | null>(null);
   const [gemWinner, setGemWinner] = useState<'player' | 'bot' | null>(null);
+  const [boosterShopOpen, setBoosterShopOpen] = useState(false);
+  const [boosterInventory, setBoosterInventory] = useState<Record<string, number>>({});
+  const [shopCoins, setShopCoins] = useState(0);
+  useEffect(() => {
+    AsyncStorage.multiGet(['@vorqyne/gemstorm-booster-inventory', '@vorqyne/gemstorm-shop-coins']).then(([[, inv], [, coins]]) => {
+      if (inv) { try { setBoosterInventory(JSON.parse(inv)); } catch {} }
+      if (coins) setShopCoins(Number(coins) || 0);
+    }).catch(() => {});
+  }, []);
+  function saveBoosterState(inventory: Record<string, number>, coins: number) {
+    setBoosterInventory(inventory); setShopCoins(coins);
+    AsyncStorage.multiSet([['@vorqyne/gemstorm-booster-inventory', JSON.stringify(inventory)], ['@vorqyne/gemstorm-shop-coins', String(coins)]]).catch(() => {});
+  }
+  function earnShopCoins(amount: number) {
+    setShopCoins(current => {
+      const next = current + amount;
+      AsyncStorage.setItem('@vorqyne/gemstorm-shop-coins', String(next)).catch(() => {});
+      return next;
+    });
+  }
+  async function buyBooster(id: BoosterId) {
+    const item = BOOSTER_SHOP.find(b => b.id === id)!;
+    // Szerveroldali vásárlás, ha a booster shop migráció már lefutott:
+    // a győztes szerveren jóváírt VORQYNE COIN-jából von le.
+    try {
+      const { data, error } = await supabase.rpc('gemstorm_buy_booster', { p_booster: id });
+      if (!error && data) {
+        const next = { ...boosterInventory, [id]: Number((data as any).quantity ?? (boosterInventory[id] || 0) + 1) };
+        saveBoosterState(next, shopCoins);
+        setBalance(Number((data as any).balance ?? balance ?? 0));
+        playGemSound('select');
+        setResult(`🛒 ${item.icon} ${item.name} megvásárolva ${item.price} VORQYNE COIN-ért. Készleted: ${next[id]} db.`);
+        return;
+      }
+      if (error && /Insufficient/i.test(error.message)) { setResult('Nincs elég VORQYNE COIN egyenleged. Nyerj párbajt, a győztes kétszeres tétet kap!'); playGemSound('invalid'); return; }
+    } catch {}
+    // Fallback a migráció lefutásáig: győzelmekből gyűjtött bolt-coin.
+    if (shopCoins < item.price) { setResult(`Nincs elég bolt-coinod (${shopCoins}/${item.price}). Nyerj párbajt: a győztes ${stake * 2} VORQYNE COIN-t kap!`); playGemSound('invalid'); return; }
+    const next = { ...boosterInventory, [id]: (boosterInventory[id] || 0) + 1 };
+    saveBoosterState(next, shopCoins - item.price);
+    playGemSound('select');
+    setResult(`🛒 ${item.icon} ${item.name} megvásárolva ${item.price} VORQYNE COIN-ért. Készleted: ${next[id]} db.`);
+  }
+  function useInventoryBooster(id: BoosterId) {
+    const item = BOOSTER_SHOP.find(b => b.id === id)!;
+    if ((boosterInventory[id] || 0) <= 0) { setBoosterShopOpen(true); return; }
+    if (onlineRef.current?.status === 'active') { setResult('Online párbajban a fair play miatt csak a standard perkek használhatók. A bolt boosterei bot gyakorlásban működnek.'); return; }
+    const state = matchState.current;
+    if (!state.running || state.turn !== 'player' || matchBusy.current) { setResult(`${item.icon} ${item.name}: indíts párbajt, és a saját körödben használd.`); return; }
+    const next = { ...boosterInventory, [id]: boosterInventory[id] - 1 };
+    saveBoosterState(next, shopCoins);
+    if (id === 'hammer') { state.playerHammer = true; syncMatchHud(); setMatchHammerMode(true); setResult('🔨 Kalapács készletből aktiválva: koppints a szétzúzandó kőre!'); }
+    else if (id === 'shuffle') { state.playerShuffle = true; syncMatchHud(); void usePlayerShuffle(); }
+    else if (id === 'storm') { state.playerCharge = MATCH_BOOSTER_CHARGE; syncMatchHud(); playGemSound('booster'); showGemEffect('booster'); setResult('⚡ Neon Vihar feltöltve készletből! Koppints a ⚡★ gombra a használathoz.'); }
+    else if (id === 'extra_move') { state.movesLeft += 1; syncMatchHud(); playGemSound('select'); setResult('✨ Extra lépés készletből: +1 lépés ebben a körben!'); }
+    else if (id === 'extra_time') { matchSecondsRef.current += 15; setMatchTime(matchSecondsRef.current); playGemSound('select'); setResult('⏰ +15 másodperc köridő készletből!'); }
+  }
   const pulseAnim = useRef(new Animated.Value(0)).current;
   const comboAnim = useRef(new Animated.Value(0)).current;
   const effectAnim = useRef(new Animated.Value(0)).current;
@@ -552,7 +618,7 @@ export default function Games() {
     const { score, botScore } = matchState.current;
     const won = score >= botScore;
     setGemWinner(won ? 'player' : 'bot');
-    if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); }
+    if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); earnShopCoins(stake * 2); }
     const trophyChange = won ? 10 + stake : -Math.min(5, matchState.current.trophies);
     matchState.current.trophies = Math.max(0, matchState.current.trophies + trophyChange);
     setMatchTrophies(matchState.current.trophies);
@@ -661,7 +727,7 @@ export default function Games() {
       onlineFinishedRef.current = match.id;
       const won = match.winner === userId;
       setGemWinner(match.winner ? (won ? 'player' : 'bot') : null);
-      if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); }
+      if (won) { playGemSound('youWin'); playGemSound('fireworks'); playGemSound('win'); earnShopCoins(match.stake * 2); }
       const draw = !match.winner;
       const reason = match.finish_reason === 'forfeit' ? 'feladás' : match.finish_reason === 'timeout' ? 'időtúllépés' : draw ? 'döntetlen' : 'pontszám';
       setResult(draw
@@ -922,7 +988,21 @@ export default function Games() {
           <View style={{ height: 6, borderRadius: 3, backgroundColor: '#160B28', overflow: 'hidden', marginTop: 9 }}>
             <LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, Math.max(matchScore, matchBotScore) / MATCH_GOAL * 100)}%`, height: '100%' }} />
           </View>
-          <Text style={{ color: '#B9B0C9', fontSize: 10, fontWeight: '800', textAlign: 'center', marginTop: 7 }}>⚡ Neon Vihar: leggyakoribb szín eltűnik · 🔨 Kalapács: egy kő · 🔀 Keverés: új tábla — lépés nélkül</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
+            <TouchableOpacity onPress={() => setBoosterShopOpen(true)} accessibilityRole="button" accessibilityLabel="BOOSTER BOLT megnyitása" style={{ borderRadius: 999, overflow: 'hidden' }}>
+              <LinearGradient colors={['#F59E0B', '#FF2EAA', '#7C3AED']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 7 }}>
+                <Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>🛒 BOOSTER BOLT</Text>
+                <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 20, height: 20 }} />
+                <Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{shopCoins}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+            {BOOSTER_SHOP.filter(b => (boosterInventory[b.id] || 0) > 0).map(b => (
+              <TouchableOpacity key={b.id} onPress={() => useInventoryBooster(b.id)} accessibilityRole="button" accessibilityLabel={`${b.name} használata készletből, ${boosterInventory[b.id]} darab`} style={{ backgroundColor: '#24103F', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 7 }}>
+                <Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>{b.icon} ×{boosterInventory[b.id]}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={{ color: '#B9B0C9', fontSize: 10, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>⚡ Neon Vihar: leggyakoribb szín eltűnik · 🔨 Kalapács: egy kő · 🔀 Keverés: új tábla — lépés nélkül</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 7 }}>
             <TouchableOpacity onPress={() => setMatchHammerMode(v => !v)} disabled={!matchRunning || matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: matchHammerMode ? '#F59E0B' : '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchHammerReady ? 1 : 0.4 }}><Text>🔨</Text></TouchableOpacity>
             <TouchableOpacity onPress={usePlayerShuffle} disabled={!matchRunning || matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchShuffleReady ? 1 : 0.4 }}><Text>🔀</Text></TouchableOpacity>
@@ -932,6 +1012,37 @@ export default function Games() {
           </View>
         </View>
 
+        {boosterShopOpen && (
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,8,0.88)', justifyContent: 'center', paddingHorizontal: 14 }}>
+            <LinearGradient colors={['#2A0A3D', '#160B38', '#0B2A6B']} style={{ borderRadius: 24, padding: 16, shadowColor: '#FF2EAA', shadowOpacity: 0.6, shadowRadius: 24, elevation: 10 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>🛒 BOOSTER BOLT</Text>
+                <TouchableOpacity onPress={() => setBoosterShopOpen(false)} accessibilityRole="button" accessibilityLabel="Booster bolt bezárása"><Ionicons name="close" size={26} color="white" /></TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8 }}>
+                <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 34, height: 34 }} />
+                <Text style={{ color: 'white', fontWeight: '900' }}>Bolt-coin: {shopCoins} · Egyenleg: {balance ?? '—'} VORQYNE COIN</Text>
+              </View>
+              <Text style={{ color: '#D8CFE8', fontSize: 12, marginTop: 4 }}>A győztes kétszeres tétet nyer VORQYNE COIN-ban, abból vásárolhatsz boostert. Pénzbeli értéke nincs.</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 12 }}>
+                {BOOSTER_SHOP.map(item => (
+                  <View key={item.id} style={{ width: '48.5%', backgroundColor: '#120826', borderRadius: 16, padding: 11, marginBottom: 10, shadowColor: '#7C3AED', shadowOpacity: 0.45, shadowRadius: 12, elevation: 6 }}>
+                    <Text style={{ fontSize: 30 }}>{item.icon}</Text>
+                    <Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{item.name}</Text>
+                    <Text style={{ color: '#B9B0C9', fontSize: 11, lineHeight: 15, marginTop: 3, minHeight: 30 }}>{item.ability}</Text>
+                    <Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '900', marginTop: 3 }}>Készlet: {boosterInventory[item.id] || 0} db</Text>
+                    <TouchableOpacity onPress={() => buyBooster(item.id)} accessibilityRole="button" accessibilityLabel={`${item.name} vásárlása ${item.price} VORQYNE COIN-ért`} style={{ marginTop: 8 }}>
+                      <LinearGradient colors={['#F59E0B', '#FF2EAA', '#7C3AED']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingVertical: 9, alignItems: 'center' }}>
+                        <Text style={{ color: 'white', fontWeight: '900' }}>🪙 {item.price} · Vásárlás</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <Text style={{ color: '#B9B0C9', fontSize: 11, textAlign: 'center' }}>Használat: a tábla alatti készlet-gombokkal, saját körben. Online párbajban fair play miatt csak standard perkek.</Text>
+            </LinearGradient>
+          </View>
+        )}
         {gemOptionsOpen && (
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,8,0.82)', justifyContent: 'center', paddingHorizontal: 18 }}>
             <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} style={{ borderRadius: 22, padding: 18 }}>
