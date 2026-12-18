@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
@@ -18,7 +18,8 @@ type FeedPost = { id: string; user_id: string; caption: string; media_type: 'vid
 
 export default function Home() {
   const t=useT();
-  const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>('Neked');
+  const params=useLocalSearchParams<{postId?:string;movieIndex?:string;tab?:string}>();
+  const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>(params.tab==='Követed'||params.tab==='Trending'?params.tab:'Neked');
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -35,7 +36,7 @@ export default function Home() {
   const [paused,setPaused]=useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [movieIndex, setMovieIndex] = useState(0);
+  const [movieIndex, setMovieIndex] = useState(Math.min(3,Math.max(0,Number(params.movieIndex)||0)));
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.play(); });
 
@@ -91,10 +92,11 @@ export default function Home() {
           const likedAuthors = new Set(recentItems.filter(item => likedIds.has(item.id)).map(item => item.user_id));
           feedItems = [...feedItems].sort((a,b) => Number(likedAuthors.has(b.user_id)) - Number(likedAuthors.has(a.user_id)));
         }
-        const selected = feedItems[0] ?? null;
+        const selectedIndex = params.postId ? Math.max(0, feedItems.findIndex(item => item.id === params.postId)) : 0;
+        const selected = feedItems[selectedIndex] ?? null;
         if (!active) return;
         setPosts(feedItems);
-        setPostIndex(0);
+        setPostIndex(selectedIndex);
         setPost(selected);
         if (!selected) return;
 
@@ -128,7 +130,7 @@ export default function Home() {
       }
     })();
     return () => { active = false; };
-  }, [tab]);
+  }, [tab, params.postId]);
 
   useEffect(() => {
     if (post?.media_type === 'video' && post.media_url) {

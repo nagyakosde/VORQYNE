@@ -57,7 +57,7 @@ export default function Explore() {
   function chooseFilter(label: string) {
     setActive(label);
     if (label === 'LIVE') router.push('/live-grid' as any);
-    if (label === 'Videók') router.push('/home');
+    if (label === 'Videók') router.push('/videos' as any);
     if (label === 'Hashtag') router.push('/hashtag' as any);
   }
 

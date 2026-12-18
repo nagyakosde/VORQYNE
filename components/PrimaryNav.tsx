@@ -8,8 +8,8 @@ const items = [
   { path: '/home', label: 'Főoldal', icon: 'home-outline', activeIcon: 'home' },
   { path: '/explore', label: 'Felfedezés', icon: 'compass-outline', activeIcon: 'compass' },
   { path: '/create', label: 'Létrehozás', icon: 'add', activeIcon: 'add' },
-  { path: '/home', label: 'Videók', icon: 'play-circle-outline', activeIcon: 'play-circle' },
-  { path: '/live', label: 'Közösség', icon: 'people-outline', activeIcon: 'people' },
+  { path: '/videos', label: 'Videók', icon: 'play-circle-outline', activeIcon: 'play-circle' },
+  { path: '/profile', label: 'Profil', icon: 'person-outline', activeIcon: 'person' },
 ] as const;
 
 export function PrimaryNav() {
@@ -24,7 +24,7 @@ export function PrimaryNav() {
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
       >
         {items.map(item => {
-          const selected = item.label === 'Felfedezés' ? pathname === '/explore' : item.label === 'Főoldal' ? pathname === '/home' || pathname === '/' : pathname === item.path && item.label !== 'Videók';
+          const selected = item.label === 'Felfedezés' ? pathname === '/explore' : item.label === 'Főoldal' ? pathname === '/home' || pathname === '/' : pathname === item.path;
           const center = item.path === '/create';
           return (
             <TouchableOpacity
