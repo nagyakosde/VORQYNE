@@ -72,7 +72,7 @@ export default function Gifts() {
     <H title="LIVE ajándékok" sub="Ajándékok, amelyeket nézőként COIN-ért küldhetsz az élőzőnek." />
     <LinearGradient colors={['#302052', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A78BFA66' }}>
       <CoinMark size={34} />
-      <View><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető egyenleg</Text></View>
+      <View><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető COIN egyenleg · LIVE ajándékokhoz</Text></View>
       <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: '#7139C7' }}><Ionicons name="add-circle-outline" size={17} color="white"/><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>FELTÖLTÉS</Text></TouchableOpacity>
     </LinearGradient>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{tabs.map(t => <Chip key={t.key} label={t.label} active={active === t.key} onPress={() => setActive(t.key)} />)}</View>

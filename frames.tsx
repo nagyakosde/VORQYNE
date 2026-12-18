@@ -51,9 +51,9 @@ export default function Frames(){
  }
  async function buy(f:any){
   if(owned.includes(f.id))return choose(f.id);
-  Alert.alert('Keret vásárlása',`${f.name} · ${f.price} COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
+  Alert.alert('Keret vásárlása',`${f.name} · ${f.price} VORQYNE COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
    setBusy(true);const {data,error}=await supabase.rpc('buy_frame',{p_frame_id:f.id});setBusy(false);
-   if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?'Nincs elég COIN egyenleged.':error.message);return;}
+   if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?'Nincs elég VORQYNE COIN egyenleged.':error.message);return;}
    if(typeof data?.balance==='number')setBalance(data.balance);
    setOwned(current=>[...new Set([...current,f.id])]);await load();void choose(f.id);
   }}]);
@@ -68,8 +68,8 @@ export default function Frames(){
    const won=data?.prize_type==='frame'
      ? (data.frame_id==='prem1'?'Prémium keret · Lángörvény':'Modern keret · Lila Csillagaura')
      : data?.prize_type==='duplicate_frame_coin'
-       ? `${data.amount} COIN (már megvolt a keret)`
-       : `${data?.amount||0} COIN`;
+       ? `${data.amount} VORQYNE COIN (már megvolt a keret)`
+       : `${data?.amount||0} VORQYNE COIN`;
    setPrize(won);
    if(typeof data?.balance==='number')setBalance(data.balance);
    if(data?.next_spin_at)setNextSpin(new Date(data.next_spin_at).getTime());
@@ -82,9 +82,10 @@ export default function Frames(){
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
+ <Text style={{color:C.muted,marginBottom:14,lineHeight:19}}>A keretek és a szerencsekerék VORQYNE COIN-t használnak. Ez külön extra rendszer a LIVE-ajándékok COIN-jától: nincs pénzbeli értéke, készpénzre nem váltható.</Text>
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
   <Text style={{color:'white',fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
-  <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · Egyenleg: {unlimited?'∞':balance??'—'} COIN</Text>
+  <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · VORQYNE COIN egyenleg: {unlimited?'∞':balance??'—'} VORQYNE COIN</Text>
   <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
   <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#40345E':'#8B35F2',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:'Pörgetés ingyen'}</Text></TouchableOpacity>
@@ -95,7 +96,7 @@ export default function Frames(){
   {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:'#120E24',borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
    <ExpoImage source={group==='Prémium'?frameArtwork:group==='Haladó'?frameAdv:group==='Közepes'?frameMid:frameBasic} contentFit="contain" style={{width:96,height:96}}/>
    <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
-   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' COIN'}</Text>
+   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}
  </ScrollView></SafeAreaView>;

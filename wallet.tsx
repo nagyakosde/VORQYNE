@@ -53,6 +53,7 @@ export default function Wallet() {
       <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
         <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
         <View style={{ flexDirection:'row', alignItems:'center', gap:10, marginTop:5 }}><CoinMark size={30}/><Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text></View>
+        <Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:10}}>Ez a COIN a LIVE-ajándékok külön rendszere. A VORQYNE COIN extra ettől elkülönül: keretekre, szerencsekerékre és játékokra való, nincs pénzbeli értéke, készpénzre nem váltható.</Text>
         <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/payouts')} style={{ marginTop: 10, padding: 11, borderWidth:1, borderColor:'#38BDF8', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: '#7DD3FC', fontWeight: '900' }}>Egyenleg kiutalása</Text></TouchableOpacity>
       </GlassCard>
@@ -72,7 +73,7 @@ export default function Wallet() {
               <Text style={{ color: 'white', fontWeight: '900' }}>{money(item.amount_minor, item.currency)}</Text>
               <Text style={{ color: item.status === 'succeeded' ? '#5EEAD4' : '#FCD34D', fontSize: 10, fontWeight: '900' }}>{item.status === 'succeeded' ? 'SIKERES' : item.status.toUpperCase()}</Text>
             </View>
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>{item.description || 'VORQYNE COIN-vásárlás'} · {item.provider}</Text>
+            <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>{item.description || 'COIN-vásárlás'} · {item.provider}</Text>
             <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>{date(item.created_at)}</Text>
             <Text style={{ color: '#C4B5FD', fontSize: 10, marginTop: 5 }}>Bizonylat azonosító: {item.id}</Text>
             {item.receipt_url ? <Text onPress={() => Linking.openURL(item.receipt_url!).catch(() => Alert.alert('Bizonylat', 'A bizonylat most nem nyitható meg.'))} style={{ color: '#C4B5FD', fontWeight: '800', marginTop: 7 }}>Bizonylat megnyitása</Text> : null}

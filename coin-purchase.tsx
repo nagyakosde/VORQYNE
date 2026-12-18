@@ -27,13 +27,13 @@ export default function CoinPurchase() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={25} color="white" /></TouchableOpacity>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><CoinMark size={24}/><Text style={{color:C.white,fontWeight:'900'}}>VORQYNE COINS</Text></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><CoinMark size={24}/><Text style={{color:C.white,fontWeight:'900'}}>COIN</Text></View>
       </View>
-      <H title="VORQYNE Coins" sub="Töltsd fel az egyenlegedet, és küldj különleges LIVE-ajándékokat." />
+      <H title="COIN" sub="Töltsd fel a COIN egyenlegedet LIVE-ajándékokhoz. Ez külön rendszer a pénzbeli érték nélküli VORQYNE COIN extrától." />
       <LinearGradient colors={['#341A58','#17132B','#090D1B']} style={{borderRadius:22,borderWidth:1,borderColor:'#9D5BDB',padding:18,marginBottom:18}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
           <View style={{width:56,height:56,borderRadius:18,backgroundColor:'#A855F733',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#D8B4FE88'}}><Ionicons name="layers" size={28} color="#D8B4FE"/></View>
-          <View style={{flex:1}}><Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'900',letterSpacing:1.2}}>VORQYNE COIN</Text><Text style={{color:'white',fontSize:18,fontWeight:'900',marginTop:4}}>Egyenlegfeltöltés</Text></View>
+          <View style={{flex:1}}><Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'900',letterSpacing:1.2}}>COIN</Text><Text style={{color:'white',fontSize:18,fontWeight:'900',marginTop:4}}>Egyenlegfeltöltés</Text></View>
         </View>
       </LinearGradient>
       <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginBottom: 10 }}>Válassz COIN-csomagot</Text>
