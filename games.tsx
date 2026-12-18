@@ -279,7 +279,7 @@ export default function Games() {
     const { score, bots, players } = matchState.current;
     const bestBot = Math.max(...bots);
     const ranking = [{ name: 'Te', score }, ...bots.map((bot, i) => ({ name: MATCH_BOT_NAMES[i], score: bot }))].sort((a, b) => b.score - a.score).map((entry, i) => `${i + 1}. ${entry.name} ${entry.score}`).join(' · ');
-    settle(score >= bestBot, `VORQYNE Match vége (${players} játékos): ${ranking}. ${score >= bestBot ? 'Te nyertél!' : 'Bot nyert.'}`);
+    settle(score >= bestBot, `VORQYNE PRISMA vége (${players} játékos): ${ranking}. ${score >= bestBot ? 'Te nyertél!' : 'Bot nyert.'}`);
   }
   function startMatch() {
     if (matchTimer.current) clearInterval(matchTimer.current);
@@ -288,7 +288,7 @@ export default function Games() {
     setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchScore(0); setMatchBotScores(bots); setMatchTime(matchDuration); setMatchCombo(0); setMatchMatched(new Set()); setMatchHint([]);
     matchSecondsRef.current = matchDuration; matchLastMoveRef.current = Date.now();
     matchState.current = { score: 0, bots, running: true, size: matchSize, players: matchPlayers, difficulty: matchDifficulty }; setMatchRunning(true);
-    setResult(`VORQYNE Match: ${matchSize}×${matchSize} tábla, ${matchPlayers} játékos, ${matchDuration} másodperc, ${matchDifficulty} nehézség. Cserélj szomszédos köveket!`);
+    setResult(`VORQYNE PRISMA: ${matchSize}×${matchSize} tábla, ${matchPlayers} játékos, ${matchDuration} másodperc, ${matchDifficulty} nehézség. Cserélj szomszédos köveket!`);
     matchTimer.current = setInterval(() => {
       matchSecondsRef.current -= 1; setMatchTime(Math.max(0, matchSecondsRef.current));
       if (matchSecondsRef.current % 3 === 0 && matchSecondsRef.current > 0) {
@@ -405,8 +405,8 @@ export default function Games() {
         </LinearGradient>
 
         <View style={card}>
-          <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>🧩 VORQYNE Match</Text>
-          <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Match Master jellegű párbaj saját VORQYNE dizájnnal. Válassz táblát, játékidőt, játékosszámot és nehézséget. Tét: {stake} VORQYNE COIN. Online játékosok helyett jelenleg bot ellenfelek vannak, szerveroldali elszámolás még nincs.</Text>
+          <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>🧩 VORQYNE PRISMA</Text>
+          <Text style={{ color: '#B9B0C9', marginVertical: 8 }}>Színes kövek párbaja saját VORQYNE dizájnnal. Válassz táblát, játékidőt, játékosszámot és nehézséget. Tét: {stake} VORQYNE COIN. Online játékosok helyett jelenleg bot ellenfelek vannak, szerveroldali elszámolás még nincs.</Text>
           <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Kőtábla</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} disabled={matchRunning} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={{ flex: 1, opacity: matchRunning ? 0.55 : 1 }}><LinearGradient colors={matchSize === size ? ['#FF2EAA', '#7C3AED'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></LinearGradient></TouchableOpacity>)}</View>
           <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Játékidő</Text>
@@ -431,7 +431,7 @@ export default function Games() {
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
             <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ flex: 1, opacity: matchRunning ? 1 : 0.55 }}><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900' }}>💡 AI tipp</Text></LinearGradient></TouchableOpacity>
-            <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE Match indítása" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ Match párbaj indítása'}</Text></LinearGradient></TouchableOpacity>
+            <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE PRISMA indítása" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ PRISMA párbaj indítása'}</Text></LinearGradient></TouchableOpacity>
           </View>
         </View>
 
