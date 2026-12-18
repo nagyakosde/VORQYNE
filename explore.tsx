@@ -63,7 +63,7 @@ export default function Explore() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 6, paddingBottom: 112 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 6, paddingBottom: 136 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={44} />
@@ -83,18 +83,18 @@ export default function Explore() {
         <Text style={{ color: 'white', fontSize: 30, fontWeight: '900', letterSpacing: -0.8 }}>Felfedezés</Text>
         <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 2, marginBottom: 10 }}>Fedezd fel, ami inspirál.</Text>
 
-        <LinearGradient colors={['#1B0B32', '#2A1160', '#160B38']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 7, marginBottom: 10, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
-          <Ionicons name="search" size={23} color="#FF7AD7" />
-          <TextInput value={query} onChangeText={setQuery} placeholder="Keresés alkotók, videók, hashtagek..." placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 12, flex: 1, fontSize: 14, minHeight: 54 }} />
+        <LinearGradient colors={['#1B0B32', '#2A1160', '#160B38']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', paddingLeft: 15, paddingRight: 5, marginBottom: 10, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
+          <Ionicons name="search" size={21} color="#FF7AD7" />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Keresés alkotók, videók, hashtagek..." placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Keresés törlése" style={{ padding: 6 }}><Ionicons name="close-circle" size={20} color="#CBBFE0" /></TouchableOpacity>}
           <TouchableOpacity onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Beállítások" activeOpacity={0.85}>
-            <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}>
+            <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="options-outline" size={23} color="white" />
             </LinearGradient>
           </TouchableOpacity>
         </LinearGradient>
 
-        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Fedezd fel, élő adások megnyitása" style={{ aspectRatio: 760 / 390, borderRadius: 22, overflow: 'hidden', marginBottom: 10, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
+        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Fedezd fel, élő adások megnyitása" style={{ aspectRatio: 760 / 400, borderRadius: 18, overflow: 'hidden', marginBottom: 10, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
           <Image source={exploreHeroArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
         </TouchableOpacity>
 
@@ -136,7 +136,7 @@ export default function Explore() {
           </>
         ) : (
           <>
-            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ aspectRatio: 760 / 232, borderRadius: 22, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ aspectRatio: 760 / 239, borderRadius: 18, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreShopArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
               <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: '#03000899', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999 }}>
                 <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>Új kollekció</Text>
@@ -144,15 +144,15 @@ export default function Explore() {
             </TouchableOpacity>
 
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
-              <TouchableOpacity onPress={() => router.push('/frames')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Nyereményjáték" style={{ flex: 1, aspectRatio: 520 / 304, borderRadius: 20, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#F59E0B', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
+              <TouchableOpacity onPress={() => router.push('/frames')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Nyereményjáték" style={{ flex: 1, aspectRatio: 520 / 304, borderRadius: 16, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#F59E0B', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreWheelArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setActive('Trend')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Felkapott alkotók" style={{ flex: 1, aspectRatio: 520 / 304, borderRadius: 20, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
+              <TouchableOpacity onPress={() => setActive('Trend')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Felkapott alkotók" style={{ flex: 1, aspectRatio: 520 / 304, borderRadius: 16, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreCreatorsArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity onPress={() => router.push('/hashtag' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Hashtagek" style={{ aspectRatio: 760 / 190, borderRadius: 22, overflow: 'hidden', marginBottom: 4, backgroundColor: '#120826', shadowColor: '#2563EB', shadowOpacity: 0.32, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/hashtag' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Hashtagek" style={{ aspectRatio: 760 / 195, borderRadius: 18, overflow: 'hidden', marginBottom: 4, backgroundColor: '#120826', shadowColor: '#2563EB', shadowOpacity: 0.32, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreHashtagArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
             </TouchableOpacity>
           </>
