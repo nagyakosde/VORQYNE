@@ -15,7 +15,7 @@ const items = [
 export function PrimaryNav() {
   const pathname = usePathname();
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 12, height: 68, borderRadius: 26, overflow: 'hidden', zIndex: 30 }}>
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 30, height: 64, borderRadius: 26, overflow: 'hidden', zIndex: 30 }}>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 14, right: 14, height: 1.5, backgroundColor: '#F02BAF', shadowColor: '#F02BAF', shadowOpacity: 0.9, shadowRadius: 9, elevation: 5 }} />
       <LinearGradient
         colors={['#0B0718', '#05040D']}
@@ -41,7 +41,7 @@ export function PrimaryNav() {
                   colors={['#FF4BC4', '#E326C8', '#713DFF']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -12, shadowColor: '#F02BAF', shadowOpacity: 0.7, shadowRadius: 18, elevation: 10 }}
+                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -6, shadowColor: '#F02BAF', shadowOpacity: 0.7, shadowRadius: 18, elevation: 10 }}
                 >
                   <Ionicons name="add" size={28} color="white" />
                 </LinearGradient>

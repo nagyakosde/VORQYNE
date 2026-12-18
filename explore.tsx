@@ -63,7 +63,7 @@ export default function Explore() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 20, paddingBottom: 112 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />
@@ -174,8 +174,8 @@ export default function Explore() {
                 <Image source={exploreWheelArtwork as any} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: 112 }} />
                 <LinearGradient colors={['transparent', '#0B0518']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
                 <View style={{ position: 'absolute', top: 9, left: 9, backgroundColor: '#030008B3', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color: 'white', fontSize: 10.5, fontWeight: '700' }}>🎁 Nyeremények</Text></View>
-                <View style={{ position: 'absolute', left: 11, right: 38, bottom: 10 }}>
-                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 15.5, fontWeight: '900' }}>Nyereményjáték</Text>
+                <View style={{ position: 'absolute', left: 11, right: 34, bottom: 10 }}>
+                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 14, fontWeight: '900' }} adjustsFontSizeToFit minimumFontScale={0.82}>Nyereményjáték</Text>
                   <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginTop: 2 }}>Nyerj prémium jutalmakat</Text>
                 </View>
                 <View style={{ position: 'absolute', right: 9, bottom: 9, width: 28, height: 28, borderRadius: 14, backgroundColor: '#2A1160CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="arrow-forward" size={15} color="white" /></View>
@@ -183,9 +183,9 @@ export default function Explore() {
               <TouchableOpacity onPress={() => setActive('Trend')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Felkapott alkotók" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreCreatorsArtwork as any} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: 112 }} />
                 <LinearGradient colors={['transparent', '#0B0518']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                <View style={{ position: 'absolute', left: 11, right: 38, bottom: 10 }}>
+                <View style={{ position: 'absolute', left: 11, right: 34, bottom: 10 }}>
                   <Text style={{ color: '#FF7AD7', fontSize: 10.5, fontWeight: '800' }}>↗ Felkapott</Text>
-                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 15.5, fontWeight: '900', marginTop: 1 }}>Felkapott alkotók</Text>
+                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 14, fontWeight: '900', marginTop: 1 }} adjustsFontSizeToFit minimumFontScale={0.82}>Felkapott alkotók</Text>
                   <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginTop: 2 }}>Ezen a héten</Text>
                 </View>
                 <View style={{ position: 'absolute', right: 9, bottom: 9, width: 28, height: 28, borderRadius: 14, backgroundColor: '#2A1160CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="arrow-forward" size={15} color="white" /></View>
