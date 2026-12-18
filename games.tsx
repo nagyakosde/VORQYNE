@@ -10,6 +10,7 @@ import { futamCardArtwork, gemstormCardArtwork, reakcioCardArtwork, kvizCardArtw
 import { runnerFrames } from '@/components/RunnerArtwork';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+import { gemstormJoinQueue, gemstormCancelQueue, gemstormGetMatch, gemstormMove, gemstormBooster, gemstormHammer, gemstormShuffle, gemstormForfeit, gemstormClaimTimeout, subscribeGemstormMatch, vorqyneCoinBalance, type GemstormMatch } from './lib/gemstormOnline';
 
 const stakes = [1, 3, 5, 10];
 const questions = [
@@ -191,6 +192,16 @@ export default function Games() {
   const [matchShuffleReady, setMatchShuffleReady] = useState(true);
   const [matchHammerMode, setMatchHammerMode] = useState(false);
   const [matchTrophies, setMatchTrophies] = useState(0);
+  const [escrowed, setEscrowed] = useState(0);
+  const [onlineMatch, setOnlineMatch] = useState<GemstormMatch | null>(null);
+  const [onlineUserId, setOnlineUserId] = useState<string | null>(null);
+  const [onlineOpponentName, setOnlineOpponentName] = useState(MATCH_BOT_NAME);
+  const [queueing, setQueueing] = useState(false);
+  const [queueSeconds, setQueueSeconds] = useState(0);
+  const onlineRef = useRef<GemstormMatch | null>(null);
+  const onlineUserRef = useRef<string | null>(null);
+  const queueCancelRef = useRef(false);
+  const onlineFinishedRef = useRef<string | null>(null);
   const matchBusy = useRef(false);
   const matchTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const matchBoardRef = useRef(matchBoard);
@@ -204,10 +215,12 @@ export default function Games() {
     (async () => {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user || !alive) return;
-      const { data } = await supabase.from('coin_wallets').select('balance,unlimited').eq('user_id', auth.user.id).maybeSingle();
-      if (!alive) return;
-      setBalance(typeof data?.balance === 'number' ? data.balance : null);
-      setUnlimited(!!data?.unlimited);
+      setOnlineUserId(auth.user.id); onlineUserRef.current = auth.user.id;
+      try {
+        const wallet = await vorqyneCoinBalance();
+        if (!alive) return;
+        setBalance(wallet.balance); setEscrowed(wallet.escrowed); setUnlimited(false);
+      } catch { if (alive) setBalance(null); }
     })();
     return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current); if (matchTimer.current) clearInterval(matchTimer.current); };
   }, []);
@@ -219,6 +232,7 @@ export default function Games() {
     matchState.current.running = false;
     matchGeneration.current += 1;
     matchBusy.current = false;
+    queueCancelRef.current = true;
   }, [selectedGame]);
 
   function settle(win: boolean, text: string) {
@@ -345,7 +359,7 @@ export default function Games() {
     setMatchTime(matchSecondsRef.current);
   }
   function chooseMatchSize(size: number) {
-    if (matchRunning) return;
+    if (matchRunning || queueing) return;
     const board = createMatchBoard(size);
     setMatchSize(size); setMatchBoard(board); matchBoardRef.current = board; setMatchSelected(-1); setMatchHint([]);
   }
@@ -436,6 +450,7 @@ export default function Games() {
     return clearMatchCells(cells, actor, actor === 'player' ? '⚡ Neon Vihar booster, lépés nélkül!' : '⚡ A bot Neon Vihar boostert használt, lépés nélkül!');
   }
   async function usePlayerBooster() {
+    if (onlineRef.current?.status === 'active') { await applyOnlineAction(match => gemstormBooster(match)); return; }
     if (!matchRunning || matchBusy.current || matchState.current.turn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE) return;
     matchBusy.current = true;
     const resolved = await useMatchBooster('player');
@@ -443,6 +458,7 @@ export default function Games() {
     matchBusy.current = false;
   }
   async function usePlayerShuffle() {
+    if (onlineRef.current?.status === 'active') { await applyOnlineAction(match => gemstormShuffle(match)); return; }
     const state = matchState.current;
     if (!state.running || matchBusy.current || state.turn !== 'player' || !state.playerShuffle) return;
     state.playerShuffle = false; syncMatchHud();
@@ -524,7 +540,131 @@ export default function Games() {
     }
     matchBusy.current = false;
   }
+
+  async function refreshVorqyneBalance() {
+    try { const wallet = await vorqyneCoinBalance(); setBalance(wallet.balance); setEscrowed(wallet.escrowed); } catch {}
+  }
+  function onlineErrorText(error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/Insufficient/i.test(message)) return 'Nincs elég VORQYNE COIN egyenleged ehhez a téthez.';
+    if (/Authentication/i.test(message)) return 'Az online párbajhoz jelentkezz be újra.';
+    if (/Not your turn/i.test(message)) return 'Most az ellenfeled köre van a közös táblán.';
+    if (/Swap creates no match/i.test(message)) return 'Ez a csere nem ad találatot, nem számít lépésnek. Próbálj másikat!';
+    if (/Stale match version/i.test(message)) return 'A tábla közben frissült az ellenfél lépésével, próbáld újra.';
+    if (/Booster not charged/i.test(message)) return 'A booster még nincs feltöltve: 6 kék ★ kell hozzá.';
+    if (/already used/i.test(message)) return 'Ezt a perket már használtad ebben a meccsben.';
+    if (/already finished/i.test(message)) return 'Ez a párbaj már véget ért.';
+    return `Online hiba: ${message}`;
+  }
+  function syncOnlineMatch(match: GemstormMatch) {
+    const userId = onlineUserRef.current;
+    if (!userId) return;
+    if (onlineRef.current && onlineRef.current.id === match.id && match.version < onlineRef.current.version) return;
+    onlineRef.current = match; setOnlineMatch(match);
+    const mine = match.player1 === userId;
+    const opponentName = (mine ? match.player2_name : match.player1_name) || 'VORQYNE játékos';
+    setOnlineOpponentName(opponentName);
+    setMatchSize(match.board_size); setMatchBoard(match.board); matchBoardRef.current = match.board;
+    setMatchScore(mine ? match.score1 : match.score2);
+    setMatchBotScore(mine ? match.score2 : match.score1);
+    setMatchPlayerCharge(mine ? match.charge1 : match.charge2);
+    setMatchBotCharge(mine ? match.charge2 : match.charge1);
+    setMatchHammerReady(mine ? match.hammer1 : match.hammer2);
+    setMatchShuffleReady(mine ? match.shuffle1 : match.shuffle2);
+    setMatchRound(match.round); setMatchMovesLeft(match.moves_left);
+    setMatchTurn(match.current_turn === userId ? 'player' : 'bot');
+    setMatchTime(Math.max(0, Math.ceil((new Date(match.turn_deadline).getTime() - Date.now()) / 1000)));
+    setMatchSelected(-1); setMatchHint([]); setMatchMatched(new Set());
+    matchState.current = { ...matchState.current, score: mine ? match.score1 : match.score2, botScore: mine ? match.score2 : match.score1, running: match.status === 'active', size: match.board_size, round: match.round, turn: match.current_turn === userId ? 'player' : 'bot', movesLeft: match.moves_left, playerCharge: mine ? match.charge1 : match.charge2, botCharge: mine ? match.charge2 : match.charge1, playerHammer: mine ? match.hammer1 : match.hammer2, playerShuffle: mine ? match.shuffle1 : match.shuffle2 };
+    setMatchRunning(match.status === 'active');
+    if (match.status === 'finished' && onlineFinishedRef.current !== match.id) {
+      onlineFinishedRef.current = match.id;
+      const won = match.winner === userId;
+      const draw = !match.winner;
+      const reason = match.finish_reason === 'forfeit' ? 'feladás' : match.finish_reason === 'timeout' ? 'időtúllépés' : draw ? 'döntetlen' : 'pontszám';
+      setResult(draw
+        ? `🤝 Online GEMSTORM döntetlen (${reason}). A ${match.stake} VORQYNE COIN téted visszajárt a szerveren.`
+        : won
+          ? `🏆 Online GEMSTORM győzelem ${opponentName} ellen (${reason})! A szerver jóváírta a kétszeres tétet: ${match.stake * 2} VORQYNE COIN.`
+          : `Online GEMSTORM vége: ${opponentName} nyert (${reason}). A ${match.stake} VORQYNE COIN tét a győztesé lett a szerveren.`);
+      void refreshVorqyneBalance();
+    } else if (match.status === 'active') {
+      setResult(match.current_turn === userId
+        ? `⚔ Online párbaj ${opponentName} ellen, közös tábla. Te jössz, ${match.moves_left} lépésed van. A tét zárolva a szerveren.`
+        : `⚔ Online párbaj ${opponentName} ellen, közös tábla. Az ellenfeled lép, a tábla élőben frissül.`);
+    }
+  }
+  async function applyOnlineAction(action: (match: GemstormMatch) => Promise<GemstormMatch>) {
+    const match = onlineRef.current;
+    if (!match || match.status !== 'active' || matchBusy.current) return;
+    matchBusy.current = true;
+    try { syncOnlineMatch(await action(match)); }
+    catch (error) {
+      setResult(onlineErrorText(error));
+      try { syncOnlineMatch(await gemstormGetMatch(match.id)); } catch {}
+    } finally { matchBusy.current = false; }
+  }
+  async function startOnlineMatch() {
+    if (queueing || (onlineRef.current && onlineRef.current.status === 'active')) return;
+    if (matchTimer.current) clearInterval(matchTimer.current);
+    matchState.current.running = false; setMatchRunning(false);
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) { setResult('Az online párbajhoz jelentkezz be. Addig bot ellen gyakorolhatsz, szerveroldali elszámolás nélkül.'); return; }
+    setOnlineUserId(auth.user.id); onlineUserRef.current = auth.user.id;
+    onlineRef.current = null; setOnlineMatch(null); onlineFinishedRef.current = null;
+    queueCancelRef.current = false; setQueueing(true);
+    const started = Date.now(); const timeoutMs = 45000;
+    setResult(`🔎 Ellenfél keresése online: ${stake} VORQYNE COIN tét, ${matchSize}×${matchSize} tábla. Ha 45 másodpercig nincs ellenfél, bot ellen indul gyakorló párbaj.`);
+    try {
+      for (;;) {
+        if (queueCancelRef.current) { await gemstormCancelQueue().catch(() => {}); setResult('Ellenfélkeresés megszakítva. Bot ellen gyakorolhatsz, vagy indíts új online keresést.'); return; }
+        const joined = await gemstormJoinQueue(stake, matchSize);
+        if (joined.status === 'matched') {
+          syncOnlineMatch(joined.match);
+          void refreshVorqyneBalance();
+          return;
+        }
+        const left = Math.ceil((timeoutMs - (Date.now() - started)) / 1000);
+        setQueueSeconds(Math.max(0, left));
+        if (left <= 0) {
+          await gemstormCancelQueue().catch(() => {});
+          startMatch();
+          setResult('⏱ 45 másodpercig nem találtunk online ellenfelet, ezért bot ellen indul a párbaj. Ez gyakorló mód: nincs szerveroldali tételszámolás, az egyenleged nem változik.');
+          return;
+        }
+        await sleep(2500);
+      }
+    } catch (error) {
+      setResult(`${onlineErrorText(error)} Bot ellen gyakorolhatsz, szerveroldali elszámolás nélkül.`);
+    } finally { setQueueing(false); setQueueSeconds(0); }
+  }
+  function cancelOnlineQueue() { queueCancelRef.current = true; }
+  async function forfeitOnlineMatch() {
+    const match = onlineRef.current;
+    if (!match || match.status !== 'active') return;
+    await applyOnlineAction(() => gemstormForfeit(match.id));
+  }
+  useEffect(() => {
+    const matchId = onlineMatch?.id;
+    if (!matchId || onlineMatch?.status !== 'active') return;
+    const unsubscribe = subscribeGemstormMatch(matchId, syncOnlineMatch);
+    let timeoutClaimedFor = -1;
+    const poll = setInterval(() => { gemstormGetMatch(matchId).then(syncOnlineMatch).catch(() => {}); }, 3000);
+    const clock = setInterval(() => {
+      const match = onlineRef.current;
+      if (!match || match.id !== matchId || match.status !== 'active') return;
+      const left = Math.ceil((new Date(match.turn_deadline).getTime() - Date.now()) / 1000);
+      setMatchTime(Math.max(0, left));
+      if (left <= 0 && timeoutClaimedFor !== match.version) {
+        timeoutClaimedFor = match.version;
+        gemstormClaimTimeout(matchId).then(syncOnlineMatch).catch(() => {});
+      }
+    }, 500);
+    return () => { unsubscribe(); clearInterval(poll); clearInterval(clock); };
+  }, [onlineMatch?.id, onlineMatch?.status]);
+
   function startMatch() {
+    onlineRef.current = null; setOnlineMatch(null); setOnlineOpponentName(MATCH_BOT_NAME);
     if (matchTimer.current) clearInterval(matchTimer.current);
     const generation = matchGeneration.current + 1; matchGeneration.current = generation;
     const board = createMatchBoard(matchSize);
@@ -544,6 +684,18 @@ export default function Games() {
     }, 1000);
   }
   async function tapGem(index: number) {
+    if (onlineRef.current?.status === 'active') {
+      const match = onlineRef.current;
+      if (match.current_turn !== onlineUserRef.current || matchBusy.current) { if (match.current_turn !== onlineUserRef.current) setResult('Most az ellenfeled köre van a közös táblán.'); return; }
+      if (matchHammerMode) { setMatchHammerMode(false); await applyOnlineAction(current => gemstormHammer(current, index)); return; }
+      if (matchSelected < 0) { setMatchSelected(index); return; }
+      if (matchSelected === index) { setMatchSelected(-1); return; }
+      const size = match.board_size; const a = matchSelected;
+      if (Math.abs(Math.floor(a / size) - Math.floor(index / size)) + Math.abs((a % size) - (index % size)) !== 1) { setMatchSelected(index); return; }
+      setMatchSelected(-1); setMatchHint([]);
+      await applyOnlineAction(current => gemstormMove(current, a, index));
+      return;
+    }
     const state = matchState.current;
     if (!state.running || state.turn !== 'player' || matchBusy.current) return;
     const generation = matchGeneration.current;
@@ -579,8 +731,8 @@ export default function Games() {
 
   const stakePanel = (
         <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, marginBottom: 12 }}>
-          <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {unlimited ? '∞' : balance ?? '—'}</Text>
-          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A többjátékos online párbaj és a szerveroldali tétel­számolás előkészítve, jelenleg bot ellen játszhatsz, ezért a fiókegyenleg nem változik.</Text>
+          <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {balance ?? '—'}{escrowed ? ` · zárolva tétben: ${escrowed}` : ''}</Text>
+          <Text style={{ color: '#D8CFE8', marginTop: 5, lineHeight: 18 }}>Játékmenet pont: {session > 0 ? '+' : ''}{session} VORQYNE COIN. A GEMSTORM online párbajban a tét a szerveren zárolódik, a győztes kapja a kétszeres tétet. A többi játék és a bot gyakorló mód nem változtatja az egyenleget.</Text>
           <Text style={{ color: 'white', fontWeight: '800', marginTop: 12, marginBottom: 8 }}>Tét</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {stakes.map(value => (
@@ -680,12 +832,12 @@ export default function Games() {
                 <View style={{ marginLeft: 6 }}><Text style={{ color: '#FFD6F2', fontSize: 10, fontWeight: '900' }}>VORQYNE COIN</Text><Text style={{ color: 'white', fontWeight: '900' }}>TÉT {stake}</Text></View>
               </LinearGradient>
               <Text style={{ color: 'white', fontSize: 27, fontWeight: '900', fontStyle: 'italic', marginTop: 5, textShadowColor: '#FF2EAA', textShadowRadius: 10 }}>VS</Text>
-              <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 12 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${MATCH_BOT_NAME} JÖN` : 'KÉSZEN ÁLLSZ?'}</Text>
+              <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 12 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${onlineMatch ? onlineOpponentName : MATCH_BOT_NAME} JÖN` : 'KÉSZEN ÁLLSZ?'}</Text>
             </View>
 
             <View style={{ width: '31%', alignItems: 'center' }}>
-              <View style={{ width: 82, height: 82, borderRadius: 41, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Neon Bot avatar" style={{ width: '100%', height: '100%' }} /></View>
-              <View style={{ backgroundColor: '#071B3D', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }}>{MATCH_BOT_NAME}</Text><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>{matchDifficulty}</Text></View>
+              <View style={{ width: 82, height: 82, borderRadius: 41, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Ellenfél avatar" style={{ width: '100%', height: '100%' }} /></View>
+              <View style={{ backgroundColor: '#071B3D', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }} numberOfLines={1}>{onlineMatch ? onlineOpponentName : MATCH_BOT_NAME}</Text><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>{onlineMatch ? 'ONLINE' : matchDifficulty}</Text></View>
               <Text style={{ color: '#7DD3FC', fontSize: 19, fontWeight: '900', marginTop: 7 }}>◆ {matchBotScore.toLocaleString('hu-HU')}</Text>
               <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: '#24103F', marginTop: 5, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, matchBotScore / MATCH_GOAL * 100)}%`, height: 6, backgroundColor: '#22D3EE' }} /></View>
               <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900', marginTop: 6 }}>★ Booster {matchBotCharge}/{MATCH_BOOSTER_CHARGE}</Text>
@@ -695,7 +847,7 @@ export default function Games() {
           {!matchRunning && <>
             <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Kőtábla</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={{ flex: 1 }}><LinearGradient colors={matchSize === size ? ['#FF2EAA', '#7C3AED'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></LinearGradient></TouchableOpacity>)}</View>
-            <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Bot nehézsége</Text>
+            <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Bot nehézsége (gyakorló mód)</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{MATCH_DIFFICULTIES.map(level => <TouchableOpacity key={level} onPress={() => setMatchDifficulty(level)} accessibilityRole="button" accessibilityState={{ selected: matchDifficulty === level }} style={{ flex: 1 }}><LinearGradient colors={matchDifficulty === level ? ['#F59E0B', '#FF2EAA'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{level}</Text></LinearGradient></TouchableOpacity>)}</View>
           </>}
 
@@ -726,11 +878,16 @@ export default function Games() {
             <TouchableOpacity onPress={() => setMatchHammerMode(value => !value)} disabled={!matchRunning || matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' && matchHammerReady ? 1 : 0.5 }}><LinearGradient colors={matchHammerMode ? ['#F59E0B', '#FF2EAA'] : ['#3B1160', '#24103F']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>🔨 {matchHammerReady ? 'KALAPÁCS' : 'HASZNÁLT'}</Text></LinearGradient></TouchableOpacity>
             <TouchableOpacity onPress={usePlayerShuffle} disabled={!matchRunning || matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' && matchShuffleReady ? 1 : 0.5 }}><LinearGradient colors={['#7C3AED', '#FF2EAA']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>🔀 {matchShuffleReady ? 'KEVERÉS' : 'HASZNÁLT'}</Text></LinearGradient></TouchableOpacity>
           </View>
-          <Text style={{ color: '#B9B0C9', fontSize: 12, lineHeight: 17, marginTop: 10 }}>Közös tábla, felváltva léptek. 4+ kő extra lépést és ✦ speciális követ ad. A kék ★ kövek töltik a boostert; a booster és a perkek nem fogyasztanak lépést. Online ellenfél helyett jelenleg bot játszik ugyanazon a táblán.</Text>
+          <Text style={{ color: '#B9B0C9', fontSize: 12, lineHeight: 17, marginTop: 10 }}>Közös tábla, felváltva léptek. 4+ kő extra lépést és ✦ speciális követ ad. A kék ★ kövek töltik a boostert; a booster és a perkek nem fogyasztanak lépést. Online módban valódi ellenfél játszik ugyanazon a közös táblán, a tét és a kifizetés szerveroldali. Ha nincs ellenfél, bot gyakorló mód indul elszámolás nélkül.</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning || matchTurn !== 'player'} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ flex: 1, opacity: matchRunning && matchTurn === 'player' ? 1 : 0.55 }}><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900' }}>💡 AI tipp</Text></LinearGradient></TouchableOpacity>
-            <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="VORQYNE GEMSTORM párbaj indítása" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{matchRunning ? '↻ Új párbaj' : '▶ GEMSTORM párbaj indítása'}</Text></LinearGradient></TouchableOpacity>
+            {queueing
+              ? <TouchableOpacity onPress={cancelOnlineQueue} accessibilityRole="button" accessibilityLabel="Ellenfélkeresés megszakítása" style={{ flex: 2 }}><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>🔎 Ellenfél keresése… {queueSeconds} mp · Megszakítás</Text></LinearGradient></TouchableOpacity>
+              : onlineMatch?.status === 'active'
+              ? <TouchableOpacity onPress={forfeitOnlineMatch} accessibilityRole="button" accessibilityLabel="Online párbaj feladása" style={{ flex: 2 }}><LinearGradient colors={['#EF4444', '#7C3AED']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>🏳 Párbaj feladása</Text></LinearGradient></TouchableOpacity>
+              : <TouchableOpacity onPress={startOnlineMatch} accessibilityRole="button" accessibilityLabel="Online GEMSTORM párbaj indítása valódi ellenfél ellen" style={{ flex: 2 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>⚔ Online párbaj indítása</Text></LinearGradient></TouchableOpacity>}
           </View>
+          {!queueing && onlineMatch?.status !== 'active' && <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="GEMSTORM gyakorló párbaj bot ellen" style={{ marginTop: 8 }}><LinearGradient colors={['#2A1160', '#1B2A6B']} style={{ ...button, paddingVertical: 13 }}><Text style={{ color: 'white', fontWeight: '900' }}>🤖 Gyakorlás bot ellen (elszámolás nélkül)</Text></LinearGradient></TouchableOpacity>}
         </LinearGradient>
 
         </>)}

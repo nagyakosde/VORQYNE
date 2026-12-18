@@ -28,3 +28,9 @@ test('games menu image cards open separate game pages',()=>{
  assert.ok(games.includes('Játék megnyitása'));
  assert.ok(games.includes('Vissza a játékokhoz'));
 });
+
+test('gemstorm online two-user duel wired with bot fallback',()=>{
+ for(const text of ['gemstormJoinQueue','gemstormCancelQueue','subscribeGemstormMatch','gemstormMove','gemstormBooster','gemstormHammer','gemstormShuffle','gemstormForfeit','gemstormClaimTimeout','vorqyneCoinBalance','Online párbaj indítása','45 másodpercig nem találtunk online ellenfelet','bot ellen indul a párbaj','nincs szerveroldali tételszámolás','tét zárolva a szerveren','kétszeres tétet','Ellenfél keresése','Párbaj feladása','Gyakorlás bot ellen']) assert.ok(games.includes(text),text);
+ assert.ok(!games.includes('jelenleg bot ellen játszhatsz'));
+ assert.ok(!games.includes('Online ellenfél helyett jelenleg bot'));
+});

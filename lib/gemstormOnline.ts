@@ -4,7 +4,7 @@ import { supabase } from '../supabase';
 // Server-authoritative: the client only sends intents + the match version it
 // saw. Board, scoring, turns, stake escrow and payout are decided by the
 // Supabase RPCs in supabase/migrations/202612180002_gemstorm_online_duel.sql
-// (prepared only; requires Ákos approval before the migration is run).
+// (migration approved and run 2026-12-18).
 // VORQYNE COIN has no monetary value and is not redeemable for cash; the
 // LIVE gift COIN system is separate and untouched.
 

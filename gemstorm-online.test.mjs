@@ -37,8 +37,7 @@ assert.match(sql, /enable row level security/);
 assert.doesNotMatch(sql, /grant (insert|update|delete) on public\.gemstorm_/);
 assert.match(sql, /revoke all on function public\.gem_settle/);
 
-// Prepared only.
-assert.match(sql, /Do not run without Ákos explicit approval/);
+// Migration approved and run by Ákos 2026-12-18; UI wiring checked in games.test.mjs.
 
 // Client sends intents only, never scores or board state.
 assert.match(client, /gemstorm_join_queue/);
