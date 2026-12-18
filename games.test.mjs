@@ -13,22 +13,17 @@ test('explore games banner opens games',()=>{
  assert.ok(!explore.includes('borderWidth'));
 });
 assert.doesNotMatch(games, /VORQYNE Match|Match Master|Match párbaj|VORQYNE PRISMA|PRISMA párbaj/);
-test('games menu image cards open separate game pages',()=>{
- const artwork=fs.readFileSync(new URL('./components/GameCardArtwork.ts',import.meta.url),'utf8');
- for(const id of ['futam','gemstorm','reakcio','kviz','koppintas','memoria','erme-kocka']) {
-  assert.ok(games.includes(`id: '${id}'`),id);
-  assert.ok(games.includes(`selectedGame === '${id}'`),id);
- }
- for(const name of ['futamCardArtwork','gemstormCardArtwork','reakcioCardArtwork','kvizCardArtwork','koppintasCardArtwork','memoriaCardArtwork','ermeKockaCardArtwork']) {
-  assert.ok(games.includes(name),name);
-  assert.ok(artwork.includes(`export const ${name}`),name);
- }
+test('games menu keeps only GEMSTORM',()=>{
+ const cards=games.slice(games.indexOf('const gameCards'),games.indexOf('] as const;',games.indexOf('const gameCards')));
+ assert.ok(cards.includes("id: 'gemstorm'"));
+ for(const id of ['futam','reakcio','kviz','koppintas','memoria','erme-kocka']) assert.ok(!cards.includes(`id: '${id}'`),id);
+ assert.ok(games.includes('gemstormCardArtwork'));
  assert.ok(games.includes('router.push(`/games?game=${game.id}`'));
  assert.ok(games.includes('gameCards.map'));
- assert.ok(games.includes('Játék megnyitása'));
- assert.ok(games.includes('Vissza a játékokhoz'));
+ assert.ok(games.includes('Párbaj megnyitása'));
+ assert.ok(games.includes('Egyetlen játék, prémium szinten.'));
+ assert.ok(!games.includes('A többi játék és a bot gyakorló mód'));
 });
-
 test('gemstorm online two-user duel wired with bot fallback',()=>{
  for(const text of ['gemstormJoinQueue','gemstormCancelQueue','subscribeGemstormMatch','gemstormMove','gemstormBooster','gemstormHammer','gemstormShuffle','gemstormForfeit','gemstormClaimTimeout','vorqyneCoinBalance','Online párbaj indítása','45 másodpercig nem találtunk online ellenfelet','bot ellen indul a párbaj','nincs szerveroldali tételszámolás','tét zárolva a szerveren','kétszeres tétet','Ellenfél keresése','Párbaj feladása','Gyakorlás bot ellen']) assert.ok(games.includes(text),text);
  assert.ok(!games.includes('jelenleg bot ellen játszhatsz'));
