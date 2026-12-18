@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
+import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -199,6 +199,10 @@ export default function Games() {
   const [onlineUserId, setOnlineUserId] = useState<string | null>(null);
   const [onlineOpponentName, setOnlineOpponentName] = useState(MATCH_BOT_NAME);
   const [queueing, setQueueing] = useState(false);
+  const [gemOptionsOpen, setGemOptionsOpen] = useState(false);
+  const [gemOpponent, setGemOpponent] = useState<'online' | 'bot'>('online');
+  const [gemPlayers, setGemPlayers] = useState(2);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [queueSeconds, setQueueSeconds] = useState(0);
   const onlineRef = useRef<GemstormMatch | null>(null);
   const onlineUserRef = useRef<string | null>(null);
@@ -747,10 +751,119 @@ export default function Games() {
         </LinearGradient>
   );
 
+
+  if (selectedGame === 'gemstorm') {
+    // Fixed, non-scrollable game surface: the board is always rendered immediately.
+    // (Previously the board only rendered when matchRunning, so before start the
+    // stake/options panels filled the scrollable screen and the game "disappeared".)
+    const boardSide = Math.max(240, Math.min(windowWidth - 20, windowHeight - 360));
+    const cell = boardSide / matchSize;
+    const startChosen = () => { setGemOptionsOpen(false); if (gemOpponent === 'online') startOnlineMatch(); else startMatch(); };
+    const optBtn = (active: boolean) => ({ flex: 1, borderRadius: 12, paddingVertical: 9, alignItems: 'center' as const, backgroundColor: active ? '#7C3AED' : '#24103F' });
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
+        <View style={{ flex: 1, paddingHorizontal: 10, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 24) : 0) + 6, paddingBottom: 84 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <TouchableOpacity onPress={() => router.replace('/games' as any)} accessibilityRole="button" accessibilityLabel="Vissza a játékokhoz" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={22} color="white" /></TouchableOpacity>
+            <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', letterSpacing: 1 }}>VORQYNE <Text style={{ color: '#FF7AD7' }}>GEMSTORM</Text></Text>
+            <TouchableOpacity onPress={() => setGemOptionsOpen(true)} accessibilityRole="button" accessibilityLabel="GEMSTORM opciók megnyitása" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="settings" size={20} color="white" /></TouchableOpacity>
+          </View>
+          <Text numberOfLines={1} style={{ color: '#FFD6F2', fontSize: 12, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{queueing ? `🔎 Ellenfél keresése… ${queueSeconds} mp` : result}</Text>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+            <View style={{ width: '31%', alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#2A0A3D', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.4, shadowRadius: 12, elevation: 6 }}><BrandMark size={38} /></View>
+              <Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>Te · 🏆 {matchTrophies}</Text>
+              <Text style={{ color: '#FF7AD7', fontSize: 17, fontWeight: '900' }}>◆ {matchScore.toLocaleString('hu-HU')}</Text>
+              <TouchableOpacity onPress={usePlayerBooster} disabled={!matchRunning || matchTurn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE} accessibilityRole="button" accessibilityLabel="Neon Vihar booster használata lépés nélkül"><Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900' }}>⚡★ {matchPlayerCharge}/{MATCH_BOOSTER_CHARGE}</Text></TouchableOpacity>
+            </View>
+            <View style={{ width: '34%', alignItems: 'center' }}>
+              <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: '#0B1238', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>{String(Math.floor(matchTime / 60)).padStart(2, '0')}:{String(matchTime % 60).padStart(2, '0')}</Text>
+                <Text style={{ color: '#B9B0C9', fontSize: 8, fontWeight: '900' }}>KÖRIDŐ · {matchRound}/{MATCH_ROUNDS}</Text>
+              </View>
+              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', fontStyle: 'italic', marginTop: 2 }}>VS · TÉT {stake}</Text>
+              <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 11 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${onlineMatch ? onlineOpponentName : MATCH_BOT_NAME} JÖN` : '⚔ PÁRBAJ'}</Text>
+            </View>
+            <View style={{ width: '31%', alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.4, shadowRadius: 12, elevation: 6 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Ellenfél avatar" style={{ width: '100%', height: '100%' }} /></View>
+              <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{onlineMatch ? onlineOpponentName : gemOpponent === 'online' ? 'Online ellenfél' : MATCH_BOT_NAME}</Text>
+              <Text style={{ color: '#7DD3FC', fontSize: 17, fontWeight: '900' }}>◆ {matchBotScore.toLocaleString('hu-HU')}</Text>
+              <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900' }}>★ {matchBotCharge}/{MATCH_BOOSTER_CHARGE}</Text>
+            </View>
+          </View>
+
+          <View style={{ alignSelf: 'center', width: boardSide + 12, height: boardSide + 12, backgroundColor: '#05001A', borderRadius: 20, padding: 6, marginTop: 8, shadowColor: '#7C3AED', shadowOpacity: 0.65, shadowRadius: 18, elevation: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: boardSide, height: boardSide }}>
+              {matchBoard.map((value, index) => {
+                const gem = gems[gemBase(value)]; const special = value >= 10;
+                return (
+                <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`${special ? 'Speciális kő' : 'Kő'} ${index + 1}`} style={{ width: cell, height: cell, padding: 2, opacity: matchMatched.has(index) ? 0.12 : 1, transform: [{ scale: matchMatched.has(index) ? 0.5 : matchSelected === index || matchHint.includes(index) ? 1.12 : 1 }] }}>
+                  <View style={{ flex: 1, borderRadius: matchSize === 9 ? 8 : 11, overflow: 'hidden', backgroundColor: '#070218', shadowColor: special || matchHint.includes(index) ? '#FFFFFF' : gem.colors[0], shadowOpacity: special || matchSelected === index || matchHint.includes(index) ? 0.95 : 0.45, shadowRadius: special || matchSelected === index || matchHint.includes(index) ? 12 : 5, elevation: 4 }}>
+                    <Image source={gemstormGemArtwork[gemBase(value)] as any} resizeMode="cover" accessibilityLabel={special ? 'Speciális kő prémium 3D' : 'Prémium 3D kő'} style={{ width: '100%', height: '100%' }} />
+                    {special && <Text style={{ position: 'absolute', right: 3, top: 1, color: 'white', fontSize: 14, fontWeight: '900' }}>✦</Text>}
+                    {(matchSelected === index || matchHint.includes(index)) && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.18)' }} />}
+                  </View>
+                </TouchableOpacity>);
+              })}
+            </View>
+            {matchCombo > 1 && <View style={{ position: 'absolute', right: 8, top: '38%', backgroundColor: '#2A0A3D', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, transform: [{ rotate: '-6deg' }] }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Szuper{'\n'}kombó! <Text style={{ color: '#F59E0B', fontSize: 20 }}>×{matchCombo}</Text></Text></View>}
+            {!matchRunning && !queueing && <TouchableOpacity onPress={startChosen} accessibilityRole="button" accessibilityLabel="GEMSTORM párbaj indítása" style={{ position: 'absolute', alignSelf: 'center', top: '44%' }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ borderRadius: 999, paddingHorizontal: 28, paddingVertical: 15 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 17 }}>⚔ Párbaj indítása</Text></LinearGradient></TouchableOpacity>}
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <View style={{ flex: 1, backgroundColor: '#160B28', borderRadius: 14, padding: 9 }}><Text style={{ color: '#FF7AD7', fontSize: 10, fontWeight: '900' }}>◎ CÉL</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{MATCH_GOAL.toLocaleString('hu-HU')} pont</Text></View>
+            <View style={{ flex: 1, backgroundColor: '#0B1238', borderRadius: 14, padding: 9 }}><Text style={{ color: '#7DD3FC', fontSize: 10, fontWeight: '900' }}>⇄ LÉPÉS</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{matchMovesLeft}/{MATCH_MOVES_PER_TURN} · {matchRound}. kör</Text></View>
+            <View style={{ flex: 1.15, backgroundColor: '#24103F', borderRadius: 14, padding: 9 }}><Text style={{ color: '#FF7AD7', fontSize: 10, fontWeight: '900' }}>🎁 JUTALOM</Text><Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{stake * 2} VORQYNE COIN</Text></View>
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 9 }}>
+            <TouchableOpacity onPress={() => setMatchHammerMode(v => !v)} disabled={!matchRunning || matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: matchHammerMode ? '#F59E0B' : '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchHammerReady ? 1 : 0.4 }}><Text>🔨</Text></TouchableOpacity>
+            <TouchableOpacity onPress={usePlayerShuffle} disabled={!matchRunning || matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' && matchShuffleReady ? 1 : 0.4 }}><Text>🔀</Text></TouchableOpacity>
+            <TouchableOpacity onPress={showMatchHint} disabled={!matchRunning || matchTurn !== 'player'} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchRunning && matchTurn === 'player' ? 1 : 0.4 }}><Text>💡</Text></TouchableOpacity>
+            {queueing && <TouchableOpacity onPress={cancelOnlineQueue} accessibilityRole="button" accessibilityLabel="Ellenfélkeresés megszakítása" style={{ height: 38, borderRadius: 19, backgroundColor: '#3B0A2A', paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: 'white', fontWeight: '900' }}>Megszakítás</Text></TouchableOpacity>}
+            {onlineMatch?.status === 'active' && <TouchableOpacity onPress={forfeitOnlineMatch} accessibilityRole="button" accessibilityLabel="Párbaj feladása" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#3B0A2A', alignItems: 'center', justifyContent: 'center' }}><Text>🏳</Text></TouchableOpacity>}
+          </View>
+        </View>
+
+        {gemOptionsOpen && (
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,8,0.82)', justifyContent: 'center', paddingHorizontal: 18 }}>
+            <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} style={{ borderRadius: 22, padding: 18 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>⚙ GEMSTORM opciók</Text>
+                <TouchableOpacity onPress={() => setGemOptionsOpen(false)} accessibilityRole="button" accessibilityLabel="Opciók bezárása"><Ionicons name="close" size={26} color="white" /></TouchableOpacity>
+              </View>
+              <Text style={{ color: '#D8CFE8', fontSize: 12, marginTop: 6 }}>Egyenleg: {balance ?? '—'} VORQYNE COIN{escrowed ? ` · zárolva: ${escrowed}` : ''} · pénzbeli értéke nincs</Text>
+              <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Hányan játszanak?</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity onPress={() => setGemPlayers(2)} accessibilityRole="button" accessibilityState={{ selected: gemPlayers === 2 }} style={optBtn(gemPlayers === 2)}><Text style={{ color: 'white', fontWeight: '900' }}>2 játékos</Text></TouchableOpacity>
+                <TouchableOpacity disabled accessibilityRole="button" accessibilityState={{ disabled: true }} style={{ ...optBtn(false), opacity: 0.45 }}><Text style={{ color: 'white', fontWeight: '900' }}>4 játékos · hamarosan</Text></TouchableOpacity>
+              </View>
+              <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Kivel játszol?</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity onPress={() => setGemOpponent('online')} accessibilityRole="button" accessibilityLabel="Online párbaj indítása valódi ellenfél ellen" accessibilityState={{ selected: gemOpponent === 'online' }} style={optBtn(gemOpponent === 'online')}><Text style={{ color: 'white', fontWeight: '900' }}>⚔ Online ellenfél</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => setGemOpponent('bot')} accessibilityRole="button" accessibilityLabel="Gyakorlás bot ellen" accessibilityState={{ selected: gemOpponent === 'bot' }} style={optBtn(gemOpponent === 'bot')}><Text style={{ color: 'white', fontWeight: '900' }}>🤖 Bot</Text></TouchableOpacity>
+              </View>
+              {gemOpponent === 'bot' && <>
+                <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Bot nehézsége</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>{MATCH_DIFFICULTIES.map(level => <TouchableOpacity key={level} onPress={() => setMatchDifficulty(level)} accessibilityRole="button" accessibilityState={{ selected: matchDifficulty === level }} style={optBtn(matchDifficulty === level)}><Text style={{ color: 'white', fontWeight: '900' }}>{level}</Text></TouchableOpacity>)}</View>
+              </>}
+              <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Tét (VORQYNE COIN)</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>{stakes.map(v => <TouchableOpacity key={v} onPress={() => setStake(v)} accessibilityRole="button" accessibilityState={{ selected: stake === v }} style={optBtn(stake === v)}><Text style={{ color: 'white', fontWeight: '900' }}>{v}</Text></TouchableOpacity>)}</View>
+              <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Tábla mérete</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={optBtn(matchSize === size)}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></TouchableOpacity>)}</View>
+              <TouchableOpacity onPress={startChosen} disabled={matchRunning || queueing} accessibilityRole="button" accessibilityLabel="Párbaj indítása a beállított opciókkal" style={{ marginTop: 18, opacity: matchRunning || queueing ? 0.45 : 1 }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ borderRadius: 999, paddingVertical: 15, alignItems: 'center' }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>{gemOpponent === 'online' ? '⚔ Online párbaj indítása' : '🤖 Gyakorlás bot ellen'}</Text></LinearGradient></TouchableOpacity>
+            </LinearGradient>
+          </View>
+        )}
+        <PrimaryNav />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false}>
-        {!(selectedGame === 'gemstorm' && matchRunning) && <>
+        {<>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <TouchableOpacity onPress={() => selectedGame ? router.replace('/games' as any) : router.back()} accessibilityRole="button" accessibilityLabel={selectedGame ? 'Vissza a játékokhoz' : 'Vissza'} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Ionicons name="chevron-back" size={23} color="white" /></TouchableOpacity>
@@ -810,96 +923,6 @@ export default function Games() {
 
         </>)}
 
-        {selectedGame === 'gemstorm' && (<>
-          {!matchRunning && !queueing && stakePanel}
-        <LinearGradient colors={['#1B0538', '#070218', '#031B4D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 10, marginBottom: 12, shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 20, elevation: 9 }}>
-          <Text style={{ color: 'white', fontSize: 25, fontWeight: '900', textAlign: 'center', letterSpacing: 1 }}>VORQYNE <Text style={{ color: '#FF7AD7' }}>GEMSTORM</Text></Text>
-          <View style={{ alignSelf: 'center', marginTop: 6, marginBottom: 8, backgroundColor: '#24103F', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 6 }}><Text style={{ color: '#FFD6F2', fontWeight: '900' }}>⚔ PÁRBAJ · {matchRound}/{MATCH_ROUNDS} KÖR</Text></View>
-          {matchRunning && <Text numberOfLines={1} style={{ color: '#FFD6F2', fontSize: 12, fontWeight: '800', textAlign: 'center', marginBottom: 8 }}>{result}</Text>}
-
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <View style={{ width: '31%', alignItems: 'center' }}>
-              <View style={{ width: 74, height: 74, borderRadius: 37, backgroundColor: '#2A0A3D', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: matchTurn === 'player' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><BrandMark size={52} /></View>
-              <View style={{ backgroundColor: '#160B28', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }}>Te</Text><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>🏆 {matchTrophies}</Text></View>
-              <Text style={{ color: '#FF7AD7', fontSize: 19, fontWeight: '900', marginTop: 7 }}>◆ {matchScore.toLocaleString('hu-HU')}</Text>
-              <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: '#24103F', marginTop: 5, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, matchScore / MATCH_GOAL * 100)}%`, height: 6, backgroundColor: '#FF2EAA' }} /></View>
-              <TouchableOpacity onPress={usePlayerBooster} disabled={!matchRunning || matchTurn !== 'player' || matchPlayerCharge < MATCH_BOOSTER_CHARGE} accessibilityRole="button" accessibilityLabel="Neon Vihar booster használata lépés nélkül" style={{ opacity: !matchRunning || (matchTurn === 'player' && matchPlayerCharge >= MATCH_BOOSTER_CHARGE) ? 1 : 0.55, backgroundColor: matchPlayerCharge >= MATCH_BOOSTER_CHARGE ? '#123B7A' : 'transparent', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, marginTop: 4 }}><Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900' }}>⚡★ {matchPlayerCharge}/{MATCH_BOOSTER_CHARGE}</Text></TouchableOpacity>
-            </View>
-
-            <View style={{ width: '34%', alignItems: 'center' }}>
-              <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#0B1238', alignItems: 'center', justifyContent: 'center', shadowColor: '#2563EB', shadowOpacity: 0.8, shadowRadius: 16, elevation: 8 }}>
-                <Text style={{ color: '#B9B0C9', fontSize: 15 }}>◷</Text>
-                <Text style={{ color: 'white', fontSize: 25, fontWeight: '900' }}>{String(Math.floor(matchTime / 60)).padStart(2, '0')}:{String(matchTime % 60).padStart(2, '0')}</Text>
-                <Text style={{ color: '#B9B0C9', fontSize: 9, fontWeight: '900' }}>KÖRIDŐ</Text>
-              </View>
-              <LinearGradient colors={['#3B0A4D', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 7, marginTop: 9 }}>
-                <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 34, height: 34 }} />
-                <View style={{ marginLeft: 6 }}><Text style={{ color: '#FFD6F2', fontSize: 10, fontWeight: '900' }}>VORQYNE COIN</Text><Text style={{ color: 'white', fontWeight: '900' }}>TÉT {stake}</Text></View>
-              </LinearGradient>
-              <Text style={{ color: 'white', fontSize: 27, fontWeight: '900', fontStyle: 'italic', marginTop: 5, textShadowColor: '#FF2EAA', textShadowRadius: 10 }}>VS</Text>
-              <Text style={{ color: matchTurn === 'player' ? '#FF7AD7' : '#7DD3FC', fontWeight: '900', fontSize: 12 }}>{matchRunning ? matchTurn === 'player' ? '▶ TE JÖSSZ' : `▶ ${onlineMatch ? onlineOpponentName : MATCH_BOT_NAME} JÖN` : 'KÉSZEN ÁLLSZ?'}</Text>
-              {matchRunning && <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>
-                <TouchableOpacity onPress={() => setMatchHammerMode(value => !value)} disabled={matchTurn !== 'player' || !matchHammerReady} accessibilityRole="button" accessibilityLabel="Kalapács perk" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: matchHammerMode ? '#F59E0B' : '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchTurn === 'player' && matchHammerReady ? 1 : 0.4 }}><Text style={{ fontSize: 16 }}>🔨</Text></TouchableOpacity>
-                <TouchableOpacity onPress={usePlayerShuffle} disabled={matchTurn !== 'player' || !matchShuffleReady} accessibilityRole="button" accessibilityLabel="Keverés perk" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchTurn === 'player' && matchShuffleReady ? 1 : 0.4 }}><Text style={{ fontSize: 16 }}>🔀</Text></TouchableOpacity>
-                <TouchableOpacity onPress={showMatchHint} disabled={matchTurn !== 'player'} accessibilityRole="button" accessibilityLabel="AI tipp kérése" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#24103F', alignItems: 'center', justifyContent: 'center', opacity: matchTurn === 'player' ? 1 : 0.4 }}><Text style={{ fontSize: 16 }}>💡</Text></TouchableOpacity>
-                {onlineMatch?.status === 'active' && <TouchableOpacity onPress={forfeitOnlineMatch} accessibilityRole="button" accessibilityLabel="Párbaj feladása" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#3B0A2A', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 15 }}>🏳</Text></TouchableOpacity>}
-              </View>}
-            </View>
-
-            <View style={{ width: '31%', alignItems: 'center' }}>
-              <View style={{ width: 74, height: 74, borderRadius: 37, overflow: 'hidden', backgroundColor: '#071B3D', shadowColor: '#22D3EE', shadowOpacity: matchTurn === 'bot' && matchRunning ? 1 : 0.45, shadowRadius: 16, elevation: 8 }}><Image source={gemstormCardArtwork as any} resizeMode="cover" accessibilityLabel="Ellenfél avatar" style={{ width: '100%', height: '100%' }} /></View>
-              <View style={{ backgroundColor: '#071B3D', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5, marginTop: -12 }}><Text style={{ color: 'white', fontWeight: '900', textAlign: 'center' }} numberOfLines={1}>{onlineMatch ? onlineOpponentName : MATCH_BOT_NAME}</Text><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>{onlineMatch ? 'ONLINE' : matchDifficulty}</Text></View>
-              <Text style={{ color: '#7DD3FC', fontSize: 19, fontWeight: '900', marginTop: 7 }}>◆ {matchBotScore.toLocaleString('hu-HU')}</Text>
-              <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: '#24103F', marginTop: 5, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, matchBotScore / MATCH_GOAL * 100)}%`, height: 6, backgroundColor: '#22D3EE' }} /></View>
-              <Text style={{ color: '#7DD3FC', fontSize: 12, fontWeight: '900', marginTop: 6 }}>★ Booster {matchBotCharge}/{MATCH_BOOSTER_CHARGE}</Text>
-            </View>
-          </View>
-
-          {!matchRunning && <>
-            <Text style={{ color: 'white', fontWeight: '800', marginTop: 14, marginBottom: 6 }}>Kőtábla</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{MATCH_SIZES.map(size => <TouchableOpacity key={size} onPress={() => chooseMatchSize(size)} accessibilityRole="button" accessibilityState={{ selected: matchSize === size }} style={{ flex: 1 }}><LinearGradient colors={matchSize === size ? ['#FF2EAA', '#7C3AED'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{size}×{size}</Text></LinearGradient></TouchableOpacity>)}</View>
-            <Text style={{ color: 'white', fontWeight: '800', marginBottom: 6 }}>Bot nehézsége (gyakorló mód)</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{MATCH_DIFFICULTIES.map(level => <TouchableOpacity key={level} onPress={() => setMatchDifficulty(level)} accessibilityRole="button" accessibilityState={{ selected: matchDifficulty === level }} style={{ flex: 1 }}><LinearGradient colors={matchDifficulty === level ? ['#F59E0B', '#FF2EAA'] : ['#2A1160', '#1B2A6B']} style={button}><Text style={{ color: 'white', fontWeight: '900' }}>{level}</Text></LinearGradient></TouchableOpacity>)}</View>
-          </>}
-
-          {!matchRunning && <View style={{ marginTop: 4 }}>
-            {queueing
-              ? <TouchableOpacity onPress={cancelOnlineQueue} accessibilityRole="button" accessibilityLabel="Ellenfélkeresés megszakítása"><LinearGradient colors={['#F59E0B', '#FF2EAA']} style={{ ...button, paddingVertical: 16 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>🔎 Ellenfél keresése… {queueSeconds} mp · Megszakítás</Text></LinearGradient></TouchableOpacity>
-              : <>
-                <TouchableOpacity onPress={startOnlineMatch} accessibilityRole="button" accessibilityLabel="Online GEMSTORM párbaj indítása valódi ellenfél ellen"><LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} style={{ ...button, paddingVertical: 16 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>⚔ Online párbaj indítása</Text></LinearGradient></TouchableOpacity>
-                <TouchableOpacity onPress={startMatch} accessibilityRole="button" accessibilityLabel="GEMSTORM gyakorló párbaj bot ellen" style={{ marginTop: 8 }}><LinearGradient colors={['#2A1160', '#1B2A6B']} style={{ ...button, paddingVertical: 14 }}><Text style={{ color: 'white', fontWeight: '900' }}>🤖 Gyakorlás bot ellen (elszámolás nélkül)</Text></LinearGradient></TouchableOpacity>
-              </>}
-          </View>}
-
-          {matchRunning && <>
-          <View style={{ backgroundColor: '#05001A', borderRadius: 20, padding: 6, marginTop: 8, shadowColor: '#7C3AED', shadowOpacity: 0.65, shadowRadius: 18, elevation: 8 }}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-              {matchBoard.map((value, index) => {
-                const gem = gems[gemBase(value)]; const special = value >= 10;
-                return (
-                <TouchableOpacity key={index} onPress={() => tapGem(index)} accessibilityRole="button" accessibilityLabel={`${special ? 'Speciális kő' : 'Kő'} ${index + 1}`} style={{ width: `${100 / matchSize - 1.1}%`, aspectRatio: 1, marginBottom: 5, opacity: matchMatched.has(index) ? 0.12 : 1, transform: [{ scale: matchMatched.has(index) ? 0.5 : matchSelected === index || matchHint.includes(index) ? 1.15 : 1 }] }}>
-                  <View style={{ flex: 1, borderRadius: matchSize === 9 ? 9 : 12, overflow: 'hidden', backgroundColor: '#070218', shadowColor: special || matchHint.includes(index) ? '#FFFFFF' : gem.colors[0], shadowOpacity: special || matchSelected === index || matchHint.includes(index) ? 0.95 : 0.45, shadowRadius: special || matchSelected === index || matchHint.includes(index) ? 13 : 5, elevation: special || matchSelected === index || matchHint.includes(index) ? 8 : 3 }}>
-                    <Image source={gemstormGemArtwork[gemBase(value)] as any} resizeMode="cover" accessibilityLabel={special ? 'Speciális kő prémium 3D' : 'Prémium 3D kő'} style={{ width: '100%', height: '100%' }} />
-                    {special && <Text style={{ position: 'absolute', right: 3, top: 1, color: 'white', fontSize: 15, fontWeight: '900', textShadowColor: '#FF2EAA', textShadowRadius: 6 }}>✦</Text>}
-                    {(matchSelected === index || matchHint.includes(index)) && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: matchSize === 9 ? 9 : 12, backgroundColor: 'rgba(255,255,255,0.18)' }} />}
-                  </View>
-                </TouchableOpacity>);
-              })}
-            </View>
-            {matchCombo > 1 && <View style={{ position: 'absolute', right: 8, top: '38%', backgroundColor: '#2A0A3D', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, transform: [{ rotate: '-6deg' }], shadowColor: '#FF2EAA', shadowOpacity: 0.9, shadowRadius: 14, elevation: 9 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>Szuper{'\n'}kombó! <Text style={{ color: '#F59E0B', fontSize: 20 }}>×{matchCombo}</Text></Text></View>}
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-            <View style={{ flex: 1, backgroundColor: '#160B28', borderRadius: 16, padding: 11 }}><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '900' }}>◎ CÉL</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{MATCH_GOAL.toLocaleString('hu-HU')} pont</Text></View>
-            <View style={{ flex: 1, backgroundColor: '#0B1238', borderRadius: 16, padding: 11 }}><Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '900' }}>⇄ LÉPÉS</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{matchMovesLeft} / {MATCH_MOVES_PER_TURN} · {matchRound}. kör</Text></View>
-            <View style={{ flex: 1.15, backgroundColor: '#24103F', borderRadius: 16, padding: 11 }}><Text style={{ color: '#FF7AD7', fontSize: 11, fontWeight: '900' }}>🎁 JUTALOM</Text><Text style={{ color: 'white', fontWeight: '900', marginTop: 3 }}>{stake * 2} VORQYNE COIN</Text></View>
-          </View>
-          <View style={{ height: 7, borderRadius: 4, backgroundColor: '#24103F', marginTop: 10, overflow: 'hidden' }}><LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, Math.max(matchScore, matchBotScore) / MATCH_GOAL * 100)}%`, height: 7 }} /></View>
-
-          </>}
-        </LinearGradient>
-
-        </>)}
         {selectedGame === 'reakcio' && (<>
           {stakePanel}
         <View style={card}>
