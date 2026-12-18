@@ -15,7 +15,7 @@ const items = [
 export function PrimaryNav() {
   const pathname = usePathname();
   return (
-    <View style={{ position: 'absolute', left: 16, right: 16, bottom: Platform.OS === 'ios' ? 10 : 18, height: 76, borderRadius: 30, overflow: 'hidden', zIndex: 30 }}>
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 12, height: 68, borderRadius: 26, overflow: 'hidden', zIndex: 30 }}>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 14, right: 14, height: 1.5, backgroundColor: '#F02BAF', shadowColor: '#F02BAF', shadowOpacity: 0.9, shadowRadius: 9, elevation: 5 }} />
       <LinearGradient
         colors={['#0B0718', '#05040D']}
@@ -34,19 +34,19 @@ export function PrimaryNav() {
               accessibilityRole="button"
               accessibilityLabel={item.label}
               accessibilityState={{ selected }}
-              style={{ flex: 1, height: 68, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 62, alignItems: 'center', justifyContent: 'center' }}
             >
               {center ? (
                 <LinearGradient
                   colors={['#FF4BC4', '#E326C8', '#713DFF']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', marginTop: -16, shadowColor: '#F02BAF', shadowOpacity: 0.7, shadowRadius: 18, elevation: 10 }}
+                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -12, shadowColor: '#F02BAF', shadowOpacity: 0.7, shadowRadius: 18, elevation: 10 }}
                 >
-                  <Ionicons name="add" size={30} color="white" />
+                  <Ionicons name="add" size={28} color="white" />
                 </LinearGradient>
               ) : (
-                <View style={{ alignItems: 'center', justifyContent: 'center', height: 56, width: 58 }}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58 }}>
                   <Ionicons name={selected ? item.activeIcon as any : item.icon as any} size={25} color={selected ? '#FF8AD9' : '#F6F1FB'} />
                   <Text numberOfLines={1} style={{ color: selected ? 'white' : '#D8CFE8', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{item.label}</Text>
                   {selected && <View style={{ position: 'absolute', top: 1, right: 10, width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF38C2', shadowColor: '#FF38C2', shadowOpacity: 0.9, shadowRadius: 7 }} />}
