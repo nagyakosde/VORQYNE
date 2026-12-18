@@ -8,6 +8,7 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { ageBandFromBirthdate, canUseGeneral, declareBirthdate } from '@/lib/ageAssurance';
+import { kaiAgeCheck, kaiStatusLabel } from '@/lib/kaiAgeCheck';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
@@ -62,10 +63,12 @@ export default function Register() {
     const band=ageBandFromBirthdate(birthdate);
     if(!band){Alert.alert('Születési dátum','Add meg a születési dátumodat ÉÉÉÉ-HH-NN formátumban. Csak a korcsoportodat tároljuk, a dátumot nem.');return;}
     if(!canUseGeneral(band)){Alert.alert('Korhatár','A VORQYNE általános használata 16 éves kortól érhető el. LIVE indítás, LIVE-ajándék és COIN-vásárlás 18 éves kortól.');return;}
+    const ageCheck=kaiAgeCheck(birthdate);
+    if(!ageCheck){Alert.alert('Korhatár','A VORQYNE általános használata 16 éves kortól érhető el.');return;}
     if(!acceptedTerms){Alert.alert('Elfogadás szükséges','A regisztrációhoz fogadd el a Felhasználási feltételeket és az Adatvédelmi irányelveket.');return;}
     setLoading(true);
     try{
-      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,age_band:band}}});
+      const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{username:cleanUsername,display_name:cleanNickname,age_band:band,age_check_provider:ageCheck.provider,age_check_status:ageCheck.status}}});
       if(error)throw error;
       if(data.session){await declareBirthdate(birthdate).catch(()=>{});Alert.alert('Sikeres regisztráció','A VORQYNE-fiókod elkészült.');router.replace('/home');}
       else{Alert.alert('Ellenőrizd az e-mailjeidet','Küldtünk egy megerősítő levelet. A fiókod aktiválásához nyisd meg a benne lévő hivatkozást.');router.back();}
@@ -87,6 +90,7 @@ export default function Register() {
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Születési dátum · ÉÉÉÉ-HH-NN · csak a korcsoportot tároljuk</Text>
       <TextInput value={birthdate} onChangeText={v=>setBirthdate(v.replace(/[^0-9-]/g,''))} placeholder="pl. 2000-01-31" placeholderTextColor={C.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={inputStyle}/>
       <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginBottom:11}}>Általános használat 16 éves kortól. LIVE indítás, LIVE-ajándék és COIN-vásárlás csak 18 éves kortól. 16–17 évesen a profil alapból privát, üzenet csak kölcsönös követéssel, célzott reklám nélkül.</Text>
+      <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginBottom:11}}>{kaiStatusLabel()}</Text>
       <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Jelszó megerősítése" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <TouchableOpacity onPress={()=>setAcceptedTerms(value=>!value)} activeOpacity={0.85} style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12,paddingVertical:7}}>
         <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C77DFF':'#76658D',backgroundColor:acceptedTerms?'#7139C7':'#0B0D18',alignItems:'center',justifyContent:'center'}}>

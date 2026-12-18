@@ -17,6 +17,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     ...config.extra,
+    // Kai by k-ID publishable key only (kgp_test_/kgp_live_). Set via
+    // EXPO_PUBLIC_KAI_PUBLISHABLE_KEY in EAS/env; empty = declaration
+    // fallback. The secret key never belongs in client config.
+    kaiPublishableKey: process.env.EXPO_PUBLIC_KAI_PUBLISHABLE_KEY ?? "",
     eas: {
       ...config.extra?.eas,
       projectId: "a918a5cb-dc9f-4c96-b0aa-fa980ef98e67"
