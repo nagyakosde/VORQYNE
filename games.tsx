@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { gamesBannerArtwork, vorqyneCoinArtwork } from '@/components/GamesArtwork';
+import { runnerFrames } from '@/components/RunnerArtwork';
 import { supabase } from './supabase';
 
 const stakes = [1, 3, 5, 10];
@@ -36,6 +37,15 @@ export default function Games() {
   const [memoryInput, setMemoryInput] = useState<number[]>([]);
   const [memoryShowing, setMemoryShowing] = useState(false);
   const [highlight, setHighlight] = useState(-1);
+  const [runnerOn, setRunnerOn] = useState(false);
+  const [runnerFrame, setRunnerFrame] = useState(0);
+  const [runnerY, setRunnerY] = useState(0);
+  const [runnerSlide, setRunnerSlide] = useState(0);
+  const [runnerScore, setRunnerScore] = useState(0);
+  const [runnerCoins, setRunnerCoins] = useState(0);
+  const [runnerObjects, setRunnerObjects] = useState<{id:number;x:number;kind:'coin'|'barrier'|'sign'}[]>([]);
+  const runnerRef = useRef({y:0,vy:0,slide:0,tick:0,speed:5,coins:0,score:0,objects:[] as {id:number;x:number;kind:'coin'|'barrier'|'sign'}[],next:70});
+  const runnerTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -47,7 +57,7 @@ export default function Games() {
       setBalance(typeof data?.balance === 'number' ? data.balance : null);
       setUnlimited(!!data?.unlimited);
     })();
-    return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); };
+    return () => { alive = false; if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current); };
   }, []);
 
   function settle(win: boolean, text: string) {
@@ -65,7 +75,7 @@ export default function Games() {
   }
   function tapReaction() {
     if (reactionState === 'waiting') {
-      if (reactionTimer.current) clearTimeout(reactionTimer.current);
+      if (reactionTimer.current) clearTimeout(reactionTimer.current); if (runnerTimer.current) clearInterval(runnerTimer.current);
       setReactionState('idle');
       settle(false, 'Túl korán koppintottál, a bot nyert.');
       return;
@@ -131,6 +141,40 @@ export default function Games() {
     settle(mine >= bot, `Kocka: te ${mine}, bot ${bot}.`);
   }
 
+
+  function stopRunner(hit:boolean){
+    if(runnerTimer.current) clearInterval(runnerTimer.current);
+    runnerTimer.current=null; setRunnerOn(false);
+    const r=runnerRef.current;
+    if(hit) settle(r.coins>=5, `VORQYNE Futam vége: ${Math.floor(r.score)} pont, ${r.coins} VORQYNE COIN gyűjtve.`);
+  }
+  function startRunner(){
+    if(runnerTimer.current) clearInterval(runnerTimer.current);
+    runnerRef.current={y:0,vy:0,slide:0,tick:0,speed:5,coins:0,score:0,objects:[],next:55};
+    setRunnerY(0); setRunnerSlide(0); setRunnerScore(0); setRunnerCoins(0); setRunnerObjects([]); setRunnerOn(true);
+    setResult('VORQYNE Futam: ugorj az akadály fölött, csússz a tábla alatt, gyűjts VORQYNE COIN-t!');
+    runnerTimer.current=setInterval(()=>{
+      const r=runnerRef.current; r.tick++; r.score+=r.speed/8; r.speed=Math.min(10,5+r.score/450);
+      if(r.y>0||r.vy!==0){ r.y+=r.vy; r.vy-=2.1; if(r.y<=0){r.y=0;r.vy=0;} }
+      if(r.slide>0) r.slide--;
+      if(--r.next<=0){ const kinds=['coin','barrier','sign','coin'] as const; r.objects.push({id:Date.now()+Math.random(),x:360,kind:kinds[Math.floor(Math.random()*kinds.length)]}); r.next=52+Math.floor(Math.random()*38); }
+      let hit=false;
+      r.objects=r.objects.map(o=>({...o,x:o.x-r.speed})).filter(o=>{
+        if(o.x<-40) return false;
+        const near=o.x>48&&o.x<105;
+        if(near&&o.kind==='coin'&&r.y<105){ r.coins++; return false; }
+        if(near&&o.kind==='barrier'&&r.y<48) hit=true;
+        if(near&&o.kind==='sign'&&r.slide<=0&&r.y<20) hit=true;
+        return true;
+      });
+      setRunnerFrame(Math.floor(r.tick/2)%runnerFrames.length);
+      setRunnerY(r.y); setRunnerSlide(r.slide); setRunnerScore(Math.floor(r.score)); setRunnerCoins(r.coins); setRunnerObjects([...r.objects]);
+      if(hit) stopRunner(true);
+    },50);
+  }
+  function runnerJump(){ const r=runnerRef.current; if(!runnerOn) return startRunner(); if(r.y===0){r.vy=15;r.slide=0;} }
+  function runnerDuck(){ const r=runnerRef.current; if(runnerOn&&r.y===0) r.slide=13; }
+
   const card = { backgroundColor: '#120826', borderRadius: 20, padding: 16, marginBottom: 12, shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 } as const;
   const button = { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11, alignItems: 'center' as const };
 
@@ -149,6 +193,32 @@ export default function Games() {
         <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 3, marginBottom: 10 }}>Párbajozz VORQYNE COIN tétben. Nincs pénzbeli értéke, készpénzre nem váltható.</Text>
 
         <Image source={gamesBannerArtwork as any} resizeMode="cover" accessibilityLabel="Játékok banner VORQYNE COIN-nal" style={{ width: '100%', height: 154, borderRadius: 18, marginBottom: 12 }} />
+
+
+        <View style={{...card,overflow:'hidden',padding:0}}>
+          <View style={{padding:16,paddingBottom:8}}>
+            <Text style={{color:'white',fontSize:22,fontWeight:'900'}}>🏃 VORQYNE Futam</Text>
+            <Text style={{color:'#B9B0C9',marginTop:5}}>Valósághű futó karakter: mozog a lába, keze és teste. Ugrás, csúszás, akadályok és VORQYNE COIN gyűjtés.</Text>
+            <Text style={{color:'#FFD6F2',fontWeight:'900',marginTop:8}}>Pont: {runnerScore} · 🪙 {runnerCoins} VORQYNE COIN · Tét: {stake}</Text>
+          </View>
+          <TouchableOpacity activeOpacity={1} onPress={runnerJump} accessibilityRole="button" accessibilityLabel="VORQYNE Futam ugrás" style={{height:250,backgroundColor:'#070218',overflow:'hidden'}}>
+            <LinearGradient colors={['#160B38','#0B2A6B','#030008']} style={{position:'absolute',left:0,right:0,top:0,bottom:0}} />
+            {[0,1,2,3,4,5].map(i=><View key={i} style={{position:'absolute',left:((i*83-(runnerScore*2)%83)+360)%360,bottom:42,width:42,height:72+((i*37)%70),borderTopLeftRadius:8,borderTopRightRadius:8,backgroundColor:i%2?'#24103F':'#160B38',opacity:.9}} />)}
+            <View style={{position:'absolute',left:0,right:0,bottom:34,height:4,backgroundColor:'#FF2EAA'}} />
+            <View style={{position:'absolute',left:0,right:0,bottom:0,height:34,backgroundColor:'#120826'}} />
+            {runnerObjects.map(o=>o.kind==='coin'
+              ? <Image key={o.id} source={vorqyneCoinArtwork as any} resizeMode="contain" style={{position:'absolute',left:o.x,bottom:92,width:34,height:34}} />
+              : o.kind==='barrier'
+              ? <View key={o.id} style={{position:'absolute',left:o.x,bottom:38,width:34,height:52,borderRadius:8,backgroundColor:'#FF2EAA',alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900'}}>⚠</Text></View>
+              : <View key={o.id} style={{position:'absolute',left:o.x,bottom:112,width:44,height:42,borderRadius:10,backgroundColor:'#2563EB',alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>VORQYNE</Text></View>)}
+            <Image source={runnerFrames[runnerFrame] as any} resizeMode="contain" accessibilityLabel="Valósághű futó karakter mozgó lábakkal kezekkel és testtel" style={{position:'absolute',left:28,bottom:30+runnerY,width:92,height:184,transform:[{rotate:runnerSlide>0?'-24deg':runnerY>0?'-6deg':'0deg'},{scaleY:runnerSlide>0?.68:1}]}} />
+            {!runnerOn&&<View style={{position:'absolute',left:0,right:0,top:92,alignItems:'center'}}><LinearGradient colors={['#FF2EAA','#7C3AED','#2563EB']} style={{borderRadius:999,paddingHorizontal:24,paddingVertical:13}}><Text style={{color:'white',fontWeight:'900',fontSize:17}}>▶ Futam indítása</Text></LinearGradient></View>}
+          </TouchableOpacity>
+          <View style={{flexDirection:'row',gap:10,padding:14}}>
+            <TouchableOpacity onPress={runnerJump} style={{flex:1}} accessibilityRole="button" accessibilityLabel="Ugrás"><LinearGradient colors={['#FF2EAA','#7C3AED']} style={{...button,paddingVertical:16}}><Text style={{color:'white',fontWeight:'900',fontSize:17}}>⬆ Ugrás</Text></LinearGradient></TouchableOpacity>
+            <TouchableOpacity onPress={runnerDuck} style={{flex:1}} accessibilityRole="button" accessibilityLabel="Csúszás"><LinearGradient colors={['#2563EB','#22D3EE']} style={{...button,paddingVertical:16}}><Text style={{color:'white',fontWeight:'900',fontSize:17}}>⬇ Csúszás</Text></LinearGradient></TouchableOpacity>
+          </View>
+        </View>
 
         <LinearGradient colors={['#24103F', '#160B38', '#0B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, marginBottom: 12 }}>
           <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>VORQYNE COIN egyenleg: {unlimited ? '∞' : balance ?? '—'}</Text>

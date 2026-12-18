@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const games=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
 const explore=fs.readFileSync(new URL('./explore.tsx',import.meta.url),'utf8');
 test('games page playable modes and honest multiplayer',()=>{
- for(const text of ['Reakció párbaj','VORQYNE Kvíz','Koppintás párbaj','Memória színek','Érme és kocka','bot ellen','nincs pénzbeli értéke','PrimaryNav']) assert.ok(games.includes(text),text);
+ for(const text of ['Reakció párbaj','VORQYNE Kvíz','Koppintás párbaj','Memória színek','Érme és kocka','bot ellen','nincs pénzbeli értéke','PrimaryNav','VORQYNE Futam','runnerFrames','Ugrás','Csúszás','mozgó lábakkal']) assert.ok(games.includes(text),text);
  assert.ok(!games.includes('borderWidth'));
 });
 test('explore games banner opens games',()=>{
