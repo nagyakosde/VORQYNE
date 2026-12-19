@@ -50,12 +50,12 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
  },[userId,frameId]);
  const source=frameSource(resolved);
  const frameSize=Math.round(size*1.69);
- return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
+ return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
   {effectiveUri?<Image source={{uri:effectiveUri}} style={{width:size,height:size,borderRadius:size/2}}/>:
    <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#120E24',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
     <Image source={productLogo} style={{width:size*0.92,height:size*0.92}} resizeMode="contain"/>
    </View>}
   {!!verified&&<View style={{position:'absolute',right:-2,bottom:-2,width:Math.max(14,size*0.36),height:Math.max(14,size*0.36),borderRadius:99,backgroundColor:'#168CEB',borderWidth:1.5,borderColor:'#05040D',alignItems:'center',justifyContent:'center',zIndex:2}}><Ionicons name="checkmark" size={Math.max(9,size*0.22)} color="white"/></View>}
-  {!!source&&<ExpoImage source={source as any} contentFit="contain" style={{position:'absolute',width:frameSize,height:frameSize}}/>}
+  {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',width:frameSize,height:frameSize}}/>}
  </View>;
 }
