@@ -73,7 +73,7 @@ test('gemstorm no stake only winner loser profile frame booster visible',()=>{
 
 test('gemstorm larger board premium header shop no clipping',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['windowHeight - 94','px(0.854)','duplikáció nélkül','GEMSTORM','textShadowRadius: 16','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
+ for(const text of ['windowHeight - 94','px(0.85)','duplikáció nélkül','GEMSTORM','textShadowRadius: 16','paddingBottom: 112','<ScrollView showsVerticalScrollIndicator={false}','BOOSTER BOLT']) assert.ok(g.includes(text),text);
 });
 
 test('gemstorm static background only reserved avatar slots no preset frame no duplication',()=>{
@@ -88,11 +88,11 @@ test('gemstorm static background only reserved avatar slots no preset frame no d
  assert.doesNotMatch(g,/windowHeight \* 0\.148/);
 });
 
-test('gemstorm premium illustration surface booster above nav',()=>{const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');for(const text of ['windowHeight - 94','BrandMark size={Math.round(px(0.15))}','BOOSTER BOLT','Saját profilkép helye','duplikáció nélkül'])assert.ok(g.includes(text),text);});
+test('gemstorm premium illustration surface booster above nav',()=>{const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');for(const text of ['windowHeight - 94','BrandMark size={Math.round(px(0.13))}','BOOSTER BOLT','Saját profilkép helye','duplikáció nélkül'])assert.ok(g.includes(text),text);});
 
 test('gemstorm gems centered integer cells booster above nav',()=>{
  const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
- for(const text of ['kövek középen','const boardW = px(0.854)','const cellW = boardW / matchSize','alignItems: \'center\', justifyContent: \'center\'','resizeMode="contain"','BOOSTER BOLT']) assert.ok(g.includes(text),text);
+ for(const text of ['kövek középen','const boardW = px(0.85)','const cellW = boardW / matchSize','alignItems: \'center\', justifyContent: \'center\'','resizeMode="contain"','BOOSTER BOLT']) assert.ok(g.includes(text),text);
  assert.doesNotMatch(g,/const cell = boardSide \/ matchSize/);
 });
 
@@ -122,4 +122,15 @@ test('gemstorm illustration plate layered exactly once',()=>{
  for(const text of ['látványterv-alap','nincs benne','alsó navigáció','Szuper kombó jelvény','bekeretezett gyémánt','pontosan egyszer']) assert.ok(art.includes(text),text);
  assert.equal((g.match(/gemstormScreenArtwork/g)||[]).length,2);
  assert.ok((g.match(/<PrimaryNav \/>/g)||[]).length>=1);
+});
+
+test('gemstorm screenshot overlaps clipping black rectangles fixed',()=>{
+ const g=fs.readFileSync(new URL('./games.tsx',import.meta.url),'utf8');
+ const art=fs.readFileSync(new URL('./components/GemstormScreenArtwork.ts',import.meta.url),'utf8');
+ for(const text of ['left: px(0.305)','width: px(0.39)','GYŐZTES JUTALMA','left: px(0.335)','left: px(0.555)','VS két oldalán, átfedés nélkül','left: px(0.095), top: py(0.366)','right: 4, top: \'34%\'','top: py(0.948)','plateTop']) assert.ok(g.includes(text),text);
+ assert.ok(art.includes('Fekete takaró'));
+ // start button lives in booster row, not over the board
+ assert.equal((g.match(/GEMSTORM párbaj indítása/g)||[]).length,1);
+ assert.doesNotMatch(g,/top: '44%'/);
+ assert.doesNotMatch(g,/right: -6/);
 });
