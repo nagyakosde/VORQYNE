@@ -24,13 +24,23 @@
       "bundleIdentifier": "com.vorqyne.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "A VORQYNE LIVE közvetítéshez kamerahozzáférés szükséges.",
-        "NSMicrophoneUsageDescription": "A VORQYNE LIVE közvetítéshez mikrofonhozzáférés szükséges."
-      }
+        "NSCameraUsageDescription": "A VORQYNE kamera-hozzáférést kér videó készítéséhez és LIVE közvetítéshez.",
+        "NSMicrophoneUsageDescription": "A VORQYNE mikrofon-hozzáférést kér videó készítéséhez és LIVE közvetítéshez.",
+        "NSPhotoLibraryUsageDescription": "A VORQYNE fotótár-hozzáférést kér profilkép és videó kiválasztásához.",
+        "NSPhotoLibraryAddUsageDescription": "A VORQYNE engedélyt kér, hogy a készített videót a fotótáradba menthesse."
+      },
+      "buildNumber": "1"
     },
     "plugins": [
       "expo-router",
-      "expo-image-picker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A VORQYNE fotótár-hozzáférést kér profilkép és videó kiválasztásához.",
+          "cameraPermission": "A VORQYNE kamera-hozzáférést kér videó készítéséhez és LIVE közvetítéshez.",
+          "microphonePermission": "A VORQYNE mikrofon-hozzáférést kér videó készítéséhez és LIVE közvetítéshez."
+        }
+      ],
       "expo-video",
       "@livekit/react-native-expo-plugin",
       "@config-plugins/react-native-webrtc",
@@ -50,7 +60,8 @@
       "expo-secure-store"
     ],
     "platforms": [
-      "android"
+      "android",
+      "ios"
     ]
   }
 }

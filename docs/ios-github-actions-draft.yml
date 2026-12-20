@@ -1,0 +1,38 @@
+# VÁZLAT - nem aktív workflow. Ne tedd .github/workflows alá Ákos jóváhagyása nélkül.
+# Korábbi workflow-feltöltési 403 kockázat miatt a feltöltést külön ellenőrizni kell.
+name: VORQYNE iOS build (draft)
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: "Aláírt TestFlight build (Apple secrets szükséges)"
+        type: boolean
+        default: false
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx expo prebuild --platform ios --clean
+      - name: Unsigned simulator build (Apple-fiók nélkül)
+        if: ${{ !inputs.signed }}
+        run: |
+          xcodebuild -workspace ios/*.xcworkspace -scheme VORQYNE \
+            -configuration Release -sdk iphonesimulator \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Signed archive (csak Apple secrets megléte esetén)
+        if: ${{ inputs.signed }}
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          echo "Tanúsítvány/profil importálása és xcodebuild archive/export/upload"
+          echo "Ezt a lépést csak valós Apple Developer adatokkal szabad élesíteni."
