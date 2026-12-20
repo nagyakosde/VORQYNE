@@ -3,8 +3,11 @@ import { supabase } from '../supabase';
 // VORQYNE GEMSTORM online duel client.
 // Server-authoritative: the client only sends intents + the match version it
 // saw. Board, scoring, turns, stake escrow and payout are decided by the
-// Supabase RPCs in supabase/migrations/202612180002_gemstorm_online_duel.sql
-// (migration approved and run 2026-12-18).
+// Supabase RPCs in supabase/migrations/202612180002_gemstorm_online_duel.sql,
+// updated by 202612200001_gemstorm_two_player_random.sql (prepared locally,
+// NOT run yet - needs Ákos approval): exactly 2 real players per duel, no
+// bot, random pairing from the waiting queue, many parallel duels, no stake,
+// 5 rounds, winner gets a fixed 10 VORQYNE COIN.
 // VORQYNE COIN has no monetary value and is not redeemable for cash; the
 // LIVE gift COIN system is separate and untouched.
 
@@ -18,6 +21,10 @@ export type GemstormMatch = {
   player2: string;
   player1_name: string | null;
   player2_name: string | null;
+  player1_avatar_url: string | null;
+  player2_avatar_url: string | null;
+  player1_frame_id: string | null;
+  player2_frame_id: string | null;
   current_turn: string;
   round: number;
   moves_left: number;
@@ -59,7 +66,7 @@ export function vorqyneCoinBalance() {
   );
 }
 
-export function gemstormJoinQueue(stake: number, boardSize = 7) {
+export function gemstormJoinQueue(stake = 0, boardSize = 8) {
   return rpc<GemstormQueueResult>('gemstorm_join_queue', {
     p_stake: stake,
     p_board_size: boardSize,
@@ -109,6 +116,27 @@ export function gemstormShuffle(match: GemstormMatch) {
   });
 }
 
+export function gemstormUseBooster(
+  match: GemstormMatch,
+  booster: 'hammer' | 'shuffle' | 'storm' | 'extra_move' | 'extra_time',
+  cell?: number,
+) {
+  return rpc<GemstormMatch>('gemstorm_use_booster', {
+    p_match_id: match.id,
+    p_booster: booster,
+    p_cell: cell ?? null,
+    p_version: match.version,
+    p_client_move_id: clientMoveId(),
+  });
+}
+
+export function gemstormBuyBooster(booster: string) {
+  return rpc<{ balance: number; booster: string; quantity: number; price: number }>(
+    'gemstorm_buy_booster',
+    { p_booster: booster },
+  );
+}
+
 export function gemstormForfeit(matchId: string) {
   return rpc<GemstormMatch>('gemstorm_forfeit', { p_match_id: matchId });
 }
@@ -144,21 +172,28 @@ export function subscribeGemstormMatch(
   };
 }
 
-// While waiting in the queue, poll join (idempotent) until matched; the
-// server pairs the two oldest compatible players and escrows both stakes.
+// While waiting, the client re-calls join (idempotent heartbeat): the server
+// randomly pairs the caller with one waiting player; if nobody is waiting,
+// the caller stays queued and the game does NOT start alone. There is no
+// bot fallback. Many 2-player duels run in parallel.
 export async function gemstormWaitForMatch(
-  stake: number,
-  boardSize = 7,
+  stake = 0,
+  boardSize = 8,
   timeoutMs = 5 * 60 * 1000,
+  isCancelled?: () => boolean,
 ): Promise<GemstormMatch> {
   const started = Date.now();
   for (;;) {
+    if (isCancelled?.()) {
+      await gemstormCancelQueue().catch(() => {});
+      throw new Error('Várakozás megszakítva.');
+    }
     const result = await gemstormJoinQueue(stake, boardSize);
     if (result.status === 'matched') return result.match;
     if (Date.now() - started > timeoutMs) {
       await gemstormCancelQueue().catch(() => {});
       throw new Error('Nem találtunk ellenfelet, próbáld újra.');
     }
-    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
 }

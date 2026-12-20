@@ -16,14 +16,17 @@ import { gemstormScreenArtwork } from '@/components/GemstormScreenArtwork';
 import { Image as ExpoImage } from 'expo-image';
 import { gemstormWinnerArtwork } from '@/components/GemstormWinnerArtwork';
 import { supabase } from './supabase';
-import { MATCH_SIZE, createBoard, trySwap, bestMove, shuffleBoard, collapse, largestConnectedGroup, baseGem, type Board } from './lib/match3Engine';
+import { MATCH_SIZE, createBoard, findMatches, baseGem, type Board } from './lib/match3Engine';
+import { gemstormJoinQueue, gemstormCancelQueue, gemstormGetMatch, gemstormMove, gemstormBooster, gemstormUseBooster, gemstormBuyBooster, gemstormForfeit, gemstormClaimTimeout, vorqyneCoinBalance, subscribeGemstormMatch, type GemstormMatch } from './lib/gemstormOnline';
 
-// Új GEMSTORM: a régi rétegelt képernyő törölve. Ingyenes nyílt match-3
-// motor (lib/match3Engine.ts, MIT-elv) + egyetlen élő VORQYNE felület az
-// illusztráció arányaival, duplikáció nélkül, előre nincs keret beállítva sehova.
+// GEMSTORM: pontosan 2 valódi játékos párbajonként, ellenfél nélkül a
+// játék nem indul el. Aki csatlakozik, random kap egy várakozó játékost;
+// ha nincs várakozó, sorba áll és vár. Sok 2 fős párbaj fut párhuzamosan.
 // Nincs tét: 5 forduló, aki több pontot szerez, az nyer, a győztes
 // 10 VORQYNE COIN-t kap. A profilkép helye fenntartva: belépéskor a
-// játékos saját profilképe kerül be a saját keretével, előrajzolt karika nincs.
+// játékos saját profilképe kerül be a saját keretével, előrajzolt karika nincs,
+// előre nincs keret beállítva sehova.
+// A tábla, pontszám, körök és elszámolás szerveroldali (lib/gemstormOnline.ts).
 const MATCH_ROUNDS = 5;
 const MATCH_MOVES_PER_TURN = 2;
 const MATCH_TURN_SECONDS = 30;
@@ -37,8 +40,17 @@ const BOOSTER_SHOP = [
   { id: 'storm', icon: '⚡', name: 'Neon Vihar töltés', price: 10, ability: 'Azonnal feltölti a Neon Vihar boostert.' },
 ] as const;
 type BoosterId = typeof BOOSTER_SHOP[number]['id'];
+// Booster mozgásideje képkockánként (48 képkocka x 55 ms előnézet alapján).
+// Amíg a booster mozgása tart, az időzítő a háttérben SZÜNETEL: nem fogy,
+// nem ketyeg, nem jár le. A hatás a mozgás végén lép életbe, utána az óra
+// onnan folytatódik, ahol megállt.
+const BOOSTER_MOTION_MS: Record<string, number> = {
+  hammer: 1500, shuffle: 2200, extra_time: 2200, extra_move: 2000,
+  storm: 2200, row_blast: 2000, color_bomb: 2200, double_points: 2000,
+  crystal_shield: 2200,
+};
 const gameCards = [
-  { id: 'gemstorm', title: 'VORQYNE GEMSTORM', sub: 'Kőpárosító párbaj · 5 forduló · közös tábla', artwork: gemstormCardArtwork },
+  { id: 'gemstorm', title: 'VORQYNE GEMSTORM', sub: '2 játékos · random párosítás · 5 forduló · közös tábla', artwork: gemstormCardArtwork },
 ] as const;
 function playGemSound(name: string) {
   try { const player: any = createVideoPlayer({ uri: gemstormSounds[name] } as any); player.volume = 1; player.play(); setTimeout(() => { try { player.release?.(); } catch {} }, 6000); } catch {}
@@ -72,9 +84,10 @@ function Fireworks({ active }: { active: boolean }) {
 // a neve, a pontszám és a gombok végig mozdulatlanul állnak — semmi nem
 // csúszik, nem ugrik, nem skálázódik. A keret saját animációját semmi nem
 // gátolja: nincs fölötte mozgó réteg, nincs vágás (overflow visible).
-function WinnerCelebration({ winner, myScore, botScore, me, recognized, onAgain, onClose }: {
-  winner: 'me' | 'bot' | 'draw'; myScore: number; botScore: number;
+function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized, onAgain, onClose }: {
+  winner: 'me' | 'opp' | 'draw'; myScore: number; oppScore: number;
   me: { id?: string; uri?: string | null; frameId?: string | null; name?: string };
+  opponent: { id?: string; uri?: string | null; frameId?: string | null; name?: string };
   recognized: boolean;
   onAgain: () => void; onClose: () => void;
 }) {
@@ -87,7 +100,7 @@ function WinnerCelebration({ winner, myScore, botScore, me, recognized, onAgain,
     loop.start(); return () => loop.stop();
   }, [announce]);
   const title = winner === 'draw' ? 'DÖNTETLEN' : 'GYŐZTES!';
-  const name = winner === 'me' ? (me.name || 'Te') : winner === 'bot' ? 'Neon Bot' : 'Te · Neon Bot';
+  const name = winner === 'me' ? (me.name || 'Te') : winner === 'opp' ? (opponent.name || 'Ellenfél') : `${me.name || 'Te'} · ${opponent.name || 'Ellenfél'}`;
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.92)', alignItems: 'center', justifyContent: 'center', zIndex: 50, paddingHorizontal: 24, paddingBottom: 90 }}>
       {/* Animált kép réteg a LIVE ajándékok mintájára: csak a háttér mozog,
@@ -108,15 +121,15 @@ function WinnerCelebration({ winner, myScore, botScore, me, recognized, onAgain,
               előre feltöltött kép/keret és előrajzolt karika nélkül.
               A keret animációja szabadon fut (autoplay, vágás nélkül). */}
           <View style={{ zIndex: 2, alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
-            {winner === 'bot'
-              ? <Text style={{ fontSize: 104 }}>🤖</Text>
+            {winner === 'opp'
+              ? <AvatarWithFrame size={118} uri={opponent.uri} userId={opponent.id} frameId={opponent.frameId} name={opponent.name} />
               : recognized
                 ? <AvatarWithFrame size={118} uri={me.uri} userId={me.id} frameId={me.frameId} name={me.name} />
                 : <View style={{ width: 118, height: 118 }} />}
           </View>
         </View>
         <Text numberOfLines={1} style={{ color: 'white', fontSize: 26, fontWeight: '900', marginTop: 2 }}>{name}</Text>
-        <Text style={{ color: '#CDBFE8', fontSize: 14, fontWeight: '800', marginTop: 4 }}>{MATCH_ROUNDS} forduló után · {myScore} – {botScore} pont</Text>
+        <Text style={{ color: '#CDBFE8', fontSize: 14, fontWeight: '800', marginTop: 4 }}>{MATCH_ROUNDS} forduló után · {myScore} – {oppScore} pont</Text>
         {winner === 'me' && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: 'rgba(25,8,50,0.95)', borderRadius: 99, paddingHorizontal: 18, paddingVertical: 9 }}>
             <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 34, height: 34 }} />
@@ -146,41 +159,46 @@ export default function GamesScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [turn, setTurn] = useState<'me' | 'bot'>('me');
+  const [turn, setTurn] = useState<'me' | 'opp'>('me');
   const [round, setRound] = useState(1);
   const [movesLeft, setMovesLeft] = useState(MATCH_MOVES_PER_TURN);
   const [seconds, setSeconds] = useState(MATCH_TURN_SECONDS);
   const [myScore, setMyScore] = useState(0);
-  const [botScore, setBotScore] = useState(0);
+  const [oppScore, setOppScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [stars, setStars] = useState(0);
-  const [status, setStatus] = useState('Párbajra kész · 5 forduló, aki több pontot szerez, az nyer');
-  const [winner, setWinner] = useState<'me' | 'bot' | 'draw' | null>(null);
+  const [status, setStatus] = useState('Csatlakozz a párbajhoz · a játék akkor indul, ha egy másik játékos is becsatlakozik');
+  const [winner, setWinner] = useState<'me' | 'opp' | 'draw' | null>(null);
   const [endOpen, setEndOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [shopCoins, setShopCoins] = useState(0);
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [hammerArmed, setHammerArmed] = useState(false);
+  const [boosterMotion, setBoosterMotion] = useState<BoosterId | 'storm' | null>(null);
+  const boosterMotionRef = useRef(false);
   const [me, setMe] = useState<{ id?: string; uri?: string | null; frameId?: string | null; name?: string }>({});
   const [meRecognized, setMeRecognized] = useState(false);
-  const stateRef = useRef({ board, turn, round, movesLeft, myScore, botScore, playing, busy });
-  stateRef.current = { board, turn, round, movesLeft, myScore, botScore, playing, busy };
-  useEffect(() => { (async () => { try {
-    const coins = await AsyncStorage.getItem('@vorqyne/gemstorm-shop-coins');
-    const inv = await AsyncStorage.getItem('@vorqyne/gemstorm-inventory');
-    if (coins) setShopCoins(Number(coins) || 0);
-    if (inv) setInventory(JSON.parse(inv));
-  } catch {} })(); }, []);
+  // Párosítási állapot: idle = még nem csatlakozott, waiting = sorban áll
+  // ellenfélre várva (a tábla inaktív, a játék nem indult el),
+  // playing = pontosan 2 valódi játékos párosítva, finished = vége.
+  const [phase, setPhase] = useState<'idle' | 'waiting' | 'playing' | 'finished'>('idle');
+  const [match, setMatch] = useState<GemstormMatch | null>(null);
+  const [opponent, setOpponent] = useState<{ id?: string; uri?: string | null; frameId?: string | null; name?: string }>({});
+  const matchRef = useRef<GemstormMatch | null>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const meIdRef = useRef<string | undefined>(undefined);
   // Belépéskor a rendszer automatikusan felismeri a játékos profilképét és
   // megvásárolt/kiválasztott keretét a profiljából. Előre feltöltött
   // profilkép vagy keret nincs: felismerésig üres a fenntartott hely, és
   // kijelentkezve sem marad ott az előző fiók képe/kerete.
   const loadMe = useCallback(async () => { try {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) { setMe({}); setMeRecognized(true); return; }
+    if (!data.user) { setMe({}); meIdRef.current = undefined; setMeRecognized(true); return; }
     const { data: profile } = await supabase.from('profiles').select('avatar_url,frame_id,username').eq('id', data.user.id).maybeSingle();
     const localFrame = await AsyncStorage.getItem('@vorqyne/frame-selected');
+    meIdRef.current = data.user.id;
     setMe({ id: data.user.id, uri: (profile as any)?.avatar_url || null,
       frameId: (profile as any)?.frame_id || localFrame || null,
       name: (profile as any)?.username || 'Te' });
@@ -188,92 +206,204 @@ export default function GamesScreen() {
   } catch { setMeRecognized(true); } }, []);
   useEffect(() => { loadMe(); }, [loadMe]);
   useFocusEffect(useCallback(() => { loadMe(); }, [loadMe]));
-  const persistCoins = useCallback((value: number) => { setShopCoins(value); AsyncStorage.setItem('@vorqyne/gemstorm-shop-coins', String(value)).catch(() => {}); }, []);
-  const persistInventory = useCallback((value: Record<string, number>) => { setInventory(value); AsyncStorage.setItem('@vorqyne/gemstorm-inventory', JSON.stringify(value)).catch(() => {}); }, []);
-  const finish = useCallback((mine: number, bots: number) => {
-    setPlaying(false);
-    const result = mine === bots ? 'draw' : mine > bots ? 'me' : 'bot';
-    setWinner(result); setEndOpen(true);
-    if (result === 'me') { playGemSound('youWin'); playGemSound('fireworks'); persistCoins(shopCoins + MATCH_WINNER_REWARD); setStatus(`🏆 Te nyertél! ${mine} – ${bots} · +${MATCH_WINNER_REWARD} VORQYNE COIN`); }
-    else if (result === 'draw') setStatus(`Döntetlen ${mine} – ${bots} · nincs coinmozgás`);
-    else { playGemSound('fireworks'); setStatus(`Vesztettél ${mine} – ${bots} · a győztes a Neon Bot`); }
-  }, [persistCoins, shopCoins]);
-  const advance = useCallback((mine: number, bots: number, nextBoard: Board, extraMove: boolean) => {
-    const s = stateRef.current;
-    setBoard(nextBoard); setMyScore(mine); setBotScore(bots);
-    const left = extraMove ? s.movesLeft : s.movesLeft - 1;
-    if (left > 0) { setMovesLeft(left); setSeconds(MATCH_TURN_SECONDS); return; }
-    if (s.turn === 'me') { setTurn('bot'); setMovesLeft(MATCH_MOVES_PER_TURN); setSeconds(MATCH_TURN_SECONDS); setStatus('Neon Bot lép…'); return; }
-    if (s.round >= MATCH_ROUNDS) { finish(mine, bots); return; }
-    setRound(s.round + 1); setTurn('me'); setMovesLeft(MATCH_MOVES_PER_TURN); setSeconds(MATCH_TURN_SECONDS); setStatus(`${s.round + 1}. forduló · te lépsz`);
-  }, [finish]);
-  const applyResult = useCallback((who: 'me' | 'bot', result: { board: Board; score: number; combo: number; blueStars: number; extraMove: boolean }) => {
-    const s = stateRef.current;
-    setCombo(result.combo);
-    if (who === 'me') setStars(v => Math.min(6, v + result.blueStars));
-    if (result.combo >= 3) playGemSound('amazing'); else if (result.combo >= 2) playGemSound('superCombo'); else playGemSound('match');
-    if (result.extraMove) setStatus('Négyes találat · extra lépés!');
-    advance(who === 'me' ? s.myScore + result.score : s.myScore, who === 'bot' ? s.botScore + result.score : s.botScore, result.board, result.extraMove);
-  }, [advance]);
-  const botTurn = useCallback(async () => {
-    setBusy(true);
-    await new Promise(r => setTimeout(r, 650));
-    const s = stateRef.current;
-    const move = bestMove(s.board);
-    setBusy(false);
-    if (!move) { const shuffled = shuffleBoard(s.board); advance(s.myScore, s.botScore, shuffled, false); return; }
-    playGemSound('swap');
-    const result = trySwap(s.board, move[0], move[1]);
-    if (result) applyResult('bot', result);
-  }, [advance, applyResult]);
-  useEffect(() => { if (playing && turn === 'bot' && !busy && !winner) botTurn(); }, [playing, turn, busy, winner, movesLeft, round]);
+  const loadWallet = useCallback(async () => { try {
+    const balance = await vorqyneCoinBalance();
+    setShopCoins(balance.balance);
+    const { data } = await supabase.from('gemstorm_booster_inventory')
+      .select('booster_id,quantity');
+    if (data) setInventory(Object.fromEntries(data.map((r: any) => [r.booster_id, r.quantity])));
+  } catch {} }, []);
+  useEffect(() => { loadWallet(); }, [loadWallet]);
+  // Szerverállapot átvétele: közös tábla, pontszám, kör, lépés, idő.
+  const applyMatch = useCallback((m: GemstormMatch) => {
+    const myId = meIdRef.current;
+    if (!myId) return;
+    const iAmP1 = m.player1 === myId;
+    matchRef.current = m; setMatch(m);
+    setBoard(m.board); setSelected(null);
+    setMyScore(iAmP1 ? m.score1 : m.score2);
+    setOppScore(iAmP1 ? m.score2 : m.score1);
+    setStars(iAmP1 ? m.charge1 : m.charge2);
+    setRound(m.round); setMovesLeft(m.moves_left);
+    setTurn(m.current_turn === myId ? 'me' : 'opp');
+    setSeconds(Math.max(0, Math.ceil((new Date(m.turn_deadline).getTime() - Date.now()) / 1000)));
+    setOpponent(iAmP1
+      ? { id: m.player2, name: m.player2_name || 'Ellenfél', uri: m.player2_avatar_url, frameId: m.player2_frame_id }
+      : { id: m.player1, name: m.player1_name || 'Ellenfél', uri: m.player1_avatar_url, frameId: m.player1_frame_id });
+    if (m.status === 'finished') {
+      const result = !m.winner ? 'draw' : m.winner === myId ? 'me' : 'opp';
+      setPhase('finished'); setPlaying(false); setWinner(result); setEndOpen(true);
+      if (result === 'me') { playGemSound('youWin'); playGemSound('fireworks'); setStatus(`🏆 Te nyertél! +${MATCH_WINNER_REWARD} VORQYNE COIN`); }
+      else if (result === 'draw') setStatus('Döntetlen · nincs coinmozgás');
+      else { playGemSound('fireworks'); setStatus('Az ellenfél nyert'); }
+      loadWallet();
+    } else {
+      setPhase('playing'); setPlaying(true); setWinner(null);
+      setStatus(m.current_turn === myId
+        ? `${m.round}. forduló · te lépsz · közös tábla`
+        : `${m.round}. forduló · az ellenfél lép…`);
+    }
+  }, [loadWallet]);
+  // Csatlakozás: random párosítás a várakozók közül. Ha nincs ellenfél,
+  // sorba állunk és várunk - a játék egyedül nem indul el.
+  const joinDuel = useCallback(async () => {
+    if (phaseRef.current === 'waiting' || phaseRef.current === 'playing') return;
+    setEndOpen(false); setWinner(null); setBusy(true);
+    try {
+      if (!meIdRef.current) await loadMe();
+      if (!meIdRef.current) { setStatus('A párbajhoz be kell jelentkezned'); return; }
+      const result = await gemstormJoinQueue(0, MATCH_SIZE);
+      if (result.status === 'matched') { applyMatch(result.match); playGemSound('select'); }
+      else {
+        setPhase('waiting'); setPlaying(false); setOpponent({});
+        setMyScore(0); setOppScore(0); setRound(1);
+        setStatus('Ellenfél keresése… a párbaj akkor indul, ha egy másik játékos becsatlakozik');
+      }
+    } catch {
+      setPhase('idle');
+      setStatus('A párosítás most nem érhető el · próbáld újra később');
+    } finally { setBusy(false); }
+  }, [applyMatch, loadMe]);
+  const cancelWaiting = useCallback(async () => {
+    setPhase('idle'); setPlaying(false);
+    setStatus('Várakozás megszakítva · csatlakozz újra, ha játszani szeretnél');
+    try { await gemstormCancelQueue(); } catch {}
+  }, []);
+  // Várakozás közben szívverés: újra hívjuk a csatlakozást, így a szerver
+  // random párosít egy másik várakozóval, amint van szabad ellenfél.
+  useEffect(() => {
+    if (phase !== 'waiting') return;
+    const timer = setInterval(async () => {
+      try {
+        const result = await gemstormJoinQueue(0, MATCH_SIZE);
+        if (result.status === 'matched' && phaseRef.current === 'waiting') {
+          applyMatch(result.match); playGemSound('select');
+        }
+      } catch {}
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [phase, applyMatch]);
+  // Játék közben: valós idejű frissítés + tartalék lekérdezés újracsatlakozáshoz.
+  useEffect(() => {
+    if (phase !== 'playing' || !match?.id) return;
+    const unsubscribe = subscribeGemstormMatch(match.id, applyMatch);
+    const timer = setInterval(async () => {
+      try { applyMatch(await gemstormGetMatch(match.id)); } catch {}
+    }, 3000);
+    return () => { unsubscribe(); clearInterval(timer); };
+  }, [phase, match?.id, applyMatch]);
+  // Köridő visszaszámlálás a szerver határideje alapján.
   useEffect(() => {
     if (!playing || winner) return;
-    const timer = setInterval(() => { setSeconds(v => {
-      if (v <= 11 && v > 1) playGemSound('tick');
-      if (v === 11) playGemSound('hurryUp');
-      if (v <= 1) { const s = stateRef.current;
-        if (s.turn === 'me' && !s.busy) { setStatus('Lejárt az idő · Neon Bot lép'); setTurn('bot'); setMovesLeft(MATCH_MOVES_PER_TURN); }
-        return MATCH_TURN_SECONDS; }
-      return v - 1; }); }, 1000);
+    const timer = setInterval(() => {
+      if (boosterMotionRef.current) return;
+      const m = matchRef.current;
+      if (!m) return;
+      const left = Math.max(0, Math.ceil((new Date(m.turn_deadline).getTime() - Date.now()) / 1000));
+      setSeconds(left);
+      if (left <= 10 && left > 0) playGemSound('tick');
+      if (left === 10) playGemSound('hurryUp');
+      if (left <= 0) {
+        gemstormClaimTimeout(m.id).then(applyMatch).catch(() => {});
+      }
+    }, 1000);
     return () => clearInterval(timer);
-  }, [playing, winner]);
-  const start = () => { setBoard(createBoard()); setSelected(null); setMyScore(0); setBotScore(0); setCombo(0); setStars(0); setRound(1); setTurn('me'); setMovesLeft(MATCH_MOVES_PER_TURN); setSeconds(MATCH_TURN_SECONDS); setWinner(null); setEndOpen(false); setPlaying(true); setStatus('1. forduló · te lépsz · közös tábla'); playGemSound('select'); };
-  const tapGem = (index: number) => {
-    if (!playing || busy || turn !== 'me' || winner) return;
-    if (hammerArmed) { setHammerArmed(false); playGemSound('hammer'); setBoard(collapse(board, new Set([index]))); setMyScore(v => v + 50); setStatus('Kalapács · egy kő összetörve'); return; }
+  }, [playing, winner, applyMatch]);
+  // Booster aktiválás: előbb a képkockánkénti mozgás fut le az időzítő
+  // szüneteltetésével, a hatás csak a mozgás végén lép életbe.
+  const runBoosterMotion = useCallback((id: BoosterId | 'storm', label: string, apply: () => void | Promise<void>) => {
+    if (boosterMotionRef.current) return;
+    boosterMotionRef.current = true; setBoosterMotion(id); setBusy(true);
+    setStatus(`${label} · időzítő szünetel, amíg a booster mozog`);
+    setTimeout(async () => {
+      try { await apply(); } finally {
+        boosterMotionRef.current = false; setBoosterMotion(null); setBusy(false);
+      }
+    }, BOOSTER_MOTION_MS[id] || 2000);
+  }, []);
+  const start = joinDuel;
+  const forfeit = useCallback(async () => {
+    const m = matchRef.current;
+    if (!m) return;
+    try { applyMatch(await gemstormForfeit(m.id)); } catch {}
+  }, [applyMatch]);
+  const tapGem = async (index: number) => {
+    const m = matchRef.current;
+    if (!m || phase !== 'playing' || busy || boosterMotion || turn !== 'me' || winner) return;
+    if (hammerArmed) {
+      setHammerArmed(false); playGemSound('hammer');
+      runBoosterMotion('hammer', 'Kalapács üt', async () => {
+        try {
+          applyMatch(await gemstormUseBooster(m, 'hammer', index));
+          setInventory(v => ({ ...v, hammer: Math.max(0, (v.hammer || 0) - 1) }));
+          setStatus('Kalapács · egy kő összetörve');
+        } catch { setStatus('A booster használata nem sikerült'); }
+      });
+      return;
+    }
     if (selected === null) { setSelected(index); playGemSound('select'); return; }
     if (selected === index) { setSelected(null); return; }
-    const result = trySwap(board, selected, index); setSelected(null);
-    if (!result) { playGemSound('invalid'); setStatus('Csak szomszédos köveket cserélhetsz, találattal'); return; }
-    playGemSound('swap'); applyResult('me', result);
+    const a = selected; setSelected(null);
+    const swapped = [...board]; [swapped[a], swapped[index]] = [swapped[index], swapped[a]];
+    const adjacent = Math.abs(Math.floor(a / MATCH_SIZE) - Math.floor(index / MATCH_SIZE))
+      + Math.abs((a % MATCH_SIZE) - (index % MATCH_SIZE)) === 1;
+    if (!adjacent || !findMatches(swapped).size) {
+      playGemSound('invalid'); setStatus('Csak szomszédos köveket cserélhetsz, találattal'); return;
+    }
+    playGemSound('swap'); setBusy(true);
+    try {
+      const next = await gemstormMove(m, a, index);
+      const gained = (meIdRef.current === next.player1 ? next.score1 : next.score2) - myScore;
+      if (gained >= 600) { setCombo(3); playGemSound('amazing'); }
+      else if (gained >= 350) { setCombo(2); playGemSound('superCombo'); }
+      else { setCombo(1); playGemSound('match'); }
+      applyMatch(next);
+    } catch { setStatus('A lépést a szerver nem fogadta el · frissítettem az állást');
+      try { applyMatch(await gemstormGetMatch(m.id)); } catch {} }
+    finally { setBusy(false); }
   };
   const useStorm = () => {
-    if (!playing || turn !== 'me' || busy || stars < 6) return;
-    playGemSound('booster'); setStars(0);
-    const group = largestConnectedGroup(board);
-    setBoard(collapse(board, group)); setMyScore(v => v + group.size * 50);
-    setStatus(`Neon Vihar · legnagyobb összefüggő csoport (${group.size} kő)`);
+    const m = matchRef.current;
+    if (!m || phase !== 'playing' || turn !== 'me' || busy || boosterMotion || stars < 6) return;
+    playGemSound('booster');
+    runBoosterMotion('storm', 'Neon Vihar csap', async () => {
+      try {
+        applyMatch(await gemstormBooster(m));
+        setStatus('Neon Vihar · legnagyobb összefüggő csoport begyűjtve');
+      } catch { setStatus('A Neon Vihar használata nem sikerült'); }
+    });
   };
-  const buyBooster = (id: BoosterId, price: number) => {
+  const buyBooster = async (id: BoosterId, price: number) => {
     if (shopCoins < price) { setStatus('Nincs elég VORQYNE COIN · nyerj párbajt boosterre'); return; }
-    persistCoins(shopCoins - price); persistInventory({ ...inventory, [id]: (inventory[id] || 0) + 1 }); playGemSound('select');
+    try {
+      const result = await gemstormBuyBooster(id);
+      setShopCoins(result.balance);
+      setInventory(v => ({ ...v, [id]: result.quantity }));
+      playGemSound('select');
+    } catch { setStatus('A vásárlás most nem érhető el'); }
   };
   const useInventoryBooster = (id: BoosterId) => {
-    if (!inventory[id] || !playing || turn !== 'me') return;
-    persistInventory({ ...inventory, [id]: inventory[id] - 1 });
-    if (id === 'hammer') { setHammerArmed(true); setStatus('Kalapács · koppints egy kőre'); }
-    if (id === 'shuffle') { playGemSound('shuffle'); setBoard(shuffleBoard(board)); }
-    if (id === 'extra_time') setSeconds(v => v + 15);
-    if (id === 'extra_move') setMovesLeft(v => v + 1);
-    if (id === 'storm') setStars(6);
+    const m = matchRef.current;
+    if (!m || !inventory[id] || phase !== 'playing' || turn !== 'me' || boosterMotion) return;
     setShopOpen(false);
+    if (id === 'hammer') { setHammerArmed(true); setStatus('Kalapács · koppints egy kőre'); return; }
+    const labels: Record<string, string> = {
+      shuffle: 'Keverés', extra_time: '+15 másodperc',
+      extra_move: 'Extra lépés', storm: 'Neon Vihar töltés',
+    };
+    playGemSound(id === 'shuffle' ? 'shuffle' : 'booster');
+    runBoosterMotion(id, labels[id], async () => {
+      try {
+        applyMatch(await gemstormUseBooster(m, id));
+        setInventory(v => ({ ...v, [id]: Math.max(0, (v[id] || 0) - 1) }));
+      } catch { setStatus('A booster használata nem sikerült'); }
+    });
   };
   const boardSide = Math.min(windowWidth - 24, windowHeight - 520); // magasság-költségvetés: fejléc+VS+kártyák+progress+BOOSTER BOLT+PrimaryNav, vágás nélkül
   const cell = Math.floor(boardSide / MATCH_SIZE);
   const boardW = cell * MATCH_SIZE;
   const timeText = `00:${String(seconds).padStart(2, '0')}`;
-  const progress = Math.min(1, Math.max(myScore, botScore) / MATCH_GOAL);
+  const progress = Math.min(1, Math.max(myScore, oppScore) / MATCH_GOAL);
 
   if (selectedGame !== 'gemstorm') {
     return (
@@ -327,7 +457,7 @@ export default function GamesScreen() {
               <Text style={{ color: 'white', fontWeight: '900' }}>?</Text>
             </TouchableOpacity>
           </View>
-          {helpOpen && <Text style={{ color: '#E9DFFB', fontSize: 12, textAlign: 'center', marginTop: 6 }}>Cserélj szomszédos köveket 3+ találatért. 5 forduló, fordulónként 2 lépés: aki több pontot szerez, az nyer. Nincs tét, a győztes 10 VORQYNE COIN-t kap boosterre.</Text>}
+          {helpOpen && <Text style={{ color: '#E9DFFB', fontSize: 12, textAlign: 'center', marginTop: 6 }}>Pontosan 2 valódi játékos párbajozik, random párosítással a várakozók közül; egyedül a játék nem indul el. Cserélj szomszédos köveket 3+ találatért. 5 forduló, fordulónként 2 lépés: aki több pontot szerez, az nyer. Nincs tét, a győztes 10 VORQYNE COIN-t kap boosterre.</Text>}
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginTop: 8 }}>
             <View style={{ width: 104, alignItems: 'center' }} accessibilityLabel="Saját profilkép helye">
               {/* Fenntartott hely a profilképnek és a saját keretének, előrajzolt karika nélkül */}
@@ -352,7 +482,7 @@ export default function GamesScreen() {
                 style={{ width: 66, height: 66, borderRadius: 33, padding: 4, shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
                 <View style={{ flex: 1, borderRadius: 37, backgroundColor: '#0A0524', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
-                  <Text style={{ color: '#CDBFE8', fontSize: 9, fontWeight: '800' }}>HÁTRA VAN · {round}/{MATCH_ROUNDS}</Text>
+                  <Text style={{ color: boosterMotion ? '#FFD166' : '#CDBFE8', fontSize: 9, fontWeight: '800' }}>{boosterMotion ? '⏸ SZÜNETEL' : `HÁTRA VAN · ${round}/${MATCH_ROUNDS}`}</Text>
                 </View>
               </LinearGradient>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(25,8,50,0.94)', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5, marginTop: 6 }}>
@@ -366,26 +496,47 @@ export default function GamesScreen() {
             </View>
             <View style={{ width: 104, alignItems: 'center' }} accessibilityLabel="Ellenfél profilkép helye">
               {/* Fenntartott hely az ellenfél profilképének és keretének, előrajzolt karika nélkül */}
-              <View style={{ width: 100, height: 98, alignItems: 'center', justifyContent: 'center' }}>
-                <Fireworks active={winner === 'bot'} />
-                <Text style={{ fontSize: 44 }}>🤖</Text>
+              <View style={{ width: 100, height: 98, alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
+                <Fireworks active={winner === 'opp'} />
+                {opponent.id
+                  ? <AvatarWithFrame size={56} uri={opponent.uri} userId={opponent.id} frameId={opponent.frameId} name={opponent.name} />
+                  : <View style={{ width: 56, height: 56 }} />}
               </View>
               <View style={{ backgroundColor: 'rgba(8,25,55,0.92)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 3, marginTop: -4 }}>
-                <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>Neon Bot</Text>
-                <Text style={{ color: '#BFE3FF', fontSize: 10, textAlign: 'center' }}>LVL 27</Text>
+                <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{opponent.id ? (opponent.name || 'Ellenfél') : 'Ellenfélre várunk…'}</Text>
+                <Text style={{ color: '#BFE3FF', fontSize: 10, textAlign: 'center' }}>{opponent.id ? '2 játékos' : 'random párosítás'}</Text>
               </View>
-              <Text style={{ color: '#7DD3FC', fontWeight: '900', fontSize: 17, marginTop: 3 }}>◆ {botScore}</Text>
+              <Text style={{ color: '#7DD3FC', fontWeight: '900', fontSize: 17, marginTop: 3 }}>◆ {oppScore}</Text>
               <View style={{ width: 92, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)', marginTop: 2 }}>
-                <View style={{ width: `${Math.min(100, botScore / MATCH_GOAL * 100)}%`, height: 5, borderRadius: 3, backgroundColor: '#22D3EE' }} />
+                <View style={{ width: `${Math.min(100, oppScore / MATCH_GOAL * 100)}%`, height: 5, borderRadius: 3, backgroundColor: '#22D3EE' }} />
               </View>
               <Text style={{ color: '#7DD3FC', fontSize: 11, fontWeight: '800', marginTop: 3 }}>🛡 SZINT</Text>
             </View>
           </View>
-          {!!status && playing && <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#E9DFFB', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{status}</Text>}
+          {!!status && <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#E9DFFB', fontSize: 11, fontWeight: '700', marginTop: 2 }}>{status}</Text>}
           <LinearGradient colors={['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={{ marginTop: 6, padding: 3, borderRadius: 20, shadowColor: '#7C3AED', shadowOpacity: 0.9, shadowRadius: 24, elevation: 12 }}>
             <View style={{ width: boardW, height: boardW, borderRadius: 17, backgroundColor: 'rgba(5,2,24,0.92)', flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' }}>
               {board.map((value, index) => <GemCell key={index} value={value} size={cell} selected={selected === index} onPress={() => tapGem(index)} />)}
+              {phase !== 'playing' && (
+                <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(5,2,24,0.72)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, zIndex: 5 }}>
+                  <Text style={{ fontSize: 34 }}>⚔</Text>
+                  <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>
+                    {phase === 'waiting' ? 'Ellenfél keresése…' : '2 játékos párbaja'}
+                  </Text>
+                  <Text style={{ color: '#E9DFFB', fontSize: 13, fontWeight: '700', textAlign: 'center', marginTop: 6 }}>
+                    {phase === 'waiting'
+                      ? 'A párbaj akkor indul, ha egy másik játékos becsatlakozik. Random párosítás a várakozók közül.'
+                      : 'Csatlakozz, és random kapsz egy várakozó játékost. Egyedül a játék nem indul el.'}
+                  </Text>
+                  {phase === 'waiting' && (
+                    <TouchableOpacity onPress={cancelWaiting} accessibilityLabel="Várakozás megszakítása"
+                      style={{ marginTop: 14, borderRadius: 16, backgroundColor: 'rgba(255,46,170,0.22)', paddingHorizontal: 20, paddingVertical: 10 }}>
+                      <Text style={{ color: '#FFD6F2', fontWeight: '900' }}>Várakozás megszakítása</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
               {combo >= 2 && playing && (
                 <View pointerEvents="none" style={{ position: 'absolute', right: 8, top: '34%', backgroundColor: 'rgba(60,5,55,0.94)', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7, shadowColor: '#FF2EAA', shadowOpacity: 1, shadowRadius: 16, elevation: 10 }}>
                   <Text style={{ color: 'white', fontWeight: '900', fontStyle: 'italic' }}>Szuper kombó! x{combo} ⚡</Text>
@@ -417,15 +568,15 @@ export default function GamesScreen() {
               style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: stars >= 6 ? '#7C3AED' : 'rgba(30,20,60,0.85)', alignItems: 'center', justifyContent: 'center', opacity: stars >= 6 ? 1 : 0.55 }}>
               <Text style={{ fontSize: 20 }}>⚡</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={start} activeOpacity={0.88} accessibilityLabel="GEMSTORM párbaj indítása"
+            <TouchableOpacity onPress={phase === 'playing' ? forfeit : phase === 'waiting' ? cancelWaiting : start} activeOpacity={0.88} accessibilityLabel="GEMSTORM párbaj csatlakozás"
               style={{ flex: 1, borderRadius: 18, overflow: 'hidden', shadowColor: '#22D3EE', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
               <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignItems: 'center', paddingVertical: 12 }}>
-                <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 14 }}>{playing ? '⚔ Új párbaj' : '⚔ Párbaj indítása'}</Text>
+                <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 14 }}>{phase === 'playing' ? '🏳 Feladás' : phase === 'waiting' ? '⏳ Várakozás…' : '⚔ Csatlakozás'}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>
         </View>
-        {endOpen && winner && <WinnerCelebration winner={winner} myScore={myScore} botScore={botScore} me={me} recognized={meRecognized} onAgain={start} onClose={() => setEndOpen(false)} />}
+        {endOpen && winner && <WinnerCelebration winner={winner} myScore={myScore} oppScore={oppScore} me={me} opponent={opponent} recognized={meRecognized} onAgain={start} onClose={() => setEndOpen(false)} />}
         {shopOpen && (
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.88)', justifyContent: 'flex-end', zIndex: 40 }}>
             <View style={{ maxHeight: '82%', backgroundColor: '#0D0624', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 112 }}>
@@ -447,7 +598,7 @@ export default function GamesScreen() {
                     </View>
                     <View style={{ gap: 6 }}>
                       <TouchableOpacity onPress={() => buyBooster(item.id, item.price)} style={{ backgroundColor: '#FF2EAA', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Vásárlás</Text></TouchableOpacity>
-                      {!!inventory[item.id] && playing && <TouchableOpacity onPress={() => useInventoryBooster(item.id)} style={{ backgroundColor: '#2563EB', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Használat</Text></TouchableOpacity>}
+                      {!!inventory[item.id] && phase === 'playing' && <TouchableOpacity onPress={() => useInventoryBooster(item.id)} style={{ backgroundColor: '#2563EB', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Használat</Text></TouchableOpacity>}
                     </View>
                   </View>
                 ))}

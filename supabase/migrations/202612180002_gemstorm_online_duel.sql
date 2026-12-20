@@ -744,12 +744,13 @@ create or replace function public.gemstorm_move(
   p_version bigint default null, p_client_move_id uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean;
+  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean; lm record;
   board integer[]; matched integer[]; longest integer; grp integer[]; r record;
 begin
   if v_user is null then raise exception 'Authentication required' using errcode = '28000'; end if;
-  select lm.m, lm.already_done into m, done
-    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id) lm;
+  select * into lm
+    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id);
+  m := lm.m; done := lm.already_done;
   if done then return public.gem_match_json(m); end if;
   if p_a < 0 or p_b < 0 or p_a >= m.board_size * m.board_size
      or p_b >= m.board_size * m.board_size
@@ -776,12 +777,13 @@ create or replace function public.gemstorm_booster(
   p_client_move_id uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean;
+  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean; lm record;
   charge integer; target integer; cells integer[]; r record;
 begin
   if v_user is null then raise exception 'Authentication required' using errcode = '28000'; end if;
-  select lm.m, lm.already_done into m, done
-    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id) lm;
+  select * into lm
+    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id);
+  m := lm.m; done := lm.already_done;
   if done then return public.gem_match_json(m); end if;
   charge := case when v_user = m.player1 then m.charge1 else m.charge2 end;
   if charge < 6 then
@@ -808,12 +810,13 @@ create or replace function public.gemstorm_hammer(
   p_client_move_id uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean;
+  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean; lm record;
   ready boolean; r record;
 begin
   if v_user is null then raise exception 'Authentication required' using errcode = '28000'; end if;
-  select lm.m, lm.already_done into m, done
-    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id) lm;
+  select * into lm
+    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id);
+  m := lm.m; done := lm.already_done;
   if done then return public.gem_match_json(m); end if;
   ready := case when v_user = m.player1 then m.hammer1 else m.hammer2 end;
   if not ready then raise exception 'Hammer perk already used' using errcode = '22023'; end if;
@@ -836,11 +839,12 @@ create or replace function public.gemstorm_shuffle(
   p_client_move_id uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean; ready boolean;
+  v_user uuid := auth.uid(); m public.gemstorm_matches; done boolean; lm record; ready boolean;
 begin
   if v_user is null then raise exception 'Authentication required' using errcode = '28000'; end if;
-  select lm.m, lm.already_done into m, done
-    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id) lm;
+  select * into lm
+    from public.gem_lock_match(p_match_id, v_user, p_version, p_client_move_id);
+  m := lm.m; done := lm.already_done;
   if done then return public.gem_match_json(m); end if;
   ready := case when v_user = m.player1 then m.shuffle1 else m.shuffle2 end;
   if not ready then raise exception 'Shuffle perk already used' using errcode = '22023'; end if;

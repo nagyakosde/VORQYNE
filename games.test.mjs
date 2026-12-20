@@ -27,12 +27,28 @@ test('gemstorm rebuilt on free open-source match3 engine old plate deleted',()=>
 test('gemstorm illustration layout single live layer no duplication',()=>{
  for(const text of ['BrandMark size={40}','GEMSTORM 💎','⚔ PÁRBAJ','HÁTRA VAN','GYŐZTES JUTALMA','Saját profilkép helye','Ellenfél profilkép helye','AvatarWithFrame size={56}','előre nincs keret beállítva sehova','SOROZAT','SZINT','CÉL','LÉPÉS','JUTALOM','Szuper kombó!','BOOSTER BOLT','paddingBottom: 100','windowHeight - 520','előrajzolt karika nélkül','adjustsFontSizeToFit','<PrimaryNav />']) assert.ok(games.includes(text),text);
  assert.equal((games.match(/<PrimaryNav \/>/g)||[]).length,2); // menu + game, one per screen
- assert.equal((games.match(/GEMSTORM párbaj indítása/g)||[]).length,1);
+ assert.equal((games.match(/GEMSTORM párbaj csatlakozás/g)||[]).length,1);
 });
-test('gemstorm mechanics no stake winner loser bot connected only',()=>{
- for(const text of ['MATCH_ROUNDS = 5','MATCH_MOVES_PER_TURN = 2','MATCH_TURN_SECONDS = 30','MATCH_WINNER_REWARD = 10','aki több pontot szerez, az nyer','Neon Bot lép','largestConnectedGroup(board)','legnagyobb összefüggő csoport','superCombo','hurryUp','Fireworks','Te nyertél!']) assert.ok(games.includes(text),text);
+test('gemstorm mechanics no stake winner loser connected only',()=>{
+ for(const text of ['MATCH_ROUNDS = 5','MATCH_MOVES_PER_TURN = 2','MATCH_TURN_SECONDS = 30','MATCH_WINNER_REWARD = 10','aki több pontot szerez, az nyer','legnagyobb összefüggő csoport','superCombo','hurryUp','Fireworks','Te nyertél!']) assert.ok(games.includes(text),text);
  assert.ok(engine.includes('ÖSSZEFÜGGŐ'));
  assert.ok(engine.includes('összefüggés nélküli'));
+});
+test('gemstorm exactly two real players, no bot, random pairing, waiting gate',()=>{
+ const online=fs.readFileSync(new URL('./lib/gemstormOnline.ts',import.meta.url),'utf8');
+ const migration=fs.readFileSync(new URL('./supabase/migrations/202612200001_gemstorm_two_player_random.sql',import.meta.url),'utf8');
+ // Nincs bot ellenfél, nincs bot fallback, nincs gyakorló mód.
+ for(const banned of ['Neon Bot','🤖',"'bot'",'botScore','botTurn','bestMove']) {
+   assert.ok(!games.includes(banned),banned);
+ }
+ // Csak párosítás után indul: várakozó állapot, inaktív tábla, megszakítás.
+ for(const text of ["phase === 'waiting'",'Ellenfél keresése…','A párbaj akkor indul, ha egy másik játékos becsatlakozik','Random párosítás a várakozók közül','Várakozás megszakítása','gemstormJoinQueue(0, MATCH_SIZE)','gemstormCancelQueue','Ellenfélre várunk…','pontosan 2 valódi játékos','egyedül a játék nem indul el']) assert.ok(games.includes(text),text);
+ // Szerver: random várakozó SKIP LOCKED-del, egy aktív meccs/játékos,
+ // nincs globális zár, 5 forduló, fix 10 COIN, szívverés/lejárat.
+ for(const text of ['order by random()','skip locked','gemstorm_active_players','last_seen_at','round >= 5','vc_apply(p_winner, 10','gem_largest_connected','gemstorm_use_booster']) assert.ok(migration.includes(text),text);
+ assert.ok(!migration.includes('pg_advisory_xact_lock'));
+ assert.ok(online.includes('gemstorm_use_booster'));
+ assert.ok(online.includes('player1_avatar_url'));
 });
 test('gemstorm booster shop winner earns coin',()=>{
  for(const text of ['BOOSTER_SHOP','buyBooster','useInventoryBooster','Készlet:','győztes 10 VORQYNE COIN-t kap','Extra lépés','+15 másodperc','Neon Vihar töltés','Kalapács','Keverés']) assert.ok(games.includes(text),text);
@@ -67,4 +83,12 @@ test('gemstorm winner animated image layer free data areas',()=>{
  assert.ok(a.length>1000000 && b.length>1000000);
  assert.ok(games.includes('autoplay pointerEvents="none"'));
  assert.ok(!games.includes('CelebrationBackdrop'));
+});
+
+test('gemstorm booster motion pauses timer in background until motion completes',()=>{
+ for(const text of ['BOOSTER_MOTION_MS','boosterMotionRef','runBoosterMotion','időzítő a háttérben SZÜNETEL','időzítő szünetel, amíg a booster mozog','⏸ SZÜNETEL','hammer: 1500','row_blast','color_bomb','crystal_shield']) assert.ok(games.includes(text),text);
+ // timer interval must skip decrement while booster motion runs
+ assert.ok(games.includes('if (boosterMotionRef.current) return;'));
+ // effect applies only after motion duration
+ assert.ok(games.includes('BOOSTER_MOTION_MS[id] || 2000'));
 });
