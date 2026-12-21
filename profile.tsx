@@ -172,10 +172,6 @@ export default function Profile() {
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
             <BrandMark size={46} />
             <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
-            <TouchableOpacity onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ position: 'relative', padding: 7 }}>
-              <Ionicons name="notifications-outline" size={25} color="white" />
-              {unreadNotifications > 0 && <View style={{ position: 'absolute', top: 2, right: 2, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF36C2' }} />}
-            </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/profile-menu')} accessibilityRole="button" accessibilityLabel="Profil menü" style={{ padding: 7 }}>
               <Ionicons name="menu-outline" size={28} color="white" />
             </TouchableOpacity>
@@ -219,7 +215,7 @@ export default function Profile() {
               </LinearGradient>
             </TouchableOpacity>
             <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:24,backgroundColor:'#1B0B2E',alignItems:'center',justifyContent:'center',paddingHorizontal:4}}><Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:12,fontWeight:'900'}}>Megosztás</Text></TouchableOpacity>
-            <TouchableOpacity onPress={()=>router.push('/live-studio')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:24,backgroundColor:'#240A1E',alignItems:'center',justifyContent:'center',paddingHorizontal:4}}><Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FF6B9A',fontSize:12,fontWeight:'900'}}>LIVE indítás</Text></TouchableOpacity>
+            <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:24,backgroundColor:'#240A1E',alignItems:'center',justifyContent:'center',paddingHorizontal:4}}><Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FF6B9A',fontSize:12,fontWeight:'900'}}>Üzenetek</Text></TouchableOpacity>
           </View>
 
           {/* Fülek */}

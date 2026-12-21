@@ -12,9 +12,10 @@ type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'lik
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
 const iconFor = (type:string) => type==='gift'?'gift':type==='follow'?'person-add':type==='like'?'heart':type==='comment'?'chatbubble':'notifications';
 
-export default function Notifications(){
+export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
  const [rows,setRows]=useState<Notice[]>([]);
  const [active,setActive]=useState('all');
+ const [showSettings,setShowSettings]=useState(false);
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
  const [prefs,setPrefs]=useState<Record<string,boolean>>({like:true,comment:true,share:true,live:true});
@@ -51,17 +52,20 @@ export default function Notifications(){
   setBusy(false);
  }
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:122}} showsVerticalScrollIndicator={false}>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false}>
+   {!embedded&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
     <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
     <TouchableOpacity onPress={markAll} disabled={!unread||busy} style={{padding:8,opacity:unread?1:.4}}><Ionicons name="checkmark-done" size={22} color={C.cyan}/></TouchableOpacity>
-   </View>
+   </View>}
+   {showSettings?<>
+   <TouchableOpacity onPress={()=>setShowSettings(false)} style={{flexDirection:'row',alignItems:'center',gap:6,marginBottom:12}} accessibilityRole="button" accessibilityLabel="Vissza az értesítésekhez"><Ionicons name="chevron-back" size={22} color={C.white}/><Text style={{color:C.white,fontSize:17,fontWeight:'900'}}>Értesítés beállításai</Text></TouchableOpacity>
    <GlassCard style={{marginBottom:14}}><Text style={{color:'white',fontWeight:'900',marginBottom:8}}>Miről kérsz értesítést?</Text>
    {[['like','Kedvelik a videómat'],['comment','Hozzászólnak'],['share','Megosztják'],['live','Kijelölt személy LIVE-ot indít']].map(([k,label])=><View key={k} style={{flexDirection:'row',alignItems:'center',paddingVertical:7}}><Text style={{color:C.muted,flex:1}}>{label}</Text><Switch value={!!prefs[k]} onValueChange={v=>togglePref(k,v)}/></View>)}
    <TextInput value={watchNames} onChangeText={async v=>{setWatchNames(v);await AsyncStorage.setItem('@vorqyne/notify-live-names',v);}} placeholder="@név, @név2 — LIVE értesítéshez" placeholderTextColor={C.muted} style={{color:'white',borderWidth:1,borderColor:C.line,borderRadius:14,padding:12,marginTop:8}}/></GlassCard>
+   </>:<>
    <H title="Neked szól" sub={unread?unread+' olvasatlan értesítés':'Minden értesítésed naprakész.'}/>
-   <View style={{flexDirection:'row',flexWrap:'wrap',marginBottom:10}}>{filters.map(f=><Chip key={f.key} label={f.label} active={active===f.key} onPress={()=>setActive(f.key)}/>)}</View>
+   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',marginBottom:10}}>{filters.map(f=><Chip key={f.key} label={f.label} active={active===f.key} onPress={()=>setActive(f.key)}/>)}<TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel="Értesítés beállításai" style={{flexDirection:'row',alignItems:'center',gap:5,borderWidth:1,borderColor:'#FF6B9A',borderRadius:999,paddingHorizontal:12,paddingVertical:7,marginLeft:2}}><Ionicons name="settings-outline" size={14} color="#FF6B9A"/><Text style={{color:'#FF6B9A',fontWeight:'900',fontSize:12}}>Beállítás</Text></TouchableOpacity></View>
    {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:visible.length===0?
     <GlassCard><Ionicons name="notifications-off-outline" size={32} color={C.muted}/><Text style={{color:C.white,fontWeight:'900',marginTop:12}}>Még nincs értesítés</Text><Text style={{color:C.muted,fontSize:12,marginTop:5}}>Ha valaki követ, kedvel, hozzászól vagy ajándékot küld, itt fogod látni.</Text></GlassCard>:
     visible.map(item=><TouchableOpacity key={item.id} activeOpacity={.82} onPress={()=>void markOne(item)}>
@@ -73,7 +77,9 @@ export default function Notifications(){
     </TouchableOpacity>)
    }
    {busy?<ActivityIndicator color={C.purple}/>:null}
+   </>}
   </ScrollView>
-  <PrimaryNav />
+  {!embedded&&<PrimaryNav />}
  </SafeAreaView>;
 }
+export default function Notifications(){return <NotificationsPanel/>;}

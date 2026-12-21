@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const home=readFileSync(new URL('./home.tsx',import.meta.url),'utf8');
+const profile=readFileSync(new URL('./profile.tsx',import.meta.url),'utf8');
+const messages=readFileSync(new URL('./private-messages.tsx',import.meta.url),'utf8');
+const notifications=readFileSync(new URL('./notifications.tsx',import.meta.url),'utf8');
+const create=readFileSync(new URL('./create.tsx',import.meta.url),'utf8');
+
+test('feed felső sáv: nincs üzenetek ikon, keresés és 3 opció marad',()=>{
+  assert.ok(!home.includes("accessibilityLabel=\"Üzenetek\""));
+  assert.ok(home.includes("accessibilityLabel=\"Keresés\""));
+  for(const t of ['Követed','Neked','Trending']) assert.ok(home.includes(t));
+});
+test('védett zóna: felső sávban koppintva nem indul/leáll a videó',()=>{
+  assert.ok(home.includes('locationY<72'));
+});
+test('profil: nincs csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben',()=>{
+  assert.ok(!profile.includes('notifications-outline'));
+  assert.ok(!profile.includes('LIVE indítás'));
+  assert.ok(profile.includes("router.push('/private-messages')"));
+  assert.ok(create.includes('LIVE indítása'));
+});
+test('Üzenetek képernyő: Üzenetek/Értesítések fülek',()=>{
+  assert.ok(messages.includes('NotificationsPanel'));
+  assert.ok(messages.includes("'notifications','Értesítések'"));
+});
+test('Értesítések: szűrők és külön Beállítás opció kapcsolókkal',()=>{
+  for(const f of ['Összes','Követés','Ajándék','Rendszer']) assert.ok(notifications.includes(f));
+  assert.ok(notifications.includes('Beállítás'));
+  assert.ok(notifications.includes('Értesítés beállításai'));
+  assert.ok(notifications.includes('Miről kérsz értesítést?'));
+  assert.ok(notifications.includes('showSettings'));
+});
