@@ -8,6 +8,7 @@ import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { supabase } from './supabase';
 
 const socialProviders = [
@@ -81,7 +82,7 @@ export default function Login() {
         <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#F02ABF', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#F02ABF', shadowOpacity: 0.8, shadowRadius: 20 }} />
         <View pointerEvents="none" style={{ position: 'absolute', bottom: -90, right: -160, width: 510, height: 220, borderBottomWidth: 3, borderBottomColor: '#246DFF', borderBottomLeftRadius: 280, borderBottomRightRadius: 280, transform: [{ rotate: '-20deg' }], shadowColor: '#246DFF', shadowOpacity: 0.7, shadowRadius: 20 }} />
 
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <KeyboardSafeView><ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
           <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/')} accessibilityRole="button" style={{ height: 42, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
             <Ionicons name="chevron-back" size={22} color="white" />
             <Text style={{ color: '#E6DDF2', fontWeight: '700', fontSize: 12 }}>Vissza</Text>
@@ -141,7 +142,7 @@ export default function Login() {
             <Text style={{ color: '#E7DDED', fontSize: 13 }}>Nincs fiókod? </Text>
             <Text onPress={() => router.push('/register')} style={{ color: '#F34CC8', fontSize: 13, fontWeight: '900' }}>Regisztráció</Text>
           </View>
-        </ScrollView>
+        </ScrollView></KeyboardSafeView>
       </LinearGradient>
     </SafeAreaView>
   );

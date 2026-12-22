@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { GlassCard, H, Chip } from '@/components/PremiumUI';
 import { supabase } from './supabase';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
@@ -52,7 +53,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   setBusy(false);
  }
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false}>
+  <KeyboardSafeView><ScrollView contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    {!embedded&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
     <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
@@ -78,7 +79,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    }
    {busy?<ActivityIndicator color={C.purple}/>:null}
    </>}
-  </ScrollView>
+  </ScrollView></KeyboardSafeView>
   {!embedded&&<PrimaryNav />}
  </SafeAreaView>;
 }

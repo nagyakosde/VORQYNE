@@ -9,6 +9,7 @@ import {Track} from 'livekit-client';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
+import {useKeyboardHeight} from '@/components/KeyboardSafeView';
 import {GiftArtwork,GiftEffect} from '@/components/GiftArtwork';
 import {BrandMark,Wordmark} from '@/components/Brand';
 import {supabase} from './supabase';
@@ -48,6 +49,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const [controlsOpen,setControlsOpen]=useState(false);
  const startedAt=useRef(Date.now());
  const insets=useSafeAreaInsets();
+ const keyboardHeight=useKeyboardHeight();
 
  useEffect(()=>{const timer=setInterval(()=>setDuration(Math.floor((Date.now()-startedAt.current)/1000)),1000);return()=>clearInterval(timer);},[]);
 
@@ -200,7 +202,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    </View>
   </View>
   {activeGiftEffect&&<View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}><GiftEffect key={activeGiftEffect.id} eventId={activeGiftEffect.id} id={activeGiftEffect.giftId} name={activeGiftEffect.giftName} quantity={activeGiftEffect.quantity} onDisplay={()=>{if(activeGiftEffectIdRef.current===activeGiftEffect.id)setDisplayedGiftEffectId(activeGiftEffect.id);}} onError={message=>{console.warn('[GiftEffectMetrics] studio playback failed',activeGiftEffect.id,message);finishGiftEffect(activeGiftEffect.id);}}/></View>}
-  <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom,gap:5}}>
+  <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom+keyboardHeight,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
     <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
    </View>)}
@@ -220,7 +222,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <Ionicons name={controlsOpen?'chevron-forward':'chevron-back'} size={21} color="#F6D8FF"/>
    <Ionicons name="options-outline" size={13} color="#CDA8F5" style={{marginTop:3}}/>
   </TouchableOpacity>
-  <View style={{position:'absolute',left:12,right:12,bottom:(Platform.OS==='ios'?25:17)+insets.bottom,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
+  <View style={{position:'absolute',left:12,right:12,bottom:(Platform.OS==='ios'?25:17)+insets.bottom+keyboardHeight,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:44,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
     <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:45,height:45,borderRadius:23,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>

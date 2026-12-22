@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, TextInput, ScrollView, ViewStyle } from 'react-native';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { C, G } from '@/lib/theme';
@@ -55,7 +56,7 @@ export function Screen({children}:{children:React.ReactNode}) {
     <LinearGradient pointerEvents="none" colors={['#2A0B3D','#050610','#071426']} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
     <View pointerEvents="none" style={{position:'absolute',top:-90,right:-70,width:230,height:230,borderRadius:115,borderWidth:1,borderColor:'#F02BAF55'}}/>
     <View pointerEvents="none" style={{position:'absolute',top:180,left:-120,width:240,height:240,borderRadius:120,borderWidth:1,borderColor:'#52E5F244'}}/>
-    <ScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+    <KeyboardSafeView><ScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView></KeyboardSafeView>
   </View>;
 }
 export function SectionTitle({title,action,onAction}:{title:string,action?:string,onAction?:()=>void}) {

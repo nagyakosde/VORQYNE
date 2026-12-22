@@ -6,6 +6,7 @@ import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard,H} from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {supabase} from './supabase';
 import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
@@ -67,7 +68,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false}>
+  <KeyboardSafeView><ScrollView contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>
@@ -130,7 +131,7 @@ export default function Settings(){
     <Ionicons name="log-out-outline" size={18} color="#FF8BB5"/>
     <Text style={{color:'#FF8BB5',fontWeight:'900',letterSpacing:.5}}>KIJELENTKEZÉS</Text>
    </TouchableOpacity>
-  </ScrollView>
+  </ScrollView></KeyboardSafeView>
   <PrimaryNav />
  </SafeAreaView>;
 }

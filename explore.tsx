@@ -3,6 +3,7 @@ import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicato
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
@@ -64,7 +65,7 @@ export default function Explore() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardSafeView><ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />
@@ -212,7 +213,7 @@ export default function Explore() {
           </>
         )}
         <View style={{ height: 8 }} />
-      </ScrollView>
+      </ScrollView></KeyboardSafeView>
       <PrimaryNav />
     </SafeAreaView>
   );

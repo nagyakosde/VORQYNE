@@ -9,6 +9,7 @@ import VorqyneDialog from '@/components/VorqyneDialog';
 import {supabase} from './supabase';
 import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 import {NotificationsPanel} from './notifications';
+import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 export default function PrivateMessages(){
  const params=useLocalSearchParams<{postId?:string;to?:string;tab?:string}>();
  const [tab,setTab]=useState<'messages'|'notifications'>(params.tab==='notifications'?'notifications':'messages');
@@ -39,7 +40,7 @@ export default function PrivateMessages(){
   const {error:err}=await supabase.from('direct_messages').insert({sender_id:auth.user.id,recipient_id:profile.id,body:body.trim(),post_id:params.postId||null});
   if(err)setError(err.message);else{setBody('');void load();}}
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <LinearGradient colors={['#1B0F33','#05040D']} style={{flex:1}}>
+  <LinearGradient colors={['#1B0F33','#05040D']} style={{flex:1}}><KeyboardSafeView>
    <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:16,borderBottomWidth:1,borderBottomColor:'#A855F733'}}>
     <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
     <View style={{flex:1}}>
@@ -60,7 +61,7 @@ export default function PrivateMessages(){
    <View style={{paddingHorizontal:16,paddingTop:12}}>
     <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:'white',backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#A855F755',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
    </View>
-   <ScrollView contentContainerStyle={{padding:16,gap:10,paddingBottom:24}}>
+   <ScrollView contentContainerStyle={{padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {rows.length===0&&<Text style={{color:'#AFA6C4',textAlign:'center',marginTop:40}}>Még nincs üzeneted. Írj valakinek!</Text>}
     {rows.map(r=>{const mine=r.sender_id===myId;const other=people[mine?r.recipient_id:r.sender_id];
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
@@ -87,7 +88,7 @@ export default function PrivateMessages(){
     </TouchableOpacity>
    </View>
    </>}
-  </LinearGradient>
+  </KeyboardSafeView></LinearGradient>
   {!!error&&<VorqyneDialog visible title="Privát üzenet" message={error} options={[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]} onClose={()=>setError(null)}/>}
  </SafeAreaView>;
 }

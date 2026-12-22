@@ -18,6 +18,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import VorqyneDialog from '@/components/VorqyneDialog';
+import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {productLogo} from '@/components/ProductLogo';
 import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
@@ -327,7 +328,7 @@ export default function Shop() {
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
-      <ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}}>
+      <KeyboardSafeView><ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0) + 18, paddingHorizontal: 2}}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
           <TouchableOpacity
@@ -673,7 +674,7 @@ export default function Shop() {
           options={[{label: 'Értem', icon: 'checkmark-circle-outline', onPress: () => {}}]}
           onClose={() => setCheckoutDialog(false)}
         />
-      </ScrollView>
+      </ScrollView></KeyboardSafeView>
     </SafeAreaView>
   );
 }

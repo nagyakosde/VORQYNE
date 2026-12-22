@@ -76,7 +76,7 @@ export default function PublishScreen() {
   }
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderColor: C.line }}>
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Vissza"><Ionicons name="chevron-back" size={27} color={C.white} /></TouchableOpacity>
         <Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginLeft: 12 }}>Közzététel</Text>
