@@ -13,7 +13,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   updates: {
     url: "https://u.expo.dev/a918a5cb-dc9f-4c96-b0aa-fa980ef98e67",
-    fallbackToCacheTimeout: 0
+    fallbackToCacheTimeout: 0,
+    // A Gradle/GitHub Actions APK nem EAS build, ezért a csatornát itt kell
+    // rögzíteni: enélkül az app nem küld expo-channel-name fejlécet, és az
+    // update szerver nem ad neki OTA-t. EAS preview profil csatornája is ez.
+    requestHeaders: {
+      "expo-channel-name": "preview"
+    }
   },
   extra: {
     ...config.extra,
