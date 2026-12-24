@@ -7,6 +7,7 @@ const lib = read('./lib/vorqi.ts');
 const screen = read('./vorqi.tsx');
 const floating = read('./components/VorqiFloatingIcon.tsx');
 const avatar = read('./components/VorqiAvatar.tsx');
+const explore = read('./explore.tsx');
 
 test('natív szerződés: modul, esemény és minden függvény a wrapperben van', () => {
   assert.match(lib, /requireNativeModule\('Vorqi'\)/);
@@ -55,11 +56,21 @@ test('beállítás-kulcsok és esemény a koordinátor bekötéséhez', () => {
   assert.match(lib, /!== 'false'/);
 });
 
-test('avatar JS-ből rajzolva, natív nézet nincs az indulási útban', () => {
+test('avatar képelemként, natív nézet nincs az indulási útban', () => {
   // 0.4.0: natív nézet mountolása natív összeomlást okozott S23-on
   assert.doesNotMatch(avatar, /requireNativeViewManager/);
-  assert.match(avatar, /VORQI/);
+  assert.match(avatar, /vorqiAvatarArtwork/);
+  assert.match(avatar, /<Image/);
   assert.doesNotMatch(avatar, /BrandMark/);
+});
+
+test('Felfedezés VORQI banner keret nélkül, AI jelvénnyel és avatarral', () => {
+  const banner = explore.slice(explore.indexOf('{vorqiEnabled && ('), explore.indexOf('{query.trim()'));
+  assert.match(banner, />AI</);
+  assert.match(banner, /VORQI AI segéd/);
+  assert.match(banner, /Beszélgetés indítása/);
+  assert.match(banner, /VorqiAvatarView/);
+  assert.doesNotMatch(banner, /borderWidth|borderColor/);
 });
 
 test('lebegő ikon: clamp védi a felső sávot, alsó navigációt és jobb műveletsort', () => {

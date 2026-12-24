@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Text, View, ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Animated, Image, View, ViewStyle } from 'react-native';
+import { vorqiAvatarArtwork } from './VorqiAvatarArtwork';
 import type { VorqiAvatarState } from '@/lib/vorqi';
 
 /**
@@ -21,16 +21,7 @@ export class VorqiErrorBoundary extends React.Component<
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-const STATE_RING: Record<VorqiAvatarState, [string, string]> = {
-  idle: ['#FF55B8', '#536DFF'],
-  listening: ['#52E5F2', '#7B2CFF'],
-  typing: ['#D86BFF', '#FF55B8'],
-  speaking: ['#52E5F2', '#FF55B8'],
-  done: ['#43E6B0', '#536DFF'],
-};
-
 export function VorqiAvatarView({
-  state = 'idle',
   size = 96,
   style,
 }: {
@@ -38,48 +29,19 @@ export function VorqiAvatarView({
   size?: number;
   style?: ViewStyle;
 }) {
-  const ring = STATE_RING[state] ?? STATE_RING.idle;
-  const fallback = (
-    <LinearGradient
-      colors={ring}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[{ width: size, height: size, borderRadius: size / 2, padding: Math.max(2, size * 0.035) }, style]}
-    >
-      <View
-        style={{
-          flex: 1,
-          borderRadius: size / 2,
-          backgroundColor: '#120A2E',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text style={{ color: '#FBF9FF', fontWeight: '900', fontSize: Math.max(8, size * 0.17), letterSpacing: 0.5 }}>
-          VORQI
-        </Text>
-        <View style={{ flexDirection: 'row', gap: Math.max(2, size * 0.045), marginTop: size * 0.05 }}>
-          {[0, 1, 2].map((i) => (
-            <View
-              key={i}
-              style={{
-                width: Math.max(3, size * 0.055),
-                height: Math.max(3, size * 0.055),
-                borderRadius: 99,
-                backgroundColor: state === 'typing' ? '#FF55B8' : '#52E5F2',
-                opacity: state === 'typing' ? 1 : 0.55,
-              }}
-            />
-          ))}
-        </View>
-      </View>
-    </LinearGradient>
+  // Avatar képelemként, natív nézet nélkül (a natív nézet mountolása
+  // a 0.4.0 APK-ban natív összeomlást okozott). Jóváhagyott előnézet
+  // alapján, 2026-12-24.
+  return (
+    <VorqiErrorBoundary fallback={<View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#120A2E' }, style]} />}>
+      <Image
+        source={vorqiAvatarArtwork as any}
+        resizeMode="contain"
+        accessibilityLabel="VORQI avatar"
+        style={[{ width: size, height: size }, style] as any}
+      />
+    </VorqiErrorBoundary>
   );
-  // Natív avatar nézet szándékosan nincs az indulási útban: a 0.4.0
-  // APK-ban a natív nézet mountolása natív összeomlást okozott
-  // bejelentkezés után (S23, 2026-12-24). JS avatar marad, amíg a
-  // natív nézet eszközön bizonyítva nem működik.
-  return fallback;
 }
 
 const BAR_HEIGHTS = [0.35, 0.65, 1, 0.55, 0.85, 0.45, 0.7];
