@@ -10,6 +10,11 @@ const avatar = read('./components/VorqiAvatar.tsx');
 const explore = read('./explore.tsx');
 const engine = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiEngine.kt');
 const llm = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/LlmChat.kt');
+const downloader = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/ModelDownloader.kt');
+const moduleGradle = read('./modules/vorqi/android/build.gradle');
+const proguard = read('./modules/vorqi/android/proguard-rules.pro');
+const largeHeapPlugin = read('./plugins/withVorqiLargeHeap.js');
+const appJson = read('./app.json');
 
 test('natív szerződés: modul, esemény és minden függvény a wrapperben van', () => {
   assert.match(lib, /requireNativeModule\('Vorqi'\)/);
@@ -145,4 +150,26 @@ test('alsó sáv és lebegő ikon a Samsung gombsor felett (safe-area)', () => {
   assert.match(screen, /Math\.max\(14, insets\.bottom \+ 10\)/);
   assert.match(floating, /useSafeAreaInsets/);
   assert.match(floating, /BOTTOM_PROTECTED \+ bottomInset/);
+});
+
+test('R8 keep: LiteRT-LM és VORQI osztályok eredeti néven maradnak', () => {
+  // A litertlm AAR nem hoz consumer szabályokat; obfuszkálva a natív
+  // kód név szerinti osztálykeresése (LiteRtLmJniException) összeomlást
+  // okoz betöltési hibánál, CPU tartalék helyett.
+  assert.match(moduleGradle, /consumerProguardFiles 'proguard-rules\.pro'/);
+  assert.match(proguard, /-keep class com\.google\.ai\.edge\.litertlm\.\*\* \{ \*; \}/);
+  assert.match(proguard, /-keep class com\.vorqyne\.vorqi\.\*\* \{ \*; \}/);
+});
+
+test('modell integritás: betöltés előtt méret és SHA-256 ellenőrzés', () => {
+  assert.match(downloader, /fun verifyIntegrity\(\)/);
+  assert.match(downloader, /sha256\(modelFile\)\.equals\(expectedSha256/);
+  assert.match(engine, /downloader\.verifyIntegrity\(\)/);
+  assert.match(engine, /downloader\.deleteModel\(\)/);
+  assert.match(engine, /A letöltött modell sérült volt/);
+});
+
+test('largeHeap: modellbetöltés memóriája a nagy app mellett is elég', () => {
+  assert.match(largeHeapPlugin, /android:largeHeap/);
+  assert.match(appJson, /\.\/plugins\/withVorqiLargeHeap/);
 });

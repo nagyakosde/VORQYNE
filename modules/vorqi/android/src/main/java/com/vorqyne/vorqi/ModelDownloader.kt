@@ -25,6 +25,23 @@ class ModelDownloader(
     override fun isModelReady(): Boolean =
         modelFile.isFile && modelFile.length() == expectedSize
 
+    /**
+     * Betöltés előtti integritás-ellenőrzés: méret ÉS SHA-256.
+     * Az isModelReady() csak méretet néz; egy azonos méretű, de sérült
+     * fájl natív betöltéskor összeomlást okozhatna. Blokkoló, háttér-
+     * szálról hívandó. Igaz, ha a fájl ép.
+     */
+    fun verifyIntegrity(): Boolean {
+        if (!isModelReady()) return false
+        return sha256(modelFile).equals(expectedSha256, ignoreCase = true)
+    }
+
+    /** Sérült modellfájl törlése, hogy újraletölthető legyen. */
+    fun deleteModel() {
+        runCatching { if (modelFile.exists()) modelFile.delete() }
+        runCatching { if (partFile.exists()) partFile.delete() }
+    }
+
     override fun downloadedBytes(): Long = when {
         isModelReady() -> expectedSize
         partFile.isFile -> partFile.length()

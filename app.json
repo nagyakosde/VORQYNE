@@ -3,7 +3,7 @@
     "name": "VORQYNE",
     "slug": "vorqyne",
     "scheme": "vorqyne",
-    "version": "0.4.3",
+    "version": "0.4.4",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -21,7 +21,7 @@
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
       ],
-      "versionCode": 5
+      "versionCode": 6
     },
     "ios": {
       "bundleIdentifier": "com.vorqyne.app",
@@ -61,7 +61,8 @@
       "expo-status-bar",
       "@k-id/core-expo",
       "expo-secure-store",
-      "./plugins/withVorqiKotlinVersion"
+      "./plugins/withVorqiKotlinVersion",
+      "./plugins/withVorqiLargeHeap"
     ],
     "platforms": [
       "android",

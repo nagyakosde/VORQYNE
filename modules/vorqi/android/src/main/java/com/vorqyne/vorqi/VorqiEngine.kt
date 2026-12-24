@@ -408,6 +408,23 @@ class VorqiEngine(
             try {
                 val contextTurns = synchronized(lock) { contextTurnsForActive() }
                 val initLanguage = synchronized(lock) { language }
+                // Betöltés előtt méret + SHA-256 ellenőrzés: sérült
+                // modellfájl natív összeomlást okozna, ehelyett töröljük
+                // és újraletöltést ajánlunk fel magyarul.
+                val intact = withContext(Dispatchers.IO) {
+                    downloader.verifyIntegrity()
+                }
+                if (!intact) {
+                    withContext(Dispatchers.IO) { downloader.deleteModel() }
+                    clearLoadInProgressMarker()
+                    synchronized(lock) {
+                        modelState = ModelState.NO_MODEL
+                        statusMessage = "A letöltött modell sérült volt, " +
+                            "ezért töröltem. Töltsd le újra Wi-Fi-n."
+                    }
+                    emit()
+                    return@launch
+                }
                 withContext(Dispatchers.IO) {
                     llm.initialize(contextTurns, initLanguage)
                 }
