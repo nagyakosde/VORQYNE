@@ -60,7 +60,8 @@
       "expo-image",
       "expo-status-bar",
       "@k-id/core-expo",
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/withVorqiKotlinVersion"
     ],
     "platforms": [
       "android",
