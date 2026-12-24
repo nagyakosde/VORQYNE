@@ -56,8 +56,8 @@ test('beállítás-kulcsok és esemény a koordinátor bekötéséhez', () => {
 });
 
 test('natív nézetek propjai és tartalék avatar (logó újrarajzolása nélkül)', () => {
-  assert.match(avatar, /requireNativeViewManager\('VorqiAvatarView'\)/);
-  assert.match(avatar, /requireNativeViewManager\('VorqiWaveView'\)/);
+  assert.match(avatar, /requireNativeViewManager\('Vorqi', 'VorqiAvatarView'\)/);
+  assert.match(avatar, /requireNativeViewManager\('Vorqi', 'VorqiWaveView'\)/);
   assert.match(avatar, /state=\{state\}/);
   assert.match(avatar, /phase=\{phase\}/);
   assert.match(avatar, /compact=\{compact\}/);
@@ -111,4 +111,10 @@ test('VORQI képernyő: billentyűzet feletti bevitel, vissza gomb, panelek, él
   assert.match(screen, /editable=\{!generating\}/);
   // app/vorqi.tsx csak re-export
   assert.equal(read('./app/vorqi.tsx').trim(), "export { default } from '../vorqi';");
+});
+
+test('natív nézet hibája nem omlasztja az appot (hibahatár)', () => {
+  assert.match(avatar, /VorqiErrorBoundary/);
+  assert.match(avatar, /getDerivedStateFromError/);
+  assert.match(floating, /VorqiErrorBoundary fallback=\{null\}/);
 });

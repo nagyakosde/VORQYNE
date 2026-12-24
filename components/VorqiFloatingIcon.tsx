@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, usePathname } from 'expo-router';
 import { supabase } from '../supabase';
 import { useKeyboardHeight } from './KeyboardSafeView';
-import { VorqiAvatarView } from './VorqiAvatar';
+import { VorqiAvatarView, VorqiErrorBoundary } from './VorqiAvatar';
 import {
   loadVorqiSettings,
   VORQI_HINT_SEEN_KEY,
@@ -71,6 +71,14 @@ export function snapVorqiPosition(
 let dismissedForSession = false;
 
 export function VorqiFloatingIcon() {
+  return (
+    <VorqiErrorBoundary fallback={null}>
+      <VorqiFloatingIconInner />
+    </VorqiErrorBoundary>
+  );
+}
+
+function VorqiFloatingIconInner() {
   const pathname = usePathname();
   const keyboardHeight = useKeyboardHeight();
   const [settings, setSettings] = useState<VorqiSettings>({ enabled: true, floating: true });

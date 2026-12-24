@@ -11,20 +11,31 @@ import { isVorqiAvailable, type VorqiAvatarState } from '@/lib/vorqi';
 
 type NativeViewProps = Record<string, unknown> & { style?: ViewStyle };
 
+/** Hibahatár: natív nézet hibája esetén a tartalék jelenik meg, az app nem omlik. */
+export class VorqiErrorBoundary extends React.Component<
+  { children: React.ReactNode; fallback: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { /* VORQI hiba nem viheti el a feedet */ }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
 let NativeAvatar: React.ComponentType<NativeViewProps> | null = null;
 let NativeWave: React.ComponentType<NativeViewProps> | null = null;
 if (isVorqiAvailable) {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const core = require('expo-modules-core');
-    NativeAvatar = core.requireNativeViewManager('VorqiAvatarView');
+    NativeAvatar = core.requireNativeViewManager('Vorqi', 'VorqiAvatarView');
   } catch {
     NativeAvatar = null;
   }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const core = require('expo-modules-core');
-    NativeWave = core.requireNativeViewManager('VorqiWaveView');
+    NativeWave = core.requireNativeViewManager('Vorqi', 'VorqiWaveView');
   } catch {
     NativeWave = null;
   }
@@ -47,11 +58,8 @@ export function VorqiAvatarView({
   size?: number;
   style?: ViewStyle;
 }) {
-  if (NativeAvatar) {
-    return <NativeAvatar state={state} style={{ width: size, height: size, ...style }} />;
-  }
   const ring = STATE_RING[state] ?? STATE_RING.idle;
-  return (
+  const fallback = (
     <LinearGradient
       colors={ring}
       start={{ x: 0, y: 0 }}
@@ -87,6 +95,14 @@ export function VorqiAvatarView({
       </View>
     </LinearGradient>
   );
+  if (NativeAvatar) {
+    return (
+      <VorqiErrorBoundary fallback={fallback}>
+        <NativeAvatar state={state} style={{ width: size, height: size, ...style }} />
+      </VorqiErrorBoundary>
+    );
+  }
+  return fallback;
 }
 
 const BAR_HEIGHTS = [0.35, 0.65, 1, 0.55, 0.85, 0.45, 0.7];
@@ -116,11 +132,13 @@ export function VorqiWaveView({
 
   if (NativeWave) {
     return (
-      <NativeWave
-        phase={phase}
-        compact={compact}
-        style={{ width: compact ? 54 : 180, height: compact ? 26 : 64, ...style }}
-      />
+      <VorqiErrorBoundary fallback={<View style={[{ width: compact ? 54 : 180, height: compact ? 26 : 64 }, style]} />}>
+        <NativeWave
+          phase={phase}
+          compact={compact}
+          style={{ width: compact ? 54 : 180, height: compact ? 26 : 64, ...style }}
+        />
+      </VorqiErrorBoundary>
     );
   }
   const maxH = compact ? 22 : 56;
