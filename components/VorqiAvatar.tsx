@@ -1,17 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Text, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { isVorqiAvailable, type VorqiAvatarState } from '@/lib/vorqi';
+import type { VorqiAvatarState } from '@/lib/vorqi';
 
 /**
- * Natív VORQI nézetek (modules/vorqi): VorqiAvatarView (prop: state),
- * VorqiWaveView (prop: phase, compact). Régi buildben, ahol a natív
- * modul nincs benne, neon tartalék jelenik meg – logót nem rajzolunk újra.
+ * VORQI avatar és hanghullám JS-ből rajzolva. A natív nézetek
+ * (modules/vorqi) mountolása a 0.4.0 APK-ban natív összeomlást
+ * okozott, ezért nem használjuk őket; a natív modul függvényei
+ * (csevegés, hang) ettől függetlenül működnek. Logót nem rajzolunk újra.
  */
 
-type NativeViewProps = Record<string, unknown> & { style?: ViewStyle };
-
-/** Hibahatár: natív nézet hibája esetén a tartalék jelenik meg, az app nem omlik. */
+/** Hibahatár: VORQI hiba esetén a tartalék jelenik meg, az app nem omlik. */
 export class VorqiErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback: React.ReactNode },
   { failed: boolean }
@@ -20,25 +19,6 @@ export class VorqiErrorBoundary extends React.Component<
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { /* VORQI hiba nem viheti el a feedet */ }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
-
-let NativeAvatar: React.ComponentType<NativeViewProps> | null = null;
-let NativeWave: React.ComponentType<NativeViewProps> | null = null;
-if (isVorqiAvailable) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const core = require('expo-modules-core');
-    NativeAvatar = core.requireNativeViewManager('Vorqi', 'VorqiAvatarView');
-  } catch {
-    NativeAvatar = null;
-  }
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const core = require('expo-modules-core');
-    NativeWave = core.requireNativeViewManager('Vorqi', 'VorqiWaveView');
-  } catch {
-    NativeWave = null;
-  }
 }
 
 const STATE_RING: Record<VorqiAvatarState, [string, string]> = {
@@ -95,13 +75,10 @@ export function VorqiAvatarView({
       </View>
     </LinearGradient>
   );
-  if (NativeAvatar) {
-    return (
-      <VorqiErrorBoundary fallback={fallback}>
-        <NativeAvatar state={state} style={{ width: size, height: size, ...style }} />
-      </VorqiErrorBoundary>
-    );
-  }
+  // Natív avatar nézet szándékosan nincs az indulási útban: a 0.4.0
+  // APK-ban a natív nézet mountolása natív összeomlást okozott
+  // bejelentkezés után (S23, 2026-12-24). JS avatar marad, amíg a
+  // natív nézet eszközön bizonyítva nem működik.
   return fallback;
 }
 
@@ -119,7 +96,7 @@ export function VorqiWaveView({
   const anim = useRef(new Animated.Value(0)).current;
   const active = phase === 'listening' || phase === 'speaking';
   useEffect(() => {
-    if (!active || NativeWave) return;
+    if (!active) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(anim, { toValue: 1, duration: 420, useNativeDriver: true }),
@@ -130,17 +107,6 @@ export function VorqiWaveView({
     return () => loop.stop();
   }, [active, anim]);
 
-  if (NativeWave) {
-    return (
-      <VorqiErrorBoundary fallback={<View style={[{ width: compact ? 54 : 180, height: compact ? 26 : 64 }, style]} />}>
-        <NativeWave
-          phase={phase}
-          compact={compact}
-          style={{ width: compact ? 54 : 180, height: compact ? 26 : 64, ...style }}
-        />
-      </VorqiErrorBoundary>
-    );
-  }
   const maxH = compact ? 22 : 56;
   const barW = compact ? 4 : 7;
   return (

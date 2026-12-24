@@ -55,12 +55,9 @@ test('beállítás-kulcsok és esemény a koordinátor bekötéséhez', () => {
   assert.match(lib, /!== 'false'/);
 });
 
-test('natív nézetek propjai és tartalék avatar (logó újrarajzolása nélkül)', () => {
-  assert.match(avatar, /requireNativeViewManager\('Vorqi', 'VorqiAvatarView'\)/);
-  assert.match(avatar, /requireNativeViewManager\('Vorqi', 'VorqiWaveView'\)/);
-  assert.match(avatar, /state=\{state\}/);
-  assert.match(avatar, /phase=\{phase\}/);
-  assert.match(avatar, /compact=\{compact\}/);
+test('avatar JS-ből rajzolva, natív nézet nincs az indulási útban', () => {
+  // 0.4.0: natív nézet mountolása natív összeomlást okozott S23-on
+  assert.doesNotMatch(avatar, /requireNativeViewManager/);
   assert.match(avatar, /VORQI/);
   assert.doesNotMatch(avatar, /BrandMark/);
 });
