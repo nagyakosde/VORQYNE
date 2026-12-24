@@ -27,6 +27,7 @@ import {
   vorqiText,
   type VorqiSnapshot,
 } from '@/lib/vorqi';
+import { vorqiLocalAnswer } from '@/lib/vorqiAnswers';
 
 /**
  * VORQI képernyő – a tesztapp 0.2.6 felülete a VORQYNE-ban.
@@ -85,6 +86,9 @@ export default function VorqiScreen() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [languageQuery, setLanguageQuery] = useState('');
   const [notice, setNotice] = useState('');
+  // Helyi, ellenőrzött válaszok (köszönés, GYIK) a natív üzenetek közé
+  // fűzve, a küldéskori pozíciójukban, hogy a sorrend megmaradjon.
+  const [localMessages, setLocalMessages] = useState<{ at: number; role: string; text: string }[]>([]);
   const keyboardHeight = useKeyboardHeight();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
@@ -110,7 +114,17 @@ export default function VorqiScreen() {
     return unsubscribe;
   }, [apply]);
 
-  const messages = snap?.messages ?? [];
+  const nativeMessages = snap?.messages ?? [];
+  const messages = useMemo(() => {
+    if (localMessages.length === 0) return nativeMessages;
+    const merged: { role: string; text: string }[] = [];
+    nativeMessages.forEach((message, index) => {
+      localMessages.filter((local) => local.at === index).forEach((local) => merged.push(local));
+      merged.push(message);
+    });
+    localMessages.filter((local) => local.at >= nativeMessages.length).forEach((local) => merged.push(local));
+    return merged;
+  }, [nativeMessages, localMessages]);
   useEffect(() => {
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(timer);
@@ -170,6 +184,19 @@ export default function VorqiScreen() {
     if (!value || !canSend) return;
     setInput('');
     setNotice('');
+    // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
+    // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
+    const language = (snap?.language || 'hu').toLowerCase();
+    const localAnswer = language.startsWith('hu') ? vorqiLocalAnswer(value) : null;
+    if (localAnswer) {
+      const at = nativeMessages.length;
+      setLocalMessages((prev) => [
+        ...prev,
+        { at, role: 'user', text: value },
+        { at, role: 'assistant', text: localAnswer },
+      ]);
+      return;
+    }
     apply(await vorqi.sendMessage(value, false));
   }
 
@@ -277,7 +304,7 @@ export default function VorqiScreen() {
           <Text style={{ color: C.white, fontSize: 21, fontWeight: '900', letterSpacing: 2, marginTop: 6 }}>VORQI</Text>
           <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{avatarStatus}</Text>
           <TouchableOpacity
-            onPress={async () => { setInput(''); apply(await vorqi.newChat()); }}
+            onPress={async () => { setInput(''); setLocalMessages([]); apply(await vorqi.newChat()); }}
             style={{
               marginTop: 10,
               paddingHorizontal: 16,
@@ -633,7 +660,7 @@ export default function VorqiScreen() {
     return (
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         <TouchableOpacity
-          onPress={async () => { setPanel('none'); setInput(''); apply(await vorqi.newChat()); }}
+          onPress={async () => { setPanel('none'); setInput(''); setLocalMessages([]); apply(await vorqi.newChat()); }}
           style={{ borderRadius: 999, overflow: 'hidden', alignSelf: 'flex-start', marginBottom: 14 }}
         >
           <LinearGradient colors={['#FF55B8', '#7B2CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 11 }}>
@@ -660,7 +687,7 @@ export default function VorqiScreen() {
             >
               <TouchableOpacity
                 style={{ flex: 1 }}
-                onPress={async () => { setPanel('none'); apply(await vorqi.openConversation(conversation.id)); }}
+                onPress={async () => { setPanel('none'); setLocalMessages([]); apply(await vorqi.openConversation(conversation.id)); }}
               >
                 <Text style={{ color: C.white, fontWeight: '800', fontSize: 14.5 }} numberOfLines={2}>
                   {conversation.title || t('chats')}

@@ -173,3 +173,33 @@ test('largeHeap: modellbetöltés memóriája a nagy app mellett is elég', () =
   assert.match(largeHeapPlugin, /android:largeHeap/);
   assert.match(appJson, /\.\/plugins\/withVorqiLargeHeap/);
 });
+
+test('VORQI helyi válaszok: köszönés és szleng visszakérdezés nélkül', async () => {
+  const source = read('./lib/vorqiAnswers.ts')
+    .replace(/: string\[\]/g, '')
+    .replace(/: string \| null/g, '')
+    .replace(/: (string|number|boolean)/g, '');
+  const { vorqiLocalAnswer } = await import(
+    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
+  );
+  for (const greeting of ['Mizu?', 'mizujs', 'Szia', 'helló', 'jó reggelt', 'Hogy vagy?']) {
+    const answer = vorqiLocalAnswer(greeting);
+    assert.ok(answer, greeting);
+    assert.doesNotMatch(answer, /pontosíts|melyikre gondoltál/i, greeting);
+  }
+  assert.match(vorqiLocalAnswer('Mizu?'), /Szia/);
+  // ismert kérdés: ellenőrzött, tömör magyar válasz
+  assert.match(vorqiLocalAnswer('Hogy tudok publikálni?'), /\+ gombbal tudsz feltölteni/);
+  assert.match(vorqiLocalAnswer('hogy tudok publikalni'), /\+ gombbal/);
+  assert.match(vorqiLocalAnswer('Mennyibe kerül a NEXUS ajándék?'), /NEXUS 9000 COIN/);
+  assert.match(vorqiLocalAnswer('Hogyan rendelhetek a webshopból?'), /éles rendelés és fizetés még nem érhető el/);
+  assert.match(vorqiLocalAnswer('Hogy működik a GEMSTORM?'), /fix 10 VORQYNE COIN/);
+  assert.match(vorqiLocalAnswer('hány nyelven beszélsz?'), /32 európai nyelven/);
+  assert.match(vorqiLocalAnswer('unatkozom'), /beszélgessünk/);
+  // ismeretlen kérdés a modellhez megy, nem helyi sablonválasz
+  assert.equal(vorqiLocalAnswer('Ki volt Petőfi Sándor?'), null);
+  assert.equal(vorqiLocalAnswer('asdf qwer'), null);
+  // bekötés a képernyőbe, csak magyar nyelven
+  assert.match(screen, /vorqiLocalAnswer\(value\)/);
+  assert.match(screen, /language\.startsWith\('hu'\)/);
+});
