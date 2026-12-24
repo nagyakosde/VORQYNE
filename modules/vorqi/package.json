@@ -1,0 +1,1 @@
+{"description":"VORQI, a VORQYNE AI segédje: telefonon futó helyi modell (LiteRT-LM + Qwen3-1.7B INT4), Expo natív modul Androidra.","keywords":["vorqyne","vorqi","expo-module","android"],"license":"UNLICENSED","main":"src/index.ts","name":"vorqi","private":true,"version":"1.0.0"}

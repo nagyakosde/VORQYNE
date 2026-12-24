@@ -10,6 +10,8 @@ import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {supabase} from './supabase';
 import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
+import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY} from '@/lib/vorqi';
+import {VorqiAvatarView} from '@/components/VorqiAvatar';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
@@ -24,6 +26,11 @@ export default function Settings(){
  const [usageToday,setUsageToday]=useState(0);
  const [ageBand,setAgeBand]=useState<AgeBand>('unknown');
  const [birthdate,setBirthdate]=useState('');
+ const [vorqiEnabled,setVorqiEnabled]=useState(true);
+ const [vorqiFloating,setVorqiFloating]=useState(true);
+ useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});},[]);
+ async function toggleVorqiEnabled(value:boolean){setVorqiEnabled(value);try{await saveVorqiSetting(VORQI_ENABLED_KEY,value);}catch{setVorqiEnabled(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
+ async function toggleVorqiFloating(value:boolean){setVorqiFloating(value);try{await saveVorqiSetting(VORQI_FLOATING_KEY,value);}catch{setVorqiFloating(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  useEffect(()=>{loadAgeBand().then(setAgeBand).catch(()=>{});},[]);
  async function declareAge(){try{const r=await declareBirthdate(birthdate);setAgeBand(r.band);setBirthdate('');Alert.alert('Korcsoport mentve',r.serverStored?'A korcsoportod szerveroldalon rögzítve. A születési dátumodat nem tároljuk.':'A korcsoport ezen az eszközön mentve; szerveroldali rögzítés a következő adatbázis-frissítés után élesedik.');}catch(e){Alert.alert('Korcsoport',e instanceof Error?e.message:'Hiba történt.');}}
  useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
@@ -97,6 +104,27 @@ export default function Settings(){
      </View>
      {loadingPreference||savingPreference?<ActivityIndicator color={C.purple}/>:<Switch value={reduceMotion} onValueChange={toggleReduceMotion} trackColor={{false:'#40345E',true:'#8B35F2'}} thumbColor="#FFFFFF"/>}
     </View>
+   </GlassCard>
+   <GlassCard style={{padding:16,marginBottom:13}}>
+    <Text style={{color:'#FF7AD7',fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>VORQI AI SEGÉD</Text>
+    <View style={{flexDirection:'row',alignItems:'center',paddingVertical:8}}>
+     <View style={{width:52,height:52,borderRadius:26,backgroundColor:'#5B21B655',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+      <VorqiAvatarView state="listening" style={{width:50,height:50}}/>
+     </View>
+     <View style={{marginLeft:12,flex:1}}>
+      <Text style={{color:C.white,fontWeight:'900',fontSize:16}}>VORQI</Text>
+      <Text style={{color:C.muted,fontSize:11,marginTop:3}}>A VORQYNE AI segédje</Text>
+     </View>
+    </View>
+    <Toggle label="VORQI bekapcsolva" description="Kérdezhetsz tőle az appban" value={vorqiEnabled} onChange={toggleVorqiEnabled}/>
+    <Toggle label="Lebegő ikon megjelenítése" description="Pici VORQI ikon a képernyőn" value={vorqiFloating} onChange={toggleVorqiFloating}/>
+    <TouchableOpacity onPress={()=>router.push('/vorqi' as any)} activeOpacity={.78} style={{flexDirection:'row',alignItems:'center',paddingVertical:13,borderTopWidth:1,borderTopColor:C.line}}>
+     <View style={{flex:1}}>
+      <Text style={{color:C.white,fontWeight:'800',fontSize:13}}>Információforrás</Text>
+      <Text style={{color:C.muted,fontSize:10,marginTop:3}}>Wikipédia + offline tudás</Text>
+     </View>
+     <Ionicons name="chevron-forward" size={18} color={C.muted}/>
+    </TouchableOpacity>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>JÓLLÉT ÉS VÉDELEM</Text>

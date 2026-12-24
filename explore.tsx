@@ -11,6 +11,10 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { exploreCreatorsArtwork, exploreHashtagArtwork, exploreHeroArtwork, exploreShopArtwork, exploreWheelArtwork } from '@/components/ExploreConceptArtwork';
 import { gamesBannerArtwork } from '@/components/GamesArtwork';
+import { loadVorqiSettings } from '@/lib/vorqi';
+import { VorqiAvatarView } from '@/components/VorqiAvatar';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
@@ -28,6 +32,13 @@ export default function Explore() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [active, setActive] = useState('Trend');
+  const [vorqiEnabled, setVorqiEnabled] = useState(true);
+
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    loadVorqiSettings().then(s => { if (alive) setVorqiEnabled(s.enabled); }).catch(() => {});
+    return () => { alive = false; };
+  }, []));
 
   useEffect(() => {
     let alive = true;
@@ -134,6 +145,26 @@ export default function Explore() {
             );
           })}
         </View>
+
+        {vorqiEnabled && (
+          <TouchableOpacity onPress={() => router.push('/vorqi' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQI AI segéd, beszélgetés indítása" style={{ borderRadius: 16, overflow: 'hidden', marginBottom: 8, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <LinearGradient colors={['#2A1160', '#4A1060', '#12306B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: '#5B21B655', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  <VorqiAvatarView state="listening" style={{ width: 72, height: 72 }} />
+                </View>
+                <View style={{ flex: 1, marginLeft: 13 }}>
+                  <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>VORQI AI segéd</Text>
+                  <Text style={{ color: '#E7DEF5', fontSize: 12.5, marginTop: 3, lineHeight: 17 }}>Kérdezz bármit – magyarul is ért.</Text>
+                  <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 9 }}>
+                    <Text style={{ color: 'white', fontSize: 12.5, fontWeight: '800' }}>Beszélgetés indítása</Text>
+                  </LinearGradient>
+                </View>
+              </View>
+              <Text style={{ color: '#CBBFE0', fontSize: 11, marginTop: 9 }}>Lebegő ikonnal is elérhető</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
 
         {query.trim().length >= 2 ? (
           <>

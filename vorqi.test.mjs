@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+const lib = read('./lib/vorqi.ts');
+const screen = read('./vorqi.tsx');
+const floating = read('./components/VorqiFloatingIcon.tsx');
+const avatar = read('./components/VorqiAvatar.tsx');
+
+test('natív szerződés: modul, esemény és minden függvény a wrapperben van', () => {
+  assert.match(lib, /requireNativeModule\('Vorqi'\)/);
+  assert.match(lib, /addListener\('onVorqiEvent'/);
+  for (const fn of [
+    'getState', 'initialize', 'downloadModel', 'sendMessage', 'selectOption',
+    'confirmDeleteConversation', 'newChat', 'openConversation', 'deleteConversation',
+    'deleteAllChats', 'deleteMemories', 'setLanguage', 'setWikipedia',
+    'startDictation', 'startLive', 'stopVoice', 'liveAction', 'setInputActive',
+  ]) {
+    assert.match(lib, new RegExp(`${fn}:`), fn);
+    assert.match(lib, new RegExp(`m\\.${fn}\\(`), fn);
+  }
+  assert.match(lib, /isVorqiAvailable/);
+  assert.match(lib, /catch \{/); // régi build: elegáns visszaesés
+});
+
+test('Snapshot mezők és állapotértékek a szerződés szerint', () => {
+  for (const field of [
+    'modelState', 'backend', 'generating', 'status', 'language', 'wikipediaEnabled',
+    'avatarState', 'voiceMode', 'voicePhase', 'voiceTranscript', 'downloadPercent',
+    'downloadedMb', 'modelSizeMb', 'metered', 'partialDownloadMb', 'messages',
+    'options', 'optionsPrompt', 'conversations', 'greeting', 'ui', 'languages',
+    'starterChips', 'confirmDelete',
+  ]) {
+    assert.match(lib, new RegExp(`${field}[?:]`), field);
+  }
+  for (const state of ['no_model', 'downloading', 'loading', 'ready', 'error']) {
+    assert.match(lib, new RegExp(`'${state}'`), state);
+  }
+  for (const state of ['idle', 'listening', 'typing', 'speaking', 'done']) {
+    assert.match(lib, new RegExp(`'${state}'`), state);
+  }
+});
+
+test('beállítás-kulcsok és esemény a koordinátor bekötéséhez', () => {
+  assert.match(lib, /VORQI_ENABLED_KEY = '@vorqyne\/vorqi-enabled'/);
+  assert.match(lib, /VORQI_FLOATING_KEY = '@vorqyne\/vorqi-floating-icon'/);
+  assert.match(lib, /VORQI_POSITION_KEY = '@vorqyne\/vorqi-icon-position'/);
+  assert.match(lib, /VORQI_HINT_SEEN_KEY = '@vorqyne\/vorqi-hint-seen'/);
+  assert.match(lib, /loadVorqiSettings/);
+  assert.match(lib, /saveVorqiSetting/);
+  assert.match(lib, /DeviceEventEmitter\.emit\(VORQI_SETTINGS_EVENT/);
+  assert.match(lib, /'vorqi-settings-changed'/);
+  // alapból mindkettő bekapcsolva: csak a kifejezett 'false' kapcsol ki
+  assert.match(lib, /!== 'false'/);
+});
+
+test('natív nézetek propjai és tartalék avatar (logó újrarajzolása nélkül)', () => {
+  assert.match(avatar, /requireNativeViewManager\('VorqiAvatarView'\)/);
+  assert.match(avatar, /requireNativeViewManager\('VorqiWaveView'\)/);
+  assert.match(avatar, /state=\{state\}/);
+  assert.match(avatar, /phase=\{phase\}/);
+  assert.match(avatar, /compact=\{compact\}/);
+  assert.match(avatar, /VORQI/);
+  assert.doesNotMatch(avatar, /BrandMark/);
+});
+
+test('lebegő ikon: clamp védi a felső sávot, alsó navigációt és jobb műveletsort', () => {
+  assert.match(floating, /export function clampVorqiPosition/);
+  assert.match(floating, /export function snapVorqiPosition/);
+  assert.match(floating, /TOP_PROTECTED = 104/);
+  assert.match(floating, /BOTTOM_PROTECTED = 116/);
+  assert.match(floating, /RIGHT_RAIL = 80/);
+  // billentyűzet fölé emelkedik
+  assert.match(floating, /keyboardHeight \+ 16/);
+  assert.match(floating, /useKeyboardHeight\(\)/);
+  // szélhez simulás a képernyő közepe alapján
+  assert.match(floating, /screen\.width \/ 2/);
+});
+
+test('lebegő ikon: húzás, pozíciómentés, X csak munkamenetre, hint egyszer', () => {
+  assert.match(floating, /PanResponder\.create/);
+  assert.match(floating, /AsyncStorage\.setItem\(VORQI_POSITION_KEY/);
+  assert.match(floating, /dismissedForSession/);
+  assert.match(floating, /Koppints, vagy húzz arrébb/);
+  assert.match(floating, /VORQI_HINT_SEEN_KEY/);
+  assert.match(floating, /router\.push\('\/vorqi'/);
+  assert.match(floating, /DeviceEventEmitter\.addListener\(VORQI_SETTINGS_EVENT/);
+});
+
+test('lebegő ikon: csak bejelentkezve, rejtve VORQI/login/register/LIVE képernyőn', () => {
+  assert.match(floating, /supabase\.auth\.getSession/);
+  assert.match(floating, /onAuthStateChange/);
+  assert.match(floating, /pathname === '\/vorqi'/);
+  assert.match(floating, /pathname === '\/login'/);
+  assert.match(floating, /pathname === '\/register'/);
+  assert.match(floating, /includes\('live'\)/);
+  assert.match(floating, /!settings\.enabled \|\| !settings\.floating/);
+});
+
+test('VORQI képernyő: billentyűzet feletti bevitel, vissza gomb, panelek, élő mód', () => {
+  assert.match(screen, /KeyboardSafeView/);
+  assert.match(screen, /useKeyboardHeight\(\)/);
+  assert.match(screen, /BackHandler\.addEventListener\('hardwareBackPress'/);
+  assert.match(screen, /PermissionsAndroid\.PERMISSIONS\.RECORD_AUDIO/);
+  assert.match(screen, /confirmDeleteConversation/);
+  assert.match(screen, /voiceMode === 'live'/);
+  assert.match(screen, /starterChips/);
+  assert.match(screen, /selectOption/);
+  // generálás alatt a bevitel letiltva
+  assert.match(screen, /editable=\{!generating\}/);
+  // app/vorqi.tsx csak re-export
+  assert.equal(read('./app/vorqi.tsx').trim(), "export { default } from '../vorqi';");
+});
