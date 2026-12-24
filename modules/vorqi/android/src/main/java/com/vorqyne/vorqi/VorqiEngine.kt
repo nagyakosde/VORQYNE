@@ -58,6 +58,14 @@ class VorqiEngine(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val lock = Any()
 
+    /**
+     * Betöltési összeomlás jelzője: ha az előző betöltés natív hibával
+     * ölte meg a folyamatot, a jelző megmarad, és újraindítás után nem
+     * próbálkozunk automatikusan újra (nincs összeomlási hurok); csak a
+     * felhasználó kifejezett újrapróbálása indít új betöltést.
+     */
+    private var loadCrashedPreviously = false
+
     private var generationJob: Job? = null
     private var downloadJob: Job? = null
     private var initializeJob: Job? = null
@@ -157,10 +165,18 @@ class VorqiEngine(
         // A modellfájl megvan, de még nincs betöltve: az initialize()
         // indítja a betöltést, addig is „loading” az állapot, soha nem
         // kérünk újra letöltést meglévő modellre.
-        modelState = if (downloader.isModelReady()) {
-            ModelState.LOADING
-        } else {
-            ModelState.NO_MODEL
+        loadCrashedPreviously =
+            settings.getBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false)
+        modelState = when {
+            !downloader.isModelReady() -> ModelState.NO_MODEL
+            loadCrashedPreviously -> {
+                statusMessage =
+                    "A modell betöltése legutóbb hibával megszakadt. " +
+                        "Zárd be a felesleges appokat, majd koppints az " +
+                        "Újrapróbálom gombra."
+                ModelState.ERROR
+            }
+            else -> ModelState.LOADING
         }
         mainHandler.post { initTextToSpeech() }
     }
@@ -358,6 +374,11 @@ class VorqiEngine(
      */
     fun initialize(): Map<String, Any?> {
         synchronized(lock) {
+            // Összeomlás utáni automatikus újrapróbálás tilos.
+            if (loadCrashedPreviously) {
+                emit()
+                return snapshot()
+            }
             if (downloader.isModelReady() &&
                 modelState != ModelState.READY &&
                 initializeJob?.isActive != true
@@ -379,6 +400,10 @@ class VorqiEngine(
         }
         modelState = ModelState.LOADING
         statusMessage = ui.loadingModel
+        // Jelző szinkron mentése betöltés előtt: natív összeomlás esetén
+        // is megmarad, így következő induláskor nem próbálkozunk újra.
+        appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, true).commit()
         initializeJob = scope.launch {
             try {
                 val contextTurns = synchronized(lock) { contextTurnsForActive() }
@@ -386,6 +411,7 @@ class VorqiEngine(
                 withContext(Dispatchers.IO) {
                     llm.initialize(contextTurns, initLanguage)
                 }
+                clearLoadInProgressMarker()
                 synchronized(lock) {
                     modelState = ModelState.READY
                     statusMessage = null
@@ -402,9 +428,14 @@ class VorqiEngine(
                 }
                 emit()
             } catch (t: Throwable) {
+                // Elkapott hiba nem összeomlás: jelző törölhető, a felület
+                // magyar hibaüzenetet mutat összeomlás helyett.
+                clearLoadInProgressMarker()
                 synchronized(lock) {
                     modelState = ModelState.ERROR
-                    statusMessage = "Modellhiba: ${t.message}"
+                    statusMessage = "A modell betöltése nem sikerült. " +
+                        "Zárd be a felesleges appokat, majd próbáld újra. " +
+                        "(${t.message})"
                 }
                 emit()
             }
@@ -420,6 +451,9 @@ class VorqiEngine(
     fun downloadModel(): Map<String, Any?> {
         synchronized(lock) {
             if (downloadJob?.isActive == true) return snapshot()
+            // Kifejezett felhasználói újrapróbálás: az összeomlás-jelző
+            // törölhető, a betöltés újraindulhat.
+            loadCrashedPreviously = false
             if (downloader.isModelReady()) {
                 initializeModelLocked()
                 emit()
@@ -477,6 +511,11 @@ class VorqiEngine(
         }
         emit()
         return snapshot()
+    }
+
+    private fun clearLoadInProgressMarker() {
+        appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false).commit()
     }
 
     private fun isMeteredConnection(): Boolean {
@@ -591,7 +630,7 @@ class VorqiEngine(
                 if (voice) {
                     notifyVoiceReplyLocked(ui.queuedMessage, keepPending = true)
                 }
-                initializeModelLocked()
+                if (!loadCrashedPreviously) initializeModelLocked()
             } else {
                 modelState = ModelState.NO_MODEL
                 statusMessage = "Először töltsd le az AI-modellt Wi-Fi-n."
@@ -1541,5 +1580,9 @@ class VorqiEngine(
         }
         runCatching { llm.close() }
         scope.cancel()
+    }
+
+    private companion object {
+        const val KEY_MODEL_LOAD_IN_PROGRESS = "model_load_in_progress"
     }
 }

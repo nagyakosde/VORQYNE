@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../supabase';
 import { useKeyboardHeight } from './KeyboardSafeView';
 import { VorqiAvatarView, VorqiErrorBoundary } from './VorqiAvatar';
@@ -45,9 +46,12 @@ export function clampVorqiPosition(
   pos: VorqiIconPosition,
   screen: { width: number; height: number },
   keyboardHeight = 0,
+  bottomInset = 0,
 ): VorqiIconPosition {
   const maxX = Math.max(EDGE_MARGIN, screen.width - RIGHT_RAIL - VORQI_ICON_WIDTH);
-  const bottomLimit = screen.height - Math.max(BOTTOM_PROTECTED, keyboardHeight + 16);
+  // Alsó navigáció + Samsung rendszer-gombsor (safe-area bottom inset).
+  const bottomLimit =
+    screen.height - Math.max(BOTTOM_PROTECTED + bottomInset, keyboardHeight + 16);
   const maxY = Math.max(TOP_PROTECTED, bottomLimit - VORQI_ICON_HEIGHT);
   return {
     x: Math.min(Math.max(pos.x, EDGE_MARGIN), maxX),
@@ -60,8 +64,9 @@ export function snapVorqiPosition(
   pos: VorqiIconPosition,
   screen: { width: number; height: number },
   keyboardHeight = 0,
+  bottomInset = 0,
 ): VorqiIconPosition {
-  const clamped = clampVorqiPosition(pos, screen, keyboardHeight);
+  const clamped = clampVorqiPosition(pos, screen, keyboardHeight, bottomInset);
   const maxX = Math.max(EDGE_MARGIN, screen.width - RIGHT_RAIL - VORQI_ICON_WIDTH);
   const center = clamped.x + VORQI_ICON_WIDTH / 2;
   return { ...clamped, x: center < screen.width / 2 ? EDGE_MARGIN : maxX };
@@ -81,6 +86,9 @@ export function VorqiFloatingIcon() {
 function VorqiFloatingIconInner() {
   const pathname = usePathname();
   const keyboardHeight = useKeyboardHeight();
+  const insets = useSafeAreaInsets();
+  const bottomInsetRef = useRef(0);
+  bottomInsetRef.current = insets.bottom;
   const [settings, setSettings] = useState<VorqiSettings>({ enabled: true, floating: true });
   const [signedIn, setSignedIn] = useState(false);
   const [dismissed, setDismissed] = useState(dismissedForSession);
@@ -171,7 +179,7 @@ function VorqiFloatingIconInner() {
   // Billentyűzet nyitásakor az ikon fölé emelkedik (a mentett pozíció nem változik)
   useEffect(() => {
     if (!ready) return;
-    const target = clampVorqiPosition(posRef.current, screenRef.current, keyboardHeight);
+    const target = clampVorqiPosition(posRef.current, screenRef.current, keyboardHeight, insets.bottom);
     Animated.spring(anim, { toValue: target, useNativeDriver: false, friction: 9 }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyboardHeight, ready]);
@@ -189,18 +197,19 @@ function VorqiFloatingIconInner() {
           { x: dragStart.current.x + g.dx, y: dragStart.current.y + g.dy },
           screenRef.current,
           keyboardHeightRef.current,
+          bottomInsetRef.current,
         );
         posRef.current = next;
         anim.setValue(next);
       },
       onPanResponderRelease: () => {
         lastDragEndRef.current = Date.now();
-        const snapped = snapVorqiPosition(posRef.current, screenRef.current, keyboardHeightRef.current);
+        const snapped = snapVorqiPosition(posRef.current, screenRef.current, keyboardHeightRef.current, bottomInsetRef.current);
         // A mentett pozíció billentyűzet nélkül értendő.
-        const stored = clampVorqiPosition(snapped, screenRef.current, 0);
+        const stored = clampVorqiPosition(snapped, screenRef.current, 0, bottomInsetRef.current);
         posRef.current = stored;
         Animated.spring(anim, {
-          toValue: clampVorqiPosition(stored, screenRef.current, keyboardHeightRef.current),
+          toValue: clampVorqiPosition(stored, screenRef.current, keyboardHeightRef.current, bottomInsetRef.current),
           useNativeDriver: false,
           friction: 8,
         }).start();

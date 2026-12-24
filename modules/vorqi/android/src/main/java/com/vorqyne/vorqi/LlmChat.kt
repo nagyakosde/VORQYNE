@@ -55,14 +55,23 @@ class LlmChat(private val context: Context, private val modelFile: File) : AiEng
         var lastError: Throwable? = null
         for ((name, backend) in backends) {
             try {
+                // A LiteRT cache nem a rendszer cacheDir-be megy: azt az
+                // Android/Ákos gyorsítótár-törlése bármikor ürítheti, és
+                // félkész cache betöltéskor natív hibát okozhat. Saját,
+                // filesDir alatti mappa marad meg.
+                val cacheDir = File(context.filesDir, "vorqi-cache")
+                cacheDir.mkdirs()
                 val config = EngineConfig(
                     modelPath = modelFile.absolutePath,
                     backend = backend,
-                    cacheDir = context.cacheDir.absolutePath
+                    cacheDir = cacheDir.absolutePath
                 )
                 val newEngine = Engine(config)
-                newEngine.initialize()
+                // Előbb rögzítjük, hogy initialize() hibája esetén a catch
+                // tényleg bezárja; enélkül a GPU motor natív erőforrásai
+                // szivárogtak, és a CPU-próba már terhelt állapotban futott.
                 engine = newEngine
+                newEngine.initialize()
                 backendName = name
                 conversation = newEngine.createConversation(
                     conversationConfig(history, language)

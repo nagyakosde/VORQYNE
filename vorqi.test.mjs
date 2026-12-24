@@ -8,6 +8,8 @@ const screen = read('./vorqi.tsx');
 const floating = read('./components/VorqiFloatingIcon.tsx');
 const avatar = read('./components/VorqiAvatar.tsx');
 const explore = read('./explore.tsx');
+const engine = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiEngine.kt');
+const llm = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/LlmChat.kt');
 
 test('natív szerződés: modul, esemény és minden függvény a wrapperben van', () => {
   assert.match(lib, /requireNativeModule\('Vorqi'\)/);
@@ -125,4 +127,22 @@ test('natív nézet hibája nem omlasztja az appot (hibahatár)', () => {
   assert.match(avatar, /VorqiErrorBoundary/);
   assert.match(avatar, /getDerivedStateFromError/);
   assert.match(floating, /VorqiErrorBoundary fallback=\{null\}/);
+});
+
+test('modellbetöltés: összeomlás-jelző, nincs automatikus újrapróbálás', () => {
+  assert.match(engine, /KEY_MODEL_LOAD_IN_PROGRESS/);
+  assert.match(engine, /loadCrashedPreviously/);
+  assert.match(engine, /putBoolean\(KEY_MODEL_LOAD_IN_PROGRESS, true\)\.commit\(\)/);
+  assert.match(engine, /clearLoadInProgressMarker/);
+  // hibás GPU motor bezárása és cache filesDir-ben, nem rendszer-cache-ben
+  assert.match(llm, /engine = newEngine\n\s+newEngine\.initialize\(\)/);
+  assert.match(llm, /File\(context\.filesDir, "vorqi-cache"\)/);
+  assert.doesNotMatch(llm, /context\.cacheDir/);
+});
+
+test('alsó sáv és lebegő ikon a Samsung gombsor felett (safe-area)', () => {
+  assert.match(screen, /useSafeAreaInsets/);
+  assert.match(screen, /Math\.max\(14, insets\.bottom \+ 10\)/);
+  assert.match(floating, /useSafeAreaInsets/);
+  assert.match(floating, /BOTTOM_PROTECTED \+ bottomInset/);
 });

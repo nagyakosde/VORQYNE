@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeView';
@@ -85,6 +86,7 @@ export default function VorqiScreen() {
   const [languageQuery, setLanguageQuery] = useState('');
   const [notice, setNotice] = useState('');
   const keyboardHeight = useKeyboardHeight();
+  const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const dictationBaseRef = useRef('');
   const inputActiveRef = useRef(false);
@@ -499,7 +501,9 @@ export default function VorqiScreen() {
             gap: 8,
             paddingHorizontal: 12,
             paddingTop: 8,
-            paddingBottom: Platform.OS === 'ios' ? 8 : 14,
+            // Samsung rendszer-gombsor fölé emeljük: safe-area bottom
+            // inset + térköz; billentyűzetnél a KeyboardSafeView emel.
+            paddingBottom: Math.max(14, insets.bottom + 10),
             backgroundColor: 'rgba(8,6,20,0.92)',
             borderTopWidth: 1,
             borderTopColor: 'rgba(188,121,255,0.25)',
