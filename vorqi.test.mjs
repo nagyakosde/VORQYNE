@@ -203,3 +203,29 @@ test('VORQI helyi válaszok: köszönés és szleng visszakérdezés nélkül', 
   assert.match(screen, /vorqiLocalAnswer\(value\)/);
   assert.match(screen, /language\.startsWith\('hu'\)/);
 });
+
+test('VORQI hang egyedileg beállítható: nem, magasság, sebesség, minta', () => {
+  const engine = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiEngine.kt');
+  const moduleKt = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiModule.kt');
+  const bridge = read('./lib/vorqi.ts');
+  // natív mentés és alkalmazás felolvasáskor
+  assert.match(engine, /fun setVoiceSettings/);
+  assert.match(engine, /putString\("voice_gender"/);
+  assert.match(engine, /putFloat\("voice_pitch"/);
+  assert.match(engine, /putFloat\("voice_rate"/);
+  assert.match(engine, /tts\.setPitch/);
+  assert.match(engine, /tts\.setSpeechRate/);
+  assert.match(engine, /fun previewVoice/);
+  assert.match(engine, /applyVoiceSettings\(\)\n        val spoken/);
+  assert.match(moduleKt, /AsyncFunction\("setVoiceSettings"\)/);
+  assert.match(moduleKt, /AsyncFunction\("previewVoice"\)/);
+  assert.match(bridge, /setVoiceSettings/);
+  // felület: választó, csúszkák alapértékkel, hangminta
+  assert.match(screen, /VORQI hangja/);
+  assert.match(screen, /label: 'Férfi'/);
+  assert.match(screen, /label: 'Női'/);
+  assert.match(screen, /label="Hangmagasság"/);
+  assert.match(screen, /label="Beszédsebesség"/);
+  assert.match(screen, /alapérték/);
+  assert.match(screen, /Hangminta lejátszása/);
+});

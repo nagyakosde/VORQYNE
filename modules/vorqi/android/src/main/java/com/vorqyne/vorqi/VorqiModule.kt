@@ -156,6 +156,15 @@ class VorqiModule : Module() {
             engine().liveAction()
         }
 
+        AsyncFunction("setVoiceSettings") {
+            gender: String, pitch: Double, rate: Double ->
+            engine().setVoiceSettings(gender, pitch, rate)
+        }
+
+        AsyncFunction("previewVoice") {
+            engine().previewVoice()
+        }
+
         AsyncFunction("setInputActive") { hasText: Boolean ->
             engine().setInputActive(hasText)
         }

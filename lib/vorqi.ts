@@ -24,6 +24,9 @@ export type VorqiSnapshot = {
   status: string;
   language: string;
   wikipediaEnabled: boolean;
+  voiceGender?: 'male' | 'female';
+  voicePitch?: number;
+  voiceRate?: number;
   avatarState: VorqiAvatarState;
   voiceMode: VorqiVoiceMode;
   voicePhase: string;
@@ -67,6 +70,8 @@ type VorqiNativeModule = {
   startLive(): Promise<VorqiSnapshot>;
   stopVoice(): Promise<VorqiSnapshot>;
   liveAction(): Promise<VorqiSnapshot>;
+  setVoiceSettings(gender: string, pitch: number, rate: number): Promise<VorqiSnapshot>;
+  previewVoice(): Promise<VorqiSnapshot>;
   setInputActive(hasText: boolean): Promise<VorqiSnapshot>;
   addListener?: (event: string, listener: (e: VorqiEvent) => void) => { remove(): void };
 };
@@ -109,6 +114,9 @@ export const vorqi = {
   startLive: () => call((m) => m.startLive()),
   stopVoice: () => call((m) => m.stopVoice()),
   liveAction: () => call((m) => m.liveAction()),
+  setVoiceSettings: (gender: 'male' | 'female', pitch: number, rate: number) =>
+    call((m) => m.setVoiceSettings(gender, pitch, rate)),
+  previewVoice: () => call((m) => m.previewVoice()),
   setInputActive: (hasText: boolean) => call((m) => m.setInputActive(hasText)),
 };
 

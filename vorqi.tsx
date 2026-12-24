@@ -3,6 +3,8 @@ import {
   ActivityIndicator,
   BackHandler,
   Linking,
+  PanResponder,
+  type GestureResponderEvent,
   PermissionsAndroid,
   Platform,
   SafeAreaView,
@@ -79,6 +81,70 @@ function WaveIcon({ color = '#52E5F2' }: { color?: string }) {
   );
 }
 
+
+/** Csúszka alapérték-jelöléssel (középen), érintéssel és húzással. */
+function VoiceSlider({
+  label, value, onChange, onRelease,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  onRelease: (value: number) => void;
+}) {
+  const widthRef = useRef(1);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const fromX = (x: number) => {
+    const ratio = Math.min(1, Math.max(0, x / widthRef.current));
+    return Math.round((0.6 + ratio * 1.0) * 20) / 20;
+  };
+  const responder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e: GestureResponderEvent) => onChange(fromX(e.nativeEvent.locationX)),
+      onPanResponderMove: (e: GestureResponderEvent) => onChange(fromX(e.nativeEvent.locationX)),
+      onPanResponderRelease: (e: GestureResponderEvent) => onRelease(fromX(e.nativeEvent.locationX)),
+      onPanResponderTerminate: () => onRelease(valueRef.current),
+    }),
+  ).current;
+  const ratio = Math.min(1, Math.max(0, (value - 0.6) / 1.0));
+  return (
+    <View style={{ marginTop: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ flex: 1, color: C.white, fontWeight: '800', fontSize: 14.5 }}>{label}</Text>
+        <Text style={{ color: '#52E5F2', fontWeight: '800', fontSize: 14 }}>
+          {value.toFixed(2).replace('.', ',')}×
+        </Text>
+      </View>
+      <View
+        {...responder.panHandlers}
+        onLayout={(e) => { widthRef.current = e.nativeEvent.layout.width; }}
+        style={{ height: 44, justifyContent: 'center' }}
+        accessibilityLabel={label}
+      >
+        <View style={{ height: 6, borderRadius: 99, backgroundColor: '#40345E' }} />
+        <View style={{
+          position: 'absolute', left: 0, width: `${ratio * 100}%`, height: 6,
+          borderRadius: 99, backgroundColor: '#FF55B8',
+        }} />
+        <View style={{
+          position: 'absolute', left: '50%', width: 3, height: 18, marginLeft: -1.5,
+          borderRadius: 99, backgroundColor: '#FFC857',
+        }} />
+        <View style={{
+          position: 'absolute', left: `${ratio * 100}%`, width: 26, height: 26,
+          marginLeft: -13, borderRadius: 999, backgroundColor: '#FFFFFF',
+          borderWidth: 3, borderColor: '#8B35F2',
+        }} />
+      </View>
+      <Text style={{ color: '#FFC857', fontSize: 11, textAlign: 'center', marginTop: -6 }}>
+        alapérték
+      </Text>
+    </View>
+  );
+}
+
 export default function VorqiScreen() {
   const [snap, setSnap] = useState<VorqiSnapshot | null>(null);
   const [input, setInput] = useState('');
@@ -86,6 +152,9 @@ export default function VorqiScreen() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [languageQuery, setLanguageQuery] = useState('');
   const [notice, setNotice] = useState('');
+  const [voiceGender, setVoiceGender] = useState<'male' | 'female'>('male');
+  const [voicePitch, setVoicePitch] = useState(1);
+  const [voiceRate, setVoiceRate] = useState(1);
   // Helyi, ellenőrzött válaszok (köszönés, GYIK) a natív üzenetek közé
   // fűzve, a küldéskori pozíciójukban, hogy a sorrend megmaradjon.
   const [localMessages, setLocalMessages] = useState<{ at: number; role: string; text: string }[]>([]);
@@ -97,8 +166,20 @@ export default function VorqiScreen() {
 
   const t = useCallback((key: string) => vorqiText(snap, key), [snap]);
   const apply = useCallback((next: VorqiSnapshot | null) => {
-    if (next) setSnap(next);
+    if (next) {
+      setSnap(next);
+      if (next.voiceGender) setVoiceGender(next.voiceGender);
+      if (typeof next.voicePitch === 'number') setVoicePitch(next.voicePitch);
+      if (typeof next.voiceRate === 'number') setVoiceRate(next.voiceRate);
+    }
   }, []);
+
+  const saveVoice = useCallback(
+    async (gender: 'male' | 'female', pitch: number, rate: number) => {
+      apply(await vorqi.setVoiceSettings(gender, pitch, rate));
+    },
+    [apply],
+  );
 
   useEffect(() => {
     if (!isVorqiAvailable) return;
@@ -750,6 +831,82 @@ export default function VorqiScreen() {
             trackColor={{ false: '#40345E', true: '#8B35F2' }}
             thumbColor="#FFFFFF"
           />
+        </View>
+        <View
+          style={{
+            padding: 16, borderRadius: 18, marginBottom: 10,
+            backgroundColor: 'rgba(23,21,43,0.9)', borderWidth: 1,
+            borderColor: 'rgba(82,229,242,0.45)',
+          }}
+        >
+          <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>🎙️ VORQI hangja</Text>
+          <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>
+            Élő csevegésben és felolvasásban
+          </Text>
+          <View style={{
+            flexDirection: 'row', marginTop: 14, borderRadius: 999, padding: 4,
+            backgroundColor: 'rgba(64,52,94,0.65)',
+          }}>
+            {([
+              { id: 'male' as const, label: 'Férfi' },
+              { id: 'female' as const, label: 'Női' },
+            ]).map((option) => {
+              const selected = voiceGender === option.id;
+              return (
+                <TouchableOpacity
+                  key={option.id}
+                  onPress={() => {
+                    setVoiceGender(option.id);
+                    saveVoice(option.id, voicePitch, voiceRate);
+                  }}
+                  style={{
+                    flex: 1, borderRadius: 999, paddingVertical: 10,
+                    alignItems: 'center',
+                    backgroundColor: selected ? '#8B35F2' : 'transparent',
+                  }}
+                >
+                  <Text style={{
+                    color: selected ? '#FFFFFF' : C.muted,
+                    fontWeight: '900', fontSize: 14.5,
+                  }}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <VoiceSlider
+            label="Hangmagasság"
+            value={voicePitch}
+            onChange={setVoicePitch}
+            onRelease={(value) => saveVoice(voiceGender, value, voiceRate)}
+          />
+          <VoiceSlider
+            label="Beszédsebesség"
+            value={voiceRate}
+            onChange={setVoiceRate}
+            onRelease={(value) => saveVoice(voiceGender, voicePitch, value)}
+          />
+          <TouchableOpacity
+            onPress={async () => {
+              await saveVoice(voiceGender, voicePitch, voiceRate);
+              apply(await vorqi.previewVoice());
+            }}
+            style={{ borderRadius: 999, overflow: 'hidden', marginTop: 18 }}
+          >
+            <LinearGradient
+              colors={['#FF55B8', '#7B2CFF']}
+              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+              style={{ paddingVertical: 13, alignItems: 'center' }}
+            >
+              <Text style={{ color: 'white', fontWeight: '900', fontSize: 14.5 }}>
+                ▶ Hangminta lejátszása
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+          <Text style={{ color: C.muted, fontSize: 11.5, marginTop: 10 }}>
+            A beállítás azonnal érvényesül és megmarad.
+          </Text>
         </View>
         <TouchableOpacity
           onPress={() => setPanel('language')}
