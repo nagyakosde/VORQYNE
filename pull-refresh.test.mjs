@@ -69,8 +69,9 @@ test('érintést capture fázisban mérünk, gombok/kártyák felett is működi
   assert.match(pull, /onTouchStartCapture/);
   assert.match(pull, /onTouchMoveCapture/);
   assert.match(pull, /onTouchEndCapture/);
-  assert.doesNotMatch(pull, /onTouchStart=\{/);
-  assert.doesNotMatch(pull, /onTouchMove=\{/);
+  // Bubble fázis is mérhet kiegészítésként, de capture nélkül nem elég;
+  // a kettős számolást időbélyeg-deduplikáció akadályozza meg.
+  assert.match(pull, /lastMoveStamp/);
   // görgetve felérve, ugyanazzal a mozdulattal tovább húzva is számol
   assert.match(pull, /pull\.current = Math\.max\(0, pull\.current \+ dyStep\)/);
   // látható jelző húzás közben
