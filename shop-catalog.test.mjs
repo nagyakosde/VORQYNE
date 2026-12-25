@@ -303,14 +303,17 @@ test("full category audit: products, expanded entries and images never mix", () 
       if (entry.product.id === "winged-v-sticker-transparent") {
         assert.equal(gallery.length, 0, "sticker gallery is the dedicated car image in shop.tsx");
       } else {
-        assert.equal(gallery.length, 1, `${entry.id} must have exactly its own colour image`);
+        const expectedGallery = entry.product.id === "winged-v-embroidered-hoodie" ? 2 : 1;
+        assert.equal(gallery.length, expectedGallery, `${entry.id} must have exactly its own colour image(s)`);
         const owner = `${entry.product.id}/${entry.colorId}`;
-        assert.ok(!imageOwners.has(gallery[0].uri) || imageOwners.get(gallery[0].uri) === owner, `${owner} reuses ${imageOwners.get(gallery[0].uri)}`);
-        imageOwners.set(gallery[0].uri, owner);
+        for (const image of gallery) {
+          assert.ok(!imageOwners.has(image.uri) || imageOwners.get(image.uri) === owner, `${owner} reuses ${imageOwners.get(image.uri)}`);
+          imageOwners.set(image.uri, owner);
+        }
       }
     }
   }
-  assert.equal(imageOwners.size, 27);
+  assert.equal(imageOwners.size, 28);
 
   // Each shoe type is isolated: black/white only, one own image per colour,
   // and no image is shared with another shoe type.
@@ -379,4 +382,9 @@ test("embroidered products appear exactly once, without duplication", () => {
     [["EU 46", 3250], ["EU 48", 3250], ["EU 50", 3250], ["EU 52", 3250], ["EU 54", 3400]]);
   assert.equal(formatPriceRange(cap), "22,50 €");
   assert.equal(formatPriceRange(hoodie), "32,50 €–34,00 €");
+  assert.match(hoodie.description, /hátul nagy nyomtatott szárnyas V/);
+  const hoodieImages = hoodie.colorOptions[0].lifestyleImages;
+  assert.equal(hoodieImages.length, 2);
+  assert.match(hoodieImages[1].label, /Hátul nyomtatott/);
+  assert.ok(hoodieImages[1].uri.startsWith("data:image/webp;base64,"));
 });
