@@ -10,6 +10,7 @@ import {supabase} from './supabase';
 import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 import {NotificationsPanel} from './notifications';
 import {KeyboardSafeView} from '@/components/KeyboardSafeView';
+import {usePullRefresh} from '@/components/PullRefresh';
 export default function PrivateMessages(){
  const params=useLocalSearchParams<{postId?:string;to?:string;tab?:string}>();
  const [tab,setTab]=useState<'messages'|'notifications'>(params.tab==='notifications'?'notifications':'messages');
@@ -26,6 +27,7 @@ export default function PrivateMessages(){
   if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
    setPeople(Object.fromEntries((profiles??[]).map((p:any)=>[p.id,p])));}}
  useEffect(()=>{void load();},[]);
+ const {refreshControl}=usePullRefresh(load);
  async function send(){const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;
   const name=username.replace('@','').trim().toLowerCase();
   if(!name||!body.trim())return;
@@ -61,7 +63,7 @@ export default function PrivateMessages(){
    <View style={{paddingHorizontal:16,paddingTop:12}}>
     <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:'white',backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#A855F755',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
    </View>
-   <ScrollView contentContainerStyle={{padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+   <ScrollView refreshControl={refreshControl} contentContainerStyle={{padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {rows.length===0&&<Text style={{color:'#AFA6C4',textAlign:'center',marginTop:40}}>Még nincs üzeneted. Írj valakinek!</Text>}
     {rows.map(r=>{const mine=r.sender_id===myId;const other=people[mine?r.recipient_id:r.sender_id];
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>

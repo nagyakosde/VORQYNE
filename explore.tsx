@@ -15,6 +15,7 @@ import { loadVorqiSettings } from '@/lib/vorqi';
 import { VorqiAvatarView } from '@/components/VorqiAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
+import { usePullRefresh } from '@/components/PullRefresh';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
@@ -40,9 +41,8 @@ export default function Explore() {
     return () => { alive = false; };
   }, []));
 
-  useEffect(() => {
-    let alive = true;
-    const term = query.trim().replace(/[,%]/g, '');
+  const runSearch = useCallback(async (raw: string) => {
+    const term = raw.trim().replace(/[,%]/g, '');
     if (term.length < 2) {
       setResults([]);
       setLoading(false);
@@ -50,22 +50,31 @@ export default function Explore() {
       return;
     }
     setLoading(true);
-    const timer = setTimeout(async () => {
-      try {
-        const { data, error } = await supabase.from('profiles')
-          .select('id,username,display_name,avatar_url')
-          .or('username.ilike.%' + term + '%,display_name.ilike.%' + term + '%')
-          .limit(20);
-        if (error) throw error;
-        if (alive) setResults((data ?? []) as Profile[]);
-      } catch {
-        if (alive) setResults([]);
-      } finally {
-        if (alive) { setLoading(false); setSearched(true); }
-      }
-    }, 280);
-    return () => { alive = false; clearTimeout(timer); };
-  }, [query]);
+    try {
+      const { data, error } = await supabase.from('profiles')
+        .select('id,username,display_name,avatar_url')
+        .or('username.ilike.%' + term + '%,display_name.ilike.%' + term + '%')
+        .limit(20);
+      if (error) throw error;
+      setResults((data ?? []) as Profile[]);
+    } catch {
+      setResults([]);
+    } finally {
+      setLoading(false); setSearched(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { void runSearch(query); }, 280);
+    return () => { clearTimeout(timer); };
+  }, [query, runSearch]);
+
+  const reloadExplore = useCallback(async () => {
+    const settings = await loadVorqiSettings().catch(() => null);
+    if (settings) setVorqiEnabled(settings.enabled);
+    await runSearch(query);
+  }, [query, runSearch]);
+  const { refreshControl } = usePullRefresh(reloadExplore);
 
   function chooseFilter(label: string) {
     setActive(label);
@@ -76,7 +85,7 @@ export default function Explore() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <KeyboardSafeView><ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardSafeView><ScrollView refreshControl={refreshControl} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />

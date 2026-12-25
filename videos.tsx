@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { exploreCreatorsArtwork, exploreHeroArtwork } from '@/components/ExploreConceptArtwork';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { supabase } from './supabase';
+import { usePullRefresh } from '@/components/PullRefresh';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
 type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number };
@@ -24,9 +25,7 @@ export default function Videos() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
+  const loadVideos = useCallback(async () => {
       setLoading(true); setError('');
       try {
         const { data: auth } = await supabase.auth.getSession();
@@ -67,13 +66,14 @@ export default function Videos() {
         if (tab === 'Követed') next = postItems.filter(item => item.userId && followed.has(item.userId));
         if (tab === 'Trending') next = [...postItems].sort((a, b) => b.likes - a.likes);
         if (tab === 'Mentett') next = postItems.filter(item => saved.has(item.id));
-        if (alive) setItems(next);
+        setItems(next);
       } catch {
-        if (alive) { setItems([]); setError('A videókat most nem sikerült betölteni. Próbáld újra.'); }
-      } finally { if (alive) setLoading(false); }
-    })();
-    return () => { alive = false; };
+        setItems([]); setError('A videókat most nem sikerült betölteni. Próbáld újra.');
+      } finally { setLoading(false); }
   }, [tab]);
+
+  useEffect(() => { void loadVideos(); }, [loadVideos]);
+  const { refreshControl } = usePullRefresh(loadVideos);
 
   const visible = useMemo(() => {
     const term = normalize(query.trim());
@@ -88,7 +88,7 @@ export default function Videos() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <KeyboardSafeView><ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardSafeView><ScrollView refreshControl={refreshControl} automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />

@@ -12,6 +12,7 @@ import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
+import { usePullRefresh } from '@/components/PullRefresh';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -37,11 +38,11 @@ export default function Profile() {
   const [likedPosts, setLikedPosts] = useState<Post[]>([]);
   const { width } = useWindowDimensions();
 
-  useFocusEffect(useCallback(() => {
-    let alive = true;
+  const loadProfile = useCallback(async () => {
+    const alive = true;
     setProfileLoading(true);
     setPostsLoading(true);
-    (async () => {
+    await (async () => {
       try {
         const { data: auth, error: authError } = await supabase.auth.getSession();
         if (authError) throw authError;
@@ -117,8 +118,9 @@ export default function Profile() {
         }
       }
     })();
-    return () => { alive = false; };
-  }, []));
+  }, []);
+  useFocusEffect(useCallback(() => { void loadProfile(); }, [loadProfile]));
+  const { refreshControl } = usePullRefresh(loadProfile);
 
   useFocusEffect(useCallback(() => {
     if (!userId) return;
@@ -166,7 +168,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}>
-      <ScrollView contentContainerStyle={{ paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView refreshControl={refreshControl} contentContainerStyle={{ paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>

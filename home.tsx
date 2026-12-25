@@ -15,6 +15,7 @@ import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
+import { PullRefreshIndicator, checkAndApplyAppUpdate } from '@/components/PullRefresh';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -39,6 +40,9 @@ export default function Home() {
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(Math.min(3,Math.max(0,Number(params.movieIndex)||0)));
+  const [refreshing, setRefreshing] = useState(false);
+  const [pullHint, setPullHint] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; });
   const [autoplay, setAutoplay] = useState(true);
@@ -131,11 +135,11 @@ export default function Home() {
       } catch (error) {
         if (active) Alert.alert('Videófolyam', error instanceof Error ? error.message : 'Nem sikerült betölteni a tartalmakat.');
       } finally {
-        if (active) setLoading(false);
+        if (active) { setLoading(false); setRefreshing(false); }
       }
     })();
     return () => { active = false; };
-  }, [tab, params.postId]);
+  }, [tab, params.postId, refreshKey]);
 
   useEffect(() => {
     if (post?.media_type === 'video' && post.media_url) {
@@ -157,7 +161,24 @@ export default function Home() {
   const swipeResponder = React.useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
+    onPanResponderMove: (_event, gesture) => {
+      // Pull-to-refresh jelzés csak a lista tetején, lefele húzva.
+      const atTop = posts.length < 2 ? movieIndex === 0 : postIndex === 0;
+      setPullHint(atTop && gesture.dy > 56);
+    },
+    onPanResponderTerminate: () => setPullHint(false),
     onPanResponderRelease: (_event, gesture) => {
+      setPullHint(false);
+      const atTop = posts.length < 2 ? movieIndex === 0 : postIndex === 0;
+      // A lista tetején a lefele túlhúzás frissít (tartalom + OTA-ellenőrzés),
+      // nem lapoz vissza az utolsó videóra.
+      if (atTop && gesture.dy > 90) {
+        setRefreshing(true);
+        setRefreshKey(key => key + 1);
+        void checkAndApplyAppUpdate();
+        return;
+      }
+      if (atTop && gesture.dy > 30) return;
       if (Math.abs(gesture.dy) < 30) return;
       if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => gesture.dy < 0 ? (i + 1) % 4 : (i + 3) % 4); return; }
       const nextIndex = gesture.dy < 0
@@ -192,7 +213,7 @@ export default function Home() {
         }
       })();
     },
-  }), [posts, postIndex, currentUserId, tab]);
+  }), [posts, postIndex, currentUserId, tab, movieIndex]);
 
   async function toggleLike() {
     if (!post) { const next=!liked; setLiked(next); setLikeCount(v=>Math.max(0,v+(next?1:-1))); return; }
@@ -268,6 +289,7 @@ export default function Home() {
               )}
             </View>}
 
+      <PullRefreshIndicator visible={pullHint} refreshing={refreshing} />
       {paused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
