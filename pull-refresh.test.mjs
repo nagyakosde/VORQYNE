@@ -10,6 +10,7 @@ const profile = read('profile.tsx');
 const messages = read('private-messages.tsx');
 const notifications = read('notifications.tsx');
 const settings = read('settings.tsx');
+const shop = read('shop.tsx');
 
 test('lehúzás OTA-t is ellenőriz, letölt és alkalmaz, hibaüzenet nélkül', () => {
   assert.match(pull, /checkForUpdateAsync/);
@@ -54,4 +55,24 @@ test('túlhúzásos ScrollView flex:1, tartalom nem esik össze Androidon', () =
     assert.match(screen, /<PullRefreshScrollView refreshing=\{refreshing\} onRefresh=\{onRefresh\} style=\{\{ ?flex: ?1 ?\}\}/);
     assert.doesNotMatch(screen, /refreshControl/);
   }
+});
+
+test('boltban is él a lehúzós frissítés (Ákos ott próbálta, hiányzott)', () => {
+  assert.match(shop, /usePullRefresh\(reloadShop\)/);
+  assert.match(shop, /<PullRefreshScrollView ref=\{scrollRef\} refreshing=\{refreshing\} onRefresh=\{onRefresh\} style=\{\{flex: 1\}\}/);
+  assert.doesNotMatch(shop, /refreshControl/);
+});
+
+test('érintést capture fázisban mérünk, gombok/kártyák felett is működik', () => {
+  // Regresszió: ScrollView saját onTouchMove propja nem érkezik meg, ha a
+  // gyerek Pressable a responder — a küszöb sosem teljesült S23-on.
+  assert.match(pull, /onTouchStartCapture/);
+  assert.match(pull, /onTouchMoveCapture/);
+  assert.match(pull, /onTouchEndCapture/);
+  assert.doesNotMatch(pull, /onTouchStart=\{/);
+  assert.doesNotMatch(pull, /onTouchMove=\{/);
+  // görgetve felérve, ugyanazzal a mozdulattal tovább húzva is számol
+  assert.match(pull, /pull\.current = Math\.max\(0, pull\.current \+ dyStep\)/);
+  // látható jelző húzás közben
+  assert.match(pull, /Engedd el a frissítéshez/);
 });

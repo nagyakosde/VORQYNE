@@ -19,6 +19,7 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import {KeyboardSafeView} from '@/components/KeyboardSafeView';
+import {PullRefreshScrollView, usePullRefresh} from '@/components/PullRefresh';
 import {productLogo} from '@/components/ProductLogo';
 import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
@@ -136,6 +137,28 @@ export default function Shop() {
       AsyncStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites)).catch(() => {});
     }
   }, [cart, cartLoaded, favorites]);
+
+  // Lehúzós frissítés a boltban is: kosár/kedvencek újraolvasása, az OTA
+  // ellenőrzést a usePullRefresh végzi (így új termékképek is megérkeznek
+  // app-újraindítás nélkül).
+  const reloadShop = React.useCallback(async () => {
+    const [rawCart, rawFavorites] = await Promise.all([
+      AsyncStorage.getItem(CART_STORAGE_KEY),
+      AsyncStorage.getItem(FAVORITES_STORAGE_KEY),
+    ]);
+    try {
+      setCart(sanitizeCart(rawCart ? JSON.parse(rawCart) : []));
+    } catch {
+      setCart([]);
+    }
+    try {
+      const parsed = rawFavorites ? JSON.parse(rawFavorites) : [];
+      setFavorites(Array.isArray(parsed) ? parsed.filter((id: any) => typeof id === 'string') : []);
+    } catch {
+      setFavorites([]);
+    }
+  }, []);
+  const {refreshing, onRefresh} = usePullRefresh(reloadShop);
 
   const lines = cartLineDetails(cart);
   const totalQuantity = cartCount(cart);
@@ -336,7 +359,7 @@ export default function Shop() {
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
-      <KeyboardSafeView><ScrollView ref={scrollRef} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardSafeView><PullRefreshScrollView ref={scrollRef} refreshing={refreshing} onRefresh={onRefresh} style={{flex: 1}} contentContainerStyle={{paddingHorizontal: 10, paddingBottom: 34}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0) + 18, paddingHorizontal: 2}}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
           <TouchableOpacity
@@ -689,7 +712,7 @@ export default function Shop() {
           options={[{label: 'Értem', icon: 'checkmark-circle-outline', onPress: () => {}}]}
           onClose={() => setCheckoutDialog(false)}
         />
-      </ScrollView></KeyboardSafeView>
+      </PullRefreshScrollView></KeyboardSafeView>
     </SafeAreaView>
   );
 }

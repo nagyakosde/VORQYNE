@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
+import type { GestureResponderEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
 import * as Updates from 'expo-updates';
 
 // VORQYNE pull-to-refresh: lefele túlhúzás a képernyő tetején.
@@ -12,6 +12,22 @@ import * as Updates from 'expo-updates';
 // Ugyanakkor az appfrissítést (OTA) is ellenőrzi: ha van új, letölti és
 // alkalmazza, így nem kell az appot kézzel újraindítani. Ha nincs új OTA,
 // csak a képernyő tartalma frissül, hibaüzenet nélkül.
+//
+// Javítás (2026-12-25, Ákos: „a lehúzós frissítés nem működik"):
+// 1) A bolt képernyőjén egyáltalán nem volt bekötve a lehúzás, pedig ott
+//    próbálta — most ott is él (shop.tsx).
+// 2) Az érintést a burkoló View CAPTURE fázisában mérjük
+//    (onTouchStartCapture/onTouchMoveCapture). A régi megoldás a ScrollView
+//    saját onTouchStart/onTouchMove propjaira támaszkodott, de a képernyő
+//    nagy részét gombok/kártyák (Pressable) fedik: az érintés responderje
+//    ilyenkor a gyerek elem, a ScrollView mozgás-eseményei nem érkeznek meg,
+//    így a 90 px-es küszöb sosem teljesült. Capture fázisban a szülő minden
+//    érintést lát, mielőtt a gyerek megkapná.
+// 3) A húzást nem csak az érintés kezdetétől mérjük: ha a felhasználó
+//    görgetve ér fel a tetejére és ugyanazzal a mozdulattal tovább húz
+//    lefele, azt is számoljuk (korábban ilyenkor startY null maradt).
+// 4) Húzás közben látható jelző mutatja, hogy a gesztus él, és elengedéskor
+//    (80 px felett) vagy hosszú húzásnál (150 px) azonnal frissít.
 export async function checkAndApplyAppUpdate(): Promise<void> {
   try {
     if (__DEV__ || !Updates.isEnabled) return;
@@ -49,50 +65,128 @@ type Props = ScrollViewProps & {
   children: React.ReactNode;
 };
 
+const PULL_TRIGGER_PX = 80;
+const PULL_INSTANT_PX = 150;
+const PULL_SHOW_PX = 24;
+
 // ScrollView saját túlhúzás-érzékeléssel: csak a lista tetején, lefele
 // húzva aktiválódik, prémium neon jelzővel, keret nélkül.
-export function PullRefreshScrollView({ refreshing, onRefresh, children, onScroll, ...rest }: Props) {
+export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof ScrollView>, Props>(function PullRefreshScrollView(
+  { refreshing, onRefresh, children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest },
+  ref,
+) {
   const offsetY = useRef(0);
-  const startY = useRef<number | null>(null);
+  const startX = useRef(0);
+  const startY = useRef(0);
+  const lastY = useRef<number | null>(null);
+  const pull = useRef(0);
   const triggered = useRef(false);
+  const horizontal = useRef(false);
+  // 0 = rejtve, 1 = húzás folyamatban, 2 = elengedésre frissít
+  const [pullStage, setPullStage] = useState(0);
+  const pullStageRef = useRef(0);
+  const setStage = useCallback((stage: number) => {
+    if (pullStageRef.current !== stage) {
+      pullStageRef.current = stage;
+      setPullStage(stage);
+    }
+  }, []);
+
+  const trackOffset = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    offsetY.current = event.nativeEvent.contentOffset.y;
+  }, []);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    offsetY.current = event.nativeEvent.contentOffset.y;
+    trackOffset(event);
     onScroll?.(event);
-  }, [onScroll]);
+  }, [onScroll, trackOffset]);
+
+  const resetPull = useCallback(() => {
+    lastY.current = null;
+    pull.current = 0;
+    horizontal.current = false;
+    setStage(0);
+  }, [setStage]);
+
+  const handleTouchStartCapture = useCallback((event: GestureResponderEvent) => {
+    startX.current = event.nativeEvent.pageX;
+    startY.current = event.nativeEvent.pageY;
+    lastY.current = event.nativeEvent.pageY;
+    pull.current = 0;
+    triggered.current = false;
+    horizontal.current = false;
+  }, []);
+
+  const handleTouchMoveCapture = useCallback((event: GestureResponderEvent) => {
+    if (lastY.current === null || triggered.current || refreshing) return;
+    const { pageX, pageY } = event.nativeEvent;
+    const dyStep = pageY - lastY.current;
+    lastY.current = pageY;
+    // Vízszintes húzás (pl. kategória-chip sor) nem frissítés.
+    if (!horizontal.current && Math.abs(pageX - startX.current) > 24 && Math.abs(pageX - startX.current) > Math.abs(pageY - startY.current)) {
+      horizontal.current = true;
+      pull.current = 0;
+      setStage(0);
+      return;
+    }
+    if (horizontal.current) return;
+    if (offsetY.current <= 0) {
+      // Csak a tetején számoljuk a lefele húzást; felfele mozdulat csökkenti.
+      pull.current = Math.max(0, pull.current + dyStep);
+    } else {
+      pull.current = 0;
+    }
+    if (pull.current >= PULL_INSTANT_PX) {
+      triggered.current = true;
+      resetPull();
+      onRefresh();
+    } else if (pull.current >= PULL_TRIGGER_PX) {
+      setStage(2);
+    } else if (pull.current >= PULL_SHOW_PX) {
+      setStage(1);
+    } else {
+      setStage(0);
+    }
+  }, [onRefresh, refreshing, resetPull, setStage]);
+
+  const handleTouchEndCapture = useCallback(() => {
+    const shouldRefresh = !triggered.current && !refreshing && pull.current >= PULL_TRIGGER_PX;
+    resetPull();
+    if (shouldRefresh) {
+      triggered.current = true;
+      onRefresh();
+    }
+  }, [onRefresh, refreshing, resetPull]);
 
   return (
-    <View style={{ flex: 1 }}>
+    <View
+      style={{ flex: 1 }}
+      onTouchStartCapture={handleTouchStartCapture}
+      onTouchMoveCapture={handleTouchMoveCapture}
+      onTouchEndCapture={handleTouchEndCapture}
+      onTouchCancelCapture={resetPull}
+    >
       <ScrollView
         {...rest}
+        ref={ref}
         style={[{ flex: 1 }, rest.style]}
         onScroll={handleScroll}
+        onScrollEndDrag={(event) => { trackOffset(event); onScrollEndDrag?.(event); }}
+        onMomentumScrollEnd={(event) => { trackOffset(event); onMomentumScrollEnd?.(event); }}
         scrollEventThrottle={16}
-        onTouchStart={(event) => {
-          startY.current = offsetY.current <= 0 ? event.nativeEvent.pageY : null;
-          triggered.current = false;
-        }}
-        onTouchMove={(event) => {
-          if (startY.current === null || triggered.current || refreshing) return;
-          const dy = event.nativeEvent.pageY - startY.current;
-          if (offsetY.current <= 0 && dy > 90) {
-            triggered.current = true;
-            onRefresh();
-          }
-        }}
-        onTouchEnd={() => { startY.current = null; }}
-        onTouchCancel={() => { startY.current = null; }}
       >
         {children}
       </ScrollView>
-      {refreshing && (
+      {(refreshing || pullStage > 0) && (
         <View pointerEvents="none" style={{ position: 'absolute', top: 14, left: 0, right: 0, alignItems: 'center', zIndex: 40 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#160B28', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#A855F7', shadowOpacity: 0.5, shadowRadius: 12, elevation: 8 }}>
-            <ActivityIndicator size="small" color="#FF2EAA" />
-            <Text style={{ color: '#E9DFF7', fontSize: 12, fontWeight: '800' }}>Frissítés…</Text>
+            {refreshing ? <ActivityIndicator size="small" color="#FF2EAA" /> : null}
+            <Text style={{ color: '#E9DFF7', fontSize: 12, fontWeight: '800' }}>
+              {refreshing ? 'Frissítés…' : pullStage === 2 ? 'Engedd el a frissítéshez' : 'Húzd tovább a frissítéshez'}
+            </Text>
           </View>
         </View>
       )}
     </View>
   );
-}
+});
