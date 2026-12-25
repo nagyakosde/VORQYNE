@@ -18,10 +18,14 @@ test('lehúzás OTA-t is ellenőriz, letölt és alkalmaz, hibaüzenet nélkül'
   assert.doesNotMatch(pull, /Alert/);
 });
 
-test('prémium neon frissítésjelző keret nélkül', () => {
-  assert.match(pull, /colors=\{\['#FF2EAA', '#A855F7', '#38BDF8'\]\}/);
-  assert.match(pull, /progressBackgroundColor="#160B28"/);
+test('prémium neon frissítésjelző keret nélkül, natív RefreshControl nélkül', () => {
+  assert.match(pull, /#FF2EAA/);
+  assert.match(pull, /backgroundColor: '#160B28'/);
   assert.doesNotMatch(pull, /borderWidth/);
+  // Regresszió: natív RefreshControl (SwipeRefreshLayout) S23-on teljes
+  // sötétségbe borította a Felfedezés/Profil tartalmát (0.4.8/0.4.9).
+  assert.doesNotMatch(pull, /import \{[^}]*RefreshControl/); assert.doesNotMatch(pull, /<RefreshControl/);
+  assert.match(pull, /PullRefreshScrollView/);
 });
 
 test('minden fő képernyőn van pull-to-refresh a saját adatbetöltésével', () => {
@@ -30,7 +34,7 @@ test('minden fő képernyőn van pull-to-refresh a saját adatbetöltésével', 
   assert.match(messages, /usePullRefresh\(load\)/);
   assert.match(notifications, /usePullRefresh\(load\)/);
   for (const screen of [explore, profile, messages, notifications, settings]) {
-    assert.match(screen, /refreshControl=\{refreshControl\}/);
+    assert.match(screen, /<PullRefreshScrollView refreshing=\{refreshing\} onRefresh=\{onRefresh\}/);
   }
 });
 
@@ -45,8 +49,9 @@ test('beállításokban is él a túlhúzásos frissítés', () => {
   assert.match(settings, /usePullRefresh\(reloadSettings\)/);
 });
 
-test('RefreshControl melletti ScrollView flex:1, tartalom nem esik össze Androidon', () => {
+test('túlhúzásos ScrollView flex:1, tartalom nem esik össze Androidon', () => {
   for (const screen of [explore, profile, messages, notifications, settings]) {
-    assert.match(screen, /<ScrollView refreshControl=\{refreshControl\} style=\{\{ ?flex: ?1 ?\}\}/);
+    assert.match(screen, /<PullRefreshScrollView refreshing=\{refreshing\} onRefresh=\{onRefresh\} style=\{\{ ?flex: ?1 ?\}\}/);
+    assert.doesNotMatch(screen, /refreshControl/);
   }
 });

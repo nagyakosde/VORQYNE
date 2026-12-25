@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {SafeAreaView,ScrollView,View,Text,TextInput,TouchableOpacity} from 'react-native';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router,useLocalSearchParams} from 'expo-router';
@@ -10,7 +10,7 @@ import {supabase} from './supabase';
 import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 import {NotificationsPanel} from './notifications';
 import {KeyboardSafeView} from '@/components/KeyboardSafeView';
-import {usePullRefresh} from '@/components/PullRefresh';
+import {PullRefreshusePullRefresh} from '@/components/PullRefresh';
 export default function PrivateMessages(){
  const params=useLocalSearchParams<{postId?:string;to?:string;tab?:string}>();
  const [tab,setTab]=useState<'messages'|'notifications'>(params.tab==='notifications'?'notifications':'messages');
@@ -27,7 +27,7 @@ export default function PrivateMessages(){
   if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
    setPeople(Object.fromEntries((profiles??[]).map((p:any)=>[p.id,p])));}}
  useEffect(()=>{void load();},[]);
- const {refreshControl}=usePullRefresh(load);
+ const {refreshing,onRefresh}=usePullRefresh(load);
  async function send(){const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;
   const name=username.replace('@','').trim().toLowerCase();
   if(!name||!body.trim())return;
@@ -63,7 +63,7 @@ export default function PrivateMessages(){
    <View style={{paddingHorizontal:16,paddingTop:12}}>
     <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:'white',backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#A855F755',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
    </View>
-   <ScrollView refreshControl={refreshControl} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+   <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {rows.length===0&&<Text style={{color:'#AFA6C4',textAlign:'center',marginTop:40}}>Még nincs üzeneted. Írj valakinek!</Text>}
     {rows.map(r=>{const mine=r.sender_id===myId;const other=people[mine?r.recipient_id:r.sender_id];
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
@@ -80,7 +80,7 @@ export default function PrivateMessages(){
        <Text style={{color:'#7E7398',fontSize:10,marginTop:3,textAlign:mine?'right':'left'}}>{new Date(r.created_at).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}</Text>
       </View>
      </View>;})}
-   </ScrollView>
+   </PullRefreshScrollView>
    <View style={{flexDirection:'row',alignItems:'center',gap:10,padding:14,paddingBottom:34,borderTopWidth:1,borderTopColor:'#A855F733'}}>
     <TextInput value={body} onChangeText={setBody} placeholder="Üzenet…" placeholderTextColor={C.muted} multiline style={{flex:1,color:'white',backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#A855F755',borderRadius:22,paddingHorizontal:16,paddingVertical:12,maxHeight:100}}/>
     <TouchableOpacity onPress={send} style={{width:48,height:48,borderRadius:24,overflow:'hidden'}}>

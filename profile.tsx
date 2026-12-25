@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -12,7 +12,7 @@ import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
-import { usePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -120,7 +120,7 @@ export default function Profile() {
     })();
   }, []);
   useFocusEffect(useCallback(() => { void loadProfile(); }, [loadProfile]));
-  const { refreshControl } = usePullRefresh(loadProfile);
+  const { refreshing, onRefresh } = usePullRefresh(loadProfile);
 
   useFocusEffect(useCallback(() => {
     if (!userId) return;
@@ -168,7 +168,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}>
-      <ScrollView refreshControl={refreshControl} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
@@ -262,7 +262,7 @@ export default function Profile() {
             </View>
           )}
         </View>
-      </ScrollView>
+      </PullRefreshScrollView>
       <PrimaryNav />
     </SafeAreaView>
   );

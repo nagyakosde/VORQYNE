@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, ScrollView, Platform, StatusBar } from 'react-native';
+import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
@@ -15,7 +15,7 @@ import { loadVorqiSettings } from '@/lib/vorqi';
 import { VorqiAvatarView } from '@/components/VorqiAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { usePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
@@ -74,7 +74,7 @@ export default function Explore() {
     if (settings) setVorqiEnabled(settings.enabled);
     await runSearch(query);
   }, [query, runSearch]);
-  const { refreshControl } = usePullRefresh(reloadExplore);
+  const { refreshing, onRefresh } = usePullRefresh(reloadExplore);
 
   function chooseFilter(label: string) {
     setActive(label);
@@ -85,7 +85,7 @@ export default function Explore() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <KeyboardSafeView><ScrollView refreshControl={refreshControl} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />
@@ -257,7 +257,7 @@ export default function Explore() {
           </>
         )}
         <View style={{ height: 8 }} />
-      </ScrollView></KeyboardSafeView>
+      </PullRefreshScrollView></KeyboardSafeView>
       <PrimaryNav />
     </SafeAreaView>
   );

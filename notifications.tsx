@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Switch, TextInput } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, Switch, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, router } from 'expo-router';
@@ -8,7 +8,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { GlassCard, H, Chip } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
-import { usePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
 
 type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
@@ -40,7 +40,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   setLoading(false);
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
- const {refreshControl}=usePullRefresh(load);
+ const {refreshing,onRefresh}=usePullRefresh(load);
  async function markOne(item:Notice){
   if(!item.read_at){const now=new Date().toISOString();const {error}=await supabase.from('notifications').update({read_at:now}).eq('id',item.id);if(error){Alert.alert('Nem sikerült',error.message);return;}setRows(prev=>prev.map(n=>n.id===item.id?{...n,read_at:now}:n));}
   if(item.notification_type==='follow'&&item.actor_id)router.push({pathname:'/creator-profile',params:{userId:item.actor_id}});
@@ -55,7 +55,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   setBusy(false);
  }
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <KeyboardSafeView><ScrollView refreshControl={refreshControl} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    {!embedded&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
     <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
@@ -81,7 +81,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    }
    {busy?<ActivityIndicator color={C.purple}/>:null}
    </>}
-  </ScrollView></KeyboardSafeView>
+  </PullRefreshScrollView></KeyboardSafeView>
   {!embedded&&<PrimaryNav />}
  </SafeAreaView>;
 }

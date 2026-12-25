@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ScrollView,Switch,Alert,ActivityIndicator} from 'react-native';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Switch,Alert,ActivityIndicator} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
@@ -12,7 +12,7 @@ import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type Wellb
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
 import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
-import {usePullRefresh} from '@/components/PullRefresh';
+import {PullRefreshusePullRefresh} from '@/components/PullRefresh';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
@@ -75,7 +75,7 @@ export default function Settings(){
   if(usage!==null&&usage!==undefined)setUsageToday(usage);
   setReduceMotion(reduce==='true');setAutoLogin(auto==='true');
  },[]);
- const {refreshControl}=usePullRefresh(reloadSettings);
+ const {refreshing,onRefresh}=usePullRefresh(reloadSettings);
  const Link=({icon,label,route,description}:{icon:any,label:string,route:string,description?:string})=>
   <TouchableOpacity onPress={()=>router.push(route as any)} activeOpacity={.78}
    style={{flexDirection:'row',alignItems:'center',paddingVertical:15,borderBottomWidth:1,borderBottomColor:C.line}}>
@@ -89,7 +89,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <KeyboardSafeView><ScrollView refreshControl={refreshControl} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>
@@ -173,7 +173,7 @@ export default function Settings(){
     <Ionicons name="log-out-outline" size={18} color="#FF8BB5"/>
     <Text style={{color:'#FF8BB5',fontWeight:'900',letterSpacing:.5}}>KIJELENTKEZÉS</Text>
    </TouchableOpacity>
-  </ScrollView></KeyboardSafeView>
+  </PullRefreshScrollView></KeyboardSafeView>
   <PrimaryNav />
  </SafeAreaView>;
 }
