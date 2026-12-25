@@ -228,10 +228,10 @@ test("approved black animated webshop design is present without concept prices",
 test("clothing sizes display EU labels while Printful variant ids stay stable", () => {
   const tee = findProduct("winged-v-t-shirt");
   assert.deepEqual(tee.variants.map((v) => [v.id, v.displayLabel]), [
-    ["xs", "EU 44"], ["s", "EU 46"], ["m", "EU 48"], ["l", "EU 50"],
-    ["xl", "EU 52"], ["2xl", "EU 54"], ["3xl", "EU 56"], ["4xl", "EU 58"],
+    ["xs", "EU 44 (XS)"], ["s", "EU 46 (S)"], ["m", "EU 48 (M)"], ["l", "EU 50 (L)"],
+    ["xl", "EU 52 (XL)"], ["2xl", "EU 54 (2XL)"], ["3xl", "EU 56 (3XL)"], ["4xl", "EU 58 (4XL)"],
   ]);
-  assert.equal(findProduct("winged-v-hoodie").variants.at(-1).displayLabel, "EU 60");
+  assert.equal(findProduct("winged-v-hoodie").variants.at(-1).displayLabel, "EU 60 (5XL)");
   const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
   assert.match(source, /displayLabel \|\| line\.variant\.label/);
   assert.match(source, /displayLabel \|\| variant\.label/);
@@ -379,7 +379,7 @@ test("embroidered products appear exactly once, without duplication", () => {
   assert.equal(hoodie.printfulProductId, 512670368);
   assert.deepEqual(hoodie.colorOptions.map((c) => c.id), ["black"]);
   assert.deepEqual(hoodie.variants.map((v) => [v.displayLabel, v.priceCents]),
-    [["EU 46", 3250], ["EU 48", 3250], ["EU 50", 3250], ["EU 52", 3250], ["EU 54", 3400]]);
+    [["EU 46 (S)", 3250], ["EU 48 (M)", 3250], ["EU 50 (L)", 3250], ["EU 52 (XL)", 3250], ["EU 54 (2XL)", 3400]]);
   assert.equal(formatPriceRange(cap), "22,50 €");
   assert.equal(formatPriceRange(hoodie), "32,50 €–34,00 €");
   assert.match(hoodie.description, /hátul nagy nyomtatott szárnyas V/);
