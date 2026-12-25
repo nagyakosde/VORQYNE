@@ -24,10 +24,10 @@ const {
 } = catalog;
 
 test("shop catalogue has one transparent sticker and exact shoe types", () => {
-  assert.equal(SHOP_PRODUCTS.length, 11);
+  assert.equal(SHOP_PRODUCTS.length, 13);
   assert.deepEqual(
     SHOP_CATEGORIES.map((category) => category.name),
-    ["Ruházat", "Cipő", "Ajándéktárgyak", "Matrica"],
+    ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica"],
   );
   const stickers = SHOP_PRODUCTS.filter((product) => product.categoryId === "stickers");
   assert.equal(stickers.length, 1);
@@ -240,6 +240,7 @@ test("clothing sizes display EU labels while Printful variant ids stay stable", 
 
 test("expanded catalogue stays inside each category with real variants", () => {
   assert.equal(expandedCatalogEntries("clothing").length, 14);
+  assert.equal(expandedCatalogEntries("embroidered").length, 2);
   assert.equal(expandedCatalogEntries("shoes").length, 8);
   assert.equal(expandedCatalogEntries("gifts").length, 5);
   assert.equal(expandedCatalogEntries("stickers").length, 2);
@@ -278,6 +279,7 @@ test("product galleries never contain another product image", () => {
 test("full category audit: products, expanded entries and images never mix", () => {
   const expected = {
     clothing: ["winged-v-t-shirt", "winged-v-hoodie", "winged-v-cap"],
+    embroidered: ["winged-v-embroidered-cap", "winged-v-embroidered-hoodie"],
     shoes: [
       "winged-v-athletic-shoes",
       "winged-v-high-top-shoes",
@@ -308,7 +310,7 @@ test("full category audit: products, expanded entries and images never mix", () 
       }
     }
   }
-  assert.equal(imageOwners.size, 25);
+  assert.equal(imageOwners.size, 27);
 
   // Each shoe type is isolated: black/white only, one own image per colour,
   // and no image is shared with another shoe type.
@@ -334,6 +336,8 @@ test("full category audit: products, expanded entries and images never mix", () 
   assert.match(source, /product\.id === 'winged-v-sticker-transparent'[\s\S]*shopCarSticker/);
   // Category chips and banners are explicitly category-specific.
   assert.match(source, /clothing: \['winged-v-t-shirt', 'black'\]/);
+  assert.match(source, /embroidered: \['winged-v-embroidered-hoodie', 'black'\]/);
+  assert.match(source, /selectedCategory === 'embroidered'[\s\S]*shopEmbroideredBanner/);
   assert.match(source, /shoes: \['winged-v-athletic-shoes', 'white'\]/);
   assert.match(source, /gifts: \['winged-v-mug', 'white'\]/);
   assert.match(source, /stickers: \['winged-v-sticker-transparent', 'transparent'\]/);
@@ -345,4 +349,34 @@ test("full category audit: products, expanded entries and images never mix", () 
   assert.match(source, /\{!query && \(\s*<View style=\{\{marginTop: 3, height: 210/);
   // Missing-image fallback never borrows the sticker/car image.
   assert.match(source, /product\.id === 'winged-v-sticker-transparent' \? shopCarSticker : productLogo/);
+});
+
+test("embroidered products appear exactly once, without duplication", () => {
+  const ids = SHOP_PRODUCTS.map((product) => product.id);
+  assert.equal(new Set(ids).size, ids.length, "duplicate product id");
+  const printfulIds = SHOP_PRODUCTS.map((product) => product.printfulProductId).filter(Boolean);
+  assert.equal(new Set(printfulIds).size, printfulIds.length, "duplicate Printful id");
+  const names = SHOP_PRODUCTS.map((product) => product.name);
+  assert.equal(new Set(names).size, names.length, "duplicate product name");
+  for (const category of SHOP_CATEGORIES) {
+    const entries = expandedCatalogEntries(category.id);
+    assert.equal(new Set(entries.map((entry) => entry.id)).size, entries.length, `${category.id} duplicate entry`);
+  }
+  const embroidered = SHOP_PRODUCTS.filter((product) => product.categoryId === "embroidered");
+  assert.deepEqual(embroidered.map((product) => product.id),
+    ["winged-v-embroidered-cap", "winged-v-embroidered-hoodie"]);
+  // Expanded catalogue must not duplicate them per size.
+  assert.deepEqual(expandedCatalogEntries("embroidered").map((entry) => entry.product.id),
+    ["winged-v-embroidered-cap", "winged-v-embroidered-hoodie"]);
+  const cap = findProduct("winged-v-embroidered-cap");
+  assert.equal(cap.printfulProductId, 512669259);
+  assert.deepEqual(cap.colorOptions.map((c) => c.id), ["white"]);
+  assert.deepEqual(cap.variants.map((v) => [v.label, v.priceCents]), [["Egy méret", 2250]]);
+  const hoodie = findProduct("winged-v-embroidered-hoodie");
+  assert.equal(hoodie.printfulProductId, 512670368);
+  assert.deepEqual(hoodie.colorOptions.map((c) => c.id), ["black"]);
+  assert.deepEqual(hoodie.variants.map((v) => [v.displayLabel, v.priceCents]),
+    [["EU 46", 3250], ["EU 48", 3250], ["EU 50", 3250], ["EU 52", 3250], ["EU 54", 3400]]);
+  assert.equal(formatPriceRange(cap), "22,50 €");
+  assert.equal(formatPriceRange(hoodie), "32,50 €–34,00 €");
 });

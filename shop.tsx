@@ -22,6 +22,7 @@ import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {productLogo} from '@/components/ProductLogo';
 import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
+import {shopEmbroideredBanner} from '@/components/ShopEmbroideredBanner';
 import {shopCapBack} from '@/components/ShopCapBack';
 import {
   SHOP_CATEGORIES,
@@ -46,6 +47,7 @@ const CART_STORAGE_KEY = '@vorqyne/shop-cart-v1';
 const FAVORITES_STORAGE_KEY = '@vorqyne/shop-favorites-v1';
 const CATEGORY_ICONS: Record<string, string> = {
   clothing: 'shirt-outline',
+  embroidered: 'sparkles-outline',
   shoes: 'footsteps-outline',
   gifts: 'gift-outline',
   stickers: 'layers-outline',
@@ -260,6 +262,7 @@ export default function Shop() {
   function categoryChipImage(categoryId: string) {
     const representative: Record<string, [string, string]> = {
       clothing: ['winged-v-t-shirt', 'black'],
+      embroidered: ['winged-v-embroidered-hoodie', 'black'],
       shoes: ['winged-v-athletic-shoes', 'white'],
       gifts: ['winged-v-mug', 'white'],
       stickers: ['winged-v-sticker-transparent', 'transparent'],
@@ -512,6 +515,8 @@ export default function Shop() {
         <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#F02BAF', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           {selectedCategory === 'gifts' ? (
             <Image source={shopCoupleBanner} style={{position: 'absolute', top: 0, right: 0, width: '76%', height: '100%'}} resizeMode="cover" />
+          ) : selectedCategory === 'embroidered' ? (
+            <Image source={shopEmbroideredBanner} style={{position: 'absolute', top: 0, right: 0, width: '58%', height: '100%'}} resizeMode="cover" />
           ) : (
             <Image
               source={
@@ -572,6 +577,9 @@ export default function Shop() {
                   </View>
                   <Text style={{color: '#AFA6C4', textAlign: 'center', marginTop: 8}}>Lapozz oldalra ({Math.min(galleryPage + 1, productGallery(selected, colorId).length)}/{productGallery(selected, colorId).length}) · Koppints a kép nagyításához</Text>
                   <Text style={{color: 'white', fontSize: 23, fontWeight: '900', marginTop: 15}}>{selected.name}</Text>
+                  {!!selected.description && (
+                    <Text style={{color: '#C8BCD6', marginTop: 6, lineHeight: 19}}>{selected.description}</Text>
+                  )}
                   <Text style={{color: 'white', fontSize: 17, fontWeight: '900', marginTop: 6}}>{formatEuro(variantPriceCents(selected, colorId, variantId) || selected.priceMinCents)}</Text>
                   {selected.priceMinCents !== selected.priceMaxCents && (
                     <Text style={{color: '#AFA6C4', marginTop: 6}}>Ártartomány: {formatPriceRange(selected)} · a fenti ár a választott színre és méretre vonatkozik.</Text>
