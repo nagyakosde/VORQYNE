@@ -1165,7 +1165,7 @@ class VorqiEngine(
             }.orEmpty()
             // Csak kifejezett nemjelölés számít találatnak. A hu/de
             // hangkódok (pl. hu-hu-x-..., de-de-x-...) nem árulják el a
-            // nemet; a korábbi laza hint-ek ("man", "-m-", "m00")
+            // nemet; a korábbi laza részszó-hint-ek
             // téves egyezést adhattak, ilyenkor a hangmagasság-tartalék
             // kikapcsolt, és férfi választásnál is női/alap hang szólt.
             val hints = if (gender == "female") {
