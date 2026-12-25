@@ -1,6 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { RefreshControl } from 'react-native';
 import * as Updates from 'expo-updates';
 
 // VORQYNE pull-to-refresh: lefele túlhúzás a képernyő tetején.
@@ -60,38 +59,4 @@ export function usePullRefresh(reloadContent: () => Promise<void> | void) {
   }, [reloadContent]);
   const refreshControl = <VorqyneRefreshControl refreshing={refreshing} onRefresh={onRefresh} />;
   return { refreshing, onRefresh, refreshControl };
-}
-
-// Videófeedhez (nincs görgethető lista): lebegő, keret nélküli prémium jelző.
-export function PullRefreshIndicator({ visible, refreshing }: { visible: boolean; refreshing: boolean }) {
-  if (!visible && !refreshing) return null;
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: 72,
-        alignSelf: 'center',
-        zIndex: 30,
-        borderRadius: 999,
-        overflow: 'hidden',
-        shadowColor: '#A855F7',
-        shadowOpacity: 0.55,
-        shadowRadius: 14,
-        elevation: 8,
-      }}
-    >
-      <LinearGradient
-        colors={['#FF2EAA', '#A855F7', '#2563EB']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 9 }}
-      >
-        <ActivityIndicator size="small" color="white" />
-        <Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>
-          {refreshing ? 'Frissítés…' : 'Engedd el a frissítéshez'}
-        </Text>
-      </LinearGradient>
-    </View>
-  );
 }

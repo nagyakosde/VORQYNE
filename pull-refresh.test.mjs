@@ -9,6 +9,7 @@ const videos = read('videos.tsx');
 const profile = read('profile.tsx');
 const messages = read('private-messages.tsx');
 const notifications = read('notifications.tsx');
+const settings = read('settings.tsx');
 
 test('lehúzás OTA-t is ellenőriz, letölt és alkalmaz, hibaüzenet nélkül', () => {
   assert.match(pull, /checkForUpdateAsync/);
@@ -25,20 +26,21 @@ test('prémium neon frissítésjelző keret nélkül', () => {
 
 test('minden fő képernyőn van pull-to-refresh a saját adatbetöltésével', () => {
   assert.match(explore, /usePullRefresh\(reloadExplore\)/);
-  assert.match(videos, /usePullRefresh\(loadVideos\)/);
   assert.match(profile, /usePullRefresh\(loadProfile\)/);
   assert.match(messages, /usePullRefresh\(load\)/);
   assert.match(notifications, /usePullRefresh\(load\)/);
-  for (const screen of [explore, videos, profile, messages, notifications]) {
+  for (const screen of [explore, profile, messages, notifications, settings]) {
     assert.match(screen, /refreshControl=\{refreshControl\}/);
   }
 });
 
-test('videófeed: csak a lista tetején, lefele túlhúzva frissít, lapozás megmarad', () => {
-  assert.match(home, /const atTop = posts\.length < 2 \? movieIndex === 0 : postIndex === 0/);
-  assert.match(home, /if \(atTop && gesture\.dy > 90\)/);
-  assert.match(home, /checkAndApplyAppUpdate\(\)/);
-  assert.match(home, /PullRefreshIndicator/);
-  // felfele lapozás továbbra is a következő videóra megy
-  assert.match(home, /gesture\.dy < 0\s*\n?\s*\? \(postIndex \+ 1\) % posts\.length/);
+test('videós tartalmaknál nincs túlhúzásos frissítés', () => {
+  assert.doesNotMatch(home, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
+  assert.doesNotMatch(videos, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
+  // a videólapozás változatlanul működik
+  assert.match(home, /gesture\.dy < 0/);
+});
+
+test('beállításokban is él a túlhúzásos frissítés', () => {
+  assert.match(settings, /usePullRefresh\(reloadSettings\)/);
 });

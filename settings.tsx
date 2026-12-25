@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useState} from 'react';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ScrollView,Switch,Alert,ActivityIndicator} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Ionicons} from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type Wellb
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
 import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
+import {usePullRefresh} from '@/components/PullRefresh';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
@@ -62,6 +63,19 @@ export default function Settings(){
    }}
   ]);
  }
+ const reloadSettings=useCallback(async()=>{
+  const [vorqi,band,well,usage,reduce,auto]=await Promise.all([
+   loadVorqiSettings().catch(()=>null),loadAgeBand().catch(()=>null),
+   loadWellbeing().catch(()=>null),loadUsageMinutes().catch(()=>null),
+   AsyncStorage.getItem(REDUCE_MOTION_KEY).catch(()=>null),
+   AsyncStorage.getItem(AUTO_LOGIN_KEY).catch(()=>null)]);
+  if(vorqi){setVorqiEnabled(vorqi.enabled);setVorqiFloating(vorqi.floating);}
+  if(band)setAgeBand(band);
+  if(well)setWellbeing(well);
+  if(usage!==null&&usage!==undefined)setUsageToday(usage);
+  setReduceMotion(reduce==='true');setAutoLogin(auto==='true');
+ },[]);
+ const {refreshControl}=usePullRefresh(reloadSettings);
  const Link=({icon,label,route,description}:{icon:any,label:string,route:string,description?:string})=>
   <TouchableOpacity onPress={()=>router.push(route as any)} activeOpacity={.78}
    style={{flexDirection:'row',alignItems:'center',paddingVertical:15,borderBottomWidth:1,borderBottomColor:C.line}}>
@@ -75,7 +89,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <KeyboardSafeView><ScrollView contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><ScrollView refreshControl={refreshControl} contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>
