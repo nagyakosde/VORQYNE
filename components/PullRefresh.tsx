@@ -65,9 +65,9 @@ type Props = ScrollViewProps & {
   children: React.ReactNode;
 };
 
-const PULL_TRIGGER_PX = 80;
-const PULL_INSTANT_PX = 150;
-const PULL_SHOW_PX = 24;
+const PULL_TRIGGER_PX = 64;
+const PULL_INSTANT_PX = 120;
+const PULL_SHOW_PX = 16;
 
 // ScrollView saját túlhúzás-érzékeléssel: csak a lista tetején, lefele
 // húzva aktiválódik, prémium neon jelzővel, keret nélkül.
@@ -117,8 +117,12 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
     horizontal.current = false;
   }, []);
 
+  const lastMoveStamp = useRef('');
   const handleTouchMoveCapture = useCallback((event: GestureResponderEvent) => {
     if (lastY.current === null || triggered.current || refreshing) return;
+    const stamp = `${event.timeStamp}-${event.nativeEvent.pageY}`;
+    if (lastMoveStamp.current === stamp) return;
+    lastMoveStamp.current = stamp;
     const { pageX, pageY } = event.nativeEvent;
     const dyStep = pageY - lastY.current;
     lastY.current = pageY;
@@ -165,6 +169,10 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
       onTouchMoveCapture={handleTouchMoveCapture}
       onTouchEndCapture={handleTouchEndCapture}
       onTouchCancelCapture={resetPull}
+      onTouchStart={handleTouchStartCapture}
+      onTouchMove={handleTouchMoveCapture}
+      onTouchEnd={handleTouchEndCapture}
+      onTouchCancel={resetPull}
     >
       <ScrollView
         {...rest}
