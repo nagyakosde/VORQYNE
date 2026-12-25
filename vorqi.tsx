@@ -10,7 +10,6 @@ import {
   SafeAreaView,
   ScrollView,
   StatusBar,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -29,7 +28,7 @@ import {
   vorqiText,
   type VorqiSnapshot,
 } from '@/lib/vorqi';
-import { vorqiLocalAnswer } from '@/lib/vorqiAnswers';
+import { vorqiLocalReply, vorqiOptionReply, type VorqiOption } from '@/lib/vorqiAnswers';
 
 /**
  * VORQI képernyő – a tesztapp 0.2.6 felülete a VORQYNE-ban.
@@ -158,6 +157,7 @@ export default function VorqiScreen() {
   // Helyi, ellenőrzött válaszok (köszönés, GYIK) a natív üzenetek közé
   // fűzve, a küldéskori pozíciójukban, hogy a sorrend megmaradjon.
   const [localMessages, setLocalMessages] = useState<{ at: number; role: string; text: string }[]>([]);
+  const [localOptions, setLocalOptions] = useState<VorqiOption[]>([]);
   const keyboardHeight = useKeyboardHeight();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
@@ -267,18 +267,31 @@ export default function VorqiScreen() {
     setNotice('');
     // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
     // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
-    const language = (snap?.language || 'hu').toLowerCase();
-    const localAnswer = language.startsWith('hu') ? vorqiLocalAnswer(value) : null;
-    if (localAnswer) {
+    const localReply = vorqiLocalReply(value);
+    if (localReply) {
       const at = nativeMessages.length;
       setLocalMessages((prev) => [
         ...prev,
         { at, role: 'user', text: value },
-        { at, role: 'assistant', text: localAnswer },
+        { at, role: 'assistant', text: localReply.text },
       ]);
+      setLocalOptions(localReply.options ?? []);
       return;
     }
+    setLocalOptions([]);
     apply(await vorqi.sendMessage(value, false));
+  }
+
+  function chooseLocalOption(option: VorqiOption) {
+    const reply = vorqiOptionReply(option.id);
+    if (!reply) { setLocalOptions([]); return; }
+    const at = nativeMessages.length;
+    setLocalMessages((prev) => [
+      ...prev,
+      { at, role: 'user', text: option.label },
+      { at, role: 'assistant', text: reply.text },
+    ]);
+    setLocalOptions(reply.options ?? []);
   }
 
   async function startDictation() {
@@ -362,7 +375,7 @@ export default function VorqiScreen() {
       />
       <KeyboardSafeView>
         {/* Fejléc */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: Math.max(22, insets.top + 12) }}>
           <TouchableOpacity style={headerButton} onPress={() => setPanel('chats')} accessibilityLabel={t('chats')}>
             <Text style={{ fontSize: 19 }}>💬</Text>
           </TouchableOpacity>
@@ -385,7 +398,7 @@ export default function VorqiScreen() {
           <Text style={{ color: C.white, fontSize: 21, fontWeight: '900', letterSpacing: 2, marginTop: 6 }}>VORQI</Text>
           <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{avatarStatus}</Text>
           <TouchableOpacity
-            onPress={async () => { setInput(''); setLocalMessages([]); apply(await vorqi.newChat()); }}
+            onPress={async () => { setInput(''); setLocalMessages([]); setLocalOptions([]); apply(await vorqi.newChat()); }}
             style={{
               marginTop: 10,
               paddingHorizontal: 16,
@@ -564,6 +577,27 @@ export default function VorqiScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
+            </View>
+          ) : null}
+
+          {localOptions.length > 0 ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {localOptions.map((option) => (
+                <TouchableOpacity
+                  key={option.id}
+                  onPress={() => chooseLocalOption(option)}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 9,
+                    borderRadius: 999,
+                    backgroundColor: 'rgba(58,30,110,0.9)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(82,229,242,0.5)',
+                  }}
+                >
+                  <Text style={{ color: C.white, fontWeight: '800', fontSize: 13 }}>{option.label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
           ) : null}
         </ScrollView>
@@ -815,22 +849,14 @@ export default function VorqiScreen() {
         </TouchableOpacity>
         <View
           style={{
-            flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 18, marginBottom: 10,
+            padding: 16, borderRadius: 18, marginBottom: 10,
             backgroundColor: 'rgba(23,21,43,0.9)', borderWidth: 1, borderColor: 'rgba(188,121,255,0.25)',
           }}
         >
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>{t('wikipediaMode')}</Text>
-            <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>
-              {snap?.wikipediaEnabled ? t('wikipediaOn') : t('wikipediaOff')}
-            </Text>
-          </View>
-          <Switch
-            value={Boolean(snap?.wikipediaEnabled)}
-            onValueChange={async (value) => apply(await vorqi.setWikipedia(value))}
-            trackColor={{ false: '#40345E', true: '#8B35F2' }}
-            thumbColor="#FFFFFF"
-          />
+          <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>Információforrás</Text>
+          <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>
+            Wikipédia + offline tudás
+          </Text>
         </View>
         <View
           style={{

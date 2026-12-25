@@ -174,34 +174,61 @@ test('largeHeap: modellbetöltés memóriája a nagy app mellett is elég', () =
   assert.match(appJson, /\.\/plugins\/withVorqiLargeHeap/);
 });
 
-test('VORQI helyi válaszok: köszönés és szleng visszakérdezés nélkül', async () => {
+test('VORQI helyi válaszok: köszönés minden nyelven, opciókkal', async () => {
   const source = read('./lib/vorqiAnswers.ts')
+    .replace(/export type VorqiOption = \{[^}]+\};/g, '')
+    .replace(/export type VorqiReply = \{[^}]+\};/g, '')
+    .replace(/: Record<[^>]+>/g, '')
+    .replace(/: \[string, string\[\], string, string\[\], string\]\[\]/g, '')
     .replace(/: string\[\]/g, '')
+    .replace(/: VorqiOption\[\]/g, '')
+    .replace(/: VorqiReply \| null/g, '')
     .replace(/: string \| null/g, '')
     .replace(/: (string|number|boolean)/g, '');
-  const { vorqiLocalAnswer } = await import(
+  const { vorqiLocalAnswer, vorqiLocalReply, vorqiOptionReply } = await import(
     `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
   );
-  for (const greeting of ['Mizu?', 'mizujs', 'Szia', 'helló', 'jó reggelt', 'Hogy vagy?']) {
-    const answer = vorqiLocalAnswer(greeting);
-    assert.ok(answer, greeting);
-    assert.doesNotMatch(answer, /pontosíts|melyikre gondoltál/i, greeting);
+  // képernyőkép kérdései: természetes válasz, nem sablonos bemutatkozás
+  for (const greeting of ['szia hogy vagy', 'mizu', 'Mizu?', 'Szia', 'jó reggelt']) {
+    const reply = vorqiLocalReply(greeting);
+    assert.ok(reply, greeting);
+    assert.doesNotMatch(reply.text, /pontosíts|melyikre gondoltál|VORQI vagyok, a VORQYNE Segéded/i, greeting);
+    assert.equal(reply.options.length, 6, greeting);
   }
-  assert.match(vorqiLocalAnswer('Mizu?'), /Szia/);
+  assert.match(vorqiLocalReply('mizu').text, /Köszönöm, jól vagyok!.*Veled mi újság\? Miben segíthetek\?/);
+  // idegen nyelvű köszönés: visszaköszönés ugyanazon a nyelven, opciókkal
+  assert.match(vorqiLocalReply('Guten Morgen').text, /Hallo!.*Wie kann ich dir helfen\?/);
+  assert.match(vorqiLocalReply('wie geht es dir').text, /Danke, mir geht es gut/);
+  assert.match(vorqiLocalReply('Bonjour').text, /Bonjour !/);
+  assert.match(vorqiLocalReply('Hola').text, /¡Hola!/);
+  assert.match(vorqiLocalReply('Привет').text, /Привет!/);
+  assert.equal(vorqiLocalReply('Guten Morgen').options[0].label, 'Video hochladen');
+  // lépcsőzetes opciók
+  const coins = vorqiOptionReply('hu:coins');
+  assert.equal(coins.options.length, 4);
+  assert.match(vorqiOptionReply('hu:gift-prices').text, /NEXUS 9000 COIN/);
+  assert.match(vorqiOptionReply('hu:upload').text, /\+ gombbal tudsz feltölteni/);
   // ismert kérdés: ellenőrzött, tömör magyar válasz
   assert.match(vorqiLocalAnswer('Hogy tudok publikálni?'), /\+ gombbal tudsz feltölteni/);
-  assert.match(vorqiLocalAnswer('hogy tudok publikalni'), /\+ gombbal/);
   assert.match(vorqiLocalAnswer('Mennyibe kerül a NEXUS ajándék?'), /NEXUS 9000 COIN/);
   assert.match(vorqiLocalAnswer('Hogyan rendelhetek a webshopból?'), /éles rendelés és fizetés még nem érhető el/);
   assert.match(vorqiLocalAnswer('Hogy működik a GEMSTORM?'), /fix 10 VORQYNE COIN/);
-  assert.match(vorqiLocalAnswer('hány nyelven beszélsz?'), /32 európai nyelven/);
   assert.match(vorqiLocalAnswer('unatkozom'), /beszélgessünk/);
   // ismeretlen kérdés a modellhez megy, nem helyi sablonválasz
-  assert.equal(vorqiLocalAnswer('Ki volt Petőfi Sándor?'), null);
-  assert.equal(vorqiLocalAnswer('asdf qwer'), null);
-  // bekötés a képernyőbe, csak magyar nyelven
-  assert.match(screen, /vorqiLocalAnswer\(value\)/);
-  assert.match(screen, /language\.startsWith\('hu'\)/);
+  assert.equal(vorqiLocalReply('Ki volt Petőfi Sándor?'), null);
+  assert.equal(vorqiLocalReply('asdf qwer'), null);
+  // bekötés a képernyőbe, nyelvi korlátozás nélkül, opció-chipekkel
+  assert.match(screen, /vorqiLocalReply\(value\)/);
+  assert.match(screen, /chooseLocalOption/);
+  assert.doesNotMatch(screen, /language\.startsWith\('hu'\) \? vorqiLocal/);
+});
+
+test('VORQI fejléc ikonjai lejjebb, Wikipédia-kapcsoló elrejtve', () => {
+  assert.match(screen, /paddingTop: Math\.max\(22, insets\.top \+ 12\)/);
+  assert.doesNotMatch(screen, /setWikipedia/);
+  assert.doesNotMatch(screen, /wikipediaEnabled \? t\('wikipediaOn'\)/);
+  assert.match(screen, /Információforrás/);
+  assert.match(screen, /Wikipédia \+ offline tudás/);
 });
 
 test('VORQI hang egyedileg beállítható: nem, magasság, sebesség, minta', () => {
