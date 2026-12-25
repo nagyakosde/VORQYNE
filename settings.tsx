@@ -12,7 +12,7 @@ import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type Wellb
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
 import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
-import {PullRefreshusePullRefresh} from '@/components/PullRefresh';
+import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';

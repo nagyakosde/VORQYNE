@@ -8,7 +8,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { GlassCard, H, Chip } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
-import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 
 type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];

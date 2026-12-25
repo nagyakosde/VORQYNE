@@ -12,7 +12,7 @@ import { vorqynePosters } from '@/components/VorqynePosters';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
-import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 

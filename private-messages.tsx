@@ -10,7 +10,7 @@ import {supabase} from './supabase';
 import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 import {NotificationsPanel} from './notifications';
 import {KeyboardSafeView} from '@/components/KeyboardSafeView';
-import {PullRefreshusePullRefresh} from '@/components/PullRefresh';
+import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 export default function PrivateMessages(){
  const params=useLocalSearchParams<{postId?:string;to?:string;tab?:string}>();
  const [tab,setTab]=useState<'messages'|'notifications'>(params.tab==='notifications'?'notifications':'messages');

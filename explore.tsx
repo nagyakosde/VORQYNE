@@ -15,7 +15,7 @@ import { loadVorqiSettings } from '@/lib/vorqi';
 import { VorqiAvatarView } from '@/components/VorqiAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { PullRefreshusePullRefresh } from '@/components/PullRefresh';
+import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
