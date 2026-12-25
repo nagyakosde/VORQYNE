@@ -270,4 +270,13 @@ test('VORQI hang: csak nyelv és férfi/női, csúszka nélkül, egységes felir
   assert.match(languages, /voiceTitle = "🎙️ VORQIs Stimme"/);
   assert.match(languages, /infoSourceTitle = "Informationsquelle"/);
   assert.match(languages, /voiceMale = "Männlich"/);
+  // hu/de férfi hang: csak kifejezett nemjelölés találat, laza hint tilos,
+  // különben erősebb hangmagasság-eltolás ad férfi/női jelleget
+  assert.match(engine, /"#male"/);
+  assert.match(engine, /"#female"/);
+  assert.doesNotMatch(engine, /"man", "männlich"/);
+  assert.doesNotMatch(engine, /"-m-"/);
+  assert.doesNotMatch(engine, /"m00"/);
+  assert.match(engine, /gender == "female" -> 1\.28f/);
+  assert.match(engine, /else -> 0\.72f/);
 });

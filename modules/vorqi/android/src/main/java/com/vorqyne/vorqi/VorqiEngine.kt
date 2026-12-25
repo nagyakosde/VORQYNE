@@ -1163,26 +1163,41 @@ class VorqiEngine(
             val candidates = tts.voices?.filter {
                 it.locale?.language == locale.language
             }.orEmpty()
+            // Csak kifejezett nemjelölés számít találatnak. A hu/de
+            // hangkódok (pl. hu-hu-x-..., de-de-x-...) nem árulják el a
+            // nemet; a korábbi laza hint-ek ("man", "-m-", "m00")
+            // téves egyezést adhattak, ilyenkor a hangmagasság-tartalék
+            // kikapcsolt, és férfi választásnál is női/alap hang szólt.
             val hints = if (gender == "female") {
-                listOf("female", "woman", "weiblich", "frau", "női", "-f-", "f00")
+                listOf("#female", "_female", "-female", " female",
+                    "weiblich", "női")
             } else {
-                listOf("male", "man", "männlich", "mann", "férfi", "-m-", "m00")
+                listOf("#male", "_male", "-male", " male",
+                    "männlich", "férfi")
+            }
+            val opposite = if (gender == "female") {
+                listOf("#male", "_male", "-male", " male",
+                    "männlich", "férfi")
+            } else {
+                listOf("#female", "_female", "-female", " female",
+                    "weiblich", "női")
             }
             val chosen = candidates.firstOrNull { voice ->
                 val name = voice.name.lowercase()
                 hints.any { name.contains(it) } &&
-                    !(gender == "male" &&
-                        (name.contains("female") || name.contains("weiblich")))
+                    opposite.none { name.contains(it) }
             }
             if (chosen != null) {
                 tts.voice = chosen
                 matchedVoice = true
             }
         }
+        // Kifejezett nemű hang híján erősebb eltolás ad hallható
+        // férfi/női jelleget (hu/de esetén ez a jellemző út).
         val genderFactor = when {
             matchedVoice -> 1.0f
-            gender == "female" -> 1.12f
-            else -> 0.86f
+            gender == "female" -> 1.28f
+            else -> 0.72f
         }
         tts.setPitch(genderFactor)
         tts.setSpeechRate(1.0f)
