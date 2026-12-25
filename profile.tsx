@@ -189,7 +189,7 @@ export default function Profile() {
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color: '#C8BCD6', fontSize: 15 }}>{username}</Text>
-                {role === 'owner' && <LinearGradient colors={['#F12AB4','#663BEB']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:12,paddingHorizontal:10,paddingVertical:3}}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>♛ OWNER</Text></LinearGradient>}
+                {role === 'owner' && <LinearGradient colors={['#E82DBB','#8B3DFF','#2E7CF6']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:12,paddingHorizontal:10,paddingVertical:3,shadowColor:'#8B3DFF',shadowOpacity:0.45,shadowRadius:8,elevation:4}}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>♛ OWNER</Text></LinearGradient>}
               </View>
               <Text style={{ color: '#C4B9D2', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 320 }}>{bio}</Text>
             </View>
@@ -209,20 +209,37 @@ export default function Profile() {
           </View>
 
           <View style={{flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14}}>
-            <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:24,overflow:'hidden',shadowColor:'#E82DBB',shadowOpacity:0.3,shadowRadius:13}}>
-              <LinearGradient colors={['#F12AB4','#B527D7','#663BEB']} start={{x:0,y:0}} end={{x:1,y:0}} style={{minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:6}}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontWeight:'900',fontSize:12}}>{userId ? '✎ Profil szerkesztése' : 'BEJELENTKEZÉS'}</Text>
+            <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:16,overflow:'hidden',shadowColor:'#B527D7',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
+              <LinearGradient colors={['#E82DBB','#8B3DFF','#2E7CF6']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>
+                <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.55)'}}/>
+                <Ionicons name="create-outline" size={16} color="white" />
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontWeight:'900',fontSize:12}}>{userId ? 'Profil szerkesztése' : 'BEJELENTKEZÉS'}</Text>
               </LinearGradient>
             </TouchableOpacity>
-            <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:24,backgroundColor:'#1B0B2E',alignItems:'center',justifyContent:'center',paddingHorizontal:4}}><Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:12,fontWeight:'900'}}>Megosztás</Text></TouchableOpacity>
-            <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:24,backgroundColor:'#240A1E',alignItems:'center',justifyContent:'center',paddingHorizontal:4}}><Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FF6B9A',fontSize:12,fontWeight:'900'}}>Üzenetek</Text></TouchableOpacity>
+            <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+              <LinearGradient colors={['#241B3D','#14101F']} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
+                <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
+                <Ionicons name="share-social-outline" size={16} color="white" />
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:12,fontWeight:'900'}}>Megosztás</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+              <LinearGradient colors={['#2B1830','#17101F']} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
+                <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
+                <Ionicons name="chatbubble" size={15} color="#FF5FA8" />
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FF7AB5',fontSize:12,fontWeight:'900'}}>Üzenetek</Text>
+              </LinearGradient>
+            </TouchableOpacity>
           </View>
 
           {/* Fülek */}
           <View style={{flexDirection:'row',marginTop:16,paddingHorizontal:10}}>
+            <LinearGradient pointerEvents="none" colors={['#1E1832','#100D1C']} start={{x:0,y:0}} end={{x:0,y:1}} style={{position:'absolute',top:0,bottom:0,left:10,right:10,borderRadius:18,shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:3}}/>
+            <View pointerEvents="none" style={{position:'absolute',top:0,left:24,right:24,height:1,backgroundColor:'rgba(255,255,255,0.25)'}}/>
             {tabs.map(tab=>{ const selected=activeTab===tab.key; return (
-              <TouchableOpacity key={tab.key} onPress={()=>setActiveTab(tab.key)} accessibilityRole="button" accessibilityLabel={tab.label} accessibilityState={{selected}} style={{flex:1,alignItems:'center',paddingVertical:9,borderRadius:16,backgroundColor:selected?'#2A0E3D':'transparent'}}>
-                <Ionicons name={tab.icon as any} size={23} color={selected?'#FF8AD9':'#D8CFE8'} />
+              <TouchableOpacity key={tab.key} onPress={()=>setActiveTab(tab.key)} accessibilityRole="button" accessibilityLabel={tab.label} accessibilityState={{selected}} style={{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:9,borderRadius:16}}>
+                {selected && <LinearGradient pointerEvents="none" colors={['#E82DBB','#8B3DFF','#2E7CF6']} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:3,bottom:3,left:3,right:3,borderRadius:14,shadowColor:'#8B3DFF',shadowOpacity:0.45,shadowRadius:9,elevation:4}}/>}
+                <Ionicons name={tab.icon as any} size={23} color={selected?'white':'#D8CFE8'} />
               </TouchableOpacity>);})}
           </View>
 
