@@ -27,7 +27,7 @@ test("shop catalogue has one transparent sticker and exact shoe types", () => {
   assert.equal(SHOP_PRODUCTS.length, 21);
   assert.deepEqual(
     SHOP_CATEGORIES.map((category) => category.name),
-    ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica", "Női ruházat", "Táskák", "Otthon", "Nyári"],
+    ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica", "Táskák", "Nyári"],
   );
   const stickers = SHOP_PRODUCTS.filter((product) => product.categoryId === "stickers");
   assert.equal(stickers.length, 1);
@@ -239,14 +239,12 @@ test("clothing sizes display EU labels while Printful variant ids stay stable", 
 });
 
 test("expanded catalogue stays inside each category with real variants", () => {
-  assert.equal(expandedCatalogEntries("clothing").length, 14);
+  assert.equal(expandedCatalogEntries("clothing").length, 16);
   assert.equal(expandedCatalogEntries("embroidered").length, 2);
   assert.equal(expandedCatalogEntries("shoes").length, 8);
-  assert.equal(expandedCatalogEntries("gifts").length, 5);
+  assert.equal(expandedCatalogEntries("gifts").length, 8);
   assert.equal(expandedCatalogEntries("stickers").length, 2);
-  assert.equal(expandedCatalogEntries("women").length, 2);
   assert.equal(expandedCatalogEntries("bags").length, 2);
-  assert.equal(expandedCatalogEntries("home").length, 3);
   assert.equal(expandedCatalogEntries("summer").length, 1);
   for (const category of SHOP_CATEGORIES) {
     for (const entry of expandedCatalogEntries(category.id)) {
@@ -282,7 +280,7 @@ test("product galleries never contain another product image", () => {
 
 test("full category audit: products, expanded entries and images never mix", () => {
   const expected = {
-    clothing: ["winged-v-t-shirt", "winged-v-hoodie", "winged-v-cap"],
+    clothing: ["winged-v-t-shirt", "winged-v-hoodie", "winged-v-cap", "winged-v-women-t-shirt", "winged-v-women-crop-hoodie"],
     embroidered: ["winged-v-embroidered-cap", "winged-v-embroidered-hoodie"],
     shoes: [
       "winged-v-athletic-shoes",
@@ -290,11 +288,9 @@ test("full category audit: products, expanded entries and images never mix", () 
       "winged-v-slip-on-shoes",
       "winged-v-lace-up-shoes",
     ],
-    gifts: ["winged-v-mug", "winged-v-iphone-case", "winged-v-samsung-case"],
+    gifts: ["winged-v-mug", "winged-v-iphone-case", "winged-v-samsung-case", "winged-v-blanket", "winged-v-pillow", "winged-v-apron"],
     stickers: ["winged-v-sticker-transparent"],
-    women: ["winged-v-women-t-shirt", "winged-v-women-crop-hoodie"],
     bags: ["winged-v-cotton-tote", "winged-v-backpack"],
-    home: ["winged-v-blanket", "winged-v-pillow", "winged-v-apron"],
     summer: ["winged-v-beach-towel"],
   };
   const imageOwners = new Map();
@@ -399,14 +395,12 @@ test("embroidered products appear exactly once, without duplication", () => {
 
 test("new categories appear exactly once, without duplication", () => {
   const expected = {
-    women: ["winged-v-women-t-shirt", "winged-v-women-crop-hoodie"],
     bags: ["winged-v-cotton-tote", "winged-v-backpack"],
-    home: ["winged-v-blanket", "winged-v-pillow", "winged-v-apron"],
     summer: ["winged-v-beach-towel"],
   };
   for (const [categoryId, ids] of Object.entries(expected)) {
-    assert.deepEqual(SHOP_PRODUCTS.filter((p) => p.categoryId === categoryId).map((p) => p.id), ids);
-    assert.deepEqual(expandedCatalogEntries(categoryId).map((e) => e.product.id), ids);
+    for (const id of ids) assert.ok(SHOP_PRODUCTS.some((p) => p.id === id && p.categoryId === categoryId), id);
+    assert.equal(expandedCatalogEntries(categoryId).filter((e) => ids.includes(e.product.id)).length, ids.length);
     for (const id of ids) {
       const product = findProduct(id);
       assert.equal(product.singleCatalogEntry, true, id);
@@ -419,6 +413,6 @@ test("new categories appear exactly once, without duplication", () => {
   assert.equal(formatPriceRange(findProduct("winged-v-women-t-shirt")), "19,50 €–21,50 €");
   assert.equal(formatPriceRange(findProduct("winged-v-beach-towel")), "32,75 €–34,75 €");
   const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
-  assert.match(source, /women: \['winged-v-women-crop-hoodie', 'black'\]/);
+  assert.ok(!SHOP_CATEGORIES.some((c) => c.id === "women" || c.id === "home"));
   assert.match(source, /banner-\$\{selectedCategory\}/);
 });
