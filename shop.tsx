@@ -24,6 +24,7 @@ import {shopCarSticker} from '@/components/ShopCarSticker';
 import {shopCoupleBanner} from '@/components/ShopCoupleBanner';
 import {shopEmbroideredBanner} from '@/components/ShopEmbroideredBanner';
 import {shopCapBack} from '@/components/ShopCapBack';
+const shopNewCategoryImages = require('@/components/ShopNewCategories');
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -51,6 +52,10 @@ const CATEGORY_ICONS: Record<string, string> = {
   shoes: 'footsteps-outline',
   gifts: 'gift-outline',
   stickers: 'layers-outline',
+  women: 'woman-outline',
+  bags: 'bag-handle-outline',
+  home: 'home-outline',
+  summer: 'sunny-outline',
 };
 
 type CartItem = {productId: string; variantId: string; colorId: string; quantity: number};
@@ -266,6 +271,10 @@ export default function Shop() {
       shoes: ['winged-v-athletic-shoes', 'white'],
       gifts: ['winged-v-mug', 'white'],
       stickers: ['winged-v-sticker-transparent', 'transparent'],
+      women: ['winged-v-women-crop-hoodie', 'black'],
+      bags: ['winged-v-backpack', 'white'],
+      home: ['winged-v-apron', 'rope'],
+      summer: ['winged-v-beach-towel', 'white'],
     };
     const [productId, colorId] = representative[categoryId] || representative.clothing;
     return productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === productId), colorId);
@@ -517,6 +526,8 @@ export default function Shop() {
             <Image source={shopCoupleBanner} style={{position: 'absolute', top: 0, right: 0, width: '76%', height: '100%'}} resizeMode="cover" />
           ) : selectedCategory === 'embroidered' ? (
             <Image source={shopEmbroideredBanner} style={{position: 'absolute', top: 0, right: 0, width: '58%', height: '100%'}} resizeMode="cover" />
+          ) : ['women', 'bags', 'home', 'summer'].includes(selectedCategory) ? (
+            <Image source={{uri: shopNewCategoryImages[`banner-${selectedCategory}`]}} style={{position: 'absolute', top: 0, right: 0, width: '62%', height: '100%'}} resizeMode="cover" />
           ) : (
             <Image
               source={
