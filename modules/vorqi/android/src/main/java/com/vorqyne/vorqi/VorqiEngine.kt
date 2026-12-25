@@ -126,10 +126,8 @@ class VorqiEngine(
     private var voiceTranscript: String = ""
     private var voiceReplyPending = false
 
-    /** Egyedileg beállítható VORQI hang: nem, hangmagasság, sebesség. */
+    /** VORQI hangja: csak a nem választható, magasság/sebesség alapérték. */
     private var voiceGender: String = "male"
-    private var voicePitch: Float = 1.0f
-    private var voiceRate: Float = 1.0f
     private var suppressVoiceReplyOnce = false
 
     /** Felismerő-ülés számláló: elavult callback ne szóljon bele. */
@@ -151,8 +149,8 @@ class VorqiEngine(
         )
         wikiEnabled = settings.getBoolean("wikipedia_enabled", true)
         voiceGender = settings.getString("voice_gender", "male") ?: "male"
-        voicePitch = settings.getFloat("voice_pitch", 1.0f).coerceIn(0.6f, 1.6f)
-        voiceRate = settings.getFloat("voice_rate", 1.0f).coerceIn(0.6f, 1.6f)
+        // Korábbi csúszkaértékek ne befolyásolják a hangot.
+        settings.edit().remove("voice_pitch").remove("voice_rate").apply()
         language = Languages.byCode(settings.getString("language_code", "hu"))
         chatController.language = language
         val chatPrefs = appContext.getSharedPreferences(
@@ -232,8 +230,6 @@ class VorqiEngine(
             "language" to language.code,
             "wikipediaEnabled" to wikiEnabled,
             "voiceGender" to voiceGender,
-            "voicePitch" to voicePitch.toDouble(),
-            "voiceRate" to voiceRate.toDouble(),
             "avatarState" to avatarState.state.name.lowercase(),
             "voiceMode" to voiceState.mode.name.lowercase(),
             "voicePhase" to voiceState.phase.name.lowercase(),
@@ -326,6 +322,14 @@ class VorqiEngine(
             "generalInfoTitle" to strings.generalInfoTitle,
             "generalInfoSubtitle" to strings.generalInfoSubtitle,
             "generalInfoText" to strings.generalInfoText,
+            "infoSourceTitle" to strings.infoSourceTitle,
+            "infoSourceSubtitle" to strings.infoSourceSubtitle,
+            "voiceTitle" to strings.voiceTitle,
+            "voiceSubtitle" to strings.voiceSubtitle,
+            "voiceMale" to strings.voiceMale,
+            "voiceFemale" to strings.voiceFemale,
+            "voicePreview" to strings.voicePreview,
+            "voiceSavedNote" to strings.voiceSavedNote,
             "wikipediaMode" to strings.wikipediaMode,
             "wikipediaOn" to strings.wikipediaOn,
             "wikipediaOff" to strings.wikipediaOff,
@@ -1077,7 +1081,7 @@ class VorqiEngine(
             // Régi nyelvű opciók ne maradjanak a felületen.
             currentGuidedNode = null
             chatController.session.registerUnderstood()
-            mainHandler.post { textToSpeech?.language = VoiceText.locale(language) }
+            mainHandler.post { applyVoiceSettings() }
         }
         emit()
         return snapshot()
@@ -1095,9 +1099,9 @@ class VorqiEngine(
     }
 
     /**
-     * VORQI hangjának egyedi beállítása: nem (férfi/női), hangmagasság
-     * és beszédsebesség. Helyben mentődik, azonnal érvényesül élő
-     * csevegésben és felolvasásban is.
+     * VORQI hangjának beállítása: csak a nem (férfi/női) választható.
+     * A pitch/rate paraméter a régi felület kompatibilitása miatt marad,
+     * értéke nem befolyásolja a hangot (mindig alapérték).
      */
     fun setVoiceSettings(
         gender: String,
@@ -1106,13 +1110,11 @@ class VorqiEngine(
     ): Map<String, Any?> {
         synchronized(lock) {
             voiceGender = if (gender == "female") "female" else "male"
-            voicePitch = pitch.toFloat().coerceIn(0.6f, 1.6f)
-            voiceRate = rate.toFloat().coerceIn(0.6f, 1.6f)
             appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
                 .edit()
                 .putString("voice_gender", voiceGender)
-                .putFloat("voice_pitch", voicePitch)
-                .putFloat("voice_rate", voiceRate)
+                .remove("voice_pitch")
+                .remove("voice_rate")
                 .apply()
         }
         mainHandler.post { applyVoiceSettings() }
@@ -1120,11 +1122,11 @@ class VorqiEngine(
         return snapshot()
     }
 
-    /** Rövid magyar hangminta az aktuális beállítással. */
+    /** Rövid hangminta a választott nyelven, az aktuális hanggal. */
     fun previewVoice(): Map<String, Any?> {
-        val sample = "Szia! VORQI vagyok, a VORQYNE segéded. " +
-            "Kérdezz bármit, magyarul is értek, és segítek eligazodni " +
-            "az alkalmazásban."
+        val sample = VoiceText.previewSample(
+            synchronized(lock) { language }
+        )
         mainHandler.post {
             if (!ttsReady || textToSpeech == null) {
                 synchronized(lock) { pendingSpeechText = sample }
@@ -1140,21 +1142,18 @@ class VorqiEngine(
     }
 
     /**
-     * A választott nemű magyar beszédhang kiválasztása a telefon
+     * A választott nyelv és nem beszédhangjának kiválasztása a telefon
      * hangjai közül; ha nincs egyértelműen megfelelő hang, a
      * hangmagasság finom eltolása ad férfi/női jelleget tartalékként.
+     * A beszédsebesség mindig alapérték.
      */
     private fun applyVoiceSettings() {
         val tts = textToSpeech ?: return
         if (!ttsReady) return
         val gender: String
-        val pitch: Float
-        val rate: Float
         val currentLanguage: AppLanguage
         synchronized(lock) {
             gender = voiceGender
-            pitch = voicePitch
-            rate = voiceRate
             currentLanguage = language
         }
         val locale = VoiceText.locale(currentLanguage)
@@ -1165,14 +1164,15 @@ class VorqiEngine(
                 it.locale?.language == locale.language
             }.orEmpty()
             val hints = if (gender == "female") {
-                listOf("female", "woman", "női", "-f-", "f00")
+                listOf("female", "woman", "weiblich", "frau", "női", "-f-", "f00")
             } else {
-                listOf("male", "man", "férfi", "-m-", "m00")
+                listOf("male", "man", "männlich", "mann", "férfi", "-m-", "m00")
             }
             val chosen = candidates.firstOrNull { voice ->
                 val name = voice.name.lowercase()
                 hints.any { name.contains(it) } &&
-                    !(gender == "male" && name.contains("female"))
+                    !(gender == "male" &&
+                        (name.contains("female") || name.contains("weiblich")))
             }
             if (chosen != null) {
                 tts.voice = chosen
@@ -1184,8 +1184,8 @@ class VorqiEngine(
             gender == "female" -> 1.12f
             else -> 0.86f
         }
-        tts.setPitch((pitch * genderFactor).coerceIn(0.5f, 1.8f))
-        tts.setSpeechRate(rate.coerceIn(0.6f, 1.6f))
+        tts.setPitch(genderFactor)
+        tts.setSpeechRate(1.0f)
     }
 
     /** Avatár figyelése: a felület jelzi, van-e szöveg a beviteli mezőben. */

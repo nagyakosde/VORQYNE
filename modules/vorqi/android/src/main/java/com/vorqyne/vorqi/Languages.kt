@@ -125,7 +125,15 @@ data class UiStrings(
     val errorAnswer: String,
     val clarification: String,
     val chooseHelp: String,
-    val writeOwnWords: String
+    val writeOwnWords: String,
+    val infoSourceTitle: String,
+    val infoSourceSubtitle: String,
+    val voiceTitle: String,
+    val voiceSubtitle: String,
+    val voiceMale: String,
+    val voiceFemale: String,
+    val voicePreview: String,
+    val voiceSavedNote: String
 )
 
 object UiText {
@@ -197,7 +205,15 @@ object UiText {
         clarification = QuestionClarity.CLARIFICATION,
         chooseHelp = "Semmi gond, segítek választani. ",
         writeOwnWords = "Rendben, írd le kérlek saját szavaiddal, lehetőleg " +
-            "érthetően. Ha VORQYNE-ról vagy a boltról kérdezel, azt is írd bele!"
+            "érthetően. Ha VORQYNE-ról vagy a boltról kérdezel, azt is írd bele!",
+        infoSourceTitle = "Információforrás",
+        infoSourceSubtitle = "Wikipédia + offline tudás",
+        voiceTitle = "🎙️ VORQI hangja",
+        voiceSubtitle = "Élő csevegésben és felolvasásban",
+        voiceMale = "Férfi",
+        voiceFemale = "Női",
+        voicePreview = "▶ Hangminta lejátszása",
+        voiceSavedNote = "A beállítás azonnal érvényesül és megmarad."
     )
 
     private val german = UiStrings(
@@ -265,7 +281,15 @@ object UiText {
             "sicher gut helfen.",
         chooseHelp = "Kein Problem, ich helfe dir beim Auswählen. ",
         writeOwnWords = "In Ordnung, schreib es bitte mit eigenen Worten, " +
-            "möglichst verständlich."
+            "möglichst verständlich.",
+        infoSourceTitle = "Informationsquelle",
+        infoSourceSubtitle = "Wikipedia + Offline-Wissen",
+        voiceTitle = "🎙️ VORQIs Stimme",
+        voiceSubtitle = "Im Live-Chat und beim Vorlesen",
+        voiceMale = "Männlich",
+        voiceFemale = "Weiblich",
+        voicePreview = "▶ Hörprobe abspielen",
+        voiceSavedNote = "Die Einstellung gilt sofort und bleibt gespeichert."
     )
 
     private val english = UiStrings(
@@ -331,7 +355,15 @@ object UiText {
             "write it more clearly, please? Then I can surely help you.",
         chooseHelp = "No problem, I'll help you choose. ",
         writeOwnWords = "Okay, please write it in your own words, as " +
-            "clearly as you can."
+            "clearly as you can.",
+        infoSourceTitle = "Information source",
+        infoSourceSubtitle = "Wikipedia + offline knowledge",
+        voiceTitle = "🎙️ VORQI's voice",
+        voiceSubtitle = "In live chat and when reading aloud",
+        voiceMale = "Male",
+        voiceFemale = "Female",
+        voicePreview = "▶ Play voice sample",
+        voiceSavedNote = "The setting applies immediately and is saved."
     )
 }
 

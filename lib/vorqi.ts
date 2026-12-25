@@ -25,8 +25,6 @@ export type VorqiSnapshot = {
   language: string;
   wikipediaEnabled: boolean;
   voiceGender?: 'male' | 'female';
-  voicePitch?: number;
-  voiceRate?: number;
   avatarState: VorqiAvatarState;
   voiceMode: VorqiVoiceMode;
   voicePhase: string;
@@ -162,6 +160,14 @@ export const DEFAULT_VORQI_UI: Record<string, string> = {
   wikipediaOn: 'be',
   wikipediaOff: 'ki',
   answerLanguageOnly: 'VORQI válasznyelve',
+  infoSourceTitle: 'Információforrás',
+  infoSourceSubtitle: 'Wikipédia + offline tudás',
+  voiceTitle: '🎙️ VORQI hangja',
+  voiceSubtitle: 'Élő csevegésben és felolvasásban',
+  voiceMale: 'Férfi',
+  voiceFemale: 'Női',
+  voicePreview: '▶ Hangminta lejátszása',
+  voiceSavedNote: 'A beállítás azonnal érvényesül és megmarad.',
   modelDownloadTitle: 'AI-modell letöltése (egyszeri)',
   modelDownloadButton: 'Letöltés Wi-Fi-n',
   loadingModel: 'AI-modell betöltése…',

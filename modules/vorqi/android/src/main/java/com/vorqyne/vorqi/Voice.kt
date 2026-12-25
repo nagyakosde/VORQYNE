@@ -183,6 +183,7 @@ data class VoiceStrings(
 
 object VoiceText {
     fun forLanguage(language: AppLanguage): VoiceStrings = when (language.code) {
+        "hu" -> hungarian
         "de" -> VoiceStrings(
             dictation = "Diktieren",
             liveChat = "Live-Sprachchat",
@@ -209,7 +210,7 @@ object VoiceText {
             liveGreeting = "Hallo! Ich höre zu, sprich ruhig. 😊",
             sourceInChat = "Die Quelle zeige ich dir im Chat."
         )
-        "en" -> VoiceStrings(
+        else -> VoiceStrings(
             dictation = "Dictate",
             liveChat = "Live voice chat",
             listening = "Listening…",
@@ -234,7 +235,9 @@ object VoiceText {
             liveGreeting = "Hi! I'm listening, go ahead. 😊",
             sourceInChat = "I'll show the source in the chat."
         )
-        else -> VoiceStrings(
+    }
+
+    private val hungarian = VoiceStrings(
             dictation = "Diktálás",
             liveChat = "Élő hangcsevegés",
             listening = "Hallgatlak…",
@@ -259,7 +262,74 @@ object VoiceText {
                 "telefonon. A választ a csevegésben mutatom.",
             liveGreeting = "Szia! Hallgatlak, beszélj nyugodtan. 😊",
             sourceInChat = "A forrást a csevegésben megmutatom."
-        )
+    )
+
+    /** Hangminta a választott nyelven, hogy a kiejtés is ahhoz igazodjon. */
+    fun previewSample(language: AppLanguage): String = when (language.code) {
+        "hu" -> "Szia! VORQI vagyok, a VORQYNE segéded. Kérdezz bármit, " +
+            "magyarul is értek, és segítek eligazodni az alkalmazásban."
+        "de" -> "Hallo! Ich bin VORQI, deine VORQYNE-Assistenz. Frag mich " +
+            "alles, ich verstehe auch Deutsch und helfe dir gern in der App."
+        "sq" -> "Përshëndetje! Unë jam VORQI, ndihmësi yt në VORQYNE. " +
+            "Pyet çfarëdo, të ndihmoj me kënaqësi."
+        "bs" -> "Zdravo! Ja sam VORQI, tvoj VORQYNE pomoćnik. Pitaj bilo " +
+            "šta, rado ću ti pomoći."
+        "bg" -> "Здравей! Аз съм VORQI, твоят помощник във VORQYNE. " +
+            "Питай каквото искаш, ще ти помогна с удоволствие."
+        "hr" -> "Bok! Ja sam VORQI, tvoj VORQYNE pomoćnik. Pitaj bilo " +
+            "što, rado ću ti pomoći."
+        "cs" -> "Ahoj! Jsem VORQI, tvůj pomocník ve VORQYNE. Zeptej se " +
+            "na cokoliv, rád ti pomůžu."
+        "da" -> "Hej! Jeg er VORQI, din VORQYNE-assistent. Spørg om hvad " +
+            "som helst, jeg hjælper dig gerne."
+        "nl" -> "Hallo! Ik ben VORQI, je VORQYNE-assistent. Vraag me " +
+            "alles, ik help je graag."
+        "et" -> "Tere! Mina olen VORQI, sinu VORQYNE abiline. Küsi mida " +
+            "iganes, aitan sind hea meelega."
+        "fi" -> "Hei! Olen VORQI, VORQYNE-avustajasi. Kysy mitä tahansa, " +
+            "auttan mielelläni."
+        "fr" -> "Bonjour ! Je suis VORQI, ton assistant VORQYNE. Demande-" +
+            "moi ce que tu veux, je t'aide avec plaisir."
+        "el" -> "Γεια σου! Είμαι η VORQI, η βοηθός σου στο VORQYNE. " +
+            "Ρώτα με ό,τι θέλεις, θα σε βοηθήσω με χαρά."
+        "is" -> "Halló! Ég er VORQI, VORQYNE-aðstoðarmaðurinn þinn. " +
+            "Spurðu um hvað sem er, ég hjálpa þér með ánægju."
+        "ga" -> "Dia duit! Is mise VORQI, do chúntóir VORQYNE. Fiafraigh " +
+            "rud ar bith díom, cabhróidh mé leat go sásta."
+        "it" -> "Ciao! Sono VORQI, il tuo assistente VORQYNE. Chiedimi " +
+            "qualsiasi cosa, ti aiuto volentieri."
+        "lv" -> "Sveiki! Es esmu VORQI, tavs VORQYNE palīgs. Jautā jebko, " +
+            "labprāt palīdzēšu."
+        "lt" -> "Labas! Aš esu VORQI, tavo VORQYNE pagalbininkas. Klausk " +
+            "bet ko, mielai padėsiu."
+        "mk" -> "Здраво! Јас сум VORQI, твојот VORQYNE помошник. Прашај " +
+            "што сакаш, со задоволство ќе ти помогнам."
+        "mt" -> "Bonġu! Jien VORQI, l-assistent tiegħek ta' VORQYNE. " +
+            "Staqsini xi ħaġa, ngħinek bil-qalb."
+        "no" -> "Hei! Jeg er VORQI, din VORQYNE-assistent. Spør om hva " +
+            "som helst, jeg hjelper deg gjerne."
+        "pl" -> "Cześć! Jestem VORQI, twoim asystentem VORQYNE. Zapytaj " +
+            "o cokolwiek, chętnie pomogę."
+        "pt" -> "Olá! Sou a VORQI, a tua assistente VORQYNE. Pergunta-me " +
+            "qualquer coisa, ajudo-te com gosto."
+        "ro" -> "Salut! Sunt VORQI, asistentul tău VORQYNE. Întreabă-mă " +
+            "orice, te ajut cu plăcere."
+        "ru" -> "Привет! Я VORQI, твой помощник в VORQYNE. Спрашивай " +
+            "что угодно, с удовольствием помогу."
+        "sr" -> "Здраво! Ја сам VORQI, твој VORQYNE помоћник. Питај било " +
+            "шта, радо ћу ти помоћи."
+        "sk" -> "Ahoj! Som VORQI, tvoj pomocník vo VORQYNE. Opýtaj sa " +
+            "na čokoľvek, rád ti pomôžem."
+        "sl" -> "Živjo! Sem VORQI, tvoj VORQYNE pomočnik. Vprašaj karkoli, " +
+            "z veseljem ti bom pomagal."
+        "es" -> "¡Hola! Soy VORQI, tu asistente de VORQYNE. Pregúntame " +
+            "lo que quieras, te ayudo con gusto."
+        "sv" -> "Hej! Jag är VORQI, din VORQYNE-assistent. Fråga vad som " +
+            "helst, jag hjälper dig gärna."
+        "uk" -> "Привіт! Я VORQI, твій помічник у VORQYNE. Запитуй що " +
+            "завгодно, із задоволенням допоможу."
+        else -> "Hi! I'm VORQI, your VORQYNE assistant. Ask me anything, " +
+            "I understand English too and I'm happy to help in the app."
     }
 
     fun locale(language: AppLanguage): Locale = when (language.code) {

@@ -227,32 +227,47 @@ test('VORQI fejléc ikonjai lejjebb, Wikipédia-kapcsoló elrejtve', () => {
   assert.match(screen, /paddingTop: Math\.max\(22, insets\.top \+ 12\)/);
   assert.doesNotMatch(screen, /setWikipedia/);
   assert.doesNotMatch(screen, /wikipediaEnabled \? t\('wikipediaOn'\)/);
-  assert.match(screen, /Információforrás/);
-  assert.match(screen, /Wikipédia \+ offline tudás/);
+  assert.match(screen, /t\('infoSourceTitle'\)/);
+  assert.match(screen, /t\('infoSourceSubtitle'\)/);
 });
 
-test('VORQI hang egyedileg beállítható: nem, magasság, sebesség, minta', () => {
+test('VORQI hang: csak nyelv és férfi/női, csúszka nélkül, egységes feliratok', () => {
   const engine = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiEngine.kt');
+  const voice = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/Voice.kt');
+  const languages = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/Languages.kt');
   const moduleKt = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiModule.kt');
   const bridge = read('./lib/vorqi.ts');
-  // natív mentés és alkalmazás felolvasáskor
+  // natív: nem mentődik, régi csúszkaértékek törlődnek, sebesség alapérték
   assert.match(engine, /fun setVoiceSettings/);
   assert.match(engine, /putString\("voice_gender"/);
-  assert.match(engine, /putFloat\("voice_pitch"/);
-  assert.match(engine, /putFloat\("voice_rate"/);
-  assert.match(engine, /tts\.setPitch/);
-  assert.match(engine, /tts\.setSpeechRate/);
-  assert.match(engine, /fun previewVoice/);
+  assert.match(engine, /remove\("voice_pitch"\)/);
+  assert.match(engine, /remove\("voice_rate"\)/);
+  assert.doesNotMatch(engine, /putFloat\("voice_pitch"/);
+  assert.doesNotMatch(engine, /putFloat\("voice_rate"/);
+  assert.match(engine, /tts\.setSpeechRate\(1\.0f\)/);
   assert.match(engine, /applyVoiceSettings\(\)\n        val spoken/);
+  // hangminta a választott nyelven, nem fix magyarul
+  assert.match(engine, /VoiceText\.previewSample/);
+  assert.match(voice, /"de" -> "Hallo! Ich bin VORQI/);
+  assert.match(voice, /"hu" -> "Szia! VORQI vagyok/);
+  // TTS nyelv és nem a választott nyelv hangjai közül
+  assert.match(engine, /tts\.language = locale/);
+  assert.match(engine, /it\.locale\?\.language == locale\.language/);
+  assert.match(engine, /"weiblich"/);
   assert.match(moduleKt, /AsyncFunction\("setVoiceSettings"\)/);
   assert.match(moduleKt, /AsyncFunction\("previewVoice"\)/);
   assert.match(bridge, /setVoiceSettings/);
-  // felület: választó, csúszkák alapértékkel, hangminta
-  assert.match(screen, /VORQI hangja/);
-  assert.match(screen, /label: 'Férfi'/);
-  assert.match(screen, /label: 'Női'/);
-  assert.match(screen, /label="Hangmagasság"/);
-  assert.match(screen, /label="Beszédsebesség"/);
-  assert.match(screen, /alapérték/);
-  assert.match(screen, /Hangminta lejátszása/);
+  // felület: nincs csúszka, feliratok a választott nyelven
+  assert.doesNotMatch(screen, /VoiceSlider/);
+  assert.doesNotMatch(screen, /Hangmagasság/);
+  assert.doesNotMatch(screen, /Beszédsebesség/);
+  assert.match(screen, /t\('voiceTitle'\)/);
+  assert.match(screen, /t\('voiceMale'\)/);
+  assert.match(screen, /t\('voiceFemale'\)/);
+  assert.match(screen, /t\('voicePreview'\)/);
+  assert.match(screen, /t\('infoSourceTitle'\)/);
+  assert.doesNotMatch(screen, />Információforrás</);
+  assert.match(languages, /voiceTitle = "🎙️ VORQIs Stimme"/);
+  assert.match(languages, /infoSourceTitle = "Informationsquelle"/);
+  assert.match(languages, /voiceMale = "Männlich"/);
 });
