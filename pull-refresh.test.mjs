@@ -44,3 +44,9 @@ test('videós tartalmaknál nincs túlhúzásos frissítés', () => {
 test('beállításokban is él a túlhúzásos frissítés', () => {
   assert.match(settings, /usePullRefresh\(reloadSettings\)/);
 });
+
+test('RefreshControl melletti ScrollView flex:1, tartalom nem esik össze Androidon', () => {
+  for (const screen of [explore, profile, messages, notifications, settings]) {
+    assert.match(screen, /<ScrollView refreshControl=\{refreshControl\} style=\{\{ ?flex: ?1 ?\}\}/);
+  }
+});

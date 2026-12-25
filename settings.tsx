@@ -89,7 +89,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <KeyboardSafeView><ScrollView refreshControl={refreshControl} contentContainerStyle={{padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><ScrollView refreshControl={refreshControl} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>

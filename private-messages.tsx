@@ -63,7 +63,7 @@ export default function PrivateMessages(){
    <View style={{paddingHorizontal:16,paddingTop:12}}>
     <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:'white',backgroundColor:'#FFFFFF0D',borderWidth:1,borderColor:'#A855F755',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
    </View>
-   <ScrollView refreshControl={refreshControl} contentContainerStyle={{padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+   <ScrollView refreshControl={refreshControl} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {rows.length===0&&<Text style={{color:'#AFA6C4',textAlign:'center',marginTop:40}}>Még nincs üzeneted. Írj valakinek!</Text>}
     {rows.map(r=>{const mine=r.sender_id===myId;const other=people[mine?r.recipient_id:r.sender_id];
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
