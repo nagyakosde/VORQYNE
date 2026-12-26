@@ -73,3 +73,4 @@ test('ajándék csak LIVE adásban: sima videón sehol nincs ajándék útvonal'
 // OTA CI újrapróba 2.
 
 // OTA CI újrapróba 3: feed/profil lejátszás javítás.
+// OTA CI újrapróba 4.
