@@ -36,6 +36,9 @@ export default function Gifts() {
   const { isOwner, userId } = useIsOwner();
   const [editGift, setEditGift] = useState<Gift | null>(null);
   const [editPrice, setEditPrice] = useState('');
+  const [renameGift, setRenameGift] = useState<Gift | null>(null);
+  const [renameName, setRenameName] = useState('');
+  const [renameReason, setRenameReason] = useState('');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState('');
@@ -93,6 +96,16 @@ export default function Gifts() {
     setOwnerBusy(false);
     if (error) Alert.alert('Árazás módosítása', error.message);
     else { setEditGift(null); void refreshStore(); }
+  }
+  async function saveRename() {
+    if (!renameGift) return;
+    const name = renameName.trim();
+    if (name.length < 2) { Alert.alert('Ajándék neve', 'Adj meg legalább 2 karakteres nevet.'); return; }
+    setOwnerBusy(true);
+    const { error } = await supabase.rpc('owner_rename_gift', { p_gift_id: renameGift.id, p_name: name, p_reason: renameReason.trim() || null });
+    setOwnerBusy(false);
+    if (error) Alert.alert('Ajándék nevének átírása', error.message);
+    else { setGifts(current => current.map(x => x.id === renameGift.id ? { ...x, name } : x)); setRenameGift(null); setRenameReason(''); void refreshStore(); }
   }
   function deleteGift(g: Gift) {
     Alert.alert('Ajándék törlése mindenkinél', `A(z) ${g.name} ajándék minden felhasználónál eltűnik a boltból és LIVE küldésből. Folytatod?`, [
@@ -178,6 +191,10 @@ export default function Gifts() {
                 style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#3B1D6E' }}>
                 <Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>Árazás</Text>
               </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setRenameGift(g); setRenameName(g.name); setRenameReason(''); }} accessibilityRole="button" accessibilityLabel="OWNER ajándék nevének átírása"
+                style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#1E3A5F' }}>
+                <Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>Név</Text>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => deleteGift(g)} accessibilityRole="button" accessibilityLabel="OWNER ajándék törlése mindenkinél"
                 style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#7F1D1D' }}>
                 <Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>Törlés</Text>
@@ -200,6 +217,24 @@ export default function Gifts() {
             <Text style={{ color: 'white', fontWeight: '900' }}>Ár mentése mindenkinél</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setEditGift(null)} style={{ marginTop: 8, padding: 12, alignItems: 'center' }}>
+            <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+    <Modal visible={!!renameGift} transparent animationType="slide" onRequestClose={() => setRenameGift(null)}>
+      <View style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
+        <View style={{ backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
+          <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>Ajándék nevének átírása</Text>
+          <Text style={{ color: C.muted, marginTop: 6 }}>Régi név: {renameGift?.name}. Az új név minden felhasználónál érvényes lesz, a módosítás naplózódik.</Text>
+          <TextInput value={renameName} onChangeText={setRenameName} accessibilityLabel="Ajándék új neve" placeholder="Új név" placeholderTextColor="#8B84A8"
+            style={{ marginTop: 14, color: 'white', backgroundColor: '#171233', borderRadius: 14, padding: 14, fontSize: 17, fontWeight: '800' }} />
+          <TextInput value={renameReason} onChangeText={setRenameReason} accessibilityLabel="Névátírás oka, nem kötelező" placeholder="Ok (nem kötelező)" placeholderTextColor="#8B84A8"
+            style={{ marginTop: 12, color: 'white', backgroundColor: '#171233', borderRadius: 14, padding: 14 }} />
+          <TouchableOpacity disabled={ownerBusy} onPress={saveRename} style={{ marginTop: 14, padding: 15, borderRadius: 15, backgroundColor: '#7C3AED', alignItems: 'center' }}>
+            <Text style={{ color: 'white', fontWeight: '900' }}>Új név mentése mindenkinél</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setRenameGift(null)} style={{ marginTop: 8, padding: 12, alignItems: 'center' }}>
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
           </TouchableOpacity>
         </View>
