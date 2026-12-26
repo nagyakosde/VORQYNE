@@ -39,3 +39,16 @@ test('Értesítések fejléc: státuszsor alatt, dupla pipa magyar felirattal',(
   assert.ok(notifications.includes('disabled={!unread||busy}'));
   assert.ok(notifications.includes('opacity:unread?1:.4'));
 });
+test('Értesítések prémium v4: teljes háttér, keretek nélkül, modern jelvények',()=>{
+  assert.ok(notifications.includes('notificationsBackdrop'));
+  assert.ok(notifications.includes('VORQYNE / COMMUNITY'));
+  assert.ok(notifications.includes('Neked szól'));
+  assert.ok(notifications.includes('TypeBadge'));
+  for(const t of ['person','heart','gift','chatbubble-ellipses','sparkles']) assert.ok(notifications.includes("'"+t+"'")||notifications.includes('"'+t+'"')||notifications.includes(t));
+  assert.ok(notifications.includes('avatar_url'));
+  assert.ok(notifications.includes('Még nincs értesítés'));
+  assert.ok(!notifications.includes('GlassCard'));
+  assert.ok(!notifications.includes('borderWidth'));
+  assert.ok(!notifications.includes('RefreshControl'));
+  assert.ok(notifications.includes('PullRefreshScrollView'));
+});
