@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
-import { ownerVideos } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates } from '@/lib/ownerVideos';
 import { isOwnerAccount } from '@/lib/avatarIdentity';
 
 type Stats = { posts: number; likes: number; comments: number; lives: number };
@@ -28,16 +28,19 @@ export default function StatsScreen() {
       const uid = auth.session.user.id;
       const [{ data: profile }, posts, lives] = await Promise.all([
         supabase.from('profiles').select('username,role').eq('id', uid).maybeSingle(),
-        supabase.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'published'),
+        supabase.from('posts').select('*').eq('user_id', uid).eq('status', 'published'),
         supabase.from('live_sessions').select('id', { count: 'exact', head: true }).eq('host_id', uid),
       ]);
       if (posts.error) throw posts.error;
       if (lives.error) throw lives.error;
       const [{ data: postRows }, { count: liveCount }] = await Promise.all([
-        supabase.from('posts').select('id').eq('user_id', uid).eq('status', 'published'),
+        supabase.from('posts').select('*').eq('user_id', uid).eq('status', 'published'),
         Promise.resolve(lives),
       ]);
-      const ids = (postRows ?? []).map(row => row.id);
+      const realPostRows = (postRows ?? []).filter((row: any) => !String(row.external_key || '').startsWith('movie-'));
+      const ids = realPostRows.map(row => row.id);
+      const ownerState = isOwnerAccount(profile?.role, profile?.username) ? await loadOwnerVideoStates(supabase, uid) : null;
+      const ownerVideoCount = ownerState ? ownerState.videos.filter(video => video.status === 'published').length : 0;
       let likes = 0, comments = 0;
       if (ids.length) {
         const [likeRows, commentRows] = await Promise.all([
@@ -48,7 +51,7 @@ export default function StatsScreen() {
         if (commentRows.error) throw commentRows.error;
         likes = likeRows.count ?? 0; comments = commentRows.count ?? 0;
       }
-      if (alive) { setStats({ posts: (posts.count ?? 0) + (isOwnerAccount(profile?.role, profile?.username) ? ownerVideos.length : 0), likes, comments, lives: liveCount ?? 0 }); setLoading(false); }
+      if (alive) { setStats({ posts: realPostRows.length + ownerVideoCount, likes, comments, lives: liveCount ?? 0 }); setLoading(false); }
     })().catch(error => { if (alive) { setLoading(false); Alert.alert('Statisztikák', error instanceof Error ? error.message : 'Nem sikerült betölteni az adatokat.'); } });
     return () => { alive = false; };
   }, []);

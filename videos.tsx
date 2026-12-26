@@ -9,10 +9,10 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { supabase } from './supabase';
-import { loadOwnerProfile, ownerVideos } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates } from '@/lib/ownerVideos';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
-type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number };
+type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number; canEdit?: boolean };
 const tabs: Tab[] = ['Neked', 'Követed', 'Trending', 'Mentett'];
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -33,13 +33,14 @@ export default function Videos() {
         const { data: auth } = await supabase.auth.getSession();
         const uid = auth.session?.user?.id ?? null;
         if (alive) setCurrentUserId(uid);
-        const owner = await loadOwnerProfile(supabase);
+        const ownerState = await loadOwnerVideoStates(supabase, uid);
+        const owner = ownerState.owner;
         const { data: posts, error: postError } = await supabase.from('posts')
-          .select('id,user_id,caption,media_type,media_url,created_at')
+          .select('*')
           .eq('status', 'published').eq('visibility', 'public').eq('media_type', 'video')
           .order('created_at', { ascending: false }).limit(60);
         if (postError) throw postError;
-        const rows = posts ?? [];
+        const rows = (posts ?? []).filter((row: any) => !String(row.external_key || '').startsWith('movie-'));
         const ids = [...new Set(rows.map((row: any) => row.user_id))];
         const [{ data: profiles }, followsResult, bookmarksResult, likesResult] = await Promise.all([
           ids.length ? supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', ids) : Promise.resolve({ data: [] }),
@@ -58,13 +59,13 @@ export default function Videos() {
             id: row.id, kind: 'post', title: row.caption || 'VORQYNE-videó',
             author: profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó',
             userId: row.user_id, avatar: profile?.avatar_url || null,
-            image: vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0,
+            image: row.thumbnail_url ? { uri: row.thumbnail_url } : vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0, canEdit: row.user_id === uid,
           };
         });
-        const movieItems: Item[] = ownerVideos.map(video => ({
+        const movieItems: Item[] = ownerState.videos.filter(video => video.canView).map(video => ({
           id: video.id, kind: 'movie', title: video.title, author: video.author,
           userId: owner?.id, avatar: owner?.avatar_url || null,
-          image: vorqynePosters[video.index], likes: 0, movieIndex: video.index,
+          image: video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index], likes: 0, movieIndex: video.index, canEdit: video.canEdit,
         }));
         let next: Item[] = [];
         if (tab === 'Neked') next = [...movieItems, ...postItems];
@@ -164,7 +165,7 @@ export default function Videos() {
                 <TouchableOpacity key={item.id} onPress={() => open(item)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={item.title} style={{ width: '48.8%', height: 218, borderRadius: 16, overflow: 'hidden', marginBottom: 10, backgroundColor: '#160B28', shadowColor: index % 2 ? '#2563EB' : '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                   <Image source={item.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
                   <LinearGradient colors={['transparent', '#030008F2']} locations={[0.42, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                  <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>
+                  <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>{item.canEdit && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: item.kind === 'movie' ? { movieIndex: String(item.movieIndex ?? 0) } : { postId: item.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={17} color="white" /></TouchableOpacity>}
                   <View style={{ position: 'absolute', left: 11, right: 11, bottom: 11 }}>
                     <Text numberOfLines={2} style={{ color: 'white', fontSize: 14, lineHeight: 18, fontWeight: '900' }}>{item.title}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>

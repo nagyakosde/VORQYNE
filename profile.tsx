@@ -13,9 +13,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
-import { ownerVideos } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
 
-type Post = { id: string; caption: string; media_type: string; media_url: string };
+type Post = { id: string; caption: string; media_type: string; media_url: string; visibility?: string; thumbnail_url?: string | null; external_key?: string | null };
 
 export default function Profile() {
   const [myPosts, setMyPosts] = useState<Post[]>([]);
@@ -37,6 +37,7 @@ export default function Profile() {
   const [repostedPosts, setRepostedPosts] = useState<Post[]>([]);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const [likedPosts, setLikedPosts] = useState<Post[]>([]);
+  const [ownerVideoStates, setOwnerVideoStates] = useState<OwnerVideoState[]>([]);
   const { width } = useWindowDimensions();
 
   const loadProfile = useCallback(async () => {
@@ -78,7 +79,7 @@ export default function Profile() {
           { data: liked },
         ] = await Promise.all([
           supabase.from('profiles').select('username,display_name,avatar_url,bio,role').eq('id', user.id).maybeSingle(),
-          supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', user.id).eq('status', 'published').order('created_at', { ascending: false }),
+          supabase.from('posts').select('*').eq('user_id', user.id).eq('status', 'published').order('created_at', { ascending: false }),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
           supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
           supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
@@ -89,7 +90,9 @@ export default function Profile() {
         if (profileError) throw profileError;
         if (postsError) throw postsError;
 
-        const resolvedPosts = (posts ?? []) as Post[];
+        const resolvedPosts = ((posts ?? []) as Post[]).filter(post => !String(post.external_key || '').startsWith('movie-'));
+        const ownerState = await loadOwnerVideoStates(supabase, user.id);
+        if (alive) setOwnerVideoStates(ownerState.videos);
         let totalLikes = 0;
         if (resolvedPosts.length) {
           const { count } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).in('post_id', resolvedPosts.map(post => post.id));
@@ -143,7 +146,8 @@ export default function Profile() {
   }
 
   const showPosters = role === 'owner' || username === '@nagyakos';
-  const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : myPosts;
+  const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : activeTab === 'private' ? myPosts.filter(post => post.visibility === 'private') : myPosts;
+  const visibleOwnerVideos = showPosters ? ownerVideoStates.filter(video => video.status === 'published' && (activeTab === 'uploads' || (activeTab === 'private' && video.visibility === 'private'))) : [];
   const gridWidth = Math.min(width, 520);
   const cell = Math.floor((gridWidth - 40) / 3);
   const tabs = [
@@ -157,9 +161,10 @@ export default function Profile() {
 
   const renderPost = (post: Post) => (
     <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/video-player', params: { url: post.media_url, caption: post.caption || '' } })} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*1.34), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
-      {post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
+      {post.thumbnail_url ? <Image source={{ uri: post.thumbnail_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
         <LinearGradient colors={['#3B0A4D','#071B3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F5B7F0" /></LinearGradient>
       )}
+      {(activeTab === 'uploads' || activeTab === 'private') && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: { postId: post.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 7, right: 7, width: 30, height: 30, borderRadius: 15, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={16} color="white" /></TouchableOpacity>}
       <LinearGradient colors={['transparent', '#03040DEB']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 54, justifyContent: 'flex-end', padding: 7 }}>
         <Text numberOfLines={2} style={{ color: 'white', fontWeight: '700', fontSize: 10 }}>{post.caption || 'VORQYNE-tartalom'}</Text>
       </LinearGradient>
@@ -248,17 +253,17 @@ export default function Profile() {
           {/* Feltöltött videók rács — alatta semmi */}
           {postsLoading ? <ActivityIndicator color="#F04FA8" style={{ margin: 24 }} /> : (
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
-              {activeTab==='uploads' && showPosters && ownerVideos.map(video=>(
+              {visibleOwnerVideos.map(video=>(
                 <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/home',params:{movieIndex:String(video.index),tab:'Neked'}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
-                  <Image source={vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>
+                  <Image source={video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>{video.canEdit && <TouchableOpacity onPress={()=>router.push({pathname:'/video-edit',params:{movieIndex:String(video.index)}} as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{position:'absolute',top:7,right:7,width:30,height:30,borderRadius:15,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center'}}><Ionicons name="create-outline" size={16} color="white"/></TouchableOpacity>}
                   <LinearGradient colors={['transparent','#03040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:54,justifyContent:'flex-end',padding:7}}>
                     <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{video.title}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
               ))}
-              {activeTab!=='private' && tabPosts.map(renderPost)}
-              {activeTab==='private' && <View style={{width:'100%',padding:22,alignItems:'center'}}><Ionicons name="lock-closed-outline" size={26} color="#B9AEC8"/><Text style={{color:'#C4B9D2',fontSize:12,marginTop:8}}>{emptyText}</Text></View>}
-              {activeTab!=='private' && tabPosts.length===0 && !(activeTab==='uploads' && showPosters) && <View style={{width:'100%',padding:22,alignItems:'center'}}><Text style={{color:'#C4B9D2',fontSize:12,textAlign:'center'}}>{emptyText}</Text></View>}
+              {tabPosts.map(renderPost)}
+              {activeTab==='private' && tabPosts.length===0 && visibleOwnerVideos.length===0 && <View style={{width:'100%',padding:22,alignItems:'center'}}><Ionicons name="lock-closed-outline" size={26} color="#B9AEC8"/><Text style={{color:'#C4B9D2',fontSize:12,marginTop:8}}>{emptyText}</Text></View>}
+              {activeTab!=='private' && tabPosts.length===0 && visibleOwnerVideos.length===0 && <View style={{width:'100%',padding:22,alignItems:'center'}}><Text style={{color:'#C4B9D2',fontSize:12,textAlign:'center'}}>{emptyText}</Text></View>}
             </View>
           )}
         </View>

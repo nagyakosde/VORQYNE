@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
-import { OWNER_VIDEO_AUTHOR, loadOwnerProfile, ownerVideoById } from '@/lib/ownerVideos';
+import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, ownerVideoById } from '@/lib/ownerVideos';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string };
 export default function Comments() {
@@ -57,8 +57,10 @@ export default function Comments() {
     if (!postId) { setLoading(false); return; }
     const movie = ownerVideoById(postId);
     if (movie) {
-      const owner = await loadOwnerProfile(supabase);
-      setVideoAuthor({ id: owner?.id, name: OWNER_VIDEO_AUTHOR, title: movie.title, avatar: owner?.avatar_url, verified: true });
+      const { data: auth } = await supabase.auth.getUser();
+      const state = await loadOwnerVideoStates(supabase, auth.user?.id ?? null);
+      const effective = state.videos[movie.index];
+      setVideoAuthor({ id: state.owner?.id, name: OWNER_VIDEO_AUTHOR, title: effective.canView ? effective.title : 'Nem elérhető videó', avatar: state.owner?.avatar_url, verified: true });
     } else {
       const { data: post } = await supabase.from('posts').select('user_id,caption').eq('id', postId).maybeSingle();
       if (post?.user_id) {

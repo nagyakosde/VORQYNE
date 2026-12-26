@@ -6,7 +6,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri, isOwnerAccount } from '@/lib/avatarIdentity';
-import { OWNER_VIDEO_AUTHOR, ownerVideos } from '@/lib/ownerVideos';
+import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
 import { vorqynePosters } from '@/components/VorqynePosters';
 
 type Profile = { id: string; username: string | null; display_name: string; bio: string | null; avatar_url?: string | null; role?: string | null };
@@ -15,6 +15,7 @@ export default function CreatorProfile() {
   const { userId } = useLocalSearchParams<{ userId?: string }>();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [ownerVideoStates, setOwnerVideoStates] = useState<OwnerVideoState[]>([]);
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [following, setFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
@@ -22,8 +23,9 @@ export default function CreatorProfile() {
   const [loading, setLoading] = useState(true);
   const isOwnProfile = !!viewerId && !!userId && viewerId === userId;
   const isOwnerProfile = !!profile && isOwnerAccount(profile.role, profile.username);
-  const videoCount = posts.length + (isOwnerProfile ? ownerVideos.length : 0);
-  const gridItems: any[] = isOwnerProfile ? [...ownerVideos.map(video => ({ ...video, kind: 'movie' })), ...posts.map(post => ({ ...post, kind: 'post' }))] : posts.map(post => ({ ...post, kind: 'post' }));
+  const visibleOwnerVideos = isOwnerProfile ? ownerVideoStates.filter(video => video.canView) : [];
+  const videoCount = posts.length + visibleOwnerVideos.length;
+  const gridItems: any[] = [...visibleOwnerVideos.map(video => ({ ...video, kind: 'movie' })), ...posts.map(post => ({ ...post, kind: 'post' }))];
 
   useEffect(() => {
     let alive = true;
@@ -34,13 +36,15 @@ export default function CreatorProfile() {
       if (alive) setViewerId(viewer);
       const [p, content, followers, follows] = await Promise.all([
         supabase.from('profiles').select('id,username,display_name,bio,avatar_url,role').eq('id', userId).maybeSingle(),
-        supabase.from('posts').select('id,caption,media_type,media_url').eq('user_id', userId).eq('status', 'published').eq('visibility', 'public').order('created_at', { ascending: false }),
+        supabase.from('posts').select('*').eq('user_id', userId).eq('status', 'published').order('created_at', { ascending: false }),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
         supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
       ]);
       if (!alive) return;
       if (p.data) setProfile(p.data as Profile);
-      setPosts((content.data ?? []) as Post[]);
+      setPosts(((content.data ?? []) as any[]).filter(post => !String(post.external_key || '').startsWith('movie-')) as Post[]);
+      const ownerState = await loadOwnerVideoStates(supabase, viewer);
+      if (alive) setOwnerVideoStates(ownerState.videos);
       setFollowerCount(followers.count ?? 0);
       setFollowingCount(follows.count ?? 0);
       if (viewer && viewer !== userId) {
@@ -77,6 +81,6 @@ export default function CreatorProfile() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{videoCount} videó</Text></View>
         {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#352252', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :
           <TouchableOpacity onPress={toggleFollow} disabled={!viewerId} style={{ padding: 13, borderRadius: 14, backgroundColor: following ? C.panel2 : '#7040B5', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>{!viewerId ? 'Jelentkezz be a követéshez' : following ? 'Követés leállítása' : 'Követés'}</Text></TouchableOpacity>}
-      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }: any) => item.kind === 'movie' ? <TouchableOpacity onPress={() => router.push({ pathname: '/home', params: { movieIndex: String(item.index), tab: 'Neked' } } as any)} accessibilityRole="button" accessibilityLabel={item.title + ' · ' + item.author} style={{ width: '48%', margin: '1%', minHeight: 150, borderRadius: 15, overflow: 'hidden', backgroundColor: C.panel, borderWidth: 1, borderColor: C.line }}><Image source={vorqynePosters[item.index] as any} resizeMode="cover" style={{ width: '100%', height: 104 }} /><View style={{ padding: 10 }}><Text numberOfLines={2} style={{ color: C.white, fontWeight: '800' }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{item.author}</Text></View></TouchableOpacity> : <TouchableOpacity onPress={() => router.push({ pathname: '/video-player', params: { url: item.media_url, caption: item.caption || '' } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
+      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }: any) => item.kind === 'movie' ? <TouchableOpacity onPress={() => router.push({ pathname: '/home', params: { movieIndex: String(item.index), tab: 'Neked' } } as any)} accessibilityRole="button" accessibilityLabel={item.title + ' · ' + item.author} style={{ width: '48%', margin: '1%', minHeight: 150, borderRadius: 15, overflow: 'hidden', backgroundColor: C.panel, borderWidth: 1, borderColor: C.line }}><Image source={item.thumbnailUrl ? { uri: item.thumbnailUrl } : vorqynePosters[item.index] as any} resizeMode="cover" style={{ width: '100%', height: 104 }} /><View style={{ padding: 10 }}><Text numberOfLines={2} style={{ color: C.white, fontWeight: '800' }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{item.author}</Text></View></TouchableOpacity> : <TouchableOpacity onPress={() => router.push({ pathname: '/video-player', params: { url: item.media_url, caption: item.caption || '' } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
   </SafeAreaView>;
 }

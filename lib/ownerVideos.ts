@@ -60,3 +60,83 @@ export async function loadOwnerProfile(client: any): Promise<OwnerProfile | null
     return null;
   }
 }
+
+export type OwnerVideoVisibility = 'public' | 'followers' | 'private';
+export type OwnerVideoState = (typeof ownerVideos)[number] & {
+  postId: string | null;
+  visibility: OwnerVideoVisibility;
+  status: 'published' | 'removed' | 'draft';
+  thumbnailUrl: string | null;
+  backendReady: boolean;
+  canView: boolean;
+  canEdit: boolean;
+};
+
+export function searchEffectiveOwnerVideos(query: string, videos: OwnerVideoState[]) {
+  const term = normalizeSearch(query.trim().replace(/^@/, ''));
+  if (term.length < 2) return [];
+  return videos.filter(video => video.canView &&
+    normalizeSearch(video.title + ' ' + video.author + ' nagyakos vorqyne').includes(term),
+  );
+}
+
+// A négy Movie backendben posts sor (external_key=movie-0..3), ezért Ákos
+// owner fiókja ugyanazzal az RLS-sel módosíthatja/törölheti őket, mint a
+// saját feltöltéseit. Más felhasználó sorát az RLS nem engedi módosítani.
+export async function loadOwnerVideoStates(
+  client: any,
+  viewerId?: string | null,
+): Promise<{ owner: OwnerProfile | null; videos: OwnerVideoState[]; backendReady: boolean }> {
+  const owner = await loadOwnerProfile(client);
+  const defaults = (backendReady: boolean): OwnerVideoState[] => ownerVideos.map(video => ({
+    ...video,
+    postId: null,
+    visibility: 'public',
+    status: 'published',
+    thumbnailUrl: null,
+    backendReady,
+    canView: true,
+    canEdit: !!owner && viewerId === owner.id && backendReady,
+  }));
+  if (!owner) return { owner, videos: defaults(false), backendReady: false };
+  try {
+    const { data, error } = await client
+      .from('posts')
+      .select('id,user_id,caption,visibility,status,thumbnail_url,external_key')
+      .eq('user_id', owner.id)
+      .in('external_key', ownerVideos.map(video => video.id));
+    if (error) throw error;
+    const rows = new Map((data ?? []).map((row: any) => [row.external_key, row]));
+    if (rows.size !== ownerVideos.length) return { owner, videos: defaults(false), backendReady: false };
+    let followsOwner = false;
+    if (viewerId && viewerId !== owner.id) {
+      const { data: relation } = await client
+        .from('follows')
+        .select('follower_id')
+        .eq('follower_id', viewerId)
+        .eq('following_id', owner.id)
+        .maybeSingle();
+      followsOwner = !!relation;
+    }
+    const videos = ownerVideos.map(video => {
+      const row: any = rows.get(video.id);
+      const visibility = (row.visibility || 'public') as OwnerVideoVisibility;
+      const status = (row.status || 'published') as OwnerVideoState['status'];
+      const isOwnerViewer = viewerId === owner.id;
+      return {
+        ...video,
+        title: row.caption || video.title,
+        postId: row.id,
+        visibility,
+        status,
+        thumbnailUrl: row.thumbnail_url || null,
+        backendReady: true,
+        canView: status === 'published' && (visibility === 'public' || isOwnerViewer || (visibility === 'followers' && followsOwner)),
+        canEdit: isOwnerViewer,
+      } as OwnerVideoState;
+    });
+    return { owner, videos, backendReady: true };
+  } catch {
+    return { owner, videos: defaults(false), backendReady: false };
+  }
+}

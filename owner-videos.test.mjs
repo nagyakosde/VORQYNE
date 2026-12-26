@@ -34,24 +34,24 @@ test('feed, videók, felfedezés, profilok és komment ugyanazt a szerzőt haszn
   assert.match(home, /ownerProfile\?\.id/);
   assert.doesNotMatch(home, /ownAvatar/);
 
-  assert.match(videos, /ownerVideos\.map/);
+  assert.match(videos, /ownerState\.videos\.filter/);
   assert.match(videos, /userId: owner\?\.id/);
   assert.match(videos, /avatar: owner\?\.avatar_url/);
   assert.match(videos, /vorqynePosters\[video\.index\]/);
 
-  assert.match(explore, /searchOwnerVideos\(term\)/);
+  assert.match(explore, /searchEffectiveOwnerVideos\(term, ownerState\.videos\)/);
   assert.match(explore, /video\.author/);
 
-  assert.match(profile, /ownerVideos\.map/);
+  assert.match(profile, /visibleOwnerVideos\.map/);
   assert.match(profile, /movieIndex:String\(video\.index\)/);
   assert.doesNotMatch(profile, /posterTitles/);
 
-  assert.match(creator, /isOwnerProfile \? ownerVideos\.length/);
+  assert.match(creator, /visibleOwnerVideos\.length/);
   assert.match(creator, /OWNER_VIDEO_AUTHOR/);
 
   assert.match(comments, /ownerVideoById\(postId\)/);
   assert.match(comments, /name: OWNER_VIDEO_AUTHOR/);
-  assert.match(stats, /ownerVideos\.length/);
+  assert.match(stats, /ownerVideoCount/);
 });
 
 test('valódi post szerzője nem íródik át ownerre', () => {
@@ -60,4 +60,25 @@ test('valódi post szerzője nem íródik át ownerre', () => {
   assert.match(videos, /author: profile\?\.username \? '@' \+ profile\.username/);
   assert.match(videos, /userId: row\.user_id/);
   assert.match(comments, /profile\.role === 'owner' \? OWNER_VIDEO_AUTHOR/);
+});
+
+test('owner valódi módosítási joga backend posts soron, más videója védett', () => {
+  const migration = read('supabase/migrations/202612260001_owner_video_edits.sql');
+  const edit = read('video-edit.tsx');
+  const lib = read('lib/ownerVideos.ts');
+  assert.match(migration, /add column if not exists external_key/);
+  assert.match(migration, /add column if not exists thumbnail_url/);
+  assert.match(migration, /where role = 'owner'/);
+  assert.match(migration, /'movie-3'/);
+  assert.match(migration, /visibility = 'followers'/);
+  assert.match(migration, /Own posts update[\s\S]*auth\.uid\(\) = user_id/);
+  assert.match(migration, /Own posts delete[\s\S]*auth\.uid\(\) = user_id/);
+  assert.match(lib, /canEdit: isOwnerViewer/);
+  assert.match(edit, /caption: caption\.trim\(\), visibility, thumbnail_url/);
+  assert.match(edit, /\.eq\('user_id', userId\)/);
+  assert.match(edit, /Borítókép cseréje/);
+  assert.match(edit, /Videó törlése/);
+  assert.match(edit, /status: 'removed'/);
+  assert.match(edit, /Ehhez a videóhoz nincs módosítási jogod/);
+  assert.match(edit, /202612260001_owner_video_edits\.sql/);
 });
