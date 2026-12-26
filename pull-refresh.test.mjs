@@ -75,5 +75,32 @@ test('érintést capture fázisban mérünk, gombok/kártyák felett is működi
   // görgetve felérve, ugyanazzal a mozdulattal tovább húzva is számol
   assert.match(pull, /pull\.current = Math\.max\(0, pull\.current \+ dyStep\)/);
   // látható jelző húzás közben
-  assert.match(pull, /Engedd el a frissítéshez/);
+  assert.match(pull, /'Engedd el'/);
+});
+
+test('nagy kör alakú neon jelző lebeg felül középen, kis húzásra is azonnal látszik', () => {
+  // Ákos nem tudta, aktív-e a lehúzás; a böngészőben látszik az aktiváció.
+  // Ezért: már 6 px-es húzásra megjelenik, nem 16 px-től.
+  assert.match(pull, /const PULL_SHOW_PX = 6;/);
+  assert.match(pull, /const PULL_TRIGGER_PX = 64;/);
+  // Nagy kör (64×64, teljesen kerek), neon fényudvarral, keret nélkül.
+  assert.match(pull, /width: 64, height: 64, borderRadius: 32/);
+  assert.match(pull, /rgba\(255,46,170,0\.28\)/);
+  assert.doesNotMatch(pull, /borderWidth/);
+  // Húzáskor nyíl fordul át a küszöb felé, frissítéskor forgó ív (spinner).
+  assert.match(pull, /arrowRotate/);
+  assert.match(pull, /pullProgress \* 180/);
+  assert.match(pull, /<ActivityIndicator size="large" color="#FF2EAA" \/>/);
+  // Egyértelmű szöveg mindhárom állapotban.
+  assert.match(pull, /'Húzd tovább'/);
+  assert.match(pull, /'Engedd el'/);
+  assert.match(pull, /'Frissítés…'/);
+  // A tartalom fölött lebeg, érintést nem vesz el, és csak húzás/
+  // frissítés közben látszik (semmit nem takar ki végleg).
+  assert.match(pull, /pointerEvents="none"/);
+  assert.match(pull, /zIndex: 999, elevation: 24/);
+  assert.match(pull, /\{\(refreshing \|\| pullStage > 0\) && \(/);
+  // A jelző a húzás mértékét követi (leereszkedés + növekedés).
+  assert.match(pull, /indicatorTranslateY/);
+  assert.match(pull, /showPullPx\(pull\.current\)/);
 });

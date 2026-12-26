@@ -27,7 +27,16 @@ import * as Updates from 'expo-updates';
 //    görgetve ér fel a tetejére és ugyanazzal a mozdulattal tovább húz
 //    lefele, azt is számoljuk (korábban ilyenkor startY null maradt).
 // 4) Húzás közben látható jelző mutatja, hogy a gesztus él, és elengedéskor
-//    (80 px felett) vagy hosszú húzásnál (150 px) azonnal frissít.
+//    (64 px felett) vagy hosszú húzásnál (120 px) azonnal frissít.
+//
+// Jelző-javítás (2026-12-26, Ákos: nem tudja, aktív-e a lehúzás; a
+// böngészőben látszik az aktiváció): a kis felirat helyett nagy, kör
+// alakú neon jelző ereszkedik le felül középen, mint a böngészőben.
+// Már 6 px-es húzásra megjelenik, a húzással együtt mozog/nő, a nyíl a
+// küszöbhöz közeledve átfordul, alatta szöveg mondja: „Húzd tovább” /
+// „Engedd el” / „Frissítés…”. A jelző a tartalom FÖLÖTT lebeg
+// (zIndex/elevation, pointerEvents="none"), és csak húzás/frissítés
+// közben látszik, utána eltűnik — semmit nem takar ki végleg.
 export async function checkAndApplyAppUpdate(): Promise<void> {
   try {
     if (__DEV__ || !Updates.isEnabled) return;
@@ -67,7 +76,9 @@ type Props = ScrollViewProps & {
 
 const PULL_TRIGGER_PX = 64;
 const PULL_INSTANT_PX = 120;
-const PULL_SHOW_PX = 16;
+// Már egészen kis húzásra is jelenjen meg a jelző, hogy Ákos lássa:
+// a gesztus él, aktiválódott (böngészőben is azonnal látszik).
+const PULL_SHOW_PX = 6;
 
 // ScrollView saját túlhúzás-érzékeléssel: csak a lista tetején, lefele
 // húzva aktiválódik, prémium neon jelzővel, keret nélkül.
@@ -91,6 +102,18 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
       setPullStage(stage);
     }
   }, []);
+  // A jelző helye/mérete a húzás mértékét követi (böngészőszerű leereszkedés).
+  // 2 px-es lépésekben frissítjük, hogy ne minden érintés-eseményre
+  // rajzolódjon újra a képernyő.
+  const [pullPx, setPullPx] = useState(0);
+  const pullPxRef = useRef(0);
+  const showPullPx = useCallback((px: number) => {
+    const quantized = Math.round(Math.min(px, PULL_INSTANT_PX) / 2) * 2;
+    if (pullPxRef.current !== quantized) {
+      pullPxRef.current = quantized;
+      setPullPx(quantized);
+    }
+  }, []);
 
   const trackOffset = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     offsetY.current = event.nativeEvent.contentOffset.y;
@@ -106,7 +129,8 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
     pull.current = 0;
     horizontal.current = false;
     setStage(0);
-  }, [setStage]);
+    showPullPx(0);
+  }, [setStage, showPullPx]);
 
   const handleTouchStartCapture = useCallback((event: GestureResponderEvent) => {
     startX.current = event.nativeEvent.pageX;
@@ -131,6 +155,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
       horizontal.current = true;
       pull.current = 0;
       setStage(0);
+      showPullPx(0);
       return;
     }
     if (horizontal.current) return;
@@ -140,6 +165,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
     } else {
       pull.current = 0;
     }
+    showPullPx(pull.current);
     if (pull.current >= PULL_INSTANT_PX) {
       triggered.current = true;
       resetPull();
@@ -151,7 +177,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
     } else {
       setStage(0);
     }
-  }, [onRefresh, refreshing, resetPull, setStage]);
+  }, [onRefresh, refreshing, resetPull, setStage, showPullPx]);
 
   const handleTouchEndCapture = useCallback(() => {
     const shouldRefresh = !triggered.current && !refreshing && pull.current >= PULL_TRIGGER_PX;
@@ -161,6 +187,17 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
       onRefresh();
     }
   }, [onRefresh, refreshing, resetPull]);
+
+  // Jelző-állapot a húzás mértékéből: 0..1 a küszöbig. Kis húzásnál is
+  // már jól láthatóan bent van a képernyőn (nem csak egy csík látszik),
+  // a küszöbnél teljesen leereszkedik, frissítés közben ott marad.
+  const pullProgress = refreshing ? 1 : Math.min(pullPx / PULL_TRIGGER_PX, 1);
+  const indicatorTranslateY = -36 + pullProgress * 54;
+  const indicatorScale = 0.85 + pullProgress * 0.2;
+  // A nyíl a küszöbhöz közeledve átfordul (lefelé → felfelé), mint a
+  // böngészőben: ebből látszik, hogy elengedésre frissíteni fog.
+  const arrowRotate = `${Math.round(pullProgress * 180)}deg`;
+  const indicatorLabel = refreshing ? 'Frissítés…' : pullStage === 2 ? 'Engedd el' : 'Húzd tovább';
 
   return (
     <View
@@ -186,12 +223,25 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
         {children}
       </ScrollView>
       {(refreshing || pullStage > 0) && (
-        <View pointerEvents="none" style={{ position: 'absolute', top: 14, left: 0, right: 0, alignItems: 'center', zIndex: 40 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#160B28', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#A855F7', shadowOpacity: 0.5, shadowRadius: 12, elevation: 8 }}>
-            {refreshing ? <ActivityIndicator size="small" color="#FF2EAA" /> : null}
-            <Text style={{ color: '#E9DFF7', fontSize: 12, fontWeight: '800' }}>
-              {refreshing ? 'Frissítés…' : pullStage === 2 ? 'Engedd el a frissítéshez' : 'Húzd tovább a frissítéshez'}
-            </Text>
+        <View
+          pointerEvents="none"
+          accessibilityLabel={indicatorLabel}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', zIndex: 999, elevation: 24 }}
+        >
+          <View style={{ alignItems: 'center', transform: [{ translateY: indicatorTranslateY }, { scale: indicatorScale }] }}>
+            {/* Neon fényudvar a kör mögött, keret nélkül */}
+            <View style={{ position: 'absolute', top: -8, width: 80, height: 80, borderRadius: 40, backgroundColor: pullStage === 2 || refreshing ? 'rgba(34,211,238,0.28)' : 'rgba(255,46,170,0.28)' }} />
+            {/* Nagy kör alakú jelző: húzáskor nyíl, frissítéskor forgó ív */}
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', shadowColor: pullStage === 2 || refreshing ? '#22D3EE' : '#FF2EAA', shadowOpacity: 0.85, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, elevation: 16 }}>
+              {refreshing ? (
+                <ActivityIndicator size="large" color="#FF2EAA" />
+              ) : (
+                <Text style={{ color: pullStage === 2 ? '#22D3EE' : '#FF2EAA', fontSize: 34, lineHeight: 38, fontWeight: '900', transform: [{ rotate: arrowRotate }] }}>↓</Text>
+              )}
+            </View>
+            <View style={{ marginTop: 10, backgroundColor: '#160B28', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9, shadowColor: '#A855F7', shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 12 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900' }}>{indicatorLabel}</Text>
+            </View>
           </View>
         </View>
       )}
