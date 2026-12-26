@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
+import { ownerVideos } from '@/lib/ownerVideos';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string };
 
@@ -141,7 +142,6 @@ export default function Profile() {
     }
   }
 
-  const posterTitles = ['VORQYNE Movie','Éjszakai város','LIVE ének'];
   const showPosters = role === 'owner' || username === '@nagyakos';
   const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : myPosts;
   const gridWidth = Math.min(width, 520);
@@ -248,11 +248,11 @@ export default function Profile() {
           {/* Feltöltött videók rács — alatta semmi */}
           {postsLoading ? <ActivityIndicator color="#F04FA8" style={{ margin: 24 }} /> : (
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
-              {activeTab==='uploads' && showPosters && vorqynePosters.map((poster,i)=>(
-                <TouchableOpacity key={'poster-'+i} onPress={()=>router.push('/home')} activeOpacity={0.88} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
-                  <Image source={poster as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>
+              {activeTab==='uploads' && showPosters && ownerVideos.map(video=>(
+                <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/home',params:{movieIndex:String(video.index),tab:'Neked'}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
+                  <Image source={vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>
                   <LinearGradient colors={['transparent','#03040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:54,justifyContent:'flex-end',padding:7}}>
-                    <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{posterTitles[i]}</Text>
+                    <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{video.title}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
               ))}

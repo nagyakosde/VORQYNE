@@ -15,6 +15,7 @@ import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
+import { OWNER_VIDEO_AUTHOR, loadOwnerProfile, ownerVideoByIndex, type OwnerProfile } from '@/lib/ownerVideos';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
 
@@ -31,7 +32,7 @@ export default function Home() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authorName, setAuthorName] = useState('@VORQYNE alkotó');
   const [authorAvatar, setAuthorAvatar] = useState<string|null>(null);
-  const [ownAvatar, setOwnAvatar] = useState<string|null>(null);
+  const [ownerProfile, setOwnerProfile] = useState<OwnerProfile|null>(null);
   const [authorVerified, setAuthorVerified] = useState(false);
   const [shareOpen,setShareOpen]=useState(false);
   const [sharePeople,setSharePeople]=useState<any[]>([]);
@@ -59,7 +60,7 @@ export default function Home() {
         const { data: auth } = await supabase.auth.getSession();
         const uid = auth.session?.user?.id ?? null;
         if (active) setCurrentUserId(uid);
-        if (uid) { const { data: own } = await supabase.from('profiles').select('avatar_url').eq('id', uid).maybeSingle(); if (active) setOwnAvatar((own as any)?.avatar_url || null); }
+        const owner = await loadOwnerProfile(supabase); if (active) setOwnerProfile(owner);
 
         let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
           .eq('status', 'published').eq('visibility', 'public');
@@ -242,6 +243,7 @@ export default function Home() {
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
   function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
 
+  const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>18)return;if(e.nativeEvent.locationY<72)return;onVideoTap();}}>
@@ -254,7 +256,7 @@ export default function Home() {
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
                   <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/>
                   <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />
-                  <View style={{position:'absolute',left:16,bottom:112}}><TouchableOpacity onPress={()=>router.push('/profile')}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>@nagyakos</Text></TouchableOpacity><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének'][movieIndex]}</Text></View>
+                  <View style={{position:'absolute',left:16,bottom:112}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{OWNER_VIDEO_AUTHOR}</Text></TouchableOpacity><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{ownerVideoByIndex(movieIndex).title}</Text></View>
                 </View>
               ) : (
                 <>
@@ -285,23 +287,23 @@ export default function Home() {
       </View>
       {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
         <View style={{alignItems:'center'}}>
-          <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')}>
-            <AvatarWithFrame size={48} uri={post?authorAvatar:ownAvatar} name={post?authorName:'@nagyakos'} userId={post?.user_id||currentUserId} verified={post?authorVerified:true}/>
+          <TouchableOpacity onPress={openAuthorProfile}>
+            <AvatarWithFrame size={48} uri={post?authorAvatar:ownerProfile?.avatar_url} name={post?authorName:OWNER_VIDEO_AUTHOR} userId={post?.user_id||ownerProfile?.id} verified={post?authorVerified:true}/>
           </TouchableOpacity>
-          <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
+          {showFollow && <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
             <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>
-          </TouchableOpacity>
+          </TouchableOpacity>}
         </View>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? t('following') : t('follow')}</Text></TouchableOpacity>}
         <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('comment')}</Text></TouchableOpacity>
         <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? t('saved') : t('save')}</Text></TouchableOpacity>
         <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('share')}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => post?router.push({ pathname: '/gifts', params: { receiverId: post.user_id, postId: post.id } }):router.push('/gifts')}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post?.user_id || ownerProfile?.id || '', postId: post?.id || ownerVideoByIndex(movieIndex).id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
       </View>}
 
       {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <TouchableOpacity onPress={()=>post?router.push({pathname:'/creator-profile',params:{userId:post.user_id}}):router.push('/profile')}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text></TouchableOpacity>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
@@ -310,7 +312,7 @@ export default function Home() {
     <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
       {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#8B35F2',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
-      {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':'Nézd meg a VORQYNE közösségét!'})},
+      {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':ownerVideoByIndex(movieIndex).title+' · '+OWNER_VIDEO_AUTHOR+'\n\nVORQYNE'})},
       {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
       {label:'Bejelentés',icon:'warning',color:'#A51D4D',onPress:()=>router.push('/report')},
     ]}/>

@@ -16,6 +16,8 @@ import { VorqiAvatarView } from '@/components/VorqiAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
+import { OWNER_VIDEO_AUTHOR, loadOwnerProfile, searchOwnerVideos, type OwnerProfile } from '@/lib/ownerVideos';
+import { vorqynePosters } from '@/components/VorqynePosters';
 
 const filters = [
   { icon: 'flame', label: 'Trend' },
@@ -25,11 +27,13 @@ const filters = [
 ] as const;
 
 
-type Profile = { id: string; username: string | null; display_name: string };
+type Profile = { id: string; username: string | null; display_name: string; avatar_url?: string | null; role?: string | null };
 
 export default function Explore() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Profile[]>([]);
+  const [videoResults, setVideoResults] = useState<ReturnType<typeof searchOwnerVideos>>([]);
+  const [ownerProfile, setOwnerProfile] = useState<OwnerProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [active, setActive] = useState('Trend');
@@ -45,20 +49,34 @@ export default function Explore() {
     const term = raw.trim().replace(/[,%]/g, '');
     if (term.length < 2) {
       setResults([]);
+      setVideoResults([]);
       setLoading(false);
       setSearched(false);
       return;
     }
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('profiles')
-        .select('id,username,display_name,avatar_url')
-        .or('username.ilike.%' + term + '%,display_name.ilike.%' + term + '%')
-        .limit(20);
+      const [{ data, error }, owner] = await Promise.all([
+        supabase.from('profiles')
+          .select('id,username,display_name,avatar_url,role')
+          .or('username.ilike.%' + term + '%,display_name.ilike.%' + term + '%')
+          .limit(20),
+        loadOwnerProfile(supabase),
+      ]);
       if (error) throw error;
-      setResults((data ?? []) as Profile[]);
+      setOwnerProfile(owner);
+      const found = ((data ?? []) as Profile[]).map(profile =>
+        profile.role === 'owner' ? { ...profile, username: 'nagyakos' } : profile,
+      );
+      const normalized = term.toLowerCase().replace(/^@/, '');
+      if (owner && ('nagyakos'.includes(normalized) || normalized.includes('nagyakos')) && !found.some(profile => profile.id === owner.id)) {
+        found.unshift({ id: owner.id, username: 'nagyakos', display_name: owner.display_name || 'Nagy Ákos', avatar_url: owner.avatar_url, role: owner.role });
+      }
+      setResults(found);
+      setVideoResults(searchOwnerVideos(term));
     } catch {
       setResults([]);
+      setVideoResults(searchOwnerVideos(term));
     } finally {
       setLoading(false); setSearched(true);
     }
@@ -183,10 +201,10 @@ export default function Explore() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>Keresési találatok</Text>
-              <Text style={{ color: '#BAAFC9', fontSize: 11 }}>{results.length} alkotó</Text>
+              <Text style={{ color: '#BAAFC9', fontSize: 11 }}>{results.length} alkotó · {videoResults.length} videó</Text>
             </View>
             {loading ? <ActivityIndicator color="#F04FA8" style={{ margin: 22 }} /> :
-              searched && results.length === 0 ? <View style={{ padding: 22, borderRadius: 18, backgroundColor: '#100C1C' }}><Text style={{ color: '#B9ACCA', textAlign: 'center' }}>Nem találtunk ilyen alkotót. Próbálj másik nevet.</Text></View> :
+              searched && results.length === 0 && videoResults.length === 0 ? <View style={{ padding: 22, borderRadius: 18, backgroundColor: '#100C1C' }}><Text style={{ color: '#B9ACCA', textAlign: 'center' }}>Nem találtunk ilyen alkotót vagy videót. Próbálj másik nevet.</Text></View> :
               results.map(profile => (
                 <TouchableOpacity key={profile.id} onPress={() => router.push({ pathname: '/creator-profile', params: { userId: profile.id } })} activeOpacity={0.8}
                   style={{ flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 9, backgroundColor: '#111020', borderRadius: 18}}>
@@ -199,6 +217,20 @@ export default function Explore() {
                 </TouchableOpacity>
               ))
             }
+            {videoResults.map(video => (
+              <TouchableOpacity key={video.id} onPress={() => router.push({ pathname: '/home', params: { movieIndex: String(video.index), tab: 'Neked' } } as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author}
+                style={{ flexDirection: 'row', alignItems: 'center', padding: 10, marginBottom: 9, backgroundColor: '#111020', borderRadius: 18 }}>
+                <Image source={vorqynePosters[video.index] as any} resizeMode="cover" style={{ width: 54, height: 68, borderRadius: 12 }} />
+                <View style={{ marginLeft: 12, flex: 1 }}>
+                  <Text numberOfLines={2} style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{video.title}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+                    <AvatarWithFrame size={22} uri={ownerProfile?.avatar_url} name={OWNER_VIDEO_AUTHOR} userId={ownerProfile?.id} verified />
+                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginLeft: 6 }}>{video.author}</Text>
+                  </View>
+                </View>
+                <Ionicons name="play-circle" size={24} color="#E65CCB" />
+              </TouchableOpacity>
+            ))}
           </>
         ) : (
           <>

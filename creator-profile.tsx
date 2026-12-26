@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, FlatList } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, FlatList, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
-import { displayAvatarUri } from '@/lib/avatarIdentity';
+import { displayAvatarUri, isOwnerAccount } from '@/lib/avatarIdentity';
+import { OWNER_VIDEO_AUTHOR, ownerVideos } from '@/lib/ownerVideos';
+import { vorqynePosters } from '@/components/VorqynePosters';
 
 type Profile = { id: string; username: string | null; display_name: string; bio: string | null; avatar_url?: string | null; role?: string | null };
 type Post = { id: string; caption: string; media_type: string; media_url: string };
@@ -19,6 +21,9 @@ export default function CreatorProfile() {
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const isOwnProfile = !!viewerId && !!userId && viewerId === userId;
+  const isOwnerProfile = !!profile && isOwnerAccount(profile.role, profile.username);
+  const videoCount = posts.length + (isOwnerProfile ? ownerVideos.length : 0);
+  const gridItems: any[] = isOwnerProfile ? [...ownerVideos.map(video => ({ ...video, kind: 'movie' })), ...posts.map(post => ({ ...post, kind: 'post' }))] : posts.map(post => ({ ...post, kind: 'post' }));
 
   useEffect(() => {
     let alive = true;
@@ -65,13 +70,13 @@ export default function CreatorProfile() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderColor: C.line }}><TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity><Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginLeft: 12 }}>Alkotói profil</Text></View>
     {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }} /> : !profile ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.muted }}>A profil nem található.</Text></View> :
-      <FlatList data={posts} numColumns={2} keyExtractor={item => item.id} contentContainerStyle={{ padding: 14 }} ListHeaderComponent={<View style={{ padding: 16, backgroundColor: C.panel, borderRadius: 20, marginBottom: 16 }}>
+      <FlatList data={gridItems} numColumns={2} keyExtractor={item => item.id} contentContainerStyle={{ padding: 14 }} ListHeaderComponent={<View style={{ padding: 16, backgroundColor: C.panel, borderRadius: 20, marginBottom: 16 }}>
         <View style={{alignItems:'center',marginBottom:10}}><AvatarWithFrame size={84} uri={displayAvatarUri(profile)} name={profile.display_name} userId={profile.id}/></View><Text style={{ color: C.white, fontSize: 23, fontWeight: '900', textAlign:'center' }}>{profile.display_name}</Text>
-        <Text style={{ color: C.muted, marginTop: 4 }}>@{profile.username || 'alkoto'}</Text>
+        <Text style={{ color: C.muted, marginTop: 4, textAlign:'center' }}>{isOwnerProfile ? OWNER_VIDEO_AUTHOR : '@' + (profile.username || 'alkoto')}</Text>
         {!!profile.bio && <Text style={{ color: C.white, marginTop: 12 }}>{profile.bio}</Text>}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{posts.length} videó</Text></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{videoCount} videó</Text></View>
         {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#352252', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :
           <TouchableOpacity onPress={toggleFollow} disabled={!viewerId} style={{ padding: 13, borderRadius: 14, backgroundColor: following ? C.panel2 : '#7040B5', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>{!viewerId ? 'Jelentkezz be a követéshez' : following ? 'Követés leállítása' : 'Követés'}</Text></TouchableOpacity>}
-      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }) => <TouchableOpacity onPress={() => router.push({ pathname: '/video-player', params: { url: item.media_url, caption: item.caption || '' } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
+      </View>} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 24 }}>Még nincs nyilvános videó.</Text>} renderItem={({ item }: any) => item.kind === 'movie' ? <TouchableOpacity onPress={() => router.push({ pathname: '/home', params: { movieIndex: String(item.index), tab: 'Neked' } } as any)} accessibilityRole="button" accessibilityLabel={item.title + ' · ' + item.author} style={{ width: '48%', margin: '1%', minHeight: 150, borderRadius: 15, overflow: 'hidden', backgroundColor: C.panel, borderWidth: 1, borderColor: C.line }}><Image source={vorqynePosters[item.index] as any} resizeMode="cover" style={{ width: '100%', height: 104 }} /><View style={{ padding: 10 }}><Text numberOfLines={2} style={{ color: C.white, fontWeight: '800' }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{item.author}</Text></View></TouchableOpacity> : <TouchableOpacity onPress={() => router.push({ pathname: '/video-player', params: { url: item.media_url, caption: item.caption || '' } })} style={{ width: '48%', margin: '1%', minHeight: 125, padding: 12, borderRadius: 15, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, justifyContent: 'space-between' }}><Ionicons name="play-circle-outline" size={28} color={C.purple}/><Text numberOfLines={3} style={{ color: C.white }}>{item.caption || 'VORQYNE-videó'}</Text></TouchableOpacity>} />}
   </SafeAreaView>;
 }

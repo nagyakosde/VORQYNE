@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import { ownerVideos } from '@/lib/ownerVideos';
+import { isOwnerAccount } from '@/lib/avatarIdentity';
 
 type Stats = { posts: number; likes: number; comments: number; lives: number };
 function Metric({ icon, label, value, tint }: { icon: any; label: string; value: number; tint: string }) {
@@ -24,7 +26,8 @@ export default function StatsScreen() {
       const { data: auth } = await supabase.auth.getSession();
       if (!auth.session?.user) { if (alive) { setSignedIn(false); setLoading(false); } return; }
       const uid = auth.session.user.id;
-      const [posts, lives] = await Promise.all([
+      const [{ data: profile }, posts, lives] = await Promise.all([
+        supabase.from('profiles').select('username,role').eq('id', uid).maybeSingle(),
         supabase.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'published'),
         supabase.from('live_sessions').select('id', { count: 'exact', head: true }).eq('host_id', uid),
       ]);
@@ -45,7 +48,7 @@ export default function StatsScreen() {
         if (commentRows.error) throw commentRows.error;
         likes = likeRows.count ?? 0; comments = commentRows.count ?? 0;
       }
-      if (alive) { setStats({ posts: posts.count ?? 0, likes, comments, lives: liveCount ?? 0 }); setLoading(false); }
+      if (alive) { setStats({ posts: (posts.count ?? 0) + (isOwnerAccount(profile?.role, profile?.username) ? ownerVideos.length : 0), likes, comments, lives: liveCount ?? 0 }); setLoading(false); }
     })().catch(error => { if (alive) { setLoading(false); Alert.alert('Statisztikák', error instanceof Error ? error.message : 'Nem sikerült betölteni az adatokat.'); } });
     return () => { alive = false; };
   }, []);

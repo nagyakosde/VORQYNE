@@ -7,6 +7,7 @@ import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
+import { OWNER_VIDEO_AUTHOR, loadOwnerProfile, ownerVideoById } from '@/lib/ownerVideos';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string };
 export default function Comments() {
@@ -21,6 +22,7 @@ export default function Comments() {
   const [reportOther,setReportOther]=useState<Comment|null>(null);
   const [reportText,setReportText]=useState('');
   const [menu,setMenu]=useState<{title:string;message?:string;options:any[]}|null>(null);
+  const [videoAuthor,setVideoAuthor]=useState<{id?:string;name:string;title:string;avatar?:string|null;verified?:boolean}|null>(null);
   useEffect(()=>{supabase.auth.getUser().then(({data})=>setMyId(data.user?.id??null));},[]);
   async function persist(next:Comment[]){setItems(next);if(postId?.startsWith('movie-'))await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next));}
   function longPress(item:Comment){
@@ -53,6 +55,17 @@ export default function Comments() {
   }
   async function load() {
     if (!postId) { setLoading(false); return; }
+    const movie = ownerVideoById(postId);
+    if (movie) {
+      const owner = await loadOwnerProfile(supabase);
+      setVideoAuthor({ id: owner?.id, name: OWNER_VIDEO_AUTHOR, title: movie.title, avatar: owner?.avatar_url, verified: true });
+    } else {
+      const { data: post } = await supabase.from('posts').select('user_id,caption').eq('id', postId).maybeSingle();
+      if (post?.user_id) {
+        const { data: profile } = await supabase.from('profiles').select('id,username,display_name,avatar_url,role').eq('id', post.user_id).maybeSingle();
+        if (profile) setVideoAuthor({ id: profile.id, name: profile.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile.username ? '@' + profile.username : profile.display_name || '@VORQYNE alkotó', title: post.caption || 'VORQYNE-videó', avatar: profile.avatar_url, verified: profile.role === 'owner' });
+      }
+    }
     if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); const rows:Comment[]=raw?JSON.parse(raw):[];
       const ids=[...new Set(rows.map(r=>r.user_id))];
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
@@ -88,7 +101,13 @@ export default function Comments() {
     <View style={{ height: postId ? '72%' : '42%', backgroundColor: '#0B0F1C', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#6D4A9D', overflow: 'hidden' }}>
       <View style={{ alignSelf: 'center', width: 42, height: 4, borderRadius: 4, backgroundColor: '#667085', marginTop: 9, marginBottom: 8 }}/>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>Kommentek</Text><Text style={{ color: '#A8B0C4' }}>{items.length}</Text></View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>Kommentek</Text><Text style={{ color: '#A8B0C4' }}>{items.length}</Text></View>
+          {!!videoAuthor && <TouchableOpacity onPress={() => videoAuthor.id && videoAuthor.id !== myId ? router.push({ pathname: '/creator-profile', params: { userId: videoAuthor.id } } as any) : router.push('/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 5 }}>
+            <AvatarWithFrame size={24} uri={videoAuthor.avatar} name={videoAuthor.name} userId={videoAuthor.id} verified={videoAuthor.verified} />
+            <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12, fontWeight: '800', flex: 1 }}>{videoAuthor.name} · {videoAuthor.title}</Text>
+          </TouchableOpacity>}
+        </View>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 5 }}><Ionicons name="close" size={25} color="white"/></TouchableOpacity>
       </View>
       {!postId ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 25 }}>

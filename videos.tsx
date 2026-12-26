@@ -7,20 +7,21 @@ import { BrandMark } from '@/components/Brand';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
-import { exploreCreatorsArtwork, exploreHeroArtwork } from '@/components/ExploreConceptArtwork';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { supabase } from './supabase';
+import { loadOwnerProfile, ownerVideos } from '@/lib/ownerVideos';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
 type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number };
 const tabs: Tab[] = ['Neked', 'Követed', 'Trending', 'Mentett'];
-const movieTitles = ['CREATE · CONNECT · INSPIRE', 'VORQYNE · Éjszakai város', 'VORQYNE · LIVE ének', 'Nem számít, honnan jössz'];
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function Videos() {
   const [tab, setTab] = useState<Tab>('Neked');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
+  const [allItems, setAllItems] = useState<Item[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,6 +32,8 @@ export default function Videos() {
       try {
         const { data: auth } = await supabase.auth.getSession();
         const uid = auth.session?.user?.id ?? null;
+        if (alive) setCurrentUserId(uid);
+        const owner = await loadOwnerProfile(supabase);
         const { data: posts, error: postError } = await supabase.from('posts')
           .select('id,user_id,caption,media_type,media_url,created_at')
           .eq('status', 'published').eq('visibility', 'public').eq('media_type', 'video')
@@ -58,18 +61,19 @@ export default function Videos() {
             image: vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0,
           };
         });
-        const movieItems: Item[] = movieTitles.map((title, index) => ({
-          id: 'movie-' + index, kind: 'movie', title, author: '@nagyakos',
-          image: vorqynePosters[index % vorqynePosters.length], likes: 0, movieIndex: index,
+        const movieItems: Item[] = ownerVideos.map(video => ({
+          id: video.id, kind: 'movie', title: video.title, author: video.author,
+          userId: owner?.id, avatar: owner?.avatar_url || null,
+          image: vorqynePosters[video.index], likes: 0, movieIndex: video.index,
         }));
         let next: Item[] = [];
         if (tab === 'Neked') next = [...movieItems, ...postItems];
-        if (tab === 'Követed') next = postItems.filter(item => item.userId && followed.has(item.userId));
-        if (tab === 'Trending') next = [...postItems].sort((a, b) => b.likes - a.likes);
+        if (tab === 'Követed') next = [...postItems, ...movieItems].filter(item => item.userId && (followed.has(item.userId) || item.userId === uid));
+        if (tab === 'Trending') next = [...postItems].sort((a, b) => b.likes - a.likes).concat(movieItems);
         if (tab === 'Mentett') next = postItems.filter(item => saved.has(item.id));
-        if (alive) setItems(next);
+        if (alive) { setItems(next); setAllItems([...movieItems, ...postItems]); }
       } catch {
-        if (alive) { setItems([]); setError('A videókat most nem sikerült betölteni. Próbáld újra.'); }
+        if (alive) { setItems([]); setAllItems([]); setError('A videókat most nem sikerült betölteni. Próbáld újra.'); }
       } finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
@@ -77,10 +81,14 @@ export default function Videos() {
 
   const visible = useMemo(() => {
     const term = normalize(query.trim());
-    return term ? items.filter(item => normalize(item.title + ' ' + item.author).includes(term)) : items;
-  }, [items, query]);
+    return term ? allItems.filter(item => normalize(item.title + ' ' + item.author).includes(term)) : items;
+  }, [items, allItems, query]);
   const featured = visible[0];
 
+  function openAuthor(item: Item) {
+    if (item.userId && item.userId !== currentUserId) router.push({ pathname: '/creator-profile', params: { userId: item.userId } } as any);
+    else router.push('/profile');
+  }
   function open(item: Item) {
     if (item.kind === 'movie') router.push({ pathname: '/home', params: { movieIndex: String(item.movieIndex ?? 0), tab: 'Neked' } } as any);
     else router.push({ pathname: '/home', params: { postId: item.id, tab: tab === 'Mentett' ? 'Neked' : tab } } as any);
@@ -128,13 +136,13 @@ export default function Videos() {
         ) : (
           <>
             <TouchableOpacity onPress={() => open(featured)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={'Kiemelt videó: ' + featured.title} style={{ height: 218, borderRadius: 18, overflow: 'hidden', marginBottom: 10, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.38, shadowRadius: 18, elevation: 8 }}>
-              <Image source={featured.kind === 'movie' ? exploreHeroArtwork as any : featured.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
+              <Image source={featured.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
               <LinearGradient colors={['transparent', '#030008E6']} locations={[0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', top: 12, left: 12, backgroundColor: '#FF2EAA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ color: 'white', fontSize: 11, fontWeight: '900' }}>KIEMELT</Text></View>
               <View style={{ position: 'absolute', alignSelf: 'center', top: 72, width: 58, height: 58, borderRadius: 29, backgroundColor: '#FF2EAAE6', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}><Ionicons name="play" size={28} color="white" style={{ marginLeft: 3 }} /></View>
               <View style={{ position: 'absolute', left: 14, right: 14, bottom: 13 }}>
                 <Text numberOfLines={2} style={{ color: 'white', fontSize: 19, lineHeight: 23, fontWeight: '900' }}>{featured.title}</Text>
-                <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12.5, marginTop: 4 }}>{featured.author}{featured.likes ? '  ·  ♥ ' + featured.likes : ''}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}><AvatarWithFrame size={24} uri={featured.avatar} name={featured.author} userId={featured.userId} verified={featured.kind === 'movie'} /><Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12.5, marginLeft: 7 }}>{featured.author}{featured.likes ? '  ·  ♥ ' + featured.likes : ''}</Text></View>
               </View>
             </TouchableOpacity>
 
@@ -154,13 +162,13 @@ export default function Videos() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
               {visible.map((item, index) => (
                 <TouchableOpacity key={item.id} onPress={() => open(item)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={item.title} style={{ width: '48.8%', height: 218, borderRadius: 16, overflow: 'hidden', marginBottom: 10, backgroundColor: '#160B28', shadowColor: index % 2 ? '#2563EB' : '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
-                  <Image source={item.kind === 'movie' && index === 0 ? exploreCreatorsArtwork as any : item.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
+                  <Image source={item.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
                   <LinearGradient colors={['transparent', '#030008F2']} locations={[0.42, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
                   <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>
                   <View style={{ position: 'absolute', left: 11, right: 11, bottom: 11 }}>
                     <Text numberOfLines={2} style={{ color: 'white', fontSize: 14, lineHeight: 18, fontWeight: '900' }}>{item.title}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                      <AvatarWithFrame size={22} uri={item.avatar} name={item.author} userId={item.userId} />
+                      <TouchableOpacity onPress={() => openAuthor(item)} accessibilityRole="button" accessibilityLabel={item.author + ' profilja'}><AvatarWithFrame size={22} uri={item.avatar} name={item.author} userId={item.userId} verified={item.kind === 'movie'} /></TouchableOpacity>
                       <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginLeft: 6, flex: 1 }}>{item.author}</Text>
                       {!!item.likes && <Text style={{ color: '#FF8AD9', fontSize: 11, fontWeight: '800' }}>♥ {item.likes}</Text>}
                     </View>
