@@ -120,7 +120,7 @@ class LlmChat(private val context: Context, private val modelFile: File) : AiEng
                     "válaszolj. Magadtól ne válts nyelvet."
             ),
             initialMessages = initial,
-            samplerConfig = SamplerConfig(topK = 40, topP = 0.92, temperature = 0.55),
+            samplerConfig = SamplerConfig(topK = 40, topP = 0.92, temperature = 0.7),
             maxOutputToken = 384,
             extraContext = mapOf("enable_thinking" to false),
             thinkingConfig = ThinkingConfig(enableThinking = false)
@@ -137,10 +137,7 @@ class LlmChat(private val context: Context, private val modelFile: File) : AiEng
         // kétértelmű kérdésnél kérünk udvariasan pontosítást, hogy a kis
         // modell ne találjon ki választ. Érthető ékezet nélküli kérdésnél
         // soha nem kérünk ékezetet.
-        ResponsePolicy.directReply(message)?.let { reply ->
-            emit(reply)
-            return@flow
-        }
+        // Nincs sablonválasz: köszönésre és beszélgetésre is a modell válaszol.
         QuestionClarity.clarificationFor(message)?.let { clarification ->
             emit(clarification)
             return@flow

@@ -124,112 +124,36 @@ object ResponsePolicy {
      * Rövid közvetlen válasz köszönésre/identitásra, vagy null, ha a
      * kérdés valódi kérdés (ilyenkor a modell válaszol).
      */
-    fun directReply(question: String): String? {
-        val normalized = KnowledgeRetriever.normalize(question)
-        if (normalized.isEmpty()) return null
+    /**
+     * Nincs sablonválasz: köszönésre, identitásra és smalltalkra is a
+     * modell válaszol természetesen, saját szavaival.
+     */
+    fun directReply(question: String): String? = null
 
-        if (normalized in identityPhrases) {
-            return if (normalized.startsWith("who") || normalized.startsWith("what")) {
-                "I'm VORQI, your VORQYNE assistant. 😊 How can I help?"
-            } else {
-                "VORQI vagyok, a VORQYNE Segéded. 😊 Miben segíthetek?"
-            }
-        }
-        smalltalkReply(normalized)?.let { return it }
-        if (normalized in howAreYouPhrases) {
-            return if (normalized == "how are you") {
-                "I'm doing well, thanks! 😊 How can I help?"
-            } else {
-                "Jól vagyok, köszönöm! 😊 Miben segíthetek?"
-            }
-        }
-        greetingReplies[normalized]?.let { return it }
-        // „Szia VORQI”, „hello vorqi” típusú rövid köszönés.
+    /** Beszélgetős üzenet felismerése (tudásbázis-injektálás nélkül). */
+    fun isConversational(question: String): Boolean {
+        val normalized = KnowledgeRetriever.normalize(question)
+        if (normalized.isEmpty()) return false
+        if (normalized in identityPhrases) return true
+        if (smalltalkReply(normalized) != null) return true
+        if (normalized in howAreYouPhrases) return true
+        if (greetingReplies.containsKey(normalized)) return true
         val withoutName = normalized
             .removeSuffix(" vorqi").removeSuffix(" vorki").trim()
-        greetingReplies[withoutName]?.let { return it }
-        if (normalized in thanksPhrases) {
-            return if (normalized.startsWith("thank")) {
-                "You're welcome! 😊"
-            } else {
-                "Szívesen! 😊"
-            }
-        }
-        if (normalized in byePhrases) {
-            return if (normalized == "bye" || normalized == "goodbye") {
-                "Bye! 👋"
-            } else {
-                "Szia, szép napot! 👋"
-            }
-        }
-        return null
+        if (greetingReplies.containsKey(withoutName)) return true
+        if (normalized in thanksPhrases) return true
+        if (normalized in byePhrases) return true
+        return false
     }
 
-    fun isDirectReply(question: String): Boolean = directReply(question) != null
+    fun isDirectReply(question: String): Boolean = isConversational(question)
 
     /**
      * Közvetlen válasz a választott nyelven. Magyar, német és angol
      * nyelven teljes; más nyelven köszönés és bemutatkozás az adott
      * nyelven, a többi a modellhez megy válasznyelv-utasítással.
      */
-    fun directReply(question: String, language: AppLanguage): String? {
-        if (language.code == "hu") return directReply(question)
-        val normalized = KnowledgeRetriever.normalize(question)
-        if (normalized.isEmpty()) return null
-        val german = language.code == "de"
-        val identity = normalized in identityPhrases ||
-            normalized in setOf(
-                "wer bist du", "wie heisst du", "wie heißt du",
-                "who are you", "what is your name"
-            )
-        if (identity) {
-            return when {
-                german -> "Ich bin VORQI, deine VORQYNE-Assistentin. 😊 " +
-                    "Wie kann ich helfen?"
-                language.code == "en" ->
-                    "I'm VORQI, your VORQYNE assistant. 😊 How can I help?"
-                else -> "${language.greeting}! VORQI 😊"
-            }
-        }
-        val greetingWords = setOf(
-            "hallo", "hello", "hi", "hey", "guten morgen", "guten tag",
-            "guten abend", "szia", "bonjour", "ciao", "hola", "ola"
-        )
-        val withoutName = normalized
-            .removeSuffix(" vorqi").removeSuffix(" vorki").trim()
-        if (withoutName in greetingWords || normalized in greetingWords) {
-            return when {
-                german -> "Hallo! 😊 Wie kann ich helfen?"
-                language.code == "en" -> "Hello! 😊 How can I help?"
-                else -> "${language.greeting}! 😊"
-            }
-        }
-        if (normalized in setOf("wie geht es dir", "wie gehts", "how are you")) {
-            return if (german) {
-                "Mir geht es gut, danke! 😊 Wie kann ich helfen?"
-            } else {
-                "I'm doing well, thanks! 😊 How can I help?"
-            }
-        }
-        if (normalized in setOf("danke", "vielen dank", "thanks", "thank you")) {
-            return if (german) "Gern geschehen! 😊" else "You're welcome! 😊"
-        }
-        if (normalized in setOf("tschuss", "auf wiedersehen", "bye", "goodbye")) {
-            return if (german) "Tschüss! 👋" else "Bye! 👋"
-        }
-        if (normalized.contains("mir ist langweilig") ||
-            normalized.contains("i am bored") || normalized.contains("im bored")
-        ) {
-            return if (german) {
-                "Dann lass uns ein schnelles Thema starten! 😊 Witz, " +
-                    "Rätsel oder eine kurze Geschichte?"
-            } else {
-                "Let's start a quick topic then! 😊 A joke, a riddle, " +
-                    "or a short story?"
-            }
-        }
-        return null
-    }
+    fun directReply(question: String, language: AppLanguage): String? = null
 
     /**
      * Nyers markdown jelek eltávolítása a megjelenítés előtt, hogy a

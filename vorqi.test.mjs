@@ -176,7 +176,7 @@ test('largeHeap: modellbetöltés memóriája a nagy app mellett is elég', () =
   assert.match(appJson, /\.\/plugins\/withVorqiLargeHeap/);
 });
 
-test('VORQI helyi válaszok: köszönés minden nyelven, opciókkal', async () => {
+test('VORQI természetes válaszok: beszélgetésre modell, tényre ellenőrzött válasz', async () => {
   const source = read('./lib/vorqiAnswers.ts')
     .replace(/export type VorqiOption = \{[^}]+\};/g, '')
     .replace(/export type VorqiReply = \{[^}]+\};/g, '')
@@ -187,42 +187,45 @@ test('VORQI helyi válaszok: köszönés minden nyelven, opciókkal', async () =
     .replace(/: VorqiReply \| null/g, '')
     .replace(/: string \| null/g, '')
     .replace(/: (string|number|boolean)/g, '');
-  const { vorqiLocalAnswer, vorqiLocalReply, vorqiOptionReply } = await import(
+  const { vorqiLocalAnswer, vorqiLocalReply, vorqiOptionReply, vorqiGreetingReplyOptions } = await import(
     `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
   );
-  // képernyőkép kérdései: természetes válasz, nem sablonos bemutatkozás
-  for (const greeting of ['szia hogy vagy', 'mizu', 'Mizu?', 'Szia', 'jó reggelt']) {
-    const reply = vorqiLocalReply(greeting);
-    assert.ok(reply, greeting);
-    assert.doesNotMatch(reply.text, /pontosíts|melyikre gondoltál|VORQI vagyok, a VORQYNE Segéded/i, greeting);
-    assert.equal(reply.options.length, 6, greeting);
+  // köszönés/beszélgetés/Muse/segítség: nincs sablonválasz, a modell válaszol
+  for (const q of ['szia hogy vagy', 'mizu', 'Mizu?', 'Szia', 'jó reggelt', 'köszönöm', 'viszlát', 'unatkozom', 'mesélj egy viccet', 'ki vagy', 'Tudod mi az a Muse?', 'Miben tudsz nekem segíteni?', 'mit tudsz']) {
+    assert.equal(vorqiLocalReply(q), null, q);
   }
-  assert.match(vorqiLocalReply('mizu').text, /Köszönöm, jól vagyok!.*Veled mi újság\? Miben segíthetek\?/);
-  // idegen nyelvű köszönés: visszaköszönés ugyanazon a nyelven, opciókkal
-  assert.match(vorqiLocalReply('Guten Morgen').text, /Hallo!.*Wie kann ich dir helfen\?/);
-  assert.match(vorqiLocalReply('wie geht es dir').text, /Danke, mir geht es gut/);
-  assert.match(vorqiLocalReply('Bonjour').text, /Bonjour !/);
-  assert.match(vorqiLocalReply('Hola').text, /¡Hola!/);
-  assert.match(vorqiLocalReply('Привет').text, /Привет!/);
-  assert.equal(vorqiLocalReply('Guten Morgen').options[0].label, 'Video hochladen');
-  // lépcsőzetes opciók
+  // köszönésnél az opciók megmaradnak a modell válasza alatt
+  assert.equal(vorqiGreetingReplyOptions('mizu').length, 6);
+  assert.equal(vorqiGreetingReplyOptions('Guten Morgen')[0].label, 'Video hochladen');
+  assert.equal(vorqiGreetingReplyOptions('Ki volt Petőfi Sándor?').length, 0);
+  // lépcsőzetes opciók tényei változatlanok
   const coins = vorqiOptionReply('hu:coins');
   assert.equal(coins.options.length, 4);
   assert.match(vorqiOptionReply('hu:gift-prices').text, /NEXUS 9000 COIN/);
   assert.match(vorqiOptionReply('hu:upload').text, /\+ gombbal tudsz feltölteni/);
-  // ismert kérdés: ellenőrzött, tömör magyar válasz
-  assert.match(vorqiLocalAnswer('Hogy tudok publikálni?'), /\+ gombbal tudsz feltölteni/);
+  // ismert ténykérdés: ellenőrzött válasz, ismétlésre más megfogalmazás
+  const first = vorqiLocalAnswer('Hogy tudok publikálni?');
+  const second = vorqiLocalAnswer('Hogy tudok publikálni?');
+  assert.match(first, /\+ gomb/);
+  assert.match(second, /\+ gomb/);
+  assert.notEqual(first, second);
   assert.match(vorqiLocalAnswer('Mennyibe kerül a NEXUS ajándék?'), /NEXUS 9000 COIN/);
   assert.match(vorqiLocalAnswer('Hogyan rendelhetek a webshopból?'), /éles rendelés és fizetés még nem érhető el/);
   assert.match(vorqiLocalAnswer('Hogy működik a GEMSTORM?'), /fix 10 VORQYNE COIN/);
-  assert.match(vorqiLocalAnswer('unatkozom'), /beszélgessünk/);
-  // ismeretlen kérdés a modellhez megy, nem helyi sablonválasz
+  // ismeretlen kérdés a modellhez megy
   assert.equal(vorqiLocalReply('Ki volt Petőfi Sándor?'), null);
   assert.equal(vorqiLocalReply('asdf qwer'), null);
-  // bekötés a képernyőbe, nyelvi korlátozás nélkül, opció-chipekkel
+  // bekötés a képernyőbe
   assert.match(screen, /vorqiLocalReply\(value\)/);
+  assert.match(screen, /vorqiGreetingReplyOptions\(value\)/);
   assert.match(screen, /chooseLocalOption/);
-  assert.doesNotMatch(screen, /language\.startsWith\('hu'\) \? vorqiLocal/);
+  // natív oldal: Muse/képesség tényseed, nincs sablonválasz
+  const retriever = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/KnowledgeRetriever.kt');
+  assert.match(retriever, /A Muse a Meta személyes AI asszisztense/);
+  assert.match(retriever, /miben tudsz nekem segiteni/);
+  assert.doesNotMatch(retriever, /szorosan követve/);
+  const policy = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/ResponsePolicy.kt');
+  assert.match(policy, /fun directReply\(question: String\): String\? = null/);
 });
 
 test('VORQI fejléc ikonjai lejjebb, Wikipédia-kapcsoló elrejtve', () => {

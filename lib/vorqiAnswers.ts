@@ -98,6 +98,26 @@ export function vorqiGreetingOptions(lang: string): VorqiOption[] {
   return OPTION_IDS.map((id, i) => ({ id: `${lang}:${id}`, label: labels[i] }));
 }
 
+
+// Válaszváltozatosság: ugyanarra a kérdésre VORQI nem ugyanazt a szöveget
+// adja vissza egymás után, hanem a változatok közül mindig a következőt.
+const variantCounters = new Map();
+
+function pickVariant(key: string, variants: string[]): string {
+  if (!variants || variants.length === 0) return '';
+  const index = variantCounters.get(key) || 0;
+  variantCounters.set(key, index + 1);
+  return variants[index % variants.length];
+}
+
+const REPEAT_NOTES = [
+  'Ezt az előbb is kérdezted, de szívesen elmondom újra, kicsit másképp. ',
+  'Persze, elmondom még egyszer, más megfogalmazásban. ',
+  'Rendben, itt van újra, röviden összefoglalva. ',
+];
+
+let lastLocalQuestion = '';
+
 // Köszönések 32 európai nyelven: [nyelv, köszönő szavak/kifejezések normalizált alakban,
 // visszaköszönés + „miben segíthetek”, „hogy vagy” kifejezések, természetes válasz]
 const LANG_GREETINGS: [string, string[], string, string[], string][] = [
@@ -232,20 +252,20 @@ const LANG_GREETINGS: [string, string[], string, string[], string][] = [
 ];
 
 // Lépcsőzetes opciók válasza: következő lépcső vagy azonnali, ellenőrzött válasz.
-const OPTION_STEPS: Record<string, { text: string; options?: [string, string][] }> = {
-  upload: { text: 'Videót az alsó navigáció közepén lévő + gombbal tudsz feltölteni. Válaszd ki vagy vedd fel a videót, adj hozzá feliratot, majd koppints a közzétételre. 😊' },
-  live: { text: 'LIVE-ot az alsó navigáció közepén lévő + gomb menüjéből tudsz indítani. A LIVE és a valódi pénzes COIN használata 18 éves kortól érhető el.' },
+const OPTION_STEPS: Record<string, { texts: string[]; options?: [string, string][] }> = {
+  upload: { texts: ['Videót az alsó navigáció közepén lévő + gombbal tudsz feltölteni. Válaszd ki vagy vedd fel a videót, adj hozzá feliratot, majd koppints a közzétételre. 😊'] },
+  live: { texts: ['LIVE-ot az alsó navigáció közepén lévő + gomb menüjéből tudsz indítani. A LIVE és a valódi pénzes COIN használata 18 éves kortól érhető el.'] },
   coins: {
-    text: 'Melyik érdekel?',
+    texts: ['Melyik érdekel?'],
     options: [['coins-difference', 'Mi a különbség a két coin között?'], ['gift-prices', 'Ajándékárak'], ['frame-prices', 'Keretárak'], ['wheel', 'Szerencsekerék']],
   },
-  'coins-difference': { text: 'Kétféle coin van. A COIN a LIVE ajándékokra való, valódi pénzbeli értékkel. A VORQYNE COIN-nak nincs pénzbeli értéke: profilkép-keretekre, szerencsekerékre és játékokra használhatod.' },
-  'gift-prices': { text: 'LIVE-ban hat ajándékot küldhetsz: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted.' },
-  'frame-prices': { text: 'A profilkép-kereteket VORQYNE COIN-ért veheted meg: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500 és Lángörvény 5000 VORQYNE COIN.' },
-  wheel: { text: 'A szerencsekerékkel 24 óránként egyszer ingyen pörgethetsz. Nyerhetsz 1, 3 vagy 5 VORQYNE COIN-t, illetve profilkép-keretet is.' },
-  shop: { text: 'A webshopban meg tudod nézni a VORQYNE termékeket, de az éles rendelés és fizetés még nem érhető el. Amint elindul, az appban fogod tudni leadni a rendelésedet.' },
-  games: { text: 'A VORQYNE GEMSTORM két valódi játékos párbaja, tét nélkül. Öt forduló van, aki több pontot szerez, az nyer, és a győztes fix 10 VORQYNE COIN-t kap.' },
-  other: { text: 'Persze! 😊 Írd le nyugodtan a kérdésedet, és segítek.' },
+  'coins-difference': { texts: ['Kétféle coin van. A COIN a LIVE ajándékokra való, valódi pénzbeli értékkel. A VORQYNE COIN-nak nincs pénzbeli értéke: profilkép-keretekre, szerencsekerékre és játékokra használhatod.'] },
+  'gift-prices': { texts: ['LIVE-ban hat ajándékot küldhetsz: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted.'] },
+  'frame-prices': { texts: ['A profilkép-kereteket VORQYNE COIN-ért veheted meg: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500 és Lángörvény 5000 VORQYNE COIN.'] },
+  wheel: { texts: ['A szerencsekerékkel 24 óránként egyszer ingyen pörgethetsz. Nyerhetsz 1, 3 vagy 5 VORQYNE COIN-t, illetve profilkép-keretet is.'] },
+  shop: { texts: ['A webshopban meg tudod nézni a VORQYNE termékeket, de az éles rendelés és fizetés még nem érhető el. Amint elindul, az appban fogod tudni leadni a rendelésedet.'] },
+  games: { texts: ['A VORQYNE GEMSTORM két valódi játékos párbaja, tét nélkül. Öt forduló van, aki több pontot szerez, az nyer, és a győztes fix 10 VORQYNE COIN-t kap.'] },
+  other: { texts: ['Persze! 😊 Írd le nyugodtan a kérdésedet, és segítek.'] },
 };
 
 export function vorqiOptionReply(optionId: string): VorqiReply | null {
@@ -253,7 +273,7 @@ export function vorqiOptionReply(optionId: string): VorqiReply | null {
   const found = OPTION_STEPS[step];
   if (!found) return null;
   return {
-    text: found.text,
+    text: pickVariant(`option-${step}`, found.texts),
     options: found.options?.map(([id, label]) => ({ id: `hu:${id}`, label })),
   };
 }
@@ -263,103 +283,149 @@ const FAQ = [
     match: (text: string, words: string[]) =>
       hasAny(words, ['publikalni', 'publikalas', 'publikal', 'feltolteni', 'feltoltes', 'toltsek', 'tolthetek', 'posztolni', 'megosztani']) &&
       hasAny(words, ['video', 'videot', 'hogy', 'hogyan', 'tudok', 'lehet', 'szeretnek', 'akarok']),
-    answer:
+    answers: [
       'Videót az alsó navigáció közepén lévő + gombbal tudsz feltölteni. Válaszd ki vagy vedd fel a videót, adj hozzá feliratot, majd koppints a közzétételre. 😊',
+      'A feltöltéshez koppints az alsó sáv közepén lévő + gombra, válaszd ki vagy vedd fel a videót, írj hozzá feliratot, és tedd közzé. 😊',
+      'Egyszerű: + gomb alul középen, videó kiválasztása vagy felvétele, felirat, majd közzététel. 😊',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasWord(words, 'live') &&
       hasAny(words, ['inditani', 'inditas', 'kezdeni', 'hogy', 'hogyan', 'tudok', 'lehet']),
-    answer:
+    answers: [
       'LIVE-ot az alsó navigáció közepén lévő + gomb menüjéből tudsz indítani. A LIVE és a valódi pénzes COIN használata 18 éves kortól érhető el.',
+      'A LIVE indítása az alsó + gomb menüjében van. Fontos: LIVE-hoz és valódi pénzes COIN-hoz 18 éves kor kell.',
+      'Koppints alul középen a + gombra, ott találod a LIVE indítását. Ez 18 éves kortól érhető el, ahogy a valódi pénzes COIN is.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['regisztralni', 'regisztracio', 'fiokot', 'jelentkezni']) &&
       hasAny(words, ['hogy', 'hogyan', 'tudok', 'lehet', 'kell']),
-    answer:
+    answers: [
       'A bejelentkező képernyőn a regisztrációt választva tudsz fiókot létrehozni. A VORQYNE általános használata 16 éves kortól, a LIVE és a valódi pénzes COIN 18 éves kortól érhető el.',
+      'Fiókot a bejelentkező képernyőről, a regisztrációval hozhatsz létre. Általános használat 16 éves kortól, LIVE és valódi pénzes COIN 18 éves kortól.',
+      'A regisztrációt a bejelentkező képernyőn találod. 16 éves kortól használhatod az appot, a LIVE és a valódi pénzes COIN 18 éves kortól érhető el.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['uzenetek', 'uzenetet', 'chatelni', 'irni']) &&
       hasAny(words, ['hol', 'hogy', 'hogyan', 'tudok', 'lehet', 'talalom']),
-    answer:
+    answers: [
       'Az üzeneteket a Profil oldalon az Üzenetek gombbal éred el. Ott tudsz beszélgetést nyitni és válaszolni is.',
+      'Üzenetekhez menj a Profil oldalra, és koppints az Üzenetek gombra. Beszélgetést nyitni és válaszolni is ott tudsz.',
+      'A Profil oldalon lévő Üzenetek gomb visz a beszélgetéseidhez, ott tudsz írni és válaszolni is.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['ertesitesek', 'ertesitest', 'csengo']) &&
       hasAny(words, ['hol', 'hogy', 'hogyan', 'talalom', 'allitani']),
-    answer:
+    answers: [
       'Az értesítéseket az Üzeneteken belül találod, külön fülön. A kapcsolóikat ugyanott, a ⚙ Beállítás opcióban tudod állítani.',
+      'Értesítések az Üzeneteken belül, külön fülön vannak. A kapcsolókat ott, a ⚙ Beállítás alatt állíthatod.',
+      'Nyisd meg az Üzeneteket, ott külön fülön találod az értesítéseket, a ⚙ Beállításban pedig a kapcsolóikat.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['profilkep', 'profilomat', 'profilom']) &&
       hasAny(words, ['valtoztatni', 'cserelni', 'szerkeszteni', 'hogy', 'hogyan', 'hol']),
-    answer:
+    answers: [
       'A profilodat a jobb alsó Profil menüben tudod szerkeszteni, ott a profilképedet is lecserélheted.',
+      'Profilkép cseréjéhez menj a jobb alsó Profil menübe, ott tudod szerkeszteni a profilodat.',
+      'A jobb alsó Profil menüben éred el a profil szerkesztését, a profilkép cseréjét is.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasPhrase(text, ['vorqyne coin']) ||
       (hasWord(words, 'coin') && hasAny(words, ['mire', 'mirejo', 'mire jo', 'kulonbseg', 'mi'])),
-    answer:
+    answers: [
       'Kétféle coin van. A COIN a LIVE ajándékokra való, valódi pénzbeli értékkel. A VORQYNE COIN-nak nincs pénzbeli értéke: profilkép-keretekre, szerencsekerékre és játékokra használhatod.',
+      'A COIN a LIVE ajándékokra való, valódi pénzbeli értékkel. A VORQYNE COIN más: nincs pénzbeli értéke, keretekre, szerencsekerékre és játékokra jó.',
+      'Két coinrendszer fut egymás mellett: COIN LIVE ajándékokra, valódi pénzbeli értékkel; VORQYNE COIN pénzbeli érték nélkül, keretekre, szerencsekerékre és játékokra.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['ajandek', 'ajandekot', 'ajandekok']) &&
       hasAny(words, ['mennyibe', 'ar', 'arak', 'kuldjek', 'kuldeni', 'hogy', 'milyen']),
-    answer:
+    answers: [
       'LIVE-ban hat ajándékot küldhetsz: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted.',
+      'Hat LIVE ajándék van: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000, NEXUS 9000 COIN, mindegyik ×1, ×3 és ×5 kombóban is.',
+      'Az ajándékárak: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Kombóban ×1, ×3 és ×5 is küldhető.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['keret', 'keretet', 'keretek']) &&
       hasAny(words, ['mennyibe', 'ar', 'arak', 'venni', 'vasarolni', 'hogy', 'milyen']),
-    answer:
+    answers: [
       'A profilkép-kereteket VORQYNE COIN-ért veheted meg: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500 és Lángörvény 5000 VORQYNE COIN.',
+      'Keretárak VORQYNE COIN-ban: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500, Lángörvény 5000.',
+      'Ezek a keretek kaphatók VORQYNE COIN-ért: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500 és Lángörvény 5000.',
+    ],
   },
   {
     match: (text: string, words: string[]) => hasWord(words, 'szerencsekerek') || hasPhrase(text, ['szerencse kerek']),
-    answer:
+    answers: [
       'A szerencsekerékkel 24 óránként egyszer ingyen pörgethetsz. Nyerhetsz 1, 3 vagy 5 VORQYNE COIN-t, illetve profilkép-keretet is.',
+      'Szerencsekeréken 24 óránként egyszer pörgethetsz ingyen, 1, 3 vagy 5 VORQYNE COIN-ért, de keretet is nyerhetsz.',
+      'Naponta egyszer ingyen pörgethetsz a szerencsekeréken. A nyeremény 1, 3 vagy 5 VORQYNE COIN, illetve profilkép-keret lehet.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasWord(words, 'gemstorm') ||
       (hasWord(words, 'jatek') && hasAny(words, ['hogy', 'hogyan', 'mukodik', 'szabaly'])),
-    answer:
+    answers: [
       'A VORQYNE GEMSTORM két valódi játékos párbaja, tét nélkül. Öt forduló van, aki több pontot szerez, az nyer, és a győztes fix 10 VORQYNE COIN-t kap.',
+      'GEMSTORM-ban két valódi játékos játszik egymás ellen, tét nélkül, öt fordulóban. A több pontot szerző nyer, fix 10 VORQYNE COIN-nal.',
+      'A GEMSTORM tét nélküli párbaj két valódi játékos között: öt forduló, több pont nyer, a győztes fix 10 VORQYNE COIN-t kap.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['webshop', 'rendelni', 'rendeles', 'rendelhetek', 'rendel', 'vasarolni', 'bolt', 'termek']) &&
       hasAny(words, ['hogy', 'hogyan', 'tudok', 'lehet', 'mikor', 'mennyibe', 'rendelhetek']),
-    answer:
+    answers: [
       'A webshopban meg tudod nézni a VORQYNE termékeket, de az éles rendelés és fizetés még nem érhető el. Amint elindul, az appban fogod tudni leadni a rendelésedet.',
+      'A termékeket már meg tudod nézni a webshopban, rendelni és fizetni viszont még nem lehet. Amint elindul, az appban adhatod majd le a rendelést.',
+      'Webshopban egyelőre nézelődni tudsz a VORQYNE termékek között; éles rendelés és fizetés még nincs, induláskor az appban lesz elérhető.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       (hasWord(words, 'vorqi') || hasPhrase(text, ['kapcsolhatlak ki', 'kikapcsolhatlak'])) &&
       hasAny(words, ['kikapcsolni', 'kikapcsolas', 'kapcsolhatlak', 'kikapcsolhatlak', 'eltuntetni', 'leallitani', 'rejtse', 'rejteni']),
-    answer:
+    answers: [
       'Engem a Beállításokban tudsz kikapcsolni, a VORQI AI segéd résznél. Ott a lebegő ikon megjelenítését is külön kapcsolhatod.',
+      'A Beállításokban, a VORQI AI segéd résznél tudsz kikapcsolni. A lebegő ikont is ott kapcsolhatod külön.',
+      'Kikapcsolni a Beállítások VORQI AI segéd részénél tudsz, a lebegő ikon kapcsolója is ott van.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['beallitasok', 'beallitas']) &&
       hasAny(words, ['hol', 'hogy', 'hogyan', 'talalom']),
-    answer: 'A beállításokat a Profil oldal menüjében találod meg.',
+    answers: [
+      'A beállításokat a Profil oldal menüjében találod meg.',
+      'Beállításokhoz a Profil oldal menüjébe menj.',
+      'A Profil oldal menüjében találod a beállításokat.',
+    ],
   },
   {
     match: (text: string, words: string[]) =>
       hasAny(words, ['nyelv', 'nyelven', 'nyelvek']) &&
       hasAny(words, ['beszelsz', 'tudsz', 'hany', 'valtoztatni', 'allitani']),
-    answer:
+    answers: [
       '32 európai nyelven beszélek. A nyelvet a VORQI képernyő jobb felső sarkában, a földgömb ikonnal tudod váltani. 🌍',
+      'Összesen 32 európai nyelven tudok válaszolni. Nyelvet a jobb felső földgömb ikonnal válthatsz. 🌍',
+      '32 európai nyelv közül választhatsz, a váltó a VORQI képernyő jobb felső sarkában, a földgömb ikon alatt van. 🌍',
+    ],
   },
 ];
 
@@ -368,57 +434,55 @@ const FAQ = [
  * Egyébként null, és a modell válaszol.
  */
 
-export function vorqiLocalReply(raw: string): VorqiReply | null {
+/**
+ * Köszönésnél a modell válaszol természetesen, saját szavaival; a helyi
+ * réteg csak a lépcsőzetes opciókat adja hozzá a válasz alá.
+ */
+export function vorqiGreetingReplyOptions(raw: string): VorqiOption[] {
   const text = normalize(raw);
-  if (!text) return null;
+  if (!text) return [];
   const words = text.split(' ');
-
-  // „Hogy vagy?” bármelyik nyelven: természetes válasz + opciók.
-  for (const [lang, , , howPhrases, howAnswer] of LANG_GREETINGS) {
+  for (const [lang, , , howPhrases] of LANG_GREETINGS) {
     if (howPhrases.some((phrase) => text === phrase || text.startsWith(`${phrase} `) || text.endsWith(` ${phrase}`) || (words.length <= 3 && phrase.indexOf(' ') === -1 && words.includes(phrase)))) {
-      return { text: howAnswer, options: vorqiGreetingOptions(lang) };
+      return vorqiGreetingOptions(lang);
     }
   }
-  // Köszönés bármelyik nyelven: visszaköszönés ugyanazon a nyelven + opciók.
   if (words.length <= 5) {
-    for (const [lang, greetings, reply] of LANG_GREETINGS) {
+    for (const [lang, greetings] of LANG_GREETINGS) {
       const hit = greetings.some(
         (greeting) => text === greeting || text.startsWith(`${greeting} `) || (greeting.indexOf(' ') === -1 && (/[^a-z0-9]/.test(greeting) ? words.includes(greeting) : hasWord(words, greeting))),
       );
-      if (hit) return { text: reply, options: vorqiGreetingOptions(lang) };
+      if (hit) return vorqiGreetingOptions(lang);
     }
   }
+  return [];
+}
 
+export function vorqiLocalReply(raw: string): VorqiReply | null {
   const answer = vorqiLocalAnswer(raw);
   return answer ? { text: answer } : null;
 }
 
+/**
+ * Csak ellenőrzött ténykérdésekre ad helyi választ (árak, lépések,
+ * korhatár, bolt állapota), változó megfogalmazásban. Köszönésre,
+ * beszélgetésre, Muse-ra és „miben tudsz segíteni” kérdésre a modell
+ * válaszol természetesen, nem sablonból.
+ */
 export function vorqiLocalAnswer(raw: string): string | null {
   const text = normalize(raw);
   if (!text) return null;
   const words = text.split(' ');
 
-  if (hasPhrase(text, ['jo ejszakat', 'jo ejt'])) {
-    return 'Jó éjszakát! 🌙 Pihenj jól, holnap is itt leszek.';
+  for (let i = 0; i < FAQ.length; i += 1) {
+    const item = FAQ[i];
+    if (item.match(text, words)) {
+      const repeated = text === lastLocalQuestion;
+      lastLocalQuestion = text;
+      const answer = pickVariant(`faq-${i}`, item.answers);
+      return repeated ? pickVariant('repeat-note', REPEAT_NOTES) + answer : answer;
+    }
   }
-    if (hasPhrase(text, ['mi a neved', 'hogy hivnak', 'ki vagy'])) {
-    return 'VORQI vagyok, a VORQYNE AI segédje. 😊 Kérdezz bátran az appról, vagy csak beszélgessünk!';
-  }
-  if (hasPhrase(text, ['koszonom', 'koszi', 'hala'])) {
-    return 'Nagyon szívesen! 😊 Ha még valamiben segíthetek, csak szólj.';
-  }
-  if (hasPhrase(text, ['viszlat', 'szia szia', 'bye', 'megyek', 'csao'])) {
-    return 'Szia, szép napot! 👋 Itt leszek, ha szükséged van rám.';
-  }
-  if (hasPhrase(text, ['unalom', 'unatkozom', 'beszelgessunk', 'meselj valamit'])) {
-    return 'Persze, beszélgessünk! 😊 Meséljek egy rövid viccet, vagy inkább kérdezz valamit a VORQYNE-ról?';
-  }
-  if (hasPhrase(text, ['vicc', 'viccet'])) {
-    return 'Rendben! 😄 Miért nem szeret a számítógép strandolni? Mert fél a vírustól. Tudok még egyet, ha szeretnéd!';
-  }
-
-  for (const item of FAQ) {
-    if (item.match(text, words)) return item.answer;
-  }
+  lastLocalQuestion = text;
   return null;
 }

@@ -28,7 +28,7 @@ import {
   vorqiText,
   type VorqiSnapshot,
 } from '@/lib/vorqi';
-import { vorqiLocalReply, vorqiOptionReply, type VorqiOption } from '@/lib/vorqiAnswers';
+import { vorqiGreetingReplyOptions, vorqiLocalReply, vorqiOptionReply, type VorqiOption } from '@/lib/vorqiAnswers';
 
 /**
  * VORQI képernyő – a tesztapp 0.2.6 felülete a VORQYNE-ban.
@@ -245,7 +245,8 @@ export default function VorqiScreen() {
       setLocalOptions(localReply.options ?? []);
       return;
     }
-    setLocalOptions([]);
+    // Köszönésre a modell válaszol természetesen; az opciók alatta maradnak.
+    setLocalOptions(vorqiGreetingReplyOptions(value));
     apply(await vorqi.sendMessage(value, false));
   }
 

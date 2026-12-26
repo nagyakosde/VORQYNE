@@ -226,7 +226,48 @@ object KnowledgeRetriever {
      * fogalmaz szabadon, a saját szavaival.
      */
     fun contextFor(question: String): String? {
-        // Köszönés/smalltalk/identitás: nincs tudásbázis-injektálás.
+        val normalizedEarly = normalize(question)
+        // Muse-kérdés: nem VORQYNE-leírás jár rá. Tényseedet kap a
+        // modell, a választ természetesen, saját szavaival fogalmazza.
+        if (normalizedEarly.split(" ").any { it == "muse" || it.startsWith("muse") }) {
+            return "Tények a kérdéshez (csak ezeket használd, de a választ " +
+                "természetesen, a saját szavaiddal fogalmazd, ne másolj " +
+                "sablonszöveget, és ne adj általános VORQYNE-leírást): " +
+                "A Muse a Meta személyes AI asszisztense. Segít " +
+                "kérdésekben, feladatokban, tervezésben, írásban, " +
+                "kódolásban és appfejlesztésben, és a felhasználó " +
+                "eszközeivel, fájljaival is tud dolgozni. Te VORQI vagy, " +
+                "külön segéd a VORQYNE appban, a felhasználó telefonján " +
+                "futsz offline; nem vagy Muse. Ha a felhasználó " +
+                "ugyanazt kérdezi újra, ne szó szerint ugyanazt válaszold: " +
+                "fogalmazd másképp, vagy tegyél hozzá egy új részletet.\n\n" +
+                "A felhasználó kérdése: $question"
+        }
+        // „Miben tudsz segíteni?”: képességekről válaszolj konkrét
+        // példákkal, ne általános VORQYNE-leírással.
+        val helpPhrases = listOf(
+            "miben tudsz segiteni", "miben tudsz nekem segiteni",
+            "hogyan tudsz segiteni", "mit tudsz csinalni",
+            "mire vagy kepes", "miben segithetsz", "mit tudsz"
+        )
+        if (helpPhrases.any { normalizedEarly.contains(it) }) {
+            return "Tények a kérdéshez (csak ezeket használd, de a választ " +
+                "természetesen, a saját szavaiddal fogalmazd, ne másolj " +
+                "sablonszöveget, és ne adj általános VORQYNE-leírást): " +
+                "VORQI képességei: válaszol VORQYNE-kérdésekre (videó " +
+                "feltöltése, LIVE, coin és ajándékok, keretek, " +
+                "szerencsekerék, GEMSTORM játék, webshop állapota), " +
+                "általános kérdésekre is, fordít, verset és ötleteket " +
+                "ír, beszélget, diktálást és élő hangcsevegést tud, 32 " +
+                "európai nyelven beszél, és offline, a telefonon fut. " +
+                "Friss híreket, időjárást és mai árakat forrás nélkül " +
+                "nem tud. A válasz végén kérdezz vissza természetesen, " +
+                "hogy most miben segítsen. Ha a felhasználó ugyanazt " +
+                "kérdezi újra, fogalmazd másképp, más példákkal.\n\n" +
+                "A felhasználó kérdése: $question"
+        }
+        // Köszönés/smalltalk/identitás: nincs tudásbázis-injektálás,
+        // a modell válaszol természetesen.
         if (ResponsePolicy.isDirectReply(question)) return null
         // Általános ötletkérés (játékötlet, programötlet) nem VORQYNE-
         // kérdés, hacsak kifejezetten nem a VORQYNE-ról szól.
@@ -242,9 +283,10 @@ object KnowledgeRetriever {
             }
             return "VORQYNE-tudásbázis a kérdéshez (csak ezt használd VORQYNE-" +
                 "tényekhez, ne találj ki funkciót, árat vagy feltételt; ha valami " +
-                "még nem elérhető, azt őszintén jelezd. Fogalmazz egyszerű, " +
-                "rövid és helyes magyar mondatokban, a tudásbázis szövegét " +
-                "szorosan követve, új állítás hozzáadása nélkül. Csak az " +
+                "még nem elérhető, azt őszintén jelezd. A tényeket tartsd meg, " +
+                "de a választ természetesen, a saját szavaiddal fogalmazd, " +
+                "ne másold a tudásbázis szövegét, és ne ismételd szó szerint " +
+                "a korábbi válaszodat; ugyanarra a kérdésre másképp válaszolj. Csak az " +
                 "aktuális kérdésre " +
                 "válaszolj, korábbi témát ne hozz fel):\n$blocks\n\n" +
                 "A felhasználó kérdése: $question"
