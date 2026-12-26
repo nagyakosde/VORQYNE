@@ -57,7 +57,7 @@ test('feed, videók, felfedezés, profilok és komment ugyanazt a szerzőt haszn
 test('valódi post szerzője nem íródik át ownerre', () => {
   const videos = read('videos.tsx');
   const comments = read('comments.tsx');
-  assert.match(videos, /author: profile\?\.username \? '@' \+ profile\.username/);
+  assert.match(videos, /author: authorDisplayName\(profile\)/);
   assert.match(videos, /userId: row\.user_id/);
   assert.match(comments, /profile\.role === 'owner' \? OWNER_VIDEO_AUTHOR/);
 });

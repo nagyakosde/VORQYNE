@@ -9,7 +9,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { supabase } from './supabase';
-import { loadOwnerVideoStates } from '@/lib/ownerVideos';
+import { authorDisplayName, loadOwnerVideoStates } from '@/lib/ownerVideos';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
 type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number; canEdit?: boolean };
@@ -43,7 +43,7 @@ export default function Videos() {
         const rows = (posts ?? []).filter((row: any) => !String(row.external_key || '').startsWith('movie-'));
         const ids = [...new Set(rows.map((row: any) => row.user_id))];
         const [{ data: profiles }, followsResult, bookmarksResult, likesResult] = await Promise.all([
-          ids.length ? supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', ids) : Promise.resolve({ data: [] }),
+          ids.length ? supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id', ids) : Promise.resolve({ data: [] }),
           uid ? supabase.from('follows').select('following_id').eq('follower_id', uid) : Promise.resolve({ data: [] }),
           uid ? supabase.from('post_bookmarks').select('post_id').eq('user_id', uid) : Promise.resolve({ data: [] }),
           rows.length ? supabase.from('post_likes').select('post_id').in('post_id', rows.map((row: any) => row.id)) : Promise.resolve({ data: [] }),
@@ -57,7 +57,7 @@ export default function Videos() {
           const profile: any = profileMap.get(row.user_id);
           return {
             id: row.id, kind: 'post', title: row.caption || 'VORQYNE-videó',
-            author: profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó',
+            author: authorDisplayName(profile),
             userId: row.user_id, avatar: profile?.avatar_url || null,
             image: row.thumbnail_url ? { uri: row.thumbnail_url } : vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0, canEdit: row.user_id === uid,
           };

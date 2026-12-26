@@ -26,6 +26,40 @@ export function ownerVideoByIndex(index: number) {
   return ownerVideos[Math.min(ownerVideos.length - 1, Math.max(0, index))] ?? ownerVideos[0];
 }
 
+// A backend posts sor media_url értéke vorqyne://movie-0..3: ez nem
+// lejátszható hálózati forrás, hanem a beépített helyi Movie asset kulcsa.
+// external_key és media_url alapján is ugyanarra a helyi videóra képezünk,
+// hogy a feed soha ne adjon érvénytelen sémát a natív lejátszónak.
+export function ownerMovieIndexFromSource(
+  externalKey?: string | null,
+  mediaUrl?: string | null,
+): number | null {
+  const candidates = [externalKey, mediaUrl];
+  for (const candidate of candidates) {
+    const match = String(candidate || '').trim().match(/^(?:vorqyne:\/\/)?movie-([0-3])$/);
+    if (match) return Number(match[1]);
+  }
+  return null;
+}
+
+export function isOwnerMoviePost(post: {
+  external_key?: string | null;
+  media_url?: string | null;
+} | null | undefined): boolean {
+  return !!post && ownerMovieIndexFromSource(post.external_key, post.media_url) !== null;
+}
+
+// Az owner backend felhasználóneve jelenleg VORQYNE, de Ákos profilja
+// minden felületen egységesen @nagyakos néven jelenik meg.
+export function authorDisplayName(profile: {
+  username?: string | null;
+  display_name?: string | null;
+  role?: string | null;
+} | null | undefined): string {
+  if (profile?.role === 'owner') return OWNER_VIDEO_AUTHOR;
+  return profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó';
+}
+
 const normalizeSearch = (value: string) =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
