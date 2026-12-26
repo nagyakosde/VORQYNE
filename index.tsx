@@ -20,11 +20,14 @@ import { supabase } from './supabase';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { welcomeHeroArtwork } from './components/WelcomeHeroArtwork';
 
-// Approved v9 welcome design (2026-12-26): singer + gamer + adventurer
-// artwork running to the top of the page with no side neon frame lines,
-// winged-V logo only on the clothes, no play button, no LIVE badge.
-// The hero flexes (never stretches) so every sign-in button stays fully
-// visible above the Samsung system button row on the Galaxy S23.
+// Approved v10 welcome design (2026-12-26): the singer + gamer + adventurer
+// picture itself runs to the top of the page, sky/mountains/city lights
+// continuing behind the logo and titles (no plain black top band, no side
+// neon frame lines), winged-V logo only on the clothes, no play button, no
+// LIVE badge. The native-resolution plate is anchored to the screen width
+// with its own aspect ratio, so it is never stretched or distorted and no
+// pixels show on the Galaxy S23; the spacer flexes instead so every sign-in
+// button stays fully visible above the Samsung system button row.
 const providers = [
   { provider: 'google', label: 'Google' },
   { provider: 'apple', label: 'Apple' },
@@ -141,6 +144,27 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: '#04020E' }}>
       <StatusBar style="light" />
+      {/* Full-bleed picture plate to the very top of the page, behind the
+          logo and titles; aspect ratio locked to the artwork (1080x1400),
+          fading into the page background under the headline. */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute', top: 0, left: 0, right: 0,
+          aspectRatio: 1080 / 1400,
+        }}
+      >
+        <Image
+          source={welcomeHeroArtwork}
+          resizeMode="cover"
+          accessibilityLabel="Énekes, gamer és kalandor VORQYNE ruhában"
+          style={{ width: '100%', height: '100%' }}
+        />
+        <LinearGradient
+          colors={['rgba(4,2,14,0)', '#04020E']}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110 }}
+        />
+      </View>
       <View
         style={{
           flex: 1,
@@ -181,27 +205,9 @@ export default function Welcome() {
           </Text>
         </View>
 
-        {/* Artwork continues seamlessly to the top of the page: the dark
-            sky of the plate fades into the page background, no side neon
-            frame lines. flex + cover crops, it never stretches. */}
-        <View style={{ width: '100%', flex: 1, minHeight: 150, marginTop: 4 }}>
-          <Image
-            source={welcomeHeroArtwork}
-            resizeMode="cover"
-            accessibilityLabel="Énekes, gamer és kalandor VORQYNE ruhában"
-            style={{ width: '100%', height: '100%' }}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['#04020E', 'rgba(4,2,14,0)']}
-            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(4,2,14,0)', '#04020E']}
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 64 }}
-          />
-        </View>
+        {/* Flexible space over the picture plate: absorbs screen-height
+            differences so the artwork itself never stretches. */}
+        <View style={{ flex: 1, minHeight: 170 }} />
 
           <View
             style={{

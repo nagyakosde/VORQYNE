@@ -150,18 +150,20 @@ test("premium login concept uses pill social buttons and login-first CTA order",
   assert.doesNotMatch(welcome, /play-circle|logo-play|▶/);
 });
 
-test("premium login hero is the approved v9 frameless artwork", () => {
+test("premium login hero is the approved v10 full-top artwork", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
   // Singer + gamer + adventurer plate, full-bleed, no frame bars/film strip.
   assert.match(welcome, /welcomeHeroArtwork/);
   assert.match(welcome, /Oszd meg a pillanataidat a világgal!/);
   assert.doesNotMatch(welcome, /loginFilmstripFrameSources|topFilmStripFrames|bottomFilmStripFrames/);
-  // v9: no side neon frame lines, artwork flexes without stretching and
-  // every sign-in button stays above the Samsung system button row.
+  // v10: the picture itself runs to the top of the page behind the logo
+  // (aspect-ratio locked plate, never stretched), no side neon frame lines,
+  // and every sign-in button stays above the Samsung system button row.
   assert.doesNotMatch(welcome, /WelcomeNeonBackdrop/);
   assert.match(welcome, /useSafeAreaInsets/);
   assert.match(welcome, /paddingBottom: insets\.bottom \+ 12/);
-  assert.match(welcome, /flex: 1, minHeight: 150/);
+  assert.match(welcome, /aspectRatio: 1080 \/ 1400/);
+  assert.match(welcome, /flex: 1, minHeight: 170/);
   assert.doesNotMatch(welcome, /ScrollView/);
 });
 
