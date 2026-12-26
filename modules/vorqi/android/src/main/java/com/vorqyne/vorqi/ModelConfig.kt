@@ -26,6 +26,16 @@ object ModelConfig {
             "3e71fdc616e563401dead2e0992fbf39c79390f6/" + MODEL_FILE_NAME
 
     const val MODEL_DISPLAY_NAME = "Qwen3-1.7B (INT4)"
+
+    // Erősebb, választható modell (alapból kikapcsolva): Qwen3-4B INT4,
+    // litert-community/Qwen3-4B, GPU-hoz LiteRT-LM 0.19+ kell (0.19.1 van).
+    const val STRONG_MODEL_FILE_NAME = "qwen3_4b_mixed_int4.litertlm"
+    const val STRONG_MODEL_SIZE_BYTES = 2_272_935_936L
+    const val STRONG_MODEL_SHA256 =
+        "4877b236f09c0b519958612afeb3c6fc6575c7ce56080d0d3a5406150e0ff9ce"
+    const val STRONG_MODEL_URL =
+        "https://huggingface.co/litert-community/Qwen3-4B/resolve/main/" +
+            STRONG_MODEL_FILE_NAME
     const val MODEL_SIZE_TEXT = "kb. 977 MB"
 
     /**

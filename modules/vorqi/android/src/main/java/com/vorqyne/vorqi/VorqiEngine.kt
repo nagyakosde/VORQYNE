@@ -73,8 +73,22 @@ class VorqiEngine(
     private val modelFile = File(
         File(appContext.filesDir, "models"), ModelConfig.MODEL_FILE_NAME
     )
-    private val downloader = ModelDownloader(modelFile)
-    private val llm = LlmChat(appContext, modelFile)
+    private val baseDownloader = ModelDownloader(modelFile)
+    private val strongModelFile = File(
+        File(appContext.filesDir, "models"), ModelConfig.STRONG_MODEL_FILE_NAME
+    )
+    private val strongDownloader = ModelDownloader(
+        strongModelFile, ModelConfig.STRONG_MODEL_URL,
+        ModelConfig.STRONG_MODEL_SIZE_BYTES, ModelConfig.STRONG_MODEL_SHA256
+    )
+    /** Erősebb VORQI kapcsoló, alapból ki; régi modell tartalék marad. */
+    private var strongEnabled: Boolean = false
+    private val downloader: ModelDownloader
+        get() = if (strongEnabled) strongDownloader else baseDownloader
+    private val activeModelSize: Long
+        get() = if (strongEnabled) ModelConfig.STRONG_MODEL_SIZE_BYTES
+            else ModelConfig.MODEL_SIZE_BYTES
+    private var llm = LlmChat(appContext, modelFile)
 
     private val history = mutableListOf<ChatTurn>()
     private var generating = false
@@ -148,6 +162,8 @@ class VorqiEngine(
             "vorqi_settings", Context.MODE_PRIVATE
         )
         wikiEnabled = settings.getBoolean("wikipedia_enabled", true)
+        strongEnabled = settings.getBoolean(KEY_STRONG_MODEL, false)
+        if (strongEnabled) llm = LlmChat(appContext, strongModelFile)
         voiceGender = settings.getString("voice_gender", "male") ?: "male"
         // Korábbi csúszkaértékek ne befolyásolják a hangot.
         settings.edit().remove("voice_pitch").remove("voice_rate").apply()
@@ -173,6 +189,17 @@ class VorqiEngine(
         // kérünk újra letöltést meglévő modellre.
         loadCrashedPreviously =
             settings.getBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false)
+        if (loadCrashedPreviously && strongEnabled) {
+            // Erősebb modell betöltése ölte meg a folyamatot: visszaállás
+            // az 1.7B tartalékra, kapcsoló kikapcsolva, nincs hurok.
+            strongEnabled = false
+            llm = LlmChat(appContext, modelFile)
+            settings.edit().putBoolean(KEY_STRONG_MODEL, false)
+                .putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false).commit()
+            loadCrashedPreviously = false
+            statusMessage = "Az erősebb modell nem fért el a memóriában, " +
+                "ezért visszaálltam a megszokott VORQI-ra."
+        }
         modelState = when {
             !downloader.isModelReady() -> ModelState.NO_MODEL
             loadCrashedPreviously -> {
@@ -235,9 +262,11 @@ class VorqiEngine(
             "voicePhase" to voiceState.phase.name.lowercase(),
             "voiceTranscript" to voiceTranscript,
             "downloadPercent" to
-                downloaded * 100.0 / ModelConfig.MODEL_SIZE_BYTES,
+                downloaded * 100.0 / activeModelSize,
             "downloadedMb" to downloaded / (1024.0 * 1024.0),
-            "modelSizeMb" to ModelConfig.MODEL_SIZE_BYTES / (1024.0 * 1024.0),
+            "modelSizeMb" to activeModelSize / (1024.0 * 1024.0),
+            "strongModelEnabled" to strongEnabled,
+            "strongModelReady" to strongDownloader.isModelReady(),
             "metered" to runCatching { isMeteredConnection() }
                 .getOrDefault(false),
             "partialDownloadMb" to
@@ -463,13 +492,28 @@ class VorqiEngine(
                 // Elkapott hiba nem összeomlás: jelző törölhető, a felület
                 // magyar hibaüzenetet mutat összeomlás helyett.
                 clearLoadInProgressMarker()
-                synchronized(lock) {
-                    modelState = ModelState.ERROR
-                    statusMessage = "A modell betöltése nem sikerült. " +
-                        "Zárd be a felesleges appokat, majd próbáld újra. " +
-                        "(${t.message})"
+                val fallback = synchronized(lock) {
+                    if (strongEnabled && baseDownloader.isModelReady()) {
+                        strongEnabled = false
+                        appContext.getSharedPreferences(
+                            "vorqi_settings", Context.MODE_PRIVATE
+                        ).edit().putBoolean(KEY_STRONG_MODEL, false).commit()
+                        runCatching { llm.close() }
+                        llm = LlmChat(appContext, modelFile)
+                        modelState = ModelState.LOADING
+                        statusMessage = "Az erősebb modell nem fért el a " +
+                            "memóriában, visszaálltam a megszokott VORQI-ra."
+                        true
+                    } else {
+                        modelState = ModelState.ERROR
+                        statusMessage = "A modell betöltése nem sikerült. " +
+                            "Zárd be a felesleges appokat, majd próbáld újra. " +
+                            "(${t.message})"
+                        false
+                    }
                 }
                 emit()
+                if (fallback) synchronized(lock) { initializeModelLocked() }
             }
         }
     }
@@ -480,6 +524,36 @@ class VorqiEngine(
      * snapshot metered és modelSizeMb mezői alapján; itt csak a
      * kifejezett hívásra indul letöltés.
      */
+    /** Erősebb VORQI kapcsoló: alapból ki, bekapcsolva 4B modell töltődik. */
+    fun setStrongModel(enabled: Boolean): Map<String, Any?> {
+        synchronized(lock) {
+            if (enabled == strongEnabled) return snapshot()
+            downloadJob?.cancel(); initializeJob?.cancel()
+            strongEnabled = enabled
+            appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_STRONG_MODEL, enabled).commit()
+            runCatching { llm.close() }
+            llm = LlmChat(
+                appContext, if (enabled) strongModelFile else modelFile
+            )
+            downloadBytes = downloader.downloadedBytes()
+            loadCrashedPreviously = false
+            if (downloader.isModelReady()) {
+                modelState = ModelState.LOADING
+                statusMessage = ui.loadingModel
+                initializeModelLocked()
+            } else {
+                modelState = ModelState.NO_MODEL
+                statusMessage = if (enabled)
+                    "Erősebb VORQI: töltsd le a kb. 2,2 GB-os modellt Wi-Fi-n. " +
+                        "A megszokott modell tartalékként megmarad."
+                else "Először töltsd le az AI-modellt Wi-Fi-n."
+            }
+        }
+        emit()
+        return snapshot()
+    }
+
     fun downloadModel(): Map<String, Any?> {
         synchronized(lock) {
             if (downloadJob?.isActive == true) return snapshot()
@@ -500,11 +574,11 @@ class VorqiEngine(
                             synchronized(lock) {
                                 downloadBytes = bytes
                                 val pct = bytes * 100 /
-                                    ModelConfig.MODEL_SIZE_BYTES
+                                    activeModelSize
                                 statusMessage =
                                     "Modell letöltése: " +
                                         "${bytes / (1024 * 1024)} / " +
-                                        "${ModelConfig.MODEL_SIZE_BYTES / (1024 * 1024)}" +
+                                        "${activeModelSize / (1024 * 1024)}" +
                                         " MB ($pct%)"
                             }
                             if (System.currentTimeMillis() -
@@ -516,7 +590,7 @@ class VorqiEngine(
                         }
                     }
                     synchronized(lock) {
-                        downloadBytes = ModelConfig.MODEL_SIZE_BYTES
+                        downloadBytes = activeModelSize
                         modelState = ModelState.LOADING
                         statusMessage = ui.loadingModel
                         initializeModelLocked()
@@ -1722,5 +1796,6 @@ class VorqiEngine(
 
     private companion object {
         const val KEY_MODEL_LOAD_IN_PROGRESS = "model_load_in_progress"
+        const val KEY_STRONG_MODEL = "strong_model_enabled"
     }
 }

@@ -10,7 +10,7 @@ import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {supabase} from './supabase';
 import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
-import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY} from '@/lib/vorqi';
+import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY,vorqi} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 
@@ -29,7 +29,9 @@ export default function Settings(){
  const [birthdate,setBirthdate]=useState('');
  const [vorqiEnabled,setVorqiEnabled]=useState(true);
  const [vorqiFloating,setVorqiFloating]=useState(true);
- useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});},[]);
+ const [vorqiStrong,setVorqiStrong]=useState(false);
+ useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});vorqi.getState().then(s=>{if(s)setVorqiStrong(!!s.strongModelEnabled);}).catch(()=>{});},[]);
+ async function toggleVorqiStrong(value:boolean){setVorqiStrong(value);const s=await vorqi.setStrongModel(value);if(s)setVorqiStrong(!!s.strongModelEnabled);else{setVorqiStrong(!value);Alert.alert('Erősebb VORQI','Ehhez frissítsd az appot a legújabb verzióra.');}}
  async function toggleVorqiEnabled(value:boolean){setVorqiEnabled(value);try{await saveVorqiSetting(VORQI_ENABLED_KEY,value);}catch{setVorqiEnabled(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  async function toggleVorqiFloating(value:boolean){setVorqiFloating(value);try{await saveVorqiSetting(VORQI_FLOATING_KEY,value);}catch{setVorqiFloating(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  useEffect(()=>{loadAgeBand().then(setAgeBand).catch(()=>{});},[]);
@@ -132,6 +134,7 @@ export default function Settings(){
     </View>
     <Toggle label="VORQI bekapcsolva" description="Kérdezhetsz tőle az appban" value={vorqiEnabled} onChange={toggleVorqiEnabled}/>
     <Toggle label="Lebegő ikon megjelenítése" description="Pici VORQI ikon a képernyőn" value={vorqiFloating} onChange={toggleVorqiFloating}/>
+    <Toggle label="Erősebb VORQI" description="Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad" value={vorqiStrong} onChange={toggleVorqiStrong}/>
     <TouchableOpacity onPress={()=>router.push('/vorqi' as any)} activeOpacity={.78} style={{flexDirection:'row',alignItems:'center',paddingVertical:13,borderTopWidth:1,borderTopColor:C.line}}>
      <View style={{flex:1}}>
       <Text style={{color:C.white,fontWeight:'800',fontSize:13}}>Információforrás</Text>

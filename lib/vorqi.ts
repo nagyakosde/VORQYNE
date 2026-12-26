@@ -33,6 +33,8 @@ export type VorqiSnapshot = {
   downloadedMb: number;
   modelSizeMb: number;
   metered: boolean;
+  strongModelEnabled?: boolean;
+  strongModelReady?: boolean;
   partialDownloadMb: number;
   messages: VorqiMessage[];
   options: VorqiOption[];
@@ -54,6 +56,7 @@ type VorqiNativeModule = {
   getState(): Promise<VorqiSnapshot>;
   initialize(): Promise<VorqiSnapshot>;
   downloadModel(): Promise<VorqiSnapshot>;
+  setStrongModel(enabled: boolean): Promise<VorqiSnapshot>;
   sendMessage(text: string, voice: boolean): Promise<VorqiSnapshot>;
   selectOption(optionId: string): Promise<VorqiSnapshot>;
   confirmDeleteConversation(confirmed: boolean): Promise<VorqiSnapshot>;
@@ -98,6 +101,7 @@ export const vorqi = {
   getState: () => call((m) => m.getState()),
   initialize: () => call((m) => m.initialize()),
   downloadModel: () => call((m) => m.downloadModel()),
+  setStrongModel: (enabled: boolean) => call((m) => m.setStrongModel(enabled)),
   sendMessage: (text: string, voice = false) => call((m) => m.sendMessage(text, voice)),
   selectOption: (optionId: string) => call((m) => m.selectOption(optionId)),
   confirmDeleteConversation: (confirmed: boolean) => call((m) => m.confirmDeleteConversation(confirmed)),

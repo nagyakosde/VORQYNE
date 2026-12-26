@@ -96,6 +96,10 @@ class VorqiModule : Module() {
             engine().initialize()
         }
 
+        AsyncFunction("setStrongModel") { enabled: Boolean ->
+            engine().setStrongModel(enabled)
+        }
+
         AsyncFunction("downloadModel") {
             engine().downloadModel()
         }
