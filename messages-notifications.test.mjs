@@ -13,10 +13,7 @@ test('feed felső sáv: nincs üzenetek ikon, keresés és 3 opció marad',()=>{
   for(const t of ['Követed','Neked','Trending']) assert.ok(home.includes(t));
 });
 test('védett zóna: felső sávban koppintva nem indul/leáll a videó',()=>{
-  // A felső sáv külön rögzített réteg a videó felett: üres része elnyeli a koppintást,
-  // csak a Követed/Neked/Trending és a keresés gomb működik, a videó nem indul/leáll.
-  assert.ok(home.includes('zIndex: 30'));
-  assert.ok(!home.includes('onTouchEnd'));
+  assert.ok(home.includes('locationY<72'));
 });
 test('profil: nincs csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben',()=>{
   assert.ok(!profile.includes('notifications-outline'));
