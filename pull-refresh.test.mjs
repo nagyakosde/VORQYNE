@@ -42,8 +42,9 @@ test('minden fő képernyőn van pull-to-refresh a saját adatbetöltésével', 
 test('videós tartalmaknál nincs túlhúzásos frissítés', () => {
   assert.doesNotMatch(home, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
   assert.doesNotMatch(videos, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
-  // a videólapozás változatlanul működik
-  assert.match(home, /gesture\.dy < 0/);
+  // a videólapozás valódi lapozós listával működik, túlhúzás nélkül
+  assert.match(home, /pagingEnabled/);
+  assert.match(home, /snapToInterval=\{viewportHeight\}/);
 });
 
 test('beállításokban is él a túlhúzásos frissítés', () => {
