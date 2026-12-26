@@ -145,16 +145,17 @@ test("premium login concept uses pill social buttons and login-first CTA order",
   assert.match(welcome, /flex: 1, height: 46, borderRadius: 23/);
   assert.match(welcome, /label=\{item\.label\}/);
   assert.ok(welcome.indexOf("Bejelentkezés") < welcome.indexOf("Fiók létrehozása"));
-  assert.match(welcome, />LIVE<\/Text>/);
-  assert.match(welcome, /transform: \[\{ rotate: '-2deg' \}\]/);
+  // Approved v6 welcome (2026-12-26): no LIVE badge and no play button.
+  assert.doesNotMatch(welcome, />LIVE<\/Text>/);
+  assert.doesNotMatch(welcome, /play-circle|logo-play|▶/);
 });
 
-test("premium login hero has a community film strip behind the main creator", () => {
+test("premium login hero is the approved v6 frameless artwork", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
-  assert.match(welcome, /loginFilmstripFrameSources\.slice\(0, 5\)/);
-  assert.match(welcome, /loginFilmstripFrameSources\.slice\(5, 10\)/);
-  assert.match(welcome, /topFilmStripFrames\.map[\s\S]*bottomFilmStripFrames\.map/);
-  assert.match(welcome, /transform: \[\{ rotate: '-7deg' \}\]/);
+  // Singer + gamer + adventurer plate, full-bleed, no frame bars/film strip.
+  assert.match(welcome, /welcomeHeroArtwork/);
+  assert.match(welcome, /Oszd meg a pillanataidat a világgal!/);
+  assert.doesNotMatch(welcome, /loginFilmstripFrameSources|topFilmStripFrames|bottomFilmStripFrames/);
 });
 
 test("preload animation error does not block gift sending and effect falls back to artwork", () => {
