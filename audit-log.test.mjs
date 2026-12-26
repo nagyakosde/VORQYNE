@@ -20,14 +20,14 @@ test('minden jogosult művelet naplóz ki szerep kivel miért régi új értékk
   assert.match(migration,/old_value/);
   assert.match(migration,/new_value/);
 });
-test('OWNER mindent, Moderator csak sajátját látja, napló módosíthatatlan',()=>{
+test('korábbi migráció naplója módosíthatatlan, olvasás owner-only migrációban szűkül',()=>{
   assert.match(migration,/v_role='moderator' and a\.actor_id=auth\.uid\(\)/);
   assert.match(migration,/v_role='owner'/);
   assert.match(migration,/moderation_actions_immutable/);
   assert.match(migration,/revoke insert, update, delete/);
 });
 test('személyre szóló dokumentum kereséssel dátummal exporttal',()=>{
-  assert.match(screen,/Jogosultsági napló/);
+  assert.match(screen,/Naplózások/);
   assert.match(screen,/Dátumtól/);
   assert.match(screen,/auditDocumentText/);
   assert.match(lib,/formatAuditTime/);
