@@ -803,8 +803,42 @@ export default function VorqiScreen() {
   }
 
   function renderSettings() {
+    const strongOn = !!snap?.strongModelEnabled;
     return (
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+        <View
+          style={{
+            padding: 16, borderRadius: 18, marginBottom: 10,
+            backgroundColor: 'rgba(23,21,43,0.9)', borderWidth: 1,
+            borderColor: strongOn ? 'rgba(255,85,168,0.7)' : 'rgba(82,229,242,0.45)',
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>🚀 Erősebb VORQI</Text>
+              <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>
+                Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad.
+              </Text>
+              <Text style={{ color: strongOn ? '#FF55B8' : C.muted, fontWeight: '900', fontSize: 12.5, marginTop: 6 }}>
+                {strongOn ? (snap?.strongModelReady ? 'Bekapcsolva · erősebb modell kész' : 'Bekapcsolva · letöltés Wi-Fi-n indul') : 'Kikapcsolva'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              accessibilityLabel="Erősebb VORQI kapcsoló"
+              onPress={async () => { apply(await vorqi.setStrongModel(!strongOn)); }}
+              style={{
+                width: 58, height: 34, borderRadius: 999, padding: 3,
+                justifyContent: 'center',
+                backgroundColor: strongOn ? '#8B35F2' : 'rgba(64,52,94,0.65)',
+              }}
+            >
+              <View style={{
+                width: 28, height: 28, borderRadius: 999, backgroundColor: '#FFFFFF',
+                alignSelf: strongOn ? 'flex-end' : 'flex-start',
+              }} />
+            </TouchableOpacity>
+          </View>
+        </View>
         <TouchableOpacity
           onPress={() => setPanel('info')}
           style={{
