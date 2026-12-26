@@ -10,6 +10,7 @@ const videoPlayer = read('video-player.tsx');
 const profile = read('profile.tsx');
 const explore = read('explore.tsx');
 const creatorProfile = read('creator-profile.tsx');
+const posters = read('components/VorqynePosters.ts');
 
 // A lib leképező logikájának tükre: external_key és vorqyne:// séma is
 // ugyanarra a helyi Movie indexre mutat, valódi URL nem képeződik át.
@@ -37,7 +38,7 @@ test('owner Movie bizonyított helyi lejátszón fut, valódi URL külön leját
   assert.match(home, /select\('id,user_id,caption,media_type,media_url,external_key,thumbnail_url'\)/);
   assert.match(home, /moviePlayer\.replace\(movieAssets\[ownerIndex \?\? movieIndex\] as any\)/);
   assert.match(home, /ownerMovieIndex === null\) \{\s+try \{\s+player\.replace\(post\.media_url\)/);
-  assert.match(home, /VideoView player=\{activeOwnerMovieIndex !== null \? moviePlayer : player\}/);
+  assert.match(home, /VideoView player=\{ownerIdx !== null \? moviePlayer : player\}/);
   assert.doesNotMatch(home, /player\.replace\(source as any\)/);
   for (const asset of ['vorqyneMovie', 'vorqyneMovie2', 'vorqyneMovie3', 'vorqyneMovie4']) assert.ok(home.includes(asset), asset);
 });
@@ -54,19 +55,58 @@ test('minden felület ugyanarra a Movie lejátszóútra jut', () => {
 test('automatikus indulás, hang, borító és koppintásos szünet megvan', () => {
   assert.match(home, /player\.muted = false/);
   assert.match(home, /player\.volume = 1/);
-  assert.match(home, /if \(autoplay\) \{ player\.play\(\); setPaused\(false\); \} else \{ player\.pause\(\); setPaused\(true\); \}/);
-  assert.match(home, /vorqynePosters\[activeOwnerMovieIndex\]/);
-  assert.match(home, /posterVisible && !!activePoster/);
+  assert.match(home, /autoplay === null/);
+  assert.match(home, /if \(autoplay\) \{ setUserPaused\(false\); player\.play\(\); \} else \{ player\.pause\(\); setUserPaused\(true\); \}/);
+  assert.match(home, /vorqynePosters\[ownerIdx\]/);
+  assert.match(home, /posterVisible && !!poster/);
   assert.match(home, /playingChange/);
-  assert.match(home, /ownerMovieIndexFromSource\(post\.external_key,post\.media_url\)===null\?player:moviePlayer/);
+  assert.match(home, /activePlayer\.playing/);
+  assert.match(home, /userPaused && !isPlaying && hasActiveVideo/);
+});
+
+test('feed valódi lapozós lista, koppintás nem blokkolja a görgetést', () => {
+  assert.match(home, /<FlatList/);
+  assert.match(home, /pagingEnabled/);
+  assert.match(home, /snapToInterval=\{viewportHeight\}/);
+  assert.match(home, /disableIntervalMomentum/);
+  assert.match(home, /getItemLayout=/);
+  assert.match(home, /itemVisiblePercentThreshold: 65/);
+  assert.match(home, /onMomentumScrollEnd=/);
+  assert.match(home, /<Pressable onPress=\{onMediaPress\}/);
+  assert.doesNotMatch(home, /PanResponder/);
+  assert.doesNotMatch(home, /onTouchEnd/);
+  assert.doesNotMatch(home, /swipeResponder/);
+  assert.equal((home.match(/PremiumIcon name="heart"/g) || []).length, 1);
+  assert.match(home, /contentFit="cover"/);
+  assert.doesNotMatch(home, /contentFit="contain"/);
+});
+
+test('borítók nagy felbontásúak, nem pixeles nyújtott képek', () => {
+  const images = [...posters.matchAll(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
+  assert.equal(images.length, 4);
+  const dimensions = images.map(buffer => {
+    let offset = 2;
+    while (offset < buffer.length) {
+      assert.equal(buffer[offset], 0xff);
+      const marker = buffer[offset + 1];
+      const length = buffer.readUInt16BE(offset + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return [buffer.readUInt16BE(offset + 7), buffer.readUInt16BE(offset + 5)];
+      }
+      offset += 2 + length;
+    }
+    throw new Error('JPEG méret nem található');
+  });
+  assert.deepEqual(dimensions, [[1080, 1920], [1080, 1920], [1080, 1920], [1920, 1080]]);
 });
 
 test('owner szerző mindenhol @nagyakos, valódi feltöltő neve megmarad', () => {
   assert.match(lib, /profile\?\.role === 'owner'\) return OWNER_VIDEO_AUTHOR/);
-  assert.match(home, /isOwnerMoviePost\(selected\) \? OWNER_VIDEO_AUTHOR : authorDisplayName\(profile\)/);
+  assert.match(home, /isOwnerMoviePost\(item\) \? OWNER_VIDEO_AUTHOR : authorDisplayName\(profile\)/);
   assert.match(home, /isOwnerMoviePost\(nextPost\) \? OWNER_VIDEO_AUTHOR : authorDisplayName\(profile\)/);
   assert.match(videos, /author: authorDisplayName\(profile\)/);
   assert.match(videos, /select\('id,username,display_name,avatar_url,role'\)/);
+  assert.match(profile, /profile\?\.role === 'owner' \? 'nagyakos'/);
 });
 
 test('prémium ikonok megmaradtak, ajándék nincs sima videón', () => {
@@ -76,9 +116,3 @@ test('prémium ikonok megmaradtak, ajándék nincs sima videón', () => {
   assert.doesNotMatch(home, /['"]\/gifts['"]/);
   assert.doesNotMatch(home, /name=["']gift/);
 });
-
-// CI újrapróba: Android bundle export.
-
-// CI újrapróba: Android bundle export, videólejátszó-javítással.
-// CI újrapróba 2: Android bundle export.
-// CI újrapróba 3: Android bundle export.

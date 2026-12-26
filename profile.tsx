@@ -100,7 +100,7 @@ export default function Profile() {
         }
         if (!alive) return;
         const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'VORQYNE-felhasználó';
-        const resolvedUsername = profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'felhasználó';
+        const resolvedUsername = profile?.role === 'owner' ? 'nagyakos' : profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'felhasználó';
         setDisplayName(profile?.display_name || fallbackName);
         setUsername('@' + String(resolvedUsername).replace(/^@/, ''));
         setBio(profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
