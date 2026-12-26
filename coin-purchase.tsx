@@ -3,6 +3,7 @@ import { SafeAreaView, View, Text, TouchableOpacity, Alert } from 'react-native'
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { CoinMark } from './Brand';
@@ -17,6 +18,7 @@ const packages = [
 ];
 
 export default function CoinPurchase() {
+  const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState('plus');
   const chosen = packages.find(p => p.id === selected)!;
   async function continuePurchase() {
@@ -31,7 +33,7 @@ export default function CoinPurchase() {
       [{ text: 'Mégse', style: 'cancel' }, { text: 'Értem' }]
     );
   }
-  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 12 }}>
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <TouchableOpacity onPress={() => router.back()}><Ionicons name="chevron-back" size={25} color="white" /></TouchableOpacity>
