@@ -70,3 +70,5 @@ export default function CoinPurchase() {
     </Screen>
   </SafeAreaView>;
 }
+
+// Safe-area: fejlec statuszsor alatt.
