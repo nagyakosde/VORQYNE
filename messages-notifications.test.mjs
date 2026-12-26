@@ -32,3 +32,10 @@ test('Értesítések: szűrők és külön Beállítás opció kapcsolókkal',()
   assert.ok(notifications.includes('Miről kérsz értesítést?'));
   assert.ok(notifications.includes('showSettings'));
 });
+test('Értesítések fejléc: státuszsor alatt, dupla pipa magyar felirattal',()=>{
+  assert.ok(notifications.includes('useSafeAreaInsets'));
+  assert.ok(notifications.includes('paddingTop:embedded?12:insets.top+12'));
+  assert.ok(notifications.includes('accessibilityLabel="Összes értesítés olvasottnak jelölése"'));
+  assert.ok(notifications.includes('disabled={!unread||busy}'));
+  assert.ok(notifications.includes('opacity:unread?1:.4'));
+});

@@ -3,6 +3,7 @@ import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, S
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/lib/theme';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { GlassCard, H, Chip } from '@/components/PremiumUI';
@@ -22,6 +23,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
  const [busy,setBusy]=useState(false);
  const [prefs,setPrefs]=useState<Record<string,boolean>>({like:true,comment:true,share:true,live:true});
  const [watchNames,setWatchNames]=useState('');
+ const insets=useSafeAreaInsets();
  useEffect(()=>{AsyncStorage.multiGet(['@vorqyne/notify-prefs','@vorqyne/notify-live-names']).then(([a,b])=>{if(a[1])setPrefs(JSON.parse(a[1]));if(b[1])setWatchNames(b[1]);});},[]);
  async function togglePref(key:string,value:boolean){const next={...prefs,[key]:value};setPrefs(next);await AsyncStorage.setItem('@vorqyne/notify-prefs',JSON.stringify(next));}
  const unread=useMemo(()=>rows.filter(x=>!x.read_at).length,[rows]);
@@ -55,11 +57,11 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   setBusy(false);
  }
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:embedded?12:insets.top+12,paddingBottom:embedded?24:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    {!embedded&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
-    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} accessibilityRole="button" accessibilityLabel="Vissza" style={{padding:8}}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
     <Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Értesítések</Text>
-    <TouchableOpacity onPress={markAll} disabled={!unread||busy} style={{padding:8,opacity:unread?1:.4}}><Ionicons name="checkmark-done" size={22} color={C.cyan}/></TouchableOpacity>
+    <TouchableOpacity onPress={markAll} disabled={!unread||busy} accessibilityRole="button" accessibilityLabel="Összes értesítés olvasottnak jelölése" accessibilityState={{disabled:!unread||busy}} style={{padding:8,opacity:unread?1:.4}}><Ionicons name="checkmark-done" size={22} color={C.cyan}/></TouchableOpacity>
    </View>}
    {showSettings?<>
    <TouchableOpacity onPress={()=>setShowSettings(false)} style={{flexDirection:'row',alignItems:'center',gap:6,marginBottom:12}} accessibilityRole="button" accessibilityLabel="Vissza az értesítésekhez"><Ionicons name="chevron-back" size={22} color={C.white}/><Text style={{color:C.white,fontSize:17,fontWeight:'900'}}>Értesítés beállításai</Text></TouchableOpacity>
