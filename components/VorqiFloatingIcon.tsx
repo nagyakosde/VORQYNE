@@ -228,6 +228,7 @@ function VorqiFloatingIconInner() {
 
   const hiddenRoute =
     !pathname ||
+    pathname === '/' ||
     pathname === '/vorqi' ||
     pathname === '/login' ||
     pathname === '/register' ||

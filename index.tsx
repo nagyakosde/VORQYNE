@@ -3,8 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  SafeAreaView,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -19,12 +17,14 @@ import Svg, { Path } from 'react-native-svg';
 import { C } from '@/lib/theme';
 import { BrandMark } from './Brand';
 import { supabase } from './supabase';
-import WelcomeNeonBackdrop from './components/WelcomeNeonBackdrop';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { welcomeHeroArtwork } from './components/WelcomeHeroArtwork';
 
-// Approved v6 welcome design (2026-12-26): full-screen dark neon wave,
-// singer + gamer + adventurer in VORQYNE clothing, no frame bars, no play
-// button, no LIVE badge. Buttons below are live controls over the artwork.
+// Approved v9 welcome design (2026-12-26): singer + gamer + adventurer
+// artwork running to the top of the page with no side neon frame lines,
+// winged-V logo only on the clothes, no play button, no LIVE badge.
+// The hero flexes (never stretches) so every sign-in button stays fully
+// visible above the Samsung system button row on the Galaxy S23.
 const providers = [
   { provider: 'google', label: 'Google' },
   { provider: 'apple', label: 'Apple' },
@@ -74,7 +74,7 @@ function SocialButton({
       disabled={loading}
       onPress={onPress}
       style={{
-        flex: 1, height: 46, borderRadius: 23,
+        flex: 1, height: 44, borderRadius: 22,
         flexDirection: 'row', gap: 8,
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: 'rgba(12,10,28,0.82)',
@@ -110,11 +110,9 @@ function SocialButton({
 
 export default function Welcome() {
   const [loading, setLoading] = useState(false);
-  const { width, height } = useWindowDimensions();
-  const compact = height < 760;
-  // Hero plate keeps the approved artwork full-bleed edge to edge; on shorter
-  // screens it gives up height first so nothing below is pushed off-screen.
-  const heroHeight = Math.min(width * (1020 / 1080), height * (compact ? 0.34 : 0.385));
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const compact = height < 820;
 
   async function socialSignIn(provider: 'google' | 'apple' | 'facebook') {
     if (loading) return;
@@ -141,89 +139,84 @@ export default function Welcome() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#06040F' }}>
+    <View style={{ flex: 1, backgroundColor: '#04020E' }}>
       <StatusBar style="light" />
-      <LinearGradient
-        colors={['#070512', '#06040F', '#08061A', '#05030C']}
-        locations={[0, 0.4, 0.78, 1]}
-        style={{ flex: 1, overflow: 'hidden' }}
+      <View
+        style={{
+          flex: 1,
+          paddingTop: insets.top + 2,
+          // Safe-area bottom inset keeps every sign-in button fully above
+          // the Samsung system button row (||| ○ <), nothing clipped.
+          paddingBottom: insets.bottom + 12,
+        }}
       >
-        <WelcomeNeonBackdrop />
+        <View style={{ alignItems: 'center' }}>
+          <BrandMark size={compact ? 84 : 100} />
+          <Text
+            style={{
+              color: '#FFFFFF',
+              fontSize: compact ? 25 : 28,
+              lineHeight: compact ? 30 : 34,
+              fontWeight: '800',
+              letterSpacing: 7,
+              marginTop: compact ? -14 : -16,
+              marginRight: -7,
+              textAlign: 'center',
+            }}
+          >
+            VORQYNE
+          </Text>
+          <Text
+            style={{
+              color: '#CFC6DE',
+              fontSize: 9.5,
+              letterSpacing: 3,
+              marginRight: -3,
+              fontWeight: '600',
+              marginTop: 4,
+              textAlign: 'center',
+            }}
+          >
+            CREATE · CONNECT · INSPIRE
+          </Text>
+        </View>
 
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingTop: compact ? 8 : 12,
-            paddingBottom: compact ? 18 : 24,
-          }}
-        >
-          <View style={{ alignItems: 'center' }}>
-            <BrandMark size={compact ? 92 : 110} />
-            <Text
-              style={{
-                color: '#FFFFFF',
-                fontSize: compact ? 24 : 28,
-                lineHeight: compact ? 30 : 34,
-                fontWeight: '800',
-                letterSpacing: 7,
-                marginTop: compact ? -12 : -16,
-                marginRight: -7,
-                textAlign: 'center',
-              }}
-            >
-              VORQYNE
-            </Text>
-            <Text
-              style={{
-                color: '#CFC6DE',
-                fontSize: 10,
-                letterSpacing: 3.2,
-                marginRight: -3.2,
-                fontWeight: '600',
-                marginTop: 5,
-                textAlign: 'center',
-              }}
-            >
-              CREATE · CONNECT · INSPIRE
-            </Text>
-          </View>
-
-          <View style={{ width: '100%', height: heroHeight, marginTop: compact ? 6 : 10 }}>
-            <Image
-              source={welcomeHeroArtwork}
-              resizeMode="cover"
-              accessibilityLabel="Énekes, gamer és kalandor VORQYNE ruhában neon hullámok között"
-              style={{ width: '100%', height: '100%' }}
-            />
-            <LinearGradient
-              pointerEvents="none"
-              colors={['#06040F', 'rgba(6,4,15,0)']}
-              style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 64 }}
-            />
-            <LinearGradient
-              pointerEvents="none"
-              colors={['rgba(6,4,15,0)', '#06040F']}
-              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 }}
-            />
-          </View>
+        {/* Artwork continues seamlessly to the top of the page: the dark
+            sky of the plate fades into the page background, no side neon
+            frame lines. flex + cover crops, it never stretches. */}
+        <View style={{ width: '100%', flex: 1, minHeight: 150, marginTop: 4 }}>
+          <Image
+            source={welcomeHeroArtwork}
+            resizeMode="cover"
+            accessibilityLabel="Énekes, gamer és kalandor VORQYNE ruhában"
+            style={{ width: '100%', height: '100%' }}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={['#04020E', 'rgba(4,2,14,0)']}
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(4,2,14,0)', '#04020E']}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 64 }}
+          />
+        </View>
 
           <View
             style={{
               alignItems: 'center',
               width: '100%',
               maxWidth: 430,
-              paddingHorizontal: 24,
+              alignSelf: 'center',
+              paddingHorizontal: 22,
             }}
           >
             <Text
               style={{
                 color: '#FFFFFF',
                 fontSize: compact ? 21 : 23,
-                lineHeight: compact ? 27 : 29,
+                lineHeight: compact ? 26 : 29,
                 fontWeight: '900',
                 letterSpacing: -0.4,
                 textAlign: 'center',
@@ -234,9 +227,9 @@ export default function Welcome() {
             <Text
               style={{
                 color: '#BDB6CA',
-                fontSize: 14.5,
+                fontSize: 13.5,
                 letterSpacing: 0.45,
-                marginTop: 8,
+                marginTop: 5,
                 textAlign: 'center',
               }}
             >
@@ -247,8 +240,8 @@ export default function Welcome() {
               style={{
                 flexDirection: 'row', alignItems: 'center',
                 justifyContent: 'center', gap: 8,
-                marginTop: compact ? 10 : 12,
-                marginBottom: compact ? 12 : 14,
+                marginTop: 8,
+                marginBottom: 10,
               }}
             >
               <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#E52BD5' }} />
@@ -263,8 +256,8 @@ export default function Welcome() {
               activeOpacity={0.86}
               onPress={() => router.push('/login')}
               style={{
-                width: '100%', height: 50,
-                borderRadius: 25, overflow: 'hidden',
+                width: '100%', height: 48,
+                borderRadius: 24, overflow: 'hidden',
                 borderWidth: 1, borderColor: 'rgba(255,190,245,0.75)',
                 shadowColor: '#F02BC1', shadowOpacity: 0.55,
                 shadowRadius: 16, shadowOffset: { width: 0, height: 0 },
@@ -276,7 +269,7 @@ export default function Welcome() {
                 start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                 style={{
                   flex: 1, alignItems: 'center', justifyContent: 'center',
-                  borderRadius: 25,
+                  borderRadius: 24,
                 }}
               >
                 <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>
@@ -291,8 +284,8 @@ export default function Welcome() {
               activeOpacity={0.82}
               onPress={() => router.push('/register')}
               style={{
-                width: '100%', height: 50,
-                borderRadius: 25, marginTop: 10,
+                width: '100%', height: 48,
+                borderRadius: 24, marginTop: 9,
                 borderWidth: 1, borderColor: 'rgba(180,160,230,0.55)',
                 backgroundColor: 'rgba(18,14,38,0.78)',
                 alignItems: 'center', justifyContent: 'center',
@@ -309,7 +302,7 @@ export default function Welcome() {
             <View
               style={{
                 width: '100%', flexDirection: 'row', alignItems: 'center',
-                gap: 14, marginTop: compact ? 12 : 14, marginBottom: 11,
+                gap: 14, marginTop: 9, marginBottom: 8,
               }}
             >
               <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(140,120,180,0.45)' }} />
@@ -336,8 +329,7 @@ export default function Welcome() {
               ))}
             </View>
           </View>
-        </ScrollView>
-      </LinearGradient>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }

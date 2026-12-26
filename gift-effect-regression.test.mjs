@@ -142,20 +142,27 @@ test("gift shop and LIVE avoid heavy catalogue animations and preload only selec
 
 test("premium login concept uses pill social buttons and login-first CTA order", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
-  assert.match(welcome, /flex: 1, height: 46, borderRadius: 23/);
+  assert.match(welcome, /flex: 1, height: 44, borderRadius: 22/);
   assert.match(welcome, /label=\{item\.label\}/);
   assert.ok(welcome.indexOf("Bejelentkezés") < welcome.indexOf("Fiók létrehozása"));
-  // Approved v6 welcome (2026-12-26): no LIVE badge and no play button.
+  // Approved v9 welcome (2026-12-26): no LIVE badge and no play button.
   assert.doesNotMatch(welcome, />LIVE<\/Text>/);
   assert.doesNotMatch(welcome, /play-circle|logo-play|▶/);
 });
 
-test("premium login hero is the approved v6 frameless artwork", () => {
+test("premium login hero is the approved v9 frameless artwork", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
   // Singer + gamer + adventurer plate, full-bleed, no frame bars/film strip.
   assert.match(welcome, /welcomeHeroArtwork/);
   assert.match(welcome, /Oszd meg a pillanataidat a világgal!/);
   assert.doesNotMatch(welcome, /loginFilmstripFrameSources|topFilmStripFrames|bottomFilmStripFrames/);
+  // v9: no side neon frame lines, artwork flexes without stretching and
+  // every sign-in button stays above the Samsung system button row.
+  assert.doesNotMatch(welcome, /WelcomeNeonBackdrop/);
+  assert.match(welcome, /useSafeAreaInsets/);
+  assert.match(welcome, /paddingBottom: insets\.bottom \+ 12/);
+  assert.match(welcome, /flex: 1, minHeight: 150/);
+  assert.doesNotMatch(welcome, /ScrollView/);
 });
 
 test("preload animation error does not block gift sending and effect falls back to artwork", () => {
