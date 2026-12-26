@@ -8,9 +8,11 @@ import { H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
 import { CoinMark } from './Brand';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { NORMAL_GIFTS, mergeGiftCatalogue } from './lib/normalGifts';
 
 type Gift = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string };
 const fallback: Gift[] = [
+  ...NORMAL_GIFTS,
   { id: 'aether', name: 'AETHER', coin_cost: 120, rarity: 'premium' },
   { id: 'prisma', name: 'PRISMA', coin_cost: 250, rarity: 'premium' },
   { id: 'ignis', name: 'IGNIS', coin_cost: 900, rarity: 'epic' },
@@ -18,7 +20,7 @@ const fallback: Gift[] = [
   { id: 'noctis', name: 'NOCTIS', coin_cost: 5000, rarity: 'legendary' },
   { id: 'nexus', name: 'NEXUS', coin_cost: 9000, rarity: 'legendary' },
 ];
-const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
+const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Normál', key: 'basic' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
 
 export default function Gifts() {
   // Ákos döntése: ajándék csak LIVE adásban küldhető. Régi videós
@@ -49,7 +51,7 @@ export default function Gifts() {
           setUnlimitedCoins(false);
         }
         const { data, error } = await supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order');
-        if (!error && data?.length) setGifts(data as Gift[]);
+        if (!error && data?.length) setGifts(mergeGiftCatalogue(data as Gift[]) as Gift[]);
       })();
       // The catalogue fallback is already rendered. Never let a slow network
       // request leave the gift shop blank or blocked.
@@ -97,7 +99,7 @@ export default function Gifts() {
           return <TouchableOpacity key={g.id} onPress={() => router.push({ pathname: '/gift-details', params: { giftId: g.id } })} activeOpacity={0.88} style={{ width: '48%', minHeight: 184, alignItems: 'center', justifyContent: 'center', backgroundColor: '#121629', borderColor: accent + '99', borderWidth: 1, borderRadius: 21, padding: 11, marginBottom: 10, shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: {width:0,height:0}, elevation: 4 }}>
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 70, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: accent + '12' }} />
             <GiftArtwork id={g.id} name={g.name} size={88} />
-            <Text style={{ color: C.white, fontWeight: '900', marginTop: 7, letterSpacing: 0.7 }}>{g.name}</Text>
+            <Text numberOfLines={2} style={{ color: C.white, fontWeight: '900', marginTop: 7, letterSpacing: 0.4, textAlign: 'center' }}>{g.name}</Text>
             <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginTop: 2 }}>{giftRarity(g.id)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
               <CoinMark size={17} />

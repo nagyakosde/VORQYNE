@@ -8,7 +8,8 @@ import { supabase } from './supabase';
 import { loadAgeBand, canLiveOrPurchase, ADULT_ONLY_MESSAGE } from '@/lib/ageAssurance';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { setMiniLive } from '@/lib/miniLive';
-import { GiftAnimationPreloader, GiftArtwork, GiftEffect, LiveTapLikeArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { GiftAnimationPreloader, GiftArtwork, GiftEffect, LiveTapLikeArtwork, giftAccent, giftRarity, isNormalGift } from '@/components/GiftArtwork';
+import { mergeGiftCatalogue } from './lib/normalGifts';
 import { appendGiftEffectQueue, canFinishGiftEffect, getGiftEffectDuration, type GiftEffectEvent } from './lib/giftEffectQueue';
 import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
@@ -188,7 +189,7 @@ export default function LiveViewer() {
       ]);
       setBalance(wallet ? Number(wallet.balance) : 0);
       setUnlimitedCoins(!!wallet?.unlimited);
-      if (catalogue?.length) setGifts(catalogue as Gift[]);
+      setGifts(mergeGiftCatalogue((catalogue ?? []) as Gift[]) as Gift[]);
     }
     setLoading(false);
   }, [sessionId]);
@@ -338,7 +339,7 @@ export default function LiveViewer() {
           key={giftName + '-' + (preloadAttempts[giftName] ?? 0)}
           giftName={giftName}
           onReady={info => {
-            if (info.isAnimated) {
+            if (info.isAnimated || isNormalGift(giftName)) {
               setPreloadedGiftAssets(current => current.includes(giftName) ? current : [...current, giftName]);
               setPreloadTimedOutGiftAssets(current => current.filter(name => name !== giftName));
               setPreloadFailedGiftAssets(current => {
@@ -483,7 +484,7 @@ export default function LiveViewer() {
               }}
             >
               <GiftArtwork id={item.id} name={item.name} size={48} />
-              <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 10, marginTop: 7 }}>{item.name}</Text>
+              <Text numberOfLines={2} style={{ color: 'white', fontWeight: '900', fontSize: 9, marginTop: 7, textAlign: 'center', minHeight: 22 }}>{item.name}</Text>
               <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
               <View style={{ flexDirection:'row', alignItems:'center', gap:3, marginTop:3 }}><CoinMark size={12}/><Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900' }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text></View>
             </TouchableOpacity>;

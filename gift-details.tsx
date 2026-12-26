@@ -8,6 +8,14 @@ import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { GlowButton } from '@/components/PremiumUI';
 
 const CATALOG:Record<string,{name:string;coins:number;tagline:string;effect:string;description:string}> = {
+ 'neon-rozsa':{name:'Neon Rózsa',coins:5,tagline:'Világító rózsa',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Neon rózsaszín-lila rózsa, amellyel gyorsan megköszönheted az élőző pillanatát.'},
+ 'csillagpor-kave':{name:'Csillagpor Kávé',coins:10,tagline:'Csillogó kávé',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Csillagporral szórt kávé az élőzőnek, egy nyugodt, kedves pillanatra.'},
+ 'holdfeny-lufi':{name:'Holdfény Lufi',coins:15,tagline:'Hold alakú lufi',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Arany holdfényben úszó lufi az esti LIVE hangulatához.'},
+ szivfeny:{name:'Szívfény',coins:20,tagline:'Üveg szív neon fénnyel',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Rózsaszín-lila üveg szív, amely melegen világít az élőző felé.'},
+ tapsvihar:{name:'Tapsvihar',coins:25,tagline:'Arany taps',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Arany tapsoló kezek, amikor az élőző igazán megérdemli az elismerést.'},
+ 'konfetti-agyu':{name:'Konfetti Ágyú',coins:30,tagline:'Színes ünneplés',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Színes konfettit lövő kis ágyú a vidám LIVE pillanatokhoz.'},
+ 'neon-mikrofon':{name:'Neon Mikrofon',coins:40,tagline:'Világító mikrofon',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Rózsaszín-kék neon mikrofon énekeseknek és beszélgetős élőzőknek.'},
+ fenykorona:{name:'Fénykorona',coins:50,tagline:'Lebegő neon korona',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Arany-lila fénykorona, amellyel megkoronázhatod az élőző teljesítményét.'},
  aether:{name:'AETHER',coins:120,tagline:'Kozmikus energia',effect:'Lassan keringő fénygyűrű és pulzáló lila aura.',description:'Egy elegáns, kozmikus ajándék, amely finom, mégis látványos fényudvarral emeli ki a pillanatot.'},
  prisma:{name:'PRISMA',coins:250,tagline:'Kristálytiszta ragyogás',effect:'Forgó prizmavonalak és jeges cián csillanások.',description:'Geometrikus kristályforma, hideg fények és gyorsan megcsillanó prizmavonalak.'},
  ignis:{name:'IGNIS',coins:900,tagline:'A láng ereje',effect:'Forró narancs fényudvar és erőteljes pulzálás.',description:'Tüzes, energikus megjelenés azokhoz a pillanatokhoz, amelyek igazán megérdemlik a figyelmet.'},
