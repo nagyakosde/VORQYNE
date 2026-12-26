@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Switch,Alert,ActivityIndicator} from 'react-native';
+import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Switch,Alert,ActivityIndicator,DeviceEventEmitter} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
@@ -10,7 +10,7 @@ import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {supabase} from './supabase';
 import {defaultWellbeing,loadUsageMinutes,loadWellbeing,saveWellbeing,type WellbeingSettings} from '@/lib/wellbeing';
 import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssurance';
-import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY,vorqi} from '@/lib/vorqi';
+import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY,VORQI_SETTINGS_EVENT,vorqi} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 
@@ -30,7 +30,7 @@ export default function Settings(){
  const [vorqiEnabled,setVorqiEnabled]=useState(true);
  const [vorqiFloating,setVorqiFloating]=useState(true);
  const [vorqiStrong,setVorqiStrong]=useState(false);const [vorqiStrongDownloaded,setVorqiStrongDownloaded]=useState(false);
- useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});vorqi.getState().then(s=>{if(s){setVorqiStrong(!!s.strongModelEnabled);setVorqiStrongDownloaded(!!s.strongModelReady);}}).catch(()=>{});},[]);
+ useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});const sub=DeviceEventEmitter.addListener(VORQI_SETTINGS_EVENT,()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});});vorqi.getState().then(s=>{if(s){setVorqiStrong(!!s.strongModelEnabled);setVorqiStrongDownloaded(!!s.strongModelReady);}}).catch(()=>{});return()=>sub.remove();},[]);
  async function toggleVorqiStrong(value:boolean){if(vorqiStrongDownloaded&&vorqiStrong)return;setVorqiStrong(value);const s=await vorqi.setStrongModel(value);if(s)setVorqiStrong(!!s.strongModelEnabled);else{setVorqiStrong(!value);Alert.alert('Erősebb VORQI','Ehhez frissítsd az appot a legújabb verzióra.');}}
  async function toggleVorqiEnabled(value:boolean){setVorqiEnabled(value);try{await saveVorqiSetting(VORQI_ENABLED_KEY,value);}catch{setVorqiEnabled(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  async function toggleVorqiFloating(value:boolean){setVorqiFloating(value);try{await saveVorqiSetting(VORQI_FLOATING_KEY,value);}catch{setVorqiFloating(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
@@ -133,7 +133,7 @@ export default function Settings(){
      </View>
     </View>
     <Toggle label="VORQI bekapcsolva" description="Kérdezhetsz tőle az appban" value={vorqiEnabled} onChange={toggleVorqiEnabled}/>
-    <Toggle label="Lebegő ikon megjelenítése" description="Pici VORQI ikon a képernyőn" value={vorqiFloating} onChange={toggleVorqiFloating}/>
+    <Toggle label="Lebegő VORQI" description="Kis lebegő AI ikon belépés után; kezdőképernyőn sosem jelenik meg" value={vorqiFloating} onChange={toggleVorqiFloating}/>
     <Toggle label="Erősebb VORQI" description={vorqiStrongDownloaded?"Erősebb modell már letöltve ezen a készüléken":"Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad"} value={vorqiStrong} onChange={toggleVorqiStrong} disabled={vorqiStrongDownloaded&&vorqiStrong}/>
     <TouchableOpacity onPress={()=>router.push('/vorqi' as any)} activeOpacity={.78} style={{flexDirection:'row',alignItems:'center',paddingVertical:13,borderTopWidth:1,borderTopColor:C.line}}>
      <View style={{flex:1}}>

@@ -72,6 +72,26 @@ export function snapVorqiPosition(
   return { ...clamped, x: center < screen.width / 2 ? EDGE_MARGIN : maxX };
 }
 
+/**
+ * Útvonalak, ahol a lebegő VORQI SOHA nem jelenhet meg: indító- és
+ * kezdő/welcome képernyő (a welcome útvonal neve '/welcome', nem '/'),
+ * bejelentkezés, fióklétrehozás, elfelejtett jelszó, maga a VORQI
+ * képernyő és minden LIVE felület.
+ */
+export function isVorqiFloatingHiddenRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return true;
+  const route = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return (
+    route === '/' ||
+    route === '/welcome' ||
+    route === '/login' ||
+    route === '/register' ||
+    route === '/forgot-password' ||
+    route === '/vorqi' ||
+    route.toLowerCase().includes('live')
+  );
+}
+
 // Csak erre a munkamenetre érvényes eltüntetés (X gomb).
 let dismissedForSession = false;
 
@@ -226,13 +246,7 @@ function VorqiFloatingIconInner() {
   const dismissHintRef = useRef(dismissHint);
   dismissHintRef.current = dismissHint;
 
-  const hiddenRoute =
-    !pathname ||
-    pathname === '/' ||
-    pathname === '/vorqi' ||
-    pathname === '/login' ||
-    pathname === '/register' ||
-    pathname.toLowerCase().includes('live');
+  const hiddenRoute = isVorqiFloatingHiddenRoute(pathname);
 
   if (!ready || !signedIn || dismissed || !settings.enabled || !settings.floating || hiddenRoute) {
     return null;

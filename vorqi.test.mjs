@@ -8,6 +8,7 @@ const screen = read('./vorqi.tsx');
 const floating = read('./components/VorqiFloatingIcon.tsx');
 const avatar = read('./components/VorqiAvatar.tsx');
 const explore = read('./explore.tsx');
+const appSettings = read('./settings.tsx');
 const engine = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqiEngine.kt');
 const llm = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/LlmChat.kt');
 const downloader = read('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/ModelDownloader.kt');
@@ -103,14 +104,29 @@ test('lebegő ikon: húzás, pozíciómentés, X csak munkamenetre, hint egyszer
   assert.match(floating, /DeviceEventEmitter\.addListener\(VORQI_SETTINGS_EVENT/);
 });
 
-test('lebegő ikon: csak bejelentkezve, rejtve VORQI/login/register/LIVE képernyőn', () => {
+test('lebegő ikon: csak bejelentkezve, rejtve kezdő/welcome/login/register/LIVE képernyőn', () => {
   assert.match(floating, /supabase\.auth\.getSession/);
   assert.match(floating, /onAuthStateChange/);
-  assert.match(floating, /pathname === '\/vorqi'/);
-  assert.match(floating, /pathname === '\/login'/);
-  assert.match(floating, /pathname === '\/register'/);
+  assert.match(floating, /export function isVorqiFloatingHiddenRoute/);
+  // A kezdőlap útvonala '/welcome' (StartupScreen router.replace('/welcome')),
+  // nem '/' — ezért jelent meg korábban az ikon a kezdőlapon.
+  for (const route of ['/', '/welcome', '/login', '/register', '/forgot-password', '/vorqi']) {
+    assert.match(floating, new RegExp(`route === '${route.replace('/', '\\/')}'`), route);
+  }
   assert.match(floating, /includes\('live'\)/);
+  assert.match(floating, /isVorqiFloatingHiddenRoute\(pathname\)/);
   assert.match(floating, /!settings\.enabled \|\| !settings\.floating/);
+});
+
+test('lebegő VORQI kapcsoló mindkét beállításban, azonos mentett állapottal', () => {
+  assert.match(appSettings, /label="Lebegő VORQI"/);
+  assert.match(appSettings, /saveVorqiSetting\(VORQI_FLOATING_KEY,value\)/);
+  assert.match(appSettings, /DeviceEventEmitter\.addListener\(VORQI_SETTINGS_EVENT/);
+  assert.match(screen, /✨ Lebegő VORQI/);
+  assert.match(screen, /accessibilityLabel="Lebegő VORQI kapcsoló"/);
+  assert.match(screen, /saveVorqiSetting\(VORQI_FLOATING_KEY, next\)/);
+  assert.match(screen, /DeviceEventEmitter\.addListener\(VORQI_SETTINGS_EVENT, sync\)/);
+  assert.match(screen, /Kezdőképernyőn sosem jelenik meg/);
 });
 
 test('VORQI képernyő: billentyűzet feletti bevitel, vissza gomb, panelek, élő mód', () => {

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   BackHandler,
+  DeviceEventEmitter,
   Linking,
   PermissionsAndroid,
   Platform,
@@ -23,9 +24,13 @@ import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeVi
 import { VorqiAvatarView, VorqiWaveView } from '@/components/VorqiAvatar';
 import {
   isVorqiAvailable,
+  loadVorqiSettings,
+  saveVorqiSetting,
   subscribeVorqi,
   vorqi,
   vorqiText,
+  VORQI_FLOATING_KEY,
+  VORQI_SETTINGS_EVENT,
   type VorqiSnapshot,
 } from '@/lib/vorqi';
 import { vorqiGreetingReplyOptions, vorqiLocalReply, vorqiOptionReply, type VorqiOption } from '@/lib/vorqiAnswers';
@@ -91,6 +96,16 @@ export default function VorqiScreen() {
   const [voiceGender, setVoiceGender] = useState<'male' | 'female'>('male');
   const [updateState, setUpdateState] = useState<'idle'|'checking'|'available'|'downloading'|'none'|'error'>('idle');
   const [updateMessage, setUpdateMessage] = useState('');
+  const [floatingOn, setFloatingOn] = useState(true);
+  // Lebegő VORQI kapcsoló: ugyanaz a mentett állapot, mint az app
+  // Beállításokban, eseménnyel szinkronban mindkét irányban.
+  useEffect(() => {
+    let alive = true;
+    const sync = () => { loadVorqiSettings().then((v) => { if (alive) setFloatingOn(v.floating); }).catch(() => {}); };
+    sync();
+    const sub = DeviceEventEmitter.addListener(VORQI_SETTINGS_EVENT, sync);
+    return () => { alive = false; sub.remove(); };
+  }, []);
   // Helyi, ellenőrzött válaszok (köszönés, GYIK) a natív üzenetek közé
   // fűzve, a küldéskori pozíciójukban, hogy a sorrend megmaradjon.
   const [localMessages, setLocalMessages] = useState<{ at: number; role: string; text: string }[]>([]);
@@ -809,6 +824,40 @@ export default function VorqiScreen() {
     const strongLocked = strongDownloaded && strongOn;
     return (
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+        <View
+          style={{
+            padding: 16, borderRadius: 18, marginBottom: 10,
+            backgroundColor: 'rgba(23,21,43,0.9)', borderWidth: 1,
+            borderColor: floatingOn ? 'rgba(255,85,168,0.7)' : 'rgba(188,121,255,0.25)',
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>✨ Lebegő VORQI</Text>
+              <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>
+                Kis lebegő AI ikon belépés után. Kezdőképernyőn sosem jelenik meg.
+              </Text>
+              <Text style={{ color: floatingOn ? '#FF55B8' : C.muted, fontWeight: '900', fontSize: 12.5, marginTop: 6 }}>
+                {floatingOn ? 'Bekapcsolva' : 'Kikapcsolva'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              accessibilityLabel="Lebegő VORQI kapcsoló"
+              accessibilityState={{ checked: floatingOn }}
+              onPress={async () => { const next = !floatingOn; setFloatingOn(next); await saveVorqiSetting(VORQI_FLOATING_KEY, next); }}
+              style={{
+                width: 58, height: 34, borderRadius: 999, padding: 3,
+                justifyContent: 'center',
+                backgroundColor: floatingOn ? '#8B35F2' : 'rgba(64,52,94,0.65)',
+              }}
+            >
+              <View style={{
+                width: 28, height: 28, borderRadius: 999, backgroundColor: '#FFFFFF',
+                alignSelf: floatingOn ? 'flex-end' : 'flex-start',
+              }} />
+            </TouchableOpacity>
+          </View>
+        </View>
         <View
           style={{
             padding: 16, borderRadius: 18, marginBottom: 10,
