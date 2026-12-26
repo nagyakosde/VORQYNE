@@ -63,17 +63,17 @@ test('boltban is él a lehúzós frissítés (Ákos ott próbálta, hiányzott)'
   assert.doesNotMatch(shop, /refreshControl/);
 });
 
-test('érintést capture fázisban mérünk, gombok/kártyák felett is működik', () => {
-  // Regresszió: ScrollView saját onTouchMove propja nem érkezik meg, ha a
-  // gyerek Pressable a responder — a küszöb sosem teljesült S23-on.
-  assert.match(pull, /onTouchStartCapture/);
-  assert.match(pull, /onTouchMoveCapture/);
-  assert.match(pull, /onTouchEndCapture/);
-  // Bubble fázis is mérhet kiegészítésként, de capture nélkül nem elég;
-  // a kettős számolást időbélyeg-deduplikáció akadályozza meg.
-  assert.match(pull, /lastMoveStamp/);
-  // görgetve felérve, ugyanazzal a mozdulattal tovább húzva is számol
-  assert.match(pull, /pull\.current = Math\.max\(0, pull\.current \+ dyStep\)/);
+test('lehúzás bárhonnan indítható a tartalom tetején, PanResponder capture-rel', () => {
+  // Ákos: ne csak a képernyő tetejétől, hanem bármely részéről lehessen
+  // lehúzni, amikor már nincs lehetőség tovább pörgetni (offsetY <= 0).
+  assert.match(pull, /PanResponder\.create/);
+  assert.match(pull, /onMoveShouldSetPanResponderCapture/);
+  assert.match(pull, /offsetY\.current <= 0\.5 && gesture\.dy > 8/);
+  assert.match(pull, /gesture\.dy > Math\.abs\(gesture\.dx\) \* 1\.5/);
+  assert.match(pull, /onPanResponderMove/);
+  assert.match(pull, /updatePull\(gesture\.dy\)/);
+  assert.match(pull, /onPanResponderRelease: finishPull/);
+  assert.match(pull, /\.\.\.panResponder\.panHandlers/);
   // látható jelző húzás közben
   assert.match(pull, /'Engedd el'/);
 });

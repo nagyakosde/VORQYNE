@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import type { GestureResponderEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
+import { ActivityIndicator, PanResponder, ScrollView, Text, View } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
 import * as Updates from 'expo-updates';
 
 // VORQYNE pull-to-refresh: lefele túlhúzás a képernyő tetején.
@@ -29,6 +29,14 @@ import * as Updates from 'expo-updates';
 // 4) Húzás közben látható jelző mutatja, hogy a gesztus él, és elengedéskor
 //    (64 px felett) vagy hosszú húzásnál (120 px) azonnal frissít.
 //
+// Bárhonnan indítható lehúzás (2026-12-26, Ákos: „ne csak a képernyő
+// tetejétől lehessen kezdeményezni, hanem a képernyő bármely részéről,
+// amikor már nincs lehetőség tovább pörgetni"): PanResponder capture
+// veszi át a gesztust a ScrollView-tól/gyerek elemektől bárhol a nem
+// videós képernyőn, de csak ha a tartalom tetején vagyunk
+// (offsetY <= 0, tovább felfelé görgetni nem lehet) és a mozdulat
+// egyértelműen lefele tart. Görgethető tartalomnál (offsetY > 0) nem
+// avatkozunk be; vízszintes húzásnál (kategória-chipek) sem.
 // Jelző-javítás (2026-12-26, Ákos: nem tudja, aktív-e a lehúzás; a
 // böngészőben látszik az aktiváció): a kis felirat helyett nagy, kör
 // alakú neon jelző ereszkedik le felül középen, mint a böngészőben.
@@ -87,9 +95,6 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
   ref,
 ) {
   const offsetY = useRef(0);
-  const startX = useRef(0);
-  const startY = useRef(0);
-  const lastY = useRef<number | null>(null);
   const pull = useRef(0);
   const triggered = useRef(false);
   const horizontal = useRef(false);
@@ -125,48 +130,16 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
   }, [onScroll, trackOffset]);
 
   const resetPull = useCallback(() => {
-    lastY.current = null;
     pull.current = 0;
     horizontal.current = false;
     setStage(0);
     showPullPx(0);
   }, [setStage, showPullPx]);
 
-  const handleTouchStartCapture = useCallback((event: GestureResponderEvent) => {
-    startX.current = event.nativeEvent.pageX;
-    startY.current = event.nativeEvent.pageY;
-    lastY.current = event.nativeEvent.pageY;
-    pull.current = 0;
-    triggered.current = false;
-    horizontal.current = false;
-  }, []);
-
-  const lastMoveStamp = useRef('');
-  const handleTouchMoveCapture = useCallback((event: GestureResponderEvent) => {
-    if (lastY.current === null || triggered.current || refreshing) return;
-    const stamp = `${event.timeStamp}-${event.nativeEvent.pageY}`;
-    if (lastMoveStamp.current === stamp) return;
-    lastMoveStamp.current = stamp;
-    const { pageX, pageY } = event.nativeEvent;
-    const dyStep = pageY - lastY.current;
-    lastY.current = pageY;
-    // Vízszintes húzás (pl. kategória-chip sor) nem frissítés.
-    if (!horizontal.current && Math.abs(pageX - startX.current) > 24 && Math.abs(pageX - startX.current) > Math.abs(pageY - startY.current)) {
-      horizontal.current = true;
-      pull.current = 0;
-      setStage(0);
-      showPullPx(0);
-      return;
-    }
-    if (horizontal.current) return;
-    if (offsetY.current <= 0) {
-      // Csak a tetején számoljuk a lefele húzást; felfele mozdulat csökkenti.
-      pull.current = Math.max(0, pull.current + dyStep);
-    } else {
-      pull.current = 0;
-    }
+  const updatePull = useCallback((dy: number) => {
+    pull.current = Math.max(0, dy);
     showPullPx(pull.current);
-    if (pull.current >= PULL_INSTANT_PX) {
+    if (pull.current >= PULL_INSTANT_PX && !triggered.current) {
       triggered.current = true;
       resetPull();
       onRefresh();
@@ -177,9 +150,9 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
     } else {
       setStage(0);
     }
-  }, [onRefresh, refreshing, resetPull, setStage, showPullPx]);
+  }, [onRefresh, resetPull, setStage, showPullPx]);
 
-  const handleTouchEndCapture = useCallback(() => {
+  const finishPull = useCallback(() => {
     const shouldRefresh = !triggered.current && !refreshing && pull.current >= PULL_TRIGGER_PX;
     resetPull();
     if (shouldRefresh) {
@@ -187,6 +160,24 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
       onRefresh();
     }
   }, [onRefresh, refreshing, resetPull]);
+
+  // A gesztust capture fázisban vesszük át bárhol a képernyőn (gombon,
+  // kártyán, bannerben is), de csak a tartalom tetején, lefele húzva.
+  const panResponder = React.useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_event, gesture) =>
+      !refreshing && offsetY.current <= 0.5 && gesture.dy > 8 && gesture.dy > Math.abs(gesture.dx) * 1.5,
+    onPanResponderGrant: () => {
+      pull.current = 0;
+      triggered.current = false;
+      horizontal.current = false;
+    },
+    onPanResponderMove: (_event, gesture) => {
+      if (!triggered.current) updatePull(gesture.dy);
+    },
+    onPanResponderRelease: finishPull,
+    onPanResponderTerminate: finishPull,
+    onPanResponderTerminationRequest: () => false,
+  }), [finishPull, refreshing, updatePull]);
 
   // Jelző-állapot a húzás mértékéből: 0..1 a küszöbig. Kis húzásnál is
   // már jól láthatóan bent van a képernyőn (nem csak egy csík látszik),
@@ -200,17 +191,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
   const indicatorLabel = refreshing ? 'Frissítés…' : pullStage === 2 ? 'Engedd el' : 'Húzd tovább';
 
   return (
-    <View
-      style={{ flex: 1 }}
-      onTouchStartCapture={handleTouchStartCapture}
-      onTouchMoveCapture={handleTouchMoveCapture}
-      onTouchEndCapture={handleTouchEndCapture}
-      onTouchCancelCapture={resetPull}
-      onTouchStart={handleTouchStartCapture}
-      onTouchMove={handleTouchMoveCapture}
-      onTouchEnd={handleTouchEndCapture}
-      onTouchCancel={resetPull}
-    >
+    <View style={{ flex: 1 }} {...panResponder.panHandlers}>
       <ScrollView
         {...rest}
         ref={ref}
