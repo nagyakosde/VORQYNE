@@ -6,10 +6,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { BrandMark } from './Brand';
+import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
+import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
+import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
+import { ownerMovieIndexFromSource } from '@/lib/ownerVideos';
+const movieAssets = [vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4];
 
 export default function VideoPlayerScreen() {
   const { url, caption } = useLocalSearchParams<{ url?: string; caption?: string }>();
-  const player = useVideoPlayer(url || '', instance => { if (url) instance.play(); });
+  const ownerMovieIndex = ownerMovieIndexFromSource(null, url);
+  const source = ownerMovieIndex !== null ? movieAssets[ownerMovieIndex] : url || '';
+  const player = useVideoPlayer(source as any, instance => { if (url) instance.play(); });
 
   function goBack() {
     if (router.canGoBack()) router.back();

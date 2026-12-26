@@ -47,9 +47,16 @@ export default function Home() {
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; });
   const [autoplay, setAutoplay] = useState(true);
+  const [posterVisible, setPosterVisible] = useState(true);
+  useEffect(() => { setPosterVisible(true); }, [post?.id, movieIndex]);
+  useEffect(() => {
+    const a = player.addListener('playingChange', ({ isPlaying }: any) => { if (isPlaying) setPosterVisible(false); });
+    const b = moviePlayer.addListener('playingChange', ({ isPlaying }: any) => { if (isPlaying) setPosterVisible(false); });
+    return () => { a.remove(); b.remove(); };
+  }, [player, moviePlayer]);
   useEffect(() => { let alive = true; loadWellbeing().then(s => { if (alive) setAutoplay(s.autoplay); }).catch(() => {}); return () => { alive = false; }; }, []);
 
-  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace(movieAssets[movieIndex] as any); moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [movieIndex, tab, post?.id, autoplay]);
+  useEffect(() => { try { const ownerIndex = post ? ownerMovieIndexFromSource(post.external_key, post.media_url) : null; if ((post && ownerIndex === null) || (!post && tab !== 'Neked')) { moviePlayer.pause(); return; } moviePlayer.replace(movieAssets[ownerIndex ?? movieIndex] as any); moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [movieIndex, tab, post?.id, post?.external_key, post?.media_url, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -144,11 +151,10 @@ export default function Home() {
   }, [tab, params.postId]);
 
   useEffect(() => {
-    if (post?.media_type === 'video' && post.media_url) {
+    const ownerMovieIndex = post ? ownerMovieIndexFromSource(post.external_key, post.media_url) : null;
+    if (post?.media_type === 'video' && post.media_url && ownerMovieIndex === null) {
       try {
-        const ownerMovieIndex = ownerMovieIndexFromSource(post.external_key, post.media_url);
-        const source = ownerMovieIndex !== null ? movieAssets[ownerMovieIndex] : post.media_url;
-        player.replace(source as any);
+        player.replace(post.media_url);
         player.loop = true;
         player.muted = false;
         player.volume = 1;
@@ -252,7 +258,7 @@ export default function Home() {
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
-  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
+  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&ownerMovieIndexFromSource(post.external_key,post.media_url)===null?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
 
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
@@ -264,11 +270,11 @@ export default function Home() {
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
-          ? <>{!!activePoster && <Image source={activePoster as any} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />}<VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} /></>
+          ? <><VideoView player={activeOwnerMovieIndex !== null ? moviePlayer : player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />{posterVisible && !!activePoster && <Image pointerEvents="none" source={activePoster as any} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />}</>
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
-                  {ownerVideoStates.length && !ownerVideoStates[movieIndex]?.canView ? <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:'white',fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View> : <><Image source={localPoster as any} resizeMode="cover" style={{position:'absolute',width:'100%',height:'100%'}}/><VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/></>}
+                  {ownerVideoStates.length && !ownerVideoStates[movieIndex]?.canView ? <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:'white',fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View> : <><VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/>{posterVisible && <Image pointerEvents="none" source={localPoster as any} resizeMode="cover" style={{position:'absolute',width:'100%',height:'100%'}}/>}</>}
                   <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />
                   <View style={{position:'absolute',left:16,bottom:112}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{OWNER_VIDEO_AUTHOR}</Text></TouchableOpacity><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title}</Text></View>
                 </View>
