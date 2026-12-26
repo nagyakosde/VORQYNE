@@ -6,6 +6,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { PremiumIcon } from '@/components/PremiumIcons';
 import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
@@ -282,7 +283,7 @@ export default function Home() {
             </TouchableOpacity>
           ))}
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
-            <Ionicons name="search" size={21} color="white"/>
+            <PremiumIcon name="search" size={24} />
           </TouchableOpacity>
         </View>
       </View>
@@ -296,11 +297,11 @@ export default function Home() {
           </TouchableOpacity>}
         </View>
         {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? t('following') : t('follow')}</Text></TouchableOpacity>}
-        <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('comment')}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? t('saved') : t('save')}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('share')}</Text></TouchableOpacity>
-        {((!post && ownerVideoStates[movieIndex]?.canEdit) || (!!post && post.user_id === currentUserId)) && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása"><Ionicons name="create-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Módosítás</Text></TouchableOpacity>}
+        <TouchableOpacity onPress={toggleLike} accessibilityRole="button" accessibilityLabel={liked ? 'Kedvelés visszavonása' : 'Kedvelés'} accessibilityState={{ selected: liked }} hitSlop={8} style={{alignItems:'center'}}><PremiumIcon name="heart" size={34} active={liked} tone="pink" /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})} accessibilityRole="button" accessibilityLabel="Komment" hitSlop={8} style={{alignItems:'center'}}><PremiumIcon name="comment" size={32} tone="purple" /><Text style={{ color: 'white', fontSize: 10 }}>{t('comment')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={toggleBookmark} accessibilityRole="button" accessibilityLabel={saved ? 'Mentés visszavonása' : 'Mentés'} accessibilityState={{ selected: saved }} hitSlop={8} style={{alignItems:'center'}}><PremiumIcon name="bookmark" size={30} active={saved} tone="cyan" /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? t('saved') : t('save')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={sharePost} accessibilityRole="button" accessibilityLabel="Megosztás" hitSlop={8} style={{alignItems:'center'}}><PremiumIcon name="share" size={32} tone="purple" /><Text style={{ color: 'white', fontSize: 10 }}>{t('share')}</Text></TouchableOpacity>
+        {((!post && ownerVideoStates[movieIndex]?.canEdit) || (!!post && post.user_id === currentUserId)) && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása"><PremiumIcon name="edit" size={32} tone="purple" /><Text style={{ color: 'white', fontSize: 10 }}>Módosítás</Text></TouchableOpacity>}
       </View>}
 
       {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>

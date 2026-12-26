@@ -30,6 +30,20 @@ test('ajándék oldal videós postId hivatkozásra LIVE-only üzenetet ad', () =
   assert.match(gifts, /Ajándék csak LIVE adásban küldhető/);
 });
 
+test('jóváhagyott prémium ikonok feedben és alsó navigációban, ajándék nélkül', () => {
+  const home = read('home.tsx');
+  for (const icon of ['heart', 'comment', 'bookmark', 'share', 'edit', 'search']) {
+    assert.match(home, new RegExp(`PremiumIcon name="${icon}"`), `hiányzó prémium ikon: ${icon}`);
+  }
+  const nav = read('components/PrimaryNav.tsx');
+  assert.match(nav, /PremiumIcon/);
+  for (const label of ['Főoldal', 'Felfedezés', 'Videók', 'Profil']) {
+    assert.match(nav, new RegExp(label));
+  }
+  const icons = read('components/PremiumIcons.tsx');
+  assert.doesNotMatch(icons, /'gift'/);
+});
+
 test('LIVE néző ajándékküldése változatlanul élő adáshoz kötött', () => {
   const liveViewer = read('live-viewer.tsx');
   assert.match(liveViewer, /rpc\('send_gift', \{ p_receiver_id: session\.host_id, p_gift_id: selectedGift\.id, p_quantity: giftQuantity, p_live_session_id: session\.id \}\)/);

@@ -1,16 +1,16 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { usePathname, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIcon, type PremiumIconName } from './PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const items = [
-  { path: '/home', label: 'Főoldal', icon: 'home-outline', activeIcon: 'home' },
-  { path: '/explore', label: 'Felfedezés', icon: 'compass-outline', activeIcon: 'compass' },
-  { path: '/create', label: 'Létrehozás', icon: 'add', activeIcon: 'add' },
-  { path: '/videos', label: 'Videók', icon: 'play-circle-outline', activeIcon: 'play-circle' },
-  { path: '/profile', label: 'Profil', icon: 'person-outline', activeIcon: 'person' },
-] as const;
+const items: { path: string; label: string; icon: PremiumIconName }[] = [
+  { path: '/home', label: 'Főoldal', icon: 'home' },
+  { path: '/explore', label: 'Felfedezés', icon: 'compass' },
+  { path: '/create', label: 'Létrehozás', icon: 'plus' },
+  { path: '/videos', label: 'Videók', icon: 'play' },
+  { path: '/profile', label: 'Profil', icon: 'profile' },
+];
 
 export function PrimaryNav() {
   const pathname = usePathname();
@@ -47,11 +47,11 @@ export function PrimaryNav() {
                   end={{ x: 1, y: 1 }}
                   style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#8B3DFF', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
                 >
-                  <Ionicons name="add" size={28} color="white" />
+                  <PremiumIcon name="plus" size={28} tone="white" />
                 </LinearGradient>
               ) : (
                 <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(232,45,187,0.22)' : 'transparent' }}>
-                  <Ionicons name={selected ? item.activeIcon as any : item.icon as any} size={25} color={selected ? '#FF8AD9' : '#F6F1FB'} />
+                  <PremiumIcon name={item.icon} size={27} active={selected} tone="pink" />
                   <Text numberOfLines={1} style={{ color: selected ? '#FF8AD9' : '#D8CFE8', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{item.label}</Text>
                   {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF38C2', shadowColor: '#FF38C2', shadowOpacity: 0.9, shadowRadius: 7 }} />}
                 </View>
