@@ -161,7 +161,7 @@ export default function Home() {
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
       if (Math.abs(gesture.dy) < 30) return;
-      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available = ownerVideoStates.filter(v => v.canView).map(v => v.index); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (gesture.dy < 0 ? 1 : available.length - 1)) % available.length]; }); return; }
+      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available: number[] = ownerVideoStates.filter(v => v.canView).map(v => v.index as number); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (gesture.dy < 0 ? 1 : available.length - 1)) % available.length]; }); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
