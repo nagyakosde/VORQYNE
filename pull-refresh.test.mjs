@@ -43,7 +43,7 @@ test('videós tartalmaknál nincs túlhúzásos frissítés', () => {
   assert.doesNotMatch(home, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
   assert.doesNotMatch(videos, /PullRefresh|refreshControl|checkAndApplyAppUpdate/);
   // a videólapozás változatlanul működik
-  assert.match(home, /gesture\.dy < 0/);
+  assert.match(home, /videoSwipeDirection\(gesture\.dy, gesture\.vy\)/);
 });
 
 test('beállításokban is él a túlhúzásos frissítés', () => {

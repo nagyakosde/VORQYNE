@@ -17,6 +17,7 @@ import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
 import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
+import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string; external_key?: string | null };
 
@@ -168,20 +169,14 @@ export default function Home() {
     }
   }, [post?.id, post?.media_url, post?.media_type, postMovieIndex]);
 
-  const swipeResponder = React.useMemo(() => PanResponder.create({
-    // Koppintást nem foglalunk le induláskor (gombok/koppintás működjön),
-    // függőleges húzást viszont capture fázisban elvesszük a gyermekektől,
-    // hogy a lapozás a videófelületen és a sáv környékén is reagáljon.
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponderCapture: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
-    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderRelease: (_event, gesture) => {
-      if (Math.abs(gesture.dy) < 30) return;
+  const swipeResponder = React.useMemo(() => {
+    function handleSwipe(gesture: { dy: number; vy: number }) {
+      const direction = videoSwipeDirection(gesture.dy, gesture.vy);
+      if (!direction) return;
       // Profilból megnyitva post=null és movieIndex él: lapozáskor a Movie-k
       // között lépünk, nem váltunk backend post állapotra (az fekete volt).
-      if (!post || posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available: number[] = ownerVideoStates.filter(v => v.canView).map(v => v.index as number); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (gesture.dy < 0 ? 1 : available.length - 1)) % available.length]; }); return; }
-      const nextIndex = gesture.dy < 0
+      if (!post || posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available: number[] = ownerVideoStates.filter(v => v.canView).map(v => v.index as number); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (direction > 0 ? 1 : available.length - 1)) % available.length]; }); return; }
+      const nextIndex = direction > 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
       const nextPost = posts[nextIndex];
@@ -214,8 +209,19 @@ export default function Home() {
           setSaved(!!bookmarkRow);
         }
       })();
-    },
-  }), [posts, postIndex, post, currentUserId, tab, ownerVideoStates]);
+    }
+    return PanResponder.create({
+      // Koppintást nem foglalunk le induláskor (gombok/koppintás működjön),
+      // függőleges húzást viszont capture fázisban elvesszük a gyermekektől,
+      // hogy a lapozás a videófelületen és a sáv környékén is reagáljon.
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponderCapture: (_event, gesture) => shouldCaptureVideoSwipe(gesture.dx, gesture.dy),
+      onMoveShouldSetPanResponder: (_event, gesture) => shouldCaptureVideoSwipe(gesture.dx, gesture.dy),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_event, gesture) => handleSwipe(gesture),
+      onPanResponderTerminate: (_event, gesture) => handleSwipe(gesture),
+    });
+  }, [posts, postIndex, post, currentUserId, tab, ownerVideoStates]);
 
   async function toggleLike() {
     if (!post) { const next=!liked; setLiked(next); setLikeCount(v=>Math.max(0,v+(next?1:-1))); return; }
@@ -268,7 +274,7 @@ export default function Home() {
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>18)return;if(e.nativeEvent.locationY<72)return;const {width,height}=Dimensions.get('window');if(e.nativeEvent.locationX>width-96&&e.nativeEvent.locationY>height-560&&e.nativeEvent.locationY<height-90)return;onVideoTap();}}>
+    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>12)return;if(e.nativeEvent.locationY<72)return;const {width,height}=Dimensions.get('window');if(e.nativeEvent.locationX>width-96&&e.nativeEvent.locationY>height-560&&e.nativeEvent.locationY<height-90)return;onVideoTap();}}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : activeMovieIndex !== null

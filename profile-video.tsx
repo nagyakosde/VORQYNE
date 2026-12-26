@@ -11,6 +11,7 @@ import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
 import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates } from '@/lib/ownerVideos';
+import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 // Profilvideók saját lejátszófelülete (Ákos kérése, 2026-12-26):
 // profilból megnyitva nem ugrik Főoldalra, vissza gombbal profilba tér.
@@ -169,16 +170,21 @@ export default function ProfileVideo() {
     }
   }, [item?.key]);
 
-  const swipeResponder = React.useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.15,
-    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.15,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderRelease: (_e, g) => {
-      if (Math.abs(g.dy) < 30 || items.length < 2) return;
-      setIndex(i => (i + (g.dy < 0 ? 1 : items.length - 1)) % items.length);
-    },
-  }), [items.length]);
+  const swipeResponder = React.useMemo(() => {
+    function handleSwipe(g: { dy: number; vy: number }) {
+      const direction = videoSwipeDirection(g.dy, g.vy);
+      if (!direction || items.length < 2) return;
+      setIndex(i => (i + (direction > 0 ? 1 : items.length - 1)) % items.length);
+    }
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponderCapture: (_e, g) => shouldCaptureVideoSwipe(g.dx, g.dy),
+      onMoveShouldSetPanResponder: (_e, g) => shouldCaptureVideoSwipe(g.dx, g.dy),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_e, g) => handleSwipe(g),
+      onPanResponderTerminate: (_e, g) => handleSwipe(g),
+    });
+  }, [items.length]);
 
   const lastTap = React.useRef(0);
   const touchStart = React.useRef<{ x: number; y: number } | null>(null);
@@ -224,7 +230,7 @@ export default function ProfileVideo() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers}
       onTouchStart={e => { touchStart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }; }}
-      onTouchEnd={e => { const s = touchStart.current; if (s && Math.hypot(e.nativeEvent.pageX - s.x, e.nativeEvent.pageY - s.y) > 18) return; if (e.nativeEvent.locationY < 72) return; const { width, height } = Dimensions.get('window'); if (e.nativeEvent.locationX > width - 96 && e.nativeEvent.locationY > height - 560 && e.nativeEvent.locationY < height - 90) return; onVideoTap(); }}>
+      onTouchEnd={e => { const s = touchStart.current; if (s && Math.hypot(e.nativeEvent.pageX - s.x, e.nativeEvent.pageY - s.y) > 12) return; if (e.nativeEvent.locationY < 72) return; const { width, height } = Dimensions.get('window'); if (e.nativeEvent.locationX > width - 96 && e.nativeEvent.locationY > height - 560 && e.nativeEvent.locationY < height - 90) return; onVideoTap(); }}>
       {item?.mediaType === 'image' && item.mediaUrl
         ? <Image source={{ uri: item.mediaUrl }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : item && item.mediaType === 'video'

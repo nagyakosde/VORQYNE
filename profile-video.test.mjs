@@ -29,7 +29,7 @@ test('profilvideó saját lejátszófelület: profilból nem Főoldalra ugrik', 
 
 test('profil-lejátszó: lapozás, pause/resume, play jel csak megállított videón', () => {
   assert.match(profileVideo, /PanResponder\.create/);
-  assert.match(profileVideo, /setIndex\(i => \(i \+ \(g\.dy < 0 \? 1 : items\.length - 1\)\) % items\.length\)/);
+  assert.match(profileVideo, /setIndex\(i => \(i \+ \(direction > 0 \? 1 : items\.length - 1\)\) % items\.length\)/);
   assert.match(profileVideo, /\{userPaused && item && <View pointerEvents="none"/);
   assert.match(profileVideo, /moviePlayer\.replace\(movieSources\[item\.movieIndex\]/);
   assert.match(profileVideo, /player\.replace\(item\.mediaUrl\)/);
