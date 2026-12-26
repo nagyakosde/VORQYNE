@@ -17,7 +17,7 @@ import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
 import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
 
-type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string };
+type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string; external_key?: string | null };
 
 export default function Home() {
   const t=useT();
@@ -46,7 +46,13 @@ export default function Home() {
   const [autoplay, setAutoplay] = useState(true);
   useEffect(() => { let alive = true; loadWellbeing().then(s => { if (alive) setAutoplay(s.autoplay); }).catch(() => {}); return () => { alive = false; }; }, []);
 
-  useEffect(() => { try { if (tab !== 'Neked' || post) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][movieIndex] as any); moviePlayer.loop = true; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [movieIndex, tab, post?.id, autoplay]);
+  // Backend owner Movie post (external_key/media_url = movie-0..3) ugyanazt a
+  // bizonyított helyi Movie lejátszási útvonalat használja, mint profilból
+  // megnyitva (movieIndex paraméter); a vorqyne:// séma nem jut natív lejátszóhoz.
+  const postMovieKey = post?.external_key ?? post?.media_url?.replace('vorqyne://', '');
+  const postMovieIndex = post?.media_type === 'video' && /^movie-[0-3]$/.test(postMovieKey ?? '') ? Number(postMovieKey!.slice(6)) : null;
+  const activeMovieIndex = post ? postMovieIndex : (tab === 'Neked' ? movieIndex : null);
+  useEffect(() => { try { if (activeMovieIndex === null) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); moviePlayer.loop = true; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -63,7 +69,7 @@ export default function Home() {
         if (active) setCurrentUserId(uid);
         const ownerState = await loadOwnerVideoStates(supabase, uid); if (active) { setOwnerProfile(ownerState.owner); setOwnerVideoStates(ownerState.videos); }
 
-        let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url')
+        let query = supabase.from('posts').select('id,user_id,caption,media_type,media_url,external_key')
           .eq('status', 'published').eq('visibility', 'public');
         if (tab === 'Követed') {
           if (!uid) {
@@ -140,7 +146,7 @@ export default function Home() {
   }, [tab, params.postId]);
 
   useEffect(() => {
-    if (post?.media_type === 'video' && post.media_url) {
+    if (post?.media_type === 'video' && post.media_url && postMovieIndex === null) {
       try {
         player.replace(post.media_url);
         player.play();
@@ -154,7 +160,7 @@ export default function Home() {
         // Ignore a stale native-player reference during navigation.
       }
     }
-  }, [post?.id, post?.media_url, post?.media_type]);
+  }, [post?.id, post?.media_url, post?.media_type, postMovieIndex]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -242,7 +248,7 @@ export default function Home() {
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
-  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
+  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
 
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
@@ -251,7 +257,7 @@ export default function Home() {
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
-          ? <VideoView player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+          ? <VideoView player={postMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
