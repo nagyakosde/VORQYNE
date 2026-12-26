@@ -80,3 +80,4 @@ test('prémium ikonok megmaradtak, ajándék nincs sima videón', () => {
 // CI újrapróba: Android bundle export.
 
 // CI újrapróba: Android bundle export, videólejátszó-javítással.
+// CI újrapróba 2: Android bundle export.
