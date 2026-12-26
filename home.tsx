@@ -52,7 +52,21 @@ export default function Home() {
   const postMovieKey = post?.external_key ?? post?.media_url?.replace('vorqyne://', '');
   const postMovieIndex = post?.media_type === 'video' && /^movie-[0-3]$/.test(postMovieKey ?? '') ? Number(postMovieKey!.slice(6)) : null;
   const activeMovieIndex = post ? postMovieIndex : (tab === 'Neked' ? movieIndex : null);
-  useEffect(() => { try { if (activeMovieIndex === null) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); moviePlayer.loop = true; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
+  // A lejátszó vorqyneMovie (movie-0) forrással jön létre. Profilból megnyitva
+  // nincs második replace: a már betöltött lejátszóhoz csatlakozik a VideoView.
+  // Feedben a post megérkezésekor az ugyanarra a forrásra hívott replace()
+  // újratöltést indított, és az azonnali play() a readyToPlay előtt elveszett,
+  // ezért fekete maradt. Csak indexváltáskor cserélünk forrást, és
+  // readyToPlay-kor újra play()-t hívunk, ha lejátszás a kívánt állapot.
+  const loadedMovieIndex = React.useRef<number | null>(0);
+  const movieShouldPlay = React.useRef(false);
+  useEffect(() => {
+    const subscription = moviePlayer.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' && movieShouldPlay.current) { try { moviePlayer.play(); } catch {} }
+    });
+    return () => subscription.remove();
+  }, [moviePlayer]);
+  useEffect(() => { try { if (activeMovieIndex === null) { movieShouldPlay.current = false; moviePlayer.pause(); return; } if (loadedMovieIndex.current !== activeMovieIndex) { moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); loadedMovieIndex.current = activeMovieIndex; } moviePlayer.loop = true; movieShouldPlay.current = autoplay; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -248,7 +262,7 @@ export default function Home() {
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
-  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){active.play();setPaused(false);}else{active.pause();setPaused(true);}}catch{}}},360);}
+  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){movieShouldPlay.current=true;active.play();setPaused(false);}else{movieShouldPlay.current=false;active.pause();setPaused(true);}}catch{}}},360);}
 
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
@@ -257,7 +271,7 @@ export default function Home() {
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         : post?.media_type === 'video'
-          ? <VideoView player={postMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+          ? <VideoView key={post.id} player={postMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
               {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
                 <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>

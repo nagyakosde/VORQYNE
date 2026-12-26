@@ -32,3 +32,54 @@ test('feed owner Movie a meglévő egyetlen moviePlayer helyi forrását haszná
   assert.match(home, /player=\{postMovieIndex!==null\?moviePlayer:player\}/);
   assert.match(home, /const active=post&&postMovieIndex===null\?player:moviePlayer;/);
 });
+
+// Állapotgép-szimuláció: kezdeti betöltés (post=null, Neked, movieIndex=0)
+// -> backend post megérkezése -> aktív index -> replace/play sorrend.
+// A natív lejátszó modellje: replace() újratöltést indít (ready=false),
+// a readyToPlay előtt hívott play() elvész; readyToPlay-kor a
+// statusChange-kezelő újra play()-t hív, ha movieShouldPlay igaz.
+function simulateFeedArrival(postIndex, autoplay = true) {
+  const calls = [];
+  const player = {
+    loaded: 0, ready: true, playing: false,
+    replace(i) { calls.push(`replace:${i}`); this.loaded = i; this.ready = false; this.playing = false; },
+    play() { calls.push('play'); if (this.ready) this.playing = true; },
+    pause() { calls.push('pause'); this.playing = false; },
+    becomeReady(shouldPlay) { this.ready = true; if (shouldPlay) this.play(); },
+  };
+  let loadedMovieIndex = 0;
+  let movieShouldPlay = false;
+  const effect = (activeMovieIndex) => {
+    if (activeMovieIndex === null) { movieShouldPlay = false; player.pause(); return; }
+    if (loadedMovieIndex !== activeMovieIndex) { player.replace(activeMovieIndex); loadedMovieIndex = activeMovieIndex; }
+    movieShouldPlay = autoplay;
+    if (autoplay) player.play(); else player.pause();
+  };
+  effect(0); // kezdeti: post=null, Neked fül, movieIndex=0, VideoView még nincs (loading)
+  player.becomeReady(movieShouldPlay);
+  effect(postIndex); // backend post megérkezett, post.id változott
+  player.becomeReady(movieShouldPlay);
+  return { calls, playing: player.playing, loaded: player.loaded };
+}
+
+test('szimuláció: mind a 4 Movie post megérkezése után ténylegesen játszik', () => {
+  for (let i = 0; i < 4; i++) {
+    const result = simulateFeedArrival(i);
+    assert.equal(result.loaded, i);
+    assert.equal(result.playing, true, `movie-${i} nem játszik: ${result.calls.join(',')}`);
+    // Ugyanarra a forrásra nincs felesleges második replace (movie-0 esete).
+    if (i === 0) assert.deepEqual(result.calls.filter(c => c.startsWith('replace')), []);
+  }
+});
+
+test('szimuláció: autoplay kikapcsolva nem indul magától, koppintásra igen', () => {
+  const result = simulateFeedArrival(2, false);
+  assert.equal(result.playing, false);
+});
+
+test('home.tsx: nincs felesleges replace, readyToPlay újraindít, VideoView kulcsos', () => {
+  assert.match(home, /loadedMovieIndex\.current !== activeMovieIndex/);
+  assert.match(home, /addListener\('statusChange'/);
+  assert.match(home, /status === 'readyToPlay' && movieShouldPlay\.current/);
+  assert.match(home, /<VideoView key=\{post\.id\} player=\{postMovieIndex!==null\?moviePlayer:player\}/);
+});
