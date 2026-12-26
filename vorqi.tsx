@@ -17,6 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { C } from '@/lib/theme';
 import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeView';
 import { VorqiAvatarView, VorqiWaveView } from '@/components/VorqiAvatar';
@@ -88,6 +89,8 @@ export default function VorqiScreen() {
   const [languageQuery, setLanguageQuery] = useState('');
   const [notice, setNotice] = useState('');
   const [voiceGender, setVoiceGender] = useState<'male' | 'female'>('male');
+  const [updateState, setUpdateState] = useState<'idle'|'checking'|'available'|'downloading'|'none'|'error'>('idle');
+  const [updateMessage, setUpdateMessage] = useState('');
   // Helyi, ellenőrzött válaszok (köszönés, GYIK) a natív üzenetek közé
   // fűzve, a küldéskori pozíciójukban, hogy a sorrend megmaradjon.
   const [localMessages, setLocalMessages] = useState<{ at: number; role: string; text: string }[]>([]);
@@ -113,6 +116,37 @@ export default function VorqiScreen() {
     },
     [apply],
   );
+
+  const checkForUpdate = useCallback(async (manual = false) => {
+    try {
+      setUpdateState('checking');
+      if (manual) setUpdateMessage('Frissítés keresése…');
+      const result = await Updates.checkForUpdateAsync();
+      if (result.isAvailable) {
+        setUpdateState('available');
+        setUpdateMessage('Új verzió elérhető! Koppints a Frissítés gombra.');
+      } else {
+        setUpdateState('none');
+        if (manual) setUpdateMessage('Nincs új verzió, a legfrissebb fut.');
+      }
+    } catch {
+      setUpdateState('error');
+      if (manual) setUpdateMessage('Nem sikerült ellenőrizni. Próbáld újra internetkapcsolattal.');
+    }
+  }, []);
+  const applyUpdate = useCallback(async () => {
+    try {
+      setUpdateState('downloading');
+      setUpdateMessage('Frissítés letöltése…');
+      await Updates.fetchUpdateAsync();
+      setUpdateMessage('Frissítés kész, újraindul az app…');
+      await Updates.reloadAsync();
+    } catch {
+      setUpdateState('error');
+      setUpdateMessage('A frissítés letöltése nem sikerült. Próbáld újra.');
+    }
+  }, []);
+  useEffect(() => { checkForUpdate(false); }, [checkForUpdate]);
 
   useEffect(() => {
     if (!isVorqiAvailable) return;
@@ -855,6 +889,17 @@ export default function VorqiScreen() {
           <Text style={{ color: C.muted, fontSize: 11.5, marginTop: 10 }}>
             {t('voiceSavedNote')}
           </Text>
+        </View>
+        <View style={{ padding: 16, borderRadius: 18, marginBottom: 10, backgroundColor: 'rgba(23,21,43,0.9)', borderWidth: 1, borderColor: updateState === 'available' ? 'rgba(255,85,168,0.7)' : 'rgba(82,229,242,0.45)' }}>
+          <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>🔄 Frissítés</Text>
+          <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 3 }}>{`Jelenlegi verzió: VORQYNE ${Constants.expoConfig?.version ?? ''}`}</Text>
+          {updateState === 'available' ? <Text style={{ color: '#FF55B8', fontWeight: '900', fontSize: 13.5, marginTop: 8 }}>✨ Új verzió elérhető!</Text> : null}
+          {updateMessage ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>{updateMessage}</Text> : null}
+          <TouchableOpacity disabled={updateState === 'checking' || updateState === 'downloading'} onPress={() => updateState === 'available' ? applyUpdate() : checkForUpdate(true)} style={{ borderRadius: 999, overflow: 'hidden', marginTop: 14, opacity: updateState === 'checking' || updateState === 'downloading' ? 0.6 : 1 }}>
+            <LinearGradient colors={['#FF55B8', '#7B2CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 13, alignItems: 'center' }}>
+              <Text style={{ color: 'white', fontWeight: '900', fontSize: 14.5 }}>{updateState === 'available' ? 'Frissítés most' : updateState === 'checking' ? 'Keresés…' : updateState === 'downloading' ? 'Letöltés…' : 'Frissítés keresése'}</Text>
+            </LinearGradient>
+          </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => setPanel('language')}
