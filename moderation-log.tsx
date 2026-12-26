@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, SafeAreaView, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './supabase';
-import { ACTION_LABELS, auditDocumentText, formatAuditTime, groupAuditByPerson, type AuditEntry } from './lib/auditLog';
+import { ACTION_LABELS, auditDocumentText, formatAuditTime, formatAuditValueChange, groupAuditByPerson, type AuditEntry } from './lib/auditLog';
 
 export default function ModerationLog() {
+  const insets=useSafeAreaInsets();
   const [loading,setLoading]=useState(true);
   const [role,setRole]=useState('');
   const [entries,setEntries]=useState<AuditEntry[]>([]);
@@ -64,7 +66,7 @@ export default function ModerationLog() {
   };
 
   return <SafeAreaView style={{flex:1,backgroundColor:'#05040D'}}>
-    <ScrollView contentContainerStyle={{padding:18,paddingBottom:110}} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{padding:18,paddingTop:insets.top+12,paddingBottom:110}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:16}}>
         <TouchableOpacity onPress={()=>selectedPerson?setSelectedActor(null):router.back()} accessibilityLabel="Vissza" style={{padding:6}}><Ionicons name="chevron-back" size={28} color="white"/></TouchableOpacity>
         <View style={{flex:1}}>
@@ -100,7 +102,7 @@ export default function ModerationLog() {
         visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12}}>
           <Text style={{color:'#FF7AD9',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
           <Text style={{color:'white',fontSize:17,fontWeight:'900',marginTop:5}}>{ACTION_LABELS[e.action]||e.action}</Text>
-          <Text style={{color:'#D8CFE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{'\n'}Előző: {e.old_value==null?'—':JSON.stringify(e.old_value)} · Új: {e.new_value==null?'—':JSON.stringify(e.new_value)}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
+          <Text style={{color:'#D8CFE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
           <Text selectable style={{color:'#776C8F',fontSize:10,marginTop:9}}>Naplóazonosító: {e.id}</Text>
         </View>)}
     </ScrollView>

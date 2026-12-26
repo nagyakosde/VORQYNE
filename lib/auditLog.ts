@@ -19,7 +19,32 @@ export function formatAuditTime(value: string): string {
   const p = (n:number)=>String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
-const show = (v:unknown)=> v==null ? '—' : typeof v==='string' ? v : JSON.stringify(v);
+const isRecord=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const FIELD_LABELS:Record<string,string>={name:'Név',coin_cost:'Ár',active:'Aktív',status:'Állapot',rarity:'Kategória',caption:'Leírás',visibility:'Láthatóság',title:'Cím',banned_until:'Tiltás lejárata',live_banned_until:'LIVE tiltás lejárata',permanent:'Végleges',asset_url:'Kép'};
+const STATUS_LABELS:Record<string,string>={published:'Közzétéve',removed:'Eltávolítva',live:'Élőben',ended:'Leállítva',public:'Nyilvános',followers:'Követőknek',private:'Privát',basic:'Normál',premium:'Prémium',epic:'Epikus',legendary:'Legendás'};
+function readableValue(key:string,v:unknown):string{
+  if(v==null)return '—';
+  if(key==='coin_cost')return `${v} COIN`;
+  if(key==='active'||key==='permanent')return v?'igen':'nem';
+  if((key==='banned_until'||key==='live_banned_until')&&typeof v==='string')return v==='infinity'?'végleges':formatAuditTime(v);
+  if(typeof v==='string')return STATUS_LABELS[v]||v;
+  if(typeof v==='boolean')return v?'igen':'nem';
+  return String(v);
+}
+export function formatAuditValueChange(e:AuditEntry):string{
+  const oldV=isRecord(e.old_value)?e.old_value:null;
+  const newV=isRecord(e.new_value)?e.new_value:null;
+  if(!oldV&&!newV)return '';
+  const keys=Array.from(new Set([...Object.keys(oldV||{}),...Object.keys(newV||{})]))
+    .filter(k=>JSON.stringify(oldV?.[k])!==JSON.stringify(newV?.[k])||!oldV||!newV);
+  const shown=keys.filter(k=>!(e.action==='update_gift_price'&&k==='name'));
+  if(shown.length===0)return '';
+  return shown.map(k=>{
+    const label=FIELD_LABELS[k]||k;
+    if(oldV&&newV)return `Előző ${label.toLocaleLowerCase('hu')}: ${readableValue(k,oldV[k])} · Új ${label.toLocaleLowerCase('hu')}: ${readableValue(k,newV[k])}`;
+    return `${label}: ${readableValue(k,(newV||oldV)?.[k])}`;
+  }).join('\n');
+}
 export function auditEntryText(e:AuditEntry):string {
   return [
     `${formatAuditTime(e.created_at)} · ${ACTION_LABELS[e.action]||e.action}`,
@@ -27,7 +52,8 @@ export function auditEntryText(e:AuditEntry):string {
     `Kivel/mivel: ${e.target_username||e.target_user_id||e.entity_id||'—'}${e.entity_type?` (${e.entity_type})`:''}`,
     `Miért: ${e.reason||'—'}`,
     e.duration_hours!=null?`Időtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:'',
-    `Előző érték: ${show(e.old_value)} · Új érték: ${show(e.new_value)} · Eredmény: ${e.result||'sikeres'}`,
+    formatAuditValueChange(e),
+    `Eredmény: ${e.result||'sikeres'}`,
     `Naplóazonosító: ${e.id}`,
   ].filter(Boolean).join('\n');
 }

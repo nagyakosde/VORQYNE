@@ -34,7 +34,7 @@ test('másodpercre pontos ki jogosultság kivel miért régi új eredmény',()=>
   assert.match(screen,/Jogosultság:/);
   assert.match(screen,/Kivel\/mivel:/);
   assert.match(screen,/Miért:/);
-  assert.match(screen,/Előző:/);
+  assert.match(screen,/formatAuditValueChange/);
   assert.match(screen,/Eredmény:/);
   assert.match(screen,/Dátumtól/);
 });
