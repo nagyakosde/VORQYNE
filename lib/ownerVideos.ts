@@ -140,3 +140,5 @@ export async function loadOwnerVideoStates(
     return { owner, videos: defaults(false), backendReady: false };
   }
 }
+
+// OTA CI újrapróba: bundle ellenőrzés.
