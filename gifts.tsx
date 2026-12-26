@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { C } from '@/lib/theme';
 import { H, GlassCard, Chip, GlowButton } from '@/components/PremiumUI';
 import { supabase } from './supabase';
@@ -21,6 +21,9 @@ const fallback: Gift[] = [
 const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
 
 export default function Gifts() {
+  // Ákos döntése: ajándék csak LIVE adásban küldhető. Régi videós
+  // hivatkozás (postId paraméter) nem nyit ajándékküldést sima videóhoz.
+  const params = useLocalSearchParams<{ postId?: string }>();
   const [active, setActive] = useState('all');
   const [gifts, setGifts] = useState<Gift[]>(fallback);
   const [balance, setBalance] = useState<number | null>(null);
@@ -66,6 +69,17 @@ export default function Gifts() {
   useFocusEffect(useCallback(() => {
     void refreshStore().catch(() => undefined);
   }, [refreshStore]));
+
+  if (params.postId) {
+    return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 7 }}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
+        <H title="LIVE ajándékok" sub="Ajándék csak LIVE adásban küldhető az élőzőnek, sima videóhoz nem." />
+        <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ez a hivatkozás még egy videóhoz tartozott. Nyiss meg egy élő adást, és ott tudsz ajándékot küldeni.</Text></GlassCard>
+        <GlowButton title="VISSZA A VIDEÓKHOZ" icon="play-circle" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
+      </View>
+    </SafeAreaView>;
+  }
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false}>
     <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
