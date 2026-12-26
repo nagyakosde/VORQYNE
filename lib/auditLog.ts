@@ -32,5 +32,19 @@ export function auditEntryText(e:AuditEntry):string {
   ].filter(Boolean).join('\n');
 }
 export function auditDocumentText(entries:AuditEntry[], ownerName:string):string {
-  return [`VORQYNE jogosultsági napló – ${ownerName}`,`Exportálva: ${formatAuditTime(new Date().toISOString())}`,`Bejegyzések: ${entries.length}`,'',...entries.map(auditEntryText).join('\n\n').split('\n')].join('\n');
+  return [`VORQYNE névre szóló napló – ${ownerName}`,`Exportálva: ${formatAuditTime(new Date().toISOString())}`,`Bejegyzések: ${entries.length}`,'',...entries.map(auditEntryText).join('\n\n').split('\n')].join('\n');
+}
+
+export type AuditPerson = { actorId: string; name: string; role: string; count: number; lastAt: string; entries: AuditEntry[] };
+export function groupAuditByPerson(entries:AuditEntry[]):AuditPerson[] {
+  const map=new Map<string,AuditPerson>();
+  for(const e of entries){
+    const actorId=e.actor_id||'ismeretlen';
+    const name=e.actor_username||actorId;
+    const role=(e.actor_role||'ismeretlen').toUpperCase();
+    const existing=map.get(actorId);
+    if(existing){existing.count+=1;existing.entries.push(e);if(e.created_at>existing.lastAt)existing.lastAt=e.created_at;}
+    else map.set(actorId,{actorId,name,role,count:1,lastAt:e.created_at,entries:[e]});
+  }
+  return Array.from(map.values()).sort((a,b)=>b.lastAt.localeCompare(a.lastAt));
 }

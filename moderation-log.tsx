@@ -3,17 +3,16 @@ import { ActivityIndicator, Alert, SafeAreaView, ScrollView, Share, Text, TextIn
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
-import { ACTION_LABELS, auditDocumentText, formatAuditTime, type AuditEntry } from './lib/auditLog';
+import { ACTION_LABELS, auditDocumentText, formatAuditTime, groupAuditByPerson, type AuditEntry } from './lib/auditLog';
 
 export default function ModerationLog() {
   const [loading,setLoading]=useState(true);
   const [role,setRole]=useState('');
-  const [name,setName]=useState('');
   const [entries,setEntries]=useState<AuditEntry[]>([]);
   const [query,setQuery]=useState('');
   const [from,setFrom]=useState('');
   const [to,setTo]=useState('');
-  const [actor,setActor]=useState('all');
+  const [selectedActor,setSelectedActor]=useState<string|null>(null);
 
   const load=useCallback(async()=>{
     setLoading(true);
@@ -21,62 +20,84 @@ export default function ModerationLog() {
       const {data:auth}=await supabase.auth.getSession();
       const uid=auth.session?.user?.id;
       if(!uid){router.replace('/login');return;}
-      const {data:profile,error:profileError}=await supabase.from('profiles').select('role,username,display_name').eq('id',uid).maybeSingle();
+      const {data:profile,error:profileError}=await supabase.from('profiles').select('role').eq('id',uid).maybeSingle();
       if(profileError)throw profileError;
       const currentRole=profile?.role||'member';
       setRole(currentRole);
-      setName(profile?.display_name||profile?.username||'Jogosult felhasználó');
-      if(currentRole!=='owner'&&currentRole!=='moderator'){setEntries([]);return;}
+      if(currentRole!=='owner'){setEntries([]);return;}
       const {data,error}=await supabase.rpc('get_privileged_audit_log',{
         p_from:from?new Date(`${from}T00:00:00`).toISOString():null,
         p_to:to?new Date(`${to}T23:59:59`).toISOString():null,
-        p_actor:actor==='all'?null:actor,
+        p_actor:null,
       });
       if(error)throw error;
       setEntries((data||[]) as AuditEntry[]);
     }catch(e){
-      Alert.alert('Jogosultsági napló',e instanceof Error?e.message:'A napló betöltése nem sikerült. Backend aktiválás szükséges lehet.');
+      Alert.alert('Naplózások',e instanceof Error?e.message:'A naplók betöltése nem sikerült. Backend aktiválás szükséges lehet.');
     }finally{setLoading(false);}
-  },[from,to,actor]);
+  },[from,to]);
 
   useEffect(()=>{void load();},[load]);
-  const actors=useMemo(()=>Array.from(new Map(entries.filter(e=>e.actor_id).map(e=>[e.actor_id as string,e.actor_username||e.actor_id as string])).entries()),[entries]);
-  const visible=useMemo(()=>{
-    const q=query.trim().toLocaleLowerCase('hu');
-    if(!q)return entries;
-    return entries.filter(e=>JSON.stringify(e).toLocaleLowerCase('hu').includes(q)||(ACTION_LABELS[e.action]||'').toLocaleLowerCase('hu').includes(q));
-  },[entries,query]);
 
-  const exportDocument=async()=>{
-    try{await Share.share({title:'VORQYNE jogosultsági napló',message:auditDocumentText(visible,name)});}
+  const persons=useMemo(()=>groupAuditByPerson(entries),[entries]);
+  const selectedPerson=useMemo(()=>persons.find(p=>p.actorId===selectedActor)||null,[persons,selectedActor]);
+  const visiblePersons=useMemo(()=>{
+    const q=query.trim().toLocaleLowerCase('hu');
+    if(!q)return persons;
+    return persons.filter(p=>p.name.toLocaleLowerCase('hu').includes(q)||p.role.toLocaleLowerCase('hu').includes(q));
+  },[persons,query]);
+  const visibleEntries=useMemo(()=>{
+    if(!selectedPerson)return [];
+    const q=query.trim().toLocaleLowerCase('hu');
+    if(!q||selectedPerson.name.toLocaleLowerCase('hu').includes(q))return selectedPerson.entries;
+    return selectedPerson.entries.filter(e=>JSON.stringify(e).toLocaleLowerCase('hu').includes(q)||(ACTION_LABELS[e.action]||'').toLocaleLowerCase('hu').includes(q));
+  },[selectedPerson,query]);
+
+  const exportPerson=async()=>{
+    if(!selectedPerson)return;
+    try{await Share.share({title:`VORQYNE névre szóló napló – ${selectedPerson.name}`,message:auditDocumentText(visibleEntries,`${selectedPerson.name} (${selectedPerson.role})`)});}
+    catch{Alert.alert('Exportálás','A dokumentum megosztása nem sikerült.');}
+  };
+  const exportAll=async()=>{
+    try{await Share.share({title:'VORQYNE Naplózások – minden jogosult',message:auditDocumentText(entries,'Minden jogosult')});}
     catch{Alert.alert('Exportálás','A dokumentum megosztása nem sikerült.');}
   };
 
   return <SafeAreaView style={{flex:1,backgroundColor:'#05040D'}}>
     <ScrollView contentContainerStyle={{padding:18,paddingBottom:110}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:16}}>
-        <TouchableOpacity onPress={()=>router.back()} accessibilityLabel="Vissza" style={{padding:6}}><Ionicons name="chevron-back" size={28} color="white"/></TouchableOpacity>
+        <TouchableOpacity onPress={()=>selectedPerson?setSelectedActor(null):router.back()} accessibilityLabel="Vissza" style={{padding:6}}><Ionicons name="chevron-back" size={28} color="white"/></TouchableOpacity>
         <View style={{flex:1}}>
-          <Text style={{color:'white',fontSize:24,fontWeight:'900'}}>Jogosultsági napló</Text>
-          <Text style={{color:'#B9AEC8',fontSize:12,marginTop:3}}>{role==='owner'?'OWNER · minden jogosult tevékenysége':role==='moderator'?'Moderator · saját tevékenységeid':'Csak jogosultaknak'} · másodpercre pontos</Text>
+          <Text style={{color:'white',fontSize:24,fontWeight:'900'}}>{selectedPerson?`${selectedPerson.name} naplója`:'Naplózások'}</Text>
+          <Text style={{color:'#B9AEC8',fontSize:12,marginTop:3}}>{selectedPerson?`${selectedPerson.role} · névre szóló napló · másodpercre pontos`:'OWNER · minden jogosult névre szóló naplója · másodpercre pontos'}</Text>
         </View>
-        <TouchableOpacity onPress={exportDocument} accessibilityLabel="Naplódokumentum exportálása" style={{backgroundColor:'#7C3AED',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>
+        {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#7C3AED',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
       </View>
 
-      <TextInput value={query} onChangeText={setQuery} placeholder="Keresés személy, művelet, ok vagy tartalom alapján" placeholderTextColor="#8E82A3" style={{backgroundColor:'#151126',color:'white',borderRadius:14,padding:14,marginBottom:10}}/>
-      <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
-        <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:'white',borderRadius:14,padding:13}}/>
-        <TextInput value={to} onChangeText={setTo} placeholder="Dátumig: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:'white',borderRadius:14,padding:13}}/>
-      </View>
-      {role==='owner'&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:12}}>
-        {[['all','Minden jogosult'],...actors].map(([id,label])=><TouchableOpacity key={id} onPress={()=>setActor(id)} style={{backgroundColor:actor===id?'#B527D7':'#1B1530',borderRadius:999,paddingHorizontal:14,paddingVertical:9}}><Text style={{color:'white',fontWeight:'800',fontSize:12}}>{label}</Text></TouchableOpacity>)}
-      </ScrollView>}
-      <TouchableOpacity onPress={load} style={{backgroundColor:'#241A42',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:'white',fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
+      {role==='owner'&&<>
+        <TextInput value={query} onChangeText={setQuery} placeholder={selectedPerson?'Keresés művelet, ok vagy tartalom alapján':'Keresés név vagy jogosultság alapján'} placeholderTextColor="#8E82A3" style={{backgroundColor:'#151126',color:'white',borderRadius:14,padding:14,marginBottom:10}}/>
+        <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
+          <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:'white',borderRadius:14,padding:13}}/>
+          <TextInput value={to} onChangeText={setTo} placeholder="Dátumig: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:'white',borderRadius:14,padding:13}}/>
+        </View>
+        <TouchableOpacity onPress={load} style={{backgroundColor:'#241A42',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:'white',fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
+      </>}
 
-      {loading?<ActivityIndicator color="#E82DBB" size="large"/>:role!=='owner'&&role!=='moderator'?
-        <View style={{backgroundColor:'#151126',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:'white',fontWeight:'900',fontSize:16,marginTop:10}}>Nincs jogosultsági naplóhoz hozzáférésed</Text></View>:
-        visible.length===0?<Text style={{color:'#B9AEC8',textAlign:'center',marginTop:30}}>Nincs bejegyzés a megadott szűrésre.</Text>:
-        visible.map(e=><View key={e.id} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12}}>
+      {loading?<ActivityIndicator color="#E82DBB" size="large"/>:role!=='owner'?
+        <View style={{backgroundColor:'#151126',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:'white',fontWeight:'900',fontSize:16,marginTop:10}}>Naplózások csak OWNER fiókból tekinthetők meg</Text></View>:
+        !selectedPerson?
+        visiblePersons.length===0?<Text style={{color:'#B9AEC8',textAlign:'center',marginTop:30}}>Nincs naplóbejegyzés a megadott szűrésre.</Text>:
+        visiblePersons.map(p=><TouchableOpacity key={p.actorId} onPress={()=>{setSelectedActor(p.actorId);setQuery('');}} accessibilityRole="button" accessibilityLabel={`${p.name} naplójának megnyitása`} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12,flexDirection:'row',alignItems:'center',gap:13}}>
+          <View style={{width:52,height:52,borderRadius:16,backgroundColor:'#2A0E3D',alignItems:'center',justifyContent:'center'}}><Ionicons name="document-text-outline" size={27} color="#FF8AD9"/></View>
+          <View style={{flex:1}}>
+            <Text style={{color:'white',fontSize:17,fontWeight:'900'}}>{p.name} naplója</Text>
+            <Text style={{color:'#B9AEC8',fontSize:12,marginTop:4}}>{p.role} · {p.count} bejegyzés</Text>
+            <Text style={{color:'#776C8F',fontSize:11,marginTop:3}}>Utolsó tevékenység: {formatAuditTime(p.lastAt)}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color="#E7C7F5"/>
+        </TouchableOpacity>):
+        visibleEntries.length===0?<Text style={{color:'#B9AEC8',textAlign:'center',marginTop:30}}>Nincs bejegyzés a megadott szűrésre.</Text>:
+        visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12}}>
           <Text style={{color:'#FF7AD9',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
           <Text style={{color:'white',fontSize:17,fontWeight:'900',marginTop:5}}>{ACTION_LABELS[e.action]||e.action}</Text>
           <Text style={{color:'#D8CFE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{'\n'}Előző: {e.old_value==null?'—':JSON.stringify(e.old_value)} · Új: {e.new_value==null?'—':JSON.stringify(e.new_value)}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
