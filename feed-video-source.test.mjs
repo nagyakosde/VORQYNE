@@ -34,12 +34,18 @@ test('mind a négy owner Movie forrása helyi assetre képeződik', () => {
   assert.match(lib, /vorqyne:\\\/\\\//);
 });
 
-test('owner Movie bizonyított helyi lejátszón fut, valódi URL külön lejátszón', () => {
+test('owner Movie egyetlen bizonyított lejátszón fut, valódi URL külön lejátszón', () => {
   assert.match(home, /select\('id,user_id,caption,media_type,media_url,external_key,thumbnail_url'\)/);
-  assert.doesNotMatch(home, /moviePlayer\d?\.replace\(/);
-  for (const n of [0,1,2,3]) assert.match(home, new RegExp('useVideoPlayer\\(vorqyneMovie' + (n===0?'':n+1) + ' as any'));
+  // Régi bizonyított minta: egyetlen Movie-lejátszó forrással létrehozva,
+  // lapozáskor replace() + play(). Négy egyidejű data URI lejátszó tilos.
+  assert.equal((home.match(/useVideoPlayer\(/g) || []).length, 2);
+  assert.match(home, /const moviePlayer = useVideoPlayer\(vorqyneMovie as any/);
+  assert.doesNotMatch(home, /moviePlayers/);
+  assert.doesNotMatch(home, /moviePlayer\d/);
+  assert.match(home, /moviePlayer\.replace\(movieAssets\[activeIndex\] as any\)/);
+  assert.match(home, /if \(autoplay\) \{ if \(!userPausedRef\.current\) moviePlayer\.play\(\); \} else \{ moviePlayer\.pause\(\); \}/);
   assert.match(home, /ownerMovieIndex === null\) \{\s+try \{\s+player\.replace\(post\.media_url\)/);
-  assert.match(home, /VideoView player=\{ownerIdx !== null \? moviePlayers\[ownerIdx\] : player\}/);
+  assert.match(home, /VideoView player=\{ownerIdx !== null \? moviePlayer : player\}/);
   assert.doesNotMatch(home, /player\.replace\(source as any\)/);
   for (const asset of ['vorqyneMovie', 'vorqyneMovie2', 'vorqyneMovie3', 'vorqyneMovie4']) assert.ok(home.includes(asset), asset);
 });
@@ -56,7 +62,7 @@ test('minden felület ugyanarra a Movie lejátszóútra jut', () => {
 test('automatikus indulás, hang, borító és koppintásos szünet megvan', () => {
   assert.match(home, /player\.muted = false/);
   assert.match(home, /player\.volume = 1/);
-  assert.match(home, /autoplay === null/);
+  assert.match(home, /useState\(true\);\n  const \[posterVisible/);
   assert.match(home, /if \(autoplay\) \{ if \(!userPausedRef\.current\) player\.play\(\); \} else \{ player\.pause\(\); \}/);
   assert.match(home, /vorqynePosters\[ownerIdx\]/);
   assert.match(home, /posterVisible && !!poster/);
