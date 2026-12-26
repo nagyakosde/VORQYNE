@@ -1,4 +1,4 @@
-export type GiftCatalogItem = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string };
+export type GiftCatalogItem = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string; asset_url?: string | null };
 
 // Ákos által jóváhagyott normál LIVE ajándékok. A név és az ár csak az
 // ajándék képe alatt szerepelhet, a képelembe nincs beleégetve.
@@ -15,8 +15,12 @@ export const NORMAL_GIFTS: GiftCatalogItem[] = [
 
 /** Normal gifts first, then the backend catalogue order; backend rows win. */
 export function mergeGiftCatalogue<T extends GiftCatalogItem>(backend: T[]): (T | GiftCatalogItem)[] {
-  const byId = new Map(backend.map(g => [g.id, g]));
-  const normal = NORMAL_GIFTS.map(g => byId.get(g.id) ?? g);
-  const rest = backend.filter(g => !NORMAL_GIFTS.some(n => n.id === g.id));
+  // Backend a forrás: OWNER által törölt (active=false) ajándék senkinél
+  // nem jelenhet meg újra kliens-fallbackből. Fallback csak üres/hibás
+  // backend válasz esetén él a hívó oldalon.
+  if (!backend.length) return [...NORMAL_GIFTS];
+  const normalIds = new Set(NORMAL_GIFTS.map(g => g.id));
+  const normal = backend.filter(g => normalIds.has(g.id));
+  const rest = backend.filter(g => !normalIds.has(g.id));
   return [...normal, ...rest];
 }

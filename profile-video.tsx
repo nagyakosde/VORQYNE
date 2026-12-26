@@ -6,6 +6,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { VideoActionRail } from '@/components/VideoActionRail';
+import { ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
@@ -36,6 +37,7 @@ type Item = {
 export default function ProfileVideo() {
   const params = useLocalSearchParams<{ movieIndex?: string; postId?: string; userId?: string }>();
   const [items, setItems] = useState<Item[]>([]);
+  const { isOwner } = useIsOwner();
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -254,6 +256,8 @@ export default function ProfileVideo() {
       {item && <VideoActionRail
         avatarUri={item.avatar} authorName={item.author} authorId={item.authorId} verified={item.verified}
         liked={liked} likeCount={likeCount} saved={saved} canEdit={item.canEdit}
+        canOwnerDelete={isOwner && !!item.postId && !!item.authorId && item.authorId !== currentUserId}
+        onOwnerDelete={() => item.postId && ownerDeleteVideo(item.postId, () => setItems(current => current.filter(x => x.postId !== item.postId)))}
         onProfile={goBack}
         onLike={() => void toggleLike()}
         onComment={() => router.push({ pathname: '/comments', params: { postId: item.postId || item.key } })}

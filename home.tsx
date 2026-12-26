@@ -8,6 +8,7 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { PremiumIcon } from '@/components/PremiumIcons';
 import { VideoActionRail } from '@/components/VideoActionRail';
+import { ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
@@ -23,6 +24,7 @@ type FeedPost = { id: string; user_id: string; caption: string; media_type: 'vid
 
 export default function Home() {
   const t=useT();
+  const { isOwner } = useIsOwner();
   const params=useLocalSearchParams<{postId?:string;movieIndex?:string;tab?:string}>();
   const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>(params.tab==='Követed'||params.tab==='Trending'?params.tab:'Neked');
   const [liked, setLiked] = useState(false);
@@ -313,6 +315,8 @@ export default function Home() {
         verified={post?authorVerified:true}
         liked={liked} likeCount={likeCount} saved={saved}
         canEdit={(!post && !!ownerVideoStates[movieIndex]?.canEdit) || (!!post && post.user_id === currentUserId)}
+        canOwnerDelete={isOwner && !!post && post.user_id !== currentUserId}
+        onOwnerDelete={() => post && ownerDeleteVideo(post.id, () => { setPosts(current => current.filter(x => x.id !== post.id)); setPost(null); })}
         showFollow={showFollow} following={following}
         commentLabel={t('comment')} saveLabel={t('save')} savedLabel={t('saved')} shareLabel={t('share')}
         onProfile={openAuthorProfile}

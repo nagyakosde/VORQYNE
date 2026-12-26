@@ -13,6 +13,7 @@ import { mergeGiftCatalogue } from './lib/normalGifts';
 import { appendGiftEffectQueue, canFinishGiftEffect, getGiftEffectDuration, type GiftEffectEvent } from './lib/giftEffectQueue';
 import { BrandMark, CoinMark, Wordmark } from './Brand';
 import { canAffordGiftCombo, getGiftComboCost } from './giftCombo';
+import { OwnerModerationButton, useIsOwner } from '@/components/OwnerControls';
 import { LiveKitRoom, VideoTrack, useTracks } from '@livekit/react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Track } from 'livekit-client';
@@ -20,7 +21,7 @@ import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Path, Ellipse, Ci
 
 type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
 type LiveSession = { id: string; host_id: string; title: string; status: string; stream_url: string | null; current_viewers: number; likes_total: number };
-type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string };
+type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string; asset_url?: string | null };
 type LiveKitConnection = { token: string; serverUrl: string; roomName: string; sessionId: string; canPublish: boolean };
 
 function RemoteLiveVideo({error}:{error:string|null}){
@@ -51,6 +52,7 @@ export default function LiveViewer() {
   const [followingHost,setFollowingHost]=useState(false);
   const [followBusy,setFollowBusy]=useState(false);
   const [myId, setMyId] = useState<string | null>(null);
+  const { isOwner } = useIsOwner();
   const [giftOpen, setGiftOpen] = useState(false);
   const [gifts, setGifts] = useState<Gift[]>([]);
   const [selectedGift, setSelectedGift] = useState<Gift | null>(null);
@@ -113,6 +115,8 @@ export default function LiveViewer() {
       giftName: gift.name,
       quantity,
       receivedAt: Date.now(),
+      assetUrl: gift.asset_url ?? null,
+      rarity: gift.rarity,
     }));
   }
 
@@ -185,7 +189,7 @@ export default function LiveViewer() {
     if (auth.user) {
       const [{ data: wallet }, { data: catalogue }] = await Promise.all([
         supabase.from('coin_wallets').select('*').eq('user_id', auth.user.id).maybeSingle(),
-        supabase.from('gifts').select('id,name,emoji,coin_cost,rarity').eq('active', true).order('sort_order'),
+        supabase.from('gifts').select('id,name,emoji,coin_cost,rarity,asset_url').eq('active', true).order('sort_order'),
       ]);
       setBalance(wallet ? Number(wallet.balance) : 0);
       setUnlimitedCoins(!!wallet?.unlimited);
@@ -213,7 +217,7 @@ export default function LiveViewer() {
         if (!event.id || seenGiftEventIds.current.has(event.id)) return;
         seenGiftEventIds.current.add(event.id);
         const { data: gift } = await supabase.from('gifts')
-          .select('id,name,emoji,coin_cost,rarity')
+          .select('id,name,emoji,coin_cost,rarity,asset_url')
           .eq('id', event.gift_id)
           .maybeSingle();
         if (gift) showGiftCelebration(gift as Gift, event.quantity, event.id);
@@ -373,6 +377,8 @@ export default function LiveViewer() {
           id={activeGiftEffect.giftId}
           name={activeGiftEffect.giftName}
           quantity={activeGiftEffect.quantity}
+          assetUrl={activeGiftEffect.assetUrl}
+          rarity={activeGiftEffect.rarity}
           onDisplay={() => handleGiftEffectDisplay(activeGiftEffect.id)}
           onError={message => handleGiftEffectError(activeGiftEffect.id, message)}
         />
@@ -418,6 +424,7 @@ export default function LiveViewer() {
           ['people-outline','Vendégek',()=>{setOptionsOpen(false);router.push('/live-guests');}],
           ['flag-outline','Jelentés',()=>{setOptionsOpen(false);Alert.alert('Jelentés','Köszönjük, a jelentést rögzítettük ellenőrzésre.');}],
         ].map(([icon,label,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:8,paddingVertical:9,borderRadius:13,backgroundColor:'#FFFFFF0D'}}><Ionicons name={icon} size={19} color="#D8B4FE"/><Text style={{color:'white',fontSize:12,fontWeight:'800'}}>{label}</Text></TouchableOpacity>)}
+        {isOwner && session?.host_id && session.host_id !== myId && <OwnerModerationButton targetUserId={session.host_id} targetName={hostProfile?.display_name || hostProfile?.username || undefined} mode="live" sessionId={session.id} label="OWNER · LIVE leállítása / tiltása" onDone={() => setOptionsOpen(false)} />}
       </View>}
       <View style={{ position: 'absolute', left: 12, right: 76, bottom: 22 + insets.bottom, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TouchableOpacity onPress={showComposer} activeOpacity={0.85} style={{ flex: 1, height: 43, borderRadius: 22, backgroundColor: '#111827B8', borderWidth: 1, borderColor: '#FFFFFF33', justifyContent: 'center', paddingHorizontal: 15 }}>
@@ -450,7 +457,7 @@ export default function LiveViewer() {
         </View>
         {selectedGift && <View style={{marginTop:12,borderRadius:22,borderWidth:1,borderColor:giftAccent(selectedGift.id,selectedGift.name)+'99',backgroundColor:'#080B16B8',padding:12,flexDirection:'row',alignItems:'center',gap:12,overflow:'hidden'}}>
           <View style={{position:'absolute',right:-28,top:-42,width:130,height:130,borderRadius:65,backgroundColor:giftAccent(selectedGift.id,selectedGift.name)+'33'}}/>
-          <GiftArtwork id={selectedGift.id} name={selectedGift.name} size={82}/>
+          <GiftArtwork id={selectedGift.id} name={selectedGift.name} size={82} assetUrl={selectedGift.asset_url} rarity={selectedGift.rarity}/>
           <View style={{flex:1}}>
             <Text style={{color:'#F0C9FF',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>KIEMELT LIVE AJÁNDÉK</Text>
             <Text style={{color:'white',fontWeight:'900',fontSize:22,marginTop:3}}>{selectedGift.name}</Text>
@@ -483,7 +490,7 @@ export default function LiveViewer() {
                 elevation: selected ? 8 : 2,
               }}
             >
-              <GiftArtwork id={item.id} name={item.name} size={48} />
+              <GiftArtwork id={item.id} name={item.name} size={48} assetUrl={item.asset_url} rarity={item.rarity} />
               <Text numberOfLines={2} style={{ color: 'white', fontWeight: '900', fontSize: 9, marginTop: 7, textAlign: 'center', minHeight: 22 }}>{item.name}</Text>
               <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
               <View style={{ flexDirection:'row', alignItems:'center', gap:3, marginTop:3 }}><CoinMark size={12}/><Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900' }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text></View>

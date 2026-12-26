@@ -48,7 +48,14 @@ Deno.serve(async (req: Request) => {
     const { data: userData, error: authError } = await userClient.auth.getUser();
     if (authError || !userData.user) return new Response(JSON.stringify({ error: "Érvénytelen bejelentkezés." }), { status: 401, headers: cors });
     const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const { data: actor } = await db.from("profiles").select("banned_until,live_banned_until").eq("id", userData.user.id).maybeSingle();
+    const now = Date.now();
+    const banned = actor?.banned_until && (actor.banned_until === "infinity" || Date.parse(actor.banned_until) > now);
+    if (banned) return new Response(JSON.stringify({ error: "Fiókod tiltva van." }), { status: 403, headers: cors });
     const body = await req.json();
+    if (String(body.action || "") === "start" && actor?.live_banned_until && (actor.live_banned_until === "infinity" || Date.parse(actor.live_banned_until) > now)) {
+      return new Response(JSON.stringify({ error: "LIVE indítási jogod tiltva van." }), { status: 403, headers: cors });
+    }
     const action = String(body.action || "");
     let sessionId = String(body.sessionId || "");
     let canPublish = false;

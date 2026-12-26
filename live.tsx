@@ -8,6 +8,7 @@ import { BrandMark, Wordmark } from '@/components/Brand';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
+import { OwnerModerationButton, useIsOwner } from '@/components/OwnerControls';
 
 type RankedLive = { live_session_id: string; host_id: string; title: string; category: string; current_viewers: number; peak_viewers: number; activity_score: number; gift_coins_total: number; top_score: number };
 type LiveRow = RankedLive & { username?: string | null; display_name?: string | null; avatar_url?: string | null };
@@ -16,6 +17,7 @@ export default function Live() {
   const [rows, setRows] = useState<LiveRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'Top' | 'Élő'>('Top');
+  const { isOwner } = useIsOwner();
 
   useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', () => { router.dismissTo('/home'); return true; }); return () => sub.remove(); }, []);
   useEffect(() => {
@@ -72,6 +74,7 @@ export default function Live() {
               <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: index < 3 ? '#553A22' : '#242238', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: index < 3 ? '#F6C85F' : C.white, fontWeight: '900' }}>{index + 1}</Text></View>
               <AvatarWithFrame size={44} uri={item.avatar_url} name={item.display_name||item.username} userId={item.host_id}/><View style={{ flex: 1 }}><Text style={{ color: C.white, fontWeight: '900' }}>{item.display_name || (item.username ? '@' + item.username : 'VORQYNE alkotó')}</Text><Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.title} · {item.category}</Text><Text style={{ color: '#C6A7FF', fontSize: 10, marginTop: 5 }}>Nézők {format(item.current_viewers)} · Ajándék {format(item.gift_coins_total)} COIN</Text></View>
               <View style={{ alignItems: 'center' }}><View style={{ backgroundColor: '#E11D48', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 9 }}>LIVE</Text></View><Text style={{ color: C.white, fontSize: 12, fontWeight: '900', marginTop: 7 }}>{tab === 'Top' ? format(item.top_score) + ' P' : format(item.current_viewers)}</Text></View>
+              {isOwner && <OwnerModerationButton compact targetUserId={item.host_id} targetName={item.display_name || item.username || undefined} mode="live" sessionId={item.live_session_id} onDone={() => setRows(current => current.filter(x => x.live_session_id !== item.live_session_id))} />}
             </GlassCard>
           </TouchableOpacity>} />}
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 8 }}>A Top-pontszám súlyozása: nézettség 40%, aktivitás 30%, ajándékok 30%. A pontszámok az aktív LIVE-ok egymáshoz viszonyított értékei.</Text>

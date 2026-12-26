@@ -45,8 +45,9 @@ export function isNormalGift(id: string, name?: string) {
  return resolveGiftKey(id, name) in normalGiftArtwork;
 }
 
-export function GiftArtwork({id,name,size=96}:{id:string;name?:string;size?:number}) {
- const key=resolveGiftKey(id,name), style=positions[key];
+export function GiftArtwork({id,name,size=96,assetUrl,rarity}:{id:string;name?:string;size?:number;assetUrl?:string|null;rarity?:string}) {
+ const key=resolveGiftKey(id,name), style=positions[key] ?? {accent:'#C77DFF',rarity:(rarity||'basic').toUpperCase()};
+ if (assetUrl) return <View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+(name||id)} style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}><Image source={{uri:assetUrl}} resizeMode="contain" style={{width:size*.92,height:size*.92}}/></View>;
  return <View accessibilityRole="image" accessibilityLabel={style.rarity+' VORQYNE ajándék: '+key} style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
   <Image source={artwork[key]} resizeMode="contain" style={{width:size*.92,height:size*.92}}/>
  </View>;
@@ -57,6 +58,8 @@ export function GiftEffect({
  name,
  quantity = 1,
  eventId,
+ assetUrl,
+ rarity,
  onDisplay,
  onError,
 }: {
@@ -64,6 +67,8 @@ export function GiftEffect({
  name: string;
  quantity?: number;
  eventId?: string;
+ assetUrl?: string | null;
+ rarity?: string;
  onDisplay?: () => void;
  onError?: (message: string) => void;
 }) {
@@ -77,7 +82,7 @@ export function GiftEffect({
  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
  const isNexus = giftKey === 'nexus';
  const isEpic = giftKey === 'ignis' || giftKey === 'velocity' || giftKey === 'noctis';
- const isNormal = giftKey in normalGiftArtwork;
+ const isNormal = giftKey in normalGiftArtwork || rarity === 'basic' || !!assetUrl;
  const stageWidth = isNexus ? Math.min(screenWidth, screenHeight * 0.52) : Math.min(screenWidth - 24, isEpic ? 268 : 224);
  const stageHeight = isNexus ? Math.min(screenHeight * 0.84, stageWidth * 16 / 9) : stageWidth;
 
@@ -171,7 +176,7 @@ export function GiftEffect({
      transform: motionStyle,
     }}
    >
-    {isNormal || playerFailed ? <Animated.View style={{width:stageWidth,height:stageHeight,alignItems:'center',justifyContent:'center',transform:[{scale:progress.interpolate({inputRange:[0,0.18,0.55,0.82,1],outputRange:[0.55,1.18,1.02,1.12,0.72]})},{rotate:progress.interpolate({inputRange:[0,0.35,0.7,1],outputRange:['-8deg','4deg','-3deg','6deg']})},{translateY:progress.interpolate({inputRange:[0,0.4,1],outputRange:[42,-18,-58]})}]}}><View style={{position:'absolute',width:stageWidth*0.82,height:stageHeight*0.82,borderRadius:999,borderWidth:2,borderColor:accent,opacity:0.72,shadowColor:accent,shadowOpacity:0.9,shadowRadius:28,elevation:12}}/><View style={{position:'absolute',width:stageWidth*0.62,height:stageHeight*0.62,borderRadius:999,borderWidth:1,borderColor:'#FFFFFF',opacity:0.5,transform:[{rotate:'24deg'}]}}/><Image source={artwork[giftKey]} resizeMode="contain" style={{width:stageWidth*0.92,height:stageHeight*0.92,borderRadius:isNormal?0:28}} accessibilityLabel={name + ' VORQYNE ajándék'} onLoad={startEffect}/></Animated.View> : <GiftEffectPlayer
+    {isNormal || playerFailed ? <Animated.View style={{width:stageWidth,height:stageHeight,alignItems:'center',justifyContent:'center',transform:[{scale:progress.interpolate({inputRange:[0,0.18,0.55,0.82,1],outputRange:[0.55,1.18,1.02,1.12,0.72]})},{rotate:progress.interpolate({inputRange:[0,0.35,0.7,1],outputRange:['-8deg','4deg','-3deg','6deg']})},{translateY:progress.interpolate({inputRange:[0,0.4,1],outputRange:[42,-18,-58]})}]}}><View style={{position:'absolute',width:stageWidth*0.82,height:stageHeight*0.82,borderRadius:999,borderWidth:2,borderColor:accent,opacity:0.72,shadowColor:accent,shadowOpacity:0.9,shadowRadius:28,elevation:12}}/><View style={{position:'absolute',width:stageWidth*0.62,height:stageHeight*0.62,borderRadius:999,borderWidth:1,borderColor:'#FFFFFF',opacity:0.5,transform:[{rotate:'24deg'}]}}/><Image source={assetUrl ? {uri:assetUrl} : artwork[giftKey]} resizeMode="contain" style={{width:stageWidth*0.92,height:stageHeight*0.92,borderRadius:isNormal?0:28}} accessibilityLabel={name + ' VORQYNE ajándék'} onLoad={startEffect}/></Animated.View> : <GiftEffectPlayer
      source={animatedArtwork[giftKey]}
      eventId={eventId || giftKey}
      accessibilityLabel={name + ' animált VORQYNE ajándék'}
@@ -231,4 +236,5 @@ export function LiveTapLikeArtwork({size=116}:{size?:number}) {
  return <ExpoImage source={tapLikeArtwork} contentFit="contain" autoplay style={{width:size,height:size}} accessibilityLabel="VORQYNE LIVE kedvelés animáció"/>;
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
+export function giftRarityLabel(id:string,name?:string,rarity?:string){return positions[resolveGiftKey(id,name)]?.rarity ?? (rarity||'basic').toUpperCase();}
 export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}

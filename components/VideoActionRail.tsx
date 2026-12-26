@@ -17,6 +17,8 @@ export type VideoActionRailProps = {
   likeCount: number;
   saved: boolean;
   canEdit?: boolean;
+  canOwnerDelete?: boolean;
+  onOwnerDelete?: () => void;
   showFollow?: boolean;
   following?: boolean;
   commentLabel?: string;
@@ -35,7 +37,7 @@ export type VideoActionRailProps = {
 export function VideoActionRail(props: VideoActionRailProps) {
   const {
     avatarUri, authorName, authorId, verified, liked, likeCount, saved,
-    canEdit, showFollow, following, onProfile, onToggleFollow,
+    canEdit, canOwnerDelete, onOwnerDelete, showFollow, following, onProfile, onToggleFollow,
     onLike, onComment, onSave, onShare, onEdit,
   } = props;
   const label = { color: 'white', fontSize: 10, textAlign: 'center' as const };
@@ -67,6 +69,14 @@ export function VideoActionRail(props: VideoActionRailProps) {
         <PremiumIcon name="share" size={32} tone="purple" />
         <Text style={label}>{props.shareLabel ?? 'Megosztás'}</Text>
       </TouchableOpacity>
+      {canOwnerDelete && onOwnerDelete && (
+        <TouchableOpacity onPress={onOwnerDelete} accessibilityRole="button" accessibilityLabel="OWNER videó törlése mindenkinél" hitSlop={8} style={{ alignItems: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="trash-outline" size={19} color="white" />
+          </View>
+          <Text style={label}>Törlés</Text>
+        </TouchableOpacity>
+      )}
       {canEdit && onEdit && (
         <TouchableOpacity onPress={onEdit} accessibilityRole="button" accessibilityLabel="Videó módosítása" hitSlop={8} style={{ alignItems: 'center' }}>
           <PremiumIcon name="edit" size={32} tone="cyan" />

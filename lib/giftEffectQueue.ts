@@ -4,6 +4,8 @@ export type GiftEffectEvent = {
   giftName: string;
   quantity: number;
   receivedAt: number;
+  assetUrl?: string | null;
+  rarity?: string;
 };
 
 export const GIFT_EFFECT_DURATION_MS: Record<string, number> = {

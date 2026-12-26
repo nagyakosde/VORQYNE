@@ -10,6 +10,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { supabase } from './supabase';
 import { loadOwnerVideoStates } from '@/lib/ownerVideos';
+import { ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
 type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number; canEdit?: boolean };
@@ -24,6 +25,7 @@ export default function Videos() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { isOwner } = useIsOwner();
 
   useEffect(() => {
     let alive = true;
@@ -139,6 +141,7 @@ export default function Videos() {
             <TouchableOpacity onPress={() => open(featured)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={'Kiemelt videó: ' + featured.title} style={{ height: 218, borderRadius: 18, overflow: 'hidden', marginBottom: 10, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.38, shadowRadius: 18, elevation: 8 }}>
               <Image source={featured.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
               <LinearGradient colors={['transparent', '#030008E6']} locations={[0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+              {isOwner && featured.kind === 'post' && featured.userId !== currentUserId && <TouchableOpacity onPress={() => ownerDeleteVideo(featured.id, () => { setItems(current => current.filter(x => x.id !== featured.id)); setAllItems(current => current.filter(x => x.id !== featured.id)); })} accessibilityRole="button" accessibilityLabel="OWNER videó törlése mindenkinél" style={{ position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}><Ionicons name="trash-outline" size={18} color="white" /></TouchableOpacity>}
               <View style={{ position: 'absolute', top: 12, left: 12, backgroundColor: '#FF2EAA', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ color: 'white', fontSize: 11, fontWeight: '900' }}>KIEMELT</Text></View>
               <View style={{ position: 'absolute', alignSelf: 'center', top: 72, width: 58, height: 58, borderRadius: 29, backgroundColor: '#FF2EAAE6', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}><Ionicons name="play" size={28} color="white" style={{ marginLeft: 3 }} /></View>
               <View style={{ position: 'absolute', left: 14, right: 14, bottom: 13 }}>
@@ -165,7 +168,7 @@ export default function Videos() {
                 <TouchableOpacity key={item.id} onPress={() => open(item)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={item.title} style={{ width: '48.8%', height: 218, borderRadius: 16, overflow: 'hidden', marginBottom: 10, backgroundColor: '#160B28', shadowColor: index % 2 ? '#2563EB' : '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                   <Image source={item.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
                   <LinearGradient colors={['transparent', '#030008F2']} locations={[0.42, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                  <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>{item.canEdit && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: item.kind === 'movie' ? { movieIndex: String(item.movieIndex ?? 0) } : { postId: item.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={17} color="white" /></TouchableOpacity>}
+                  <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>{item.canEdit && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: item.kind === 'movie' ? { movieIndex: String(item.movieIndex ?? 0) } : { postId: item.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={17} color="white" /></TouchableOpacity>}{isOwner && item.kind === 'post' && item.userId !== currentUserId && <TouchableOpacity onPress={() => ownerDeleteVideo(item.id, () => { setItems(current => current.filter(x => x.id !== item.id)); setAllItems(current => current.filter(x => x.id !== item.id)); })} accessibilityRole="button" accessibilityLabel="OWNER videó törlése mindenkinél" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="trash-outline" size={17} color="white" /></TouchableOpacity>}
                   <View style={{ position: 'absolute', left: 11, right: 11, bottom: 11 }}>
                     <Text numberOfLines={2} style={{ color: 'white', fontSize: 14, lineHeight: 18, fontWeight: '900' }}>{item.title}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
