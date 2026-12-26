@@ -64,3 +64,4 @@ test('ajándék csak LIVE adásban: sima videón sehol nincs ajándék útvonal'
 });
 
 // OTA CI újrapróba: bundle ellenőrzés.
+// OTA CI újrapróba 2.
