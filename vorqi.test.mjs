@@ -137,7 +137,9 @@ test('natív nézet hibája nem omlasztja az appot (hibahatár)', () => {
 test('modellbetöltés: összeomlás-jelző, nincs automatikus újrapróbálás', () => {
   assert.match(engine, /KEY_MODEL_LOAD_IN_PROGRESS/);
   assert.match(engine, /loadCrashedPreviously/);
-  assert.match(engine, /putBoolean\(KEY_MODEL_LOAD_IN_PROGRESS, true\)\.commit\(\)/);
+  assert.match(engine, /putBoolean\(KEY_MODEL_LOAD_IN_PROGRESS, true\)/);
+  // 0.4.13: a jelző modell-specifikus, ugyanabban a szinkron commitban
+  assert.match(engine, /KEY_MODEL_LOAD_IN_PROGRESS_MODEL,[\s\S]*?if \(strongEnabled\) "strong" else "base"[\s\S]*?\)\.commit\(\)/);
   assert.match(engine, /clearLoadInProgressMarker/);
   // hibás GPU motor bezárása és cache filesDir-ben, nem rendszer-cache-ben
   assert.match(llm, /engine = newEngine\n\s+newEngine\.initialize\(\)/);
