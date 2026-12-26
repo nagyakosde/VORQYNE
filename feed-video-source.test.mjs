@@ -29,63 +29,58 @@ test('feed owner Movie a meglévő egyetlen moviePlayer helyi forrását haszná
   assert.equal((home.match(/useVideoPlayer\(/g) ?? []).length, 2);
   assert.match(home, /select\('id,user_id,caption,media_type,media_url,external_key'\)/);
   assert.match(home, /moviePlayer\.replace\(\[vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4\]\[activeMovieIndex\]/);
-  assert.match(home, /player=\{activeMovieIndex!==null\?moviePlayer:player\}/);
+  assert.match(home, /<VideoView key="movie" player=\{moviePlayer\}/);
+  assert.match(home, /<VideoView key="real" player=\{player\}/);
   assert.match(home, /const active=post&&postMovieIndex===null\?player:moviePlayer;/);
 });
 
-// Állapotgép-szimuláció: kezdeti betöltés (post=null, Neked, movieIndex=0)
-// -> backend post megérkezése -> aktív index -> replace/play sorrend.
-// A natív lejátszó modellje: replace() újratöltést indít (ready=false),
-// a readyToPlay előtt hívott play() elvész; readyToPlay-kor a
-// statusChange-kezelő újra play()-t hív, ha movieShouldPlay igaz.
+// Állapotgép-szimuláció a bizonyított régi mintára: minden aktív-index
+// változáskor replace(forrás) + play()/pause() autoplay szerint.
+// Koppintás a tényleges playing állapot alapján dönt.
 function simulateFeedArrival(postIndex, autoplay = true) {
   const calls = [];
   const player = {
-    loaded: 0, ready: true, playing: false,
-    replace(i) { calls.push(`replace:${i}`); this.loaded = i; this.ready = false; this.playing = false; },
-    play() { calls.push('play'); if (this.ready) this.playing = true; },
+    loaded: 0, playing: false,
+    replace(i) { calls.push(`replace:${i}`); this.loaded = i; this.playing = false; },
+    play() { calls.push('play'); this.playing = true; },
     pause() { calls.push('pause'); this.playing = false; },
-    becomeReady(shouldPlay) { this.ready = true; if (shouldPlay) this.play(); },
   };
-  let loadedMovieIndex = 0;
-  let movieShouldPlay = false;
   const effect = (activeMovieIndex) => {
-    if (activeMovieIndex === null) { movieShouldPlay = false; player.pause(); return; }
-    if (loadedMovieIndex !== activeMovieIndex) { player.replace(activeMovieIndex); loadedMovieIndex = activeMovieIndex; }
-    movieShouldPlay = autoplay;
+    if (activeMovieIndex === null) { player.pause(); return; }
+    player.replace(activeMovieIndex);
     if (autoplay) player.play(); else player.pause();
   };
-  effect(0); // kezdeti: post=null, Neked fül, movieIndex=0, VideoView még nincs (loading)
-  player.becomeReady(movieShouldPlay);
-  effect(postIndex); // backend post megérkezett, post.id változott
-  player.becomeReady(movieShouldPlay);
-  return { calls, playing: player.playing, loaded: player.loaded };
+  effect(0);
+  effect(postIndex);
+  return { calls, playing: player.playing, loaded: player.loaded, tap: () => { if (player.playing) player.pause(); else player.play(); return player.playing; } };
 }
 
-test('szimuláció: mind a 4 Movie post megérkezése után ténylegesen játszik', () => {
+test('szimuláció: mind a 4 Movie post megérkezése után játszik, lapozás vált', () => {
   for (let i = 0; i < 4; i++) {
     const result = simulateFeedArrival(i);
     assert.equal(result.loaded, i);
     assert.equal(result.playing, true, `movie-${i} nem játszik: ${result.calls.join(',')}`);
-    // Ugyanarra a forrásra nincs felesleges második replace (movie-0 esete).
-    if (i === 0) assert.deepEqual(result.calls.filter(c => c.startsWith('replace')), []);
   }
 });
 
-test('szimuláció: autoplay kikapcsolva nem indul magától, koppintásra igen', () => {
+test('szimuláció: autoplay kikapcsolva nem indul magától, koppintásra igen, újra megáll', () => {
   const result = simulateFeedArrival(2, false);
   assert.equal(result.playing, false);
+  assert.equal(result.tap(), true);
+  assert.equal(result.tap(), false);
 });
 
-test('home.tsx: állandó VideoView, nincs felesleges replace, readyToPlay újraindít', () => {
-  assert.match(home, /loadedMovieIndex\.current !== activeMovieIndex/);
-  assert.match(home, /addListener\('statusChange'/);
-  assert.match(home, /status === 'readyToPlay' && movieShouldPlay\.current/);
-  // Egyetlen, állandó VideoView: post érkezésekor/lapozáskor nem mountolódik
-  // újra a natív felület (profil-útvonalon is így működött).
-  assert.equal((home.match(/<VideoView/g) ?? []).length, 1);
-  assert.doesNotMatch(home, /<VideoView key=/);
-  assert.match(home, /<VideoView player=\{activeMovieIndex!==null\?moviePlayer:player\}/);
+test('home.tsx: bizonyított replace+play minta, nincs őrzött replace/statusChange', () => {
+  assert.doesNotMatch(home, /loadedMovieIndex/);
+  assert.doesNotMatch(home, /statusChange/);
+  assert.match(home, /moviePlayer\.replace\(\[vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4\]\[activeMovieIndex\] as any\); moviePlayer\.loop = true; moviePlayer\.muted = false; moviePlayer\.volume = 1; setUserPaused\(false\); if \(autoplay\) \{ moviePlayer\.play\(\);/);
+  assert.match(home, /<VideoView key="movie" player=\{moviePlayer\}/);
+  assert.match(home, /<VideoView key="real" player=\{player\}/);
+  // Koppintás tényleges állapot alapján; lapozás capture fázisban.
+  assert.match(home, /if\(active\.playing\)\{active\.pause\(\);setPaused\(true\);setUserPaused\(true\);\}else\{active\.play\(\);/);
+  assert.match(home, /onStartShouldSetPanResponder: \(\) => false/);
+  assert.match(home, /onMoveShouldSetPanResponderCapture/);
+  assert.match(home, /onPanResponderTerminationRequest: \(\) => false/);
 });
 
 test('feed: szerző @nagyakos, play jel csak felhasználói megállásnál, nincs ajándék', () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder } from 'react-native';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -54,21 +54,11 @@ export default function Home() {
   const postMovieKey = post?.external_key ?? post?.media_url?.replace('vorqyne://', '');
   const postMovieIndex = post?.media_type === 'video' && /^movie-[0-3]$/.test(postMovieKey ?? '') ? Number(postMovieKey!.slice(6)) : null;
   const activeMovieIndex = post ? postMovieIndex : (tab === 'Neked' ? movieIndex : null);
-  // A lejátszó vorqyneMovie (movie-0) forrással jön létre. Profilból megnyitva
-  // nincs második replace: a már betöltött lejátszóhoz csatlakozik a VideoView.
-  // Feedben a post megérkezésekor az ugyanarra a forrásra hívott replace()
-  // újratöltést indított, és az azonnali play() a readyToPlay előtt elveszett,
-  // ezért fekete maradt. Csak indexváltáskor cserélünk forrást, és
-  // readyToPlay-kor újra play()-t hívunk, ha lejátszás a kívánt állapot.
-  const loadedMovieIndex = React.useRef<number | null>(0);
-  const movieShouldPlay = React.useRef(false);
-  useEffect(() => {
-    const subscription = moviePlayer.addListener('statusChange', ({ status }) => {
-      if (status === 'readyToPlay' && movieShouldPlay.current) { try { moviePlayer.play(); } catch {} }
-    });
-    return () => subscription.remove();
-  }, [moviePlayer]);
-  useEffect(() => { try { if (activeMovieIndex === null) { movieShouldPlay.current = false; moviePlayer.pause(); return; } if (loadedMovieIndex.current !== activeMovieIndex) { moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); loadedMovieIndex.current = activeMovieIndex; } moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; movieShouldPlay.current = autoplay; setUserPaused(false); if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
+  // Bizonyítottan működő régi útvonal (profilból /home?movieIndex=N, 21:22):
+  // minden aktív-index/post/autoplay változáskor replace(forrás) + play().
+  // Az őrzött replace + readyToPlay-figyelő változat S23-on nem indult el
+  // normál Főoldal megnyitáskor, ezért nem használjuk.
+  useEffect(() => { try { if (activeMovieIndex === null) { moviePlayer.pause(); return; } moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; setUserPaused(false); if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -179,8 +169,13 @@ export default function Home() {
   }, [post?.id, post?.media_url, post?.media_type, postMovieIndex]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
+    // Koppintást nem foglalunk le induláskor (gombok/koppintás működjön),
+    // függőleges húzást viszont capture fázisban elvesszük a gyermekektől,
+    // hogy a lapozás a videófelületen és a sáv környékén is reagáljon.
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponderCapture: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
+    onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_event, gesture) => {
       if (Math.abs(gesture.dy) < 30) return;
       // Profilból megnyitva post=null és movieIndex él: lapozáskor a Movie-k
@@ -268,15 +263,17 @@ export default function Home() {
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
-  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){movieShouldPlay.current=true;active.play();setPaused(false);setUserPaused(false);}else{movieShouldPlay.current=false;active.pause();setPaused(true);setUserPaused(true);}}catch{}}},360);}
+  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{/* Tényleges lejátszási állapot dönt, nem a paused state: ha a videó nem mozog (autoplay ki vagy indítás elakadt), koppintásra indul; ha mozog, megáll. */if(active.playing){active.pause();setPaused(true);setUserPaused(true);}else{active.play();setPaused(false);setUserPaused(false);}}catch{}}},360);}
 
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>18)return;if(e.nativeEvent.locationY<72)return;onVideoTap();}}>
+    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>18)return;if(e.nativeEvent.locationY<72)return;const {width,height}=Dimensions.get('window');if(e.nativeEvent.locationX>width-96&&e.nativeEvent.locationY>height-560&&e.nativeEvent.locationY<height-90)return;onVideoTap();}}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
-        : <VideoView player={activeMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />}
+        : activeMovieIndex !== null
+          ? <VideoView key="movie" player={moviePlayer} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+          : <VideoView key="real" player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />}
       {loading && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}><ActivityIndicator size="large" color={C.purple} /></View>}
       {!loading && !post && tab === 'Neked' && ownerVideoStates.length > 0 && !ownerVideoStates[movieIndex]?.canView && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28,backgroundColor:C.bg2}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:'white',fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View>}
       {!loading && !post && tab !== 'Neked' && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',paddingHorizontal:26,backgroundColor:C.bg2}}>

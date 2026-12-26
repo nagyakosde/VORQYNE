@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder } from 'react-native';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -46,8 +46,6 @@ export default function ProfileVideo() {
   const player = useVideoPlayer('', instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
   const item = items[index] ?? null;
-  const loadedMovieIndex = React.useRef<number | null>(0);
-  const shouldPlay = React.useRef(true);
 
   useEffect(() => {
     let alive = true;
@@ -135,24 +133,14 @@ export default function ProfileVideo() {
   // Aktív videó lejátszása: Movie helyi forrásról (mint profilból eddig),
   // valódi feltöltés saját URL-jéről. Előző megáll, következő indul.
   useEffect(() => {
-    const subs = [moviePlayer, player].map(p => p.addListener('statusChange', ({ status }: any) => {
-      if (status === 'readyToPlay' && shouldPlay.current) { try { p.play(); } catch {} }
-    }));
-    return () => subs.forEach(s => s.remove());
-  }, [moviePlayer, player]);
-
-  useEffect(() => {
     if (!item) return;
-    shouldPlay.current = true;
     setPaused(false);
     setUserPaused(false);
     try {
       if (item.movieIndex !== null) {
         player.pause();
-        if (loadedMovieIndex.current !== item.movieIndex) {
-          moviePlayer.replace(movieSources[item.movieIndex] as any);
-          loadedMovieIndex.current = item.movieIndex;
-        }
+        // Bizonyított régi minta: minden videóváltáskor replace + play.
+        moviePlayer.replace(movieSources[item.movieIndex] as any);
         moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1;
         moviePlayer.play();
       } else if (item.mediaType === 'video' && item.mediaUrl) {
@@ -182,8 +170,10 @@ export default function ProfileVideo() {
   }, [item?.key]);
 
   const swipeResponder = React.useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.15,
     onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.15,
+    onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_e, g) => {
       if (Math.abs(g.dy) < 30 || items.length < 2) return;
       setIndex(i => (i + (g.dy < 0 ? 1 : items.length - 1)) % items.length);
@@ -201,8 +191,8 @@ export default function ProfileVideo() {
       if (lastTap.current !== now) return;
       const active = item.movieIndex !== null ? moviePlayer : player;
       try {
-        if (paused) { shouldPlay.current = true; active.play(); setPaused(false); setUserPaused(false); }
-        else { shouldPlay.current = false; active.pause(); setPaused(true); setUserPaused(true); }
+        if (active.playing) { active.pause(); setPaused(true); setUserPaused(true); }
+        else { active.play(); setPaused(false); setUserPaused(false); }
       } catch {}
     }, 360);
   }
@@ -234,10 +224,14 @@ export default function ProfileVideo() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
     <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers}
       onTouchStart={e => { touchStart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }; }}
-      onTouchEnd={e => { const s = touchStart.current; if (s && Math.hypot(e.nativeEvent.pageX - s.x, e.nativeEvent.pageY - s.y) > 18) return; if (e.nativeEvent.locationY < 72) return; onVideoTap(); }}>
+      onTouchEnd={e => { const s = touchStart.current; if (s && Math.hypot(e.nativeEvent.pageX - s.x, e.nativeEvent.pageY - s.y) > 18) return; if (e.nativeEvent.locationY < 72) return; const { width, height } = Dimensions.get('window'); if (e.nativeEvent.locationX > width - 96 && e.nativeEvent.locationY > height - 560 && e.nativeEvent.locationY < height - 90) return; onVideoTap(); }}>
       {item?.mediaType === 'image' && item.mediaUrl
         ? <Image source={{ uri: item.mediaUrl }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
-        : <VideoView player={item?.movieIndex !== null && item ? moviePlayer : player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />}
+        : item && item.mediaType === 'video'
+          ? item.movieIndex !== null
+            ? <VideoView key="movie" player={moviePlayer} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+            : <VideoView key="real" player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
+          : null}
       {loading && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={C.purple} /></View>}
       {!loading && !item && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
         <Text style={{ color: 'white', fontWeight: '900', fontSize: 18, textAlign: 'center' }}>Ez a videó nem elérhető</Text>

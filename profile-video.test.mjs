@@ -33,7 +33,13 @@ test('profil-lejátszó: lapozás, pause/resume, play jel csak megállított vid
   assert.match(profileVideo, /\{userPaused && item && <View pointerEvents="none"/);
   assert.match(profileVideo, /moviePlayer\.replace\(movieSources\[item\.movieIndex\]/);
   assert.match(profileVideo, /player\.replace\(item\.mediaUrl\)/);
-  assert.match(profileVideo, /status === 'readyToPlay' && shouldPlay\.current/);
+  assert.doesNotMatch(profileVideo, /statusChange|loadedMovieIndex|shouldPlay/);
+  assert.match(profileVideo, /onStartShouldSetPanResponder: \(\) => false/);
+  assert.match(profileVideo, /onMoveShouldSetPanResponderCapture/);
+  assert.match(profileVideo, /onPanResponderTerminationRequest: \(\) => false/);
+  assert.match(profileVideo, /if \(active\.playing\) \{ active\.pause\(\);/);
+  assert.match(profileVideo, /<VideoView key="movie" player=\{moviePlayer\}/);
+  assert.match(profileVideo, /item && item\.mediaType === 'video'/);
   // Like/Komment/Mentés/Megosztás/Módosítás backend post alapján.
   assert.match(profileVideo, /post_likes/);
   assert.match(profileVideo, /post_bookmarks/);
