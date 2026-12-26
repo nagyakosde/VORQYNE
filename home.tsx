@@ -6,11 +6,12 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { PremiumIcon } from '@/components/PremiumIcons';
+import { VideoActionRail } from '@/components/VideoActionRail';
 import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
-import AvatarWithFrame from '@/components/AvatarWithFrame';
 import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
@@ -38,6 +39,7 @@ export default function Home() {
   const [shareOpen,setShareOpen]=useState(false);
   const [sharePeople,setSharePeople]=useState<any[]>([]);
   const [paused,setPaused]=useState(false);
+  const [userPaused,setUserPaused]=useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(Math.min(3,Math.max(0,Number(params.movieIndex)||0)));
@@ -66,7 +68,7 @@ export default function Home() {
     });
     return () => subscription.remove();
   }, [moviePlayer]);
-  useEffect(() => { try { if (activeMovieIndex === null) { movieShouldPlay.current = false; moviePlayer.pause(); return; } if (loadedMovieIndex.current !== activeMovieIndex) { moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); loadedMovieIndex.current = activeMovieIndex; } moviePlayer.loop = true; movieShouldPlay.current = autoplay; if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
+  useEffect(() => { try { if (activeMovieIndex === null) { movieShouldPlay.current = false; moviePlayer.pause(); return; } if (loadedMovieIndex.current !== activeMovieIndex) { moviePlayer.replace([vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4][activeMovieIndex] as any); loadedMovieIndex.current = activeMovieIndex; } moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; movieShouldPlay.current = autoplay; setUserPaused(false); if (autoplay) { moviePlayer.play(); setPaused(false); } else { moviePlayer.pause(); setPaused(true); } } catch {} }, [activeMovieIndex, post?.id, autoplay]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -129,7 +131,7 @@ export default function Home() {
 
         const { data: profile } = await supabase.from('profiles').select('username,display_name,avatar_url,role')
           .eq('id', selected.user_id).maybeSingle();
-        if (active) setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
+        if (active) setAuthorName(profile?.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
 
         if (uid) {
           const [{ data: existingLike }, { data: relation }, { count }, { data: existingBookmark }] = await Promise.all([
@@ -190,6 +192,8 @@ export default function Home() {
       const nextPost = posts[nextIndex];
       setPostIndex(nextIndex);
       setPost(nextPost);
+      setPaused(false);
+      setUserPaused(false);
       setLiked(false);
       setSaved(false);
       setFollowing(false);
@@ -200,7 +204,7 @@ export default function Home() {
           supabase.from('profiles').select('username,display_name,avatar_url,role').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
-        setAuthorName(profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
+        setAuthorName(profile?.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
         setLikeCount(count ?? 0);
         if (currentUserId && currentUserId !== nextPost.user_id) {
           const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
@@ -264,7 +268,7 @@ export default function Home() {
   async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
-  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){movieShouldPlay.current=true;active.play();setPaused(false);}else{movieShouldPlay.current=false;active.pause();setPaused(true);}}catch{}}},360);}
+  function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{if(paused){movieShouldPlay.current=true;active.play();setPaused(false);setUserPaused(false);}else{movieShouldPlay.current=false;active.pause();setPaused(true);setUserPaused(true);}}catch{}}},360);}
 
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
@@ -272,63 +276,54 @@ export default function Home() {
     <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>18)return;if(e.nativeEvent.locationY<72)return;onVideoTap();}}>
       {post?.media_type === 'image'
         ? <Image source={{ uri: post.media_url }} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
-        : post?.media_type === 'video'
-          ? <VideoView key={post.id} player={postMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
-          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 62, paddingBottom: 104 }}>
-              {loading ? <ActivityIndicator size="large" color={C.purple} /> : tab === 'Neked' ? (
-                <View style={{position:'absolute',top:0,left:0,right:0,bottom:0}}>
-                  {ownerVideoStates.length && !ownerVideoStates[movieIndex]?.canView ? <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:'white',fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View> : <VideoView player={moviePlayer} style={{position:'absolute',width:'100%',height:'100%'}} contentFit="contain" nativeControls={false}/>}
-                  <View {...swipeResponder.panHandlers} style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}} />
-                  <View style={{position:'absolute',left:16,bottom:112}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{OWNER_VIDEO_AUTHOR}</Text></TouchableOpacity><Text style={{color:'#E9DFF7',fontSize:12,marginTop:4}}>{ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title}</Text></View>
-                </View>
-              ) : (
-                <>
-                  <BrandMark size={58}/>
-                  <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>Még nincs új videó</Text>
-                  <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.</Text>
-                  <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}>
-                    <Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>}
+        : <VideoView player={activeMovieIndex!==null?moviePlayer:player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />}
+      {loading && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}><ActivityIndicator size="large" color={C.purple} /></View>}
+      {!loading && !post && tab === 'Neked' && ownerVideoStates.length > 0 && !ownerVideoStates[movieIndex]?.canView && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28,backgroundColor:C.bg2}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:'white',fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View>}
+      {!loading && !post && tab !== 'Neked' && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',paddingHorizontal:26,backgroundColor:C.bg2}}>
+        <BrandMark size={58}/>
+        <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>Még nincs új videó</Text>
+        <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.</Text>
+        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#8B35F2' }}>
+          <Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text>
+        </TouchableOpacity>
+      </View>}
 
-      {paused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
+      {userPaused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
         <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
-            <TouchableOpacity key={item} onPress={() => {setTab(item);setPaused(false);}} style={{alignItems:'center',paddingVertical:4}}>
+            <TouchableOpacity key={item} onPress={() => {setTab(item);setPaused(false);setUserPaused(false);}} style={{alignItems:'center',paddingVertical:4}}>
               <Text style={{color:tab===item?C.white:'#AFA6C4',fontWeight:'900',fontSize:12}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
               {tab===item&&<View style={{height:2,backgroundColor:item==='Neked'?'#F02BAF':item==='Trending'?'#F6C453':C.cyan,borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
-            <Ionicons name="search" size={21} color="white"/>
+            <PremiumIcon name="search" size={23} tone="white" />
           </TouchableOpacity>
         </View>
       </View>
-      {<View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex:20 }}>
-        <View style={{alignItems:'center'}}>
-          <TouchableOpacity onPress={openAuthorProfile}>
-            <AvatarWithFrame size={48} uri={post?authorAvatar:ownerProfile?.avatar_url} name={post?authorName:OWNER_VIDEO_AUTHOR} userId={post?.user_id||ownerProfile?.id} verified={post?authorVerified:true}/>
-          </TouchableOpacity>
-          {showFollow && <TouchableOpacity onPress={toggleFollow} style={{marginTop:-11,width:20,height:20,borderRadius:10,backgroundColor:'#F02BAF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'white'}}>
-            <Ionicons name={following?'checkmark':'add'} size={13} color="white"/>
-          </TouchableOpacity>}
-        </View>
-        {showFollow && <TouchableOpacity onPress={toggleFollow}><Ionicons name={following ? 'person' : 'person-add'} size={26} color={following ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 9 }}>{following ? t('following') : t('follow')}</Text></TouchableOpacity>}
-        <TouchableOpacity onPress={toggleLike}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={31} color={liked ? C.pink : 'white'} /><Text style={{ color: 'white', fontSize: 10, textAlign: 'center' }}>{likeCount}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}><Ionicons name="chatbubble-ellipses-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('comment')}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={toggleBookmark}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={27} color={saved ? C.cyan : 'white'} /><Text style={{ color: 'white', fontSize: 10 }}>{saved ? t('saved') : t('save')}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={sharePost}><Ionicons name="arrow-redo-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>{t('share')}</Text></TouchableOpacity>
-        {((!post && ownerVideoStates[movieIndex]?.canEdit) || (!!post && post.user_id === currentUserId)) && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása"><Ionicons name="create-outline" size={29} color="white" /><Text style={{ color: 'white', fontSize: 10 }}>Módosítás</Text></TouchableOpacity>}
-        <TouchableOpacity onPress={() => router.push({ pathname: '/gifts', params: { receiverId: post?.user_id || ownerProfile?.id || '', postId: post?.id || ownerVideoStates[movieIndex]?.postId || ownerVideoByIndex(movieIndex).id } })}><Ionicons name="gift" size={31} color={C.purple} /></TouchableOpacity>
-      </View>}
+      <VideoActionRail
+        avatarUri={post?authorAvatar:ownerProfile?.avatar_url}
+        authorName={post?(postMovieIndex!==null?OWNER_VIDEO_AUTHOR:authorName):OWNER_VIDEO_AUTHOR}
+        authorId={post?.user_id||ownerProfile?.id}
+        verified={post?authorVerified:true}
+        liked={liked} likeCount={likeCount} saved={saved}
+        canEdit={(!post && !!ownerVideoStates[movieIndex]?.canEdit) || (!!post && post.user_id === currentUserId)}
+        showFollow={showFollow} following={following}
+        commentLabel={t('comment')} saveLabel={t('save')} savedLabel={t('saved')} shareLabel={t('share')}
+        onProfile={openAuthorProfile}
+        onToggleFollow={() => void toggleFollow()}
+        onLike={() => void toggleLike()}
+        onComment={() => post?router.push({ pathname: '/comments', params: { postId: post.id } }):router.push({pathname:'/comments',params:{postId:'movie-'+movieIndex}})}
+        onSave={() => void toggleBookmark()}
+        onShare={() => void sharePost()}
+        onEdit={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)}
+      />
 
-      {!!post && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{authorName}</Text></TouchableOpacity>
-        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post.caption}</Text>
+      {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
+        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? OWNER_VIDEO_AUTHOR : authorName) : OWNER_VIDEO_AUTHOR}</Text></TouchableOpacity>
+        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 

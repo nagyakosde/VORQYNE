@@ -160,7 +160,7 @@ export default function Profile() {
   const emptyText = activeTab==='private' ? 'Nincs privát videód.' : activeTab==='reposts' ? 'Még nincs újraközlésed.' : activeTab==='saved' ? 'Még nincs mentett videód.' : activeTab==='liked' ? 'Még nincs kedvelt videód.' : 'A közzétett videóid itt jelennek majd meg.';
 
   const renderPost = (post: Post) => (
-    <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/video-player', params: { url: post.media_url, caption: post.caption || '' } })} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*1.34), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
+    <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/profile-video', params: { postId: post.id } } as any)} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*1.34), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
       {post.thumbnail_url ? <Image source={{ uri: post.thumbnail_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
         <LinearGradient colors={['#3B0A4D','#071B3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F5B7F0" /></LinearGradient>
       )}
@@ -254,7 +254,7 @@ export default function Profile() {
           {postsLoading ? <ActivityIndicator color="#F04FA8" style={{ margin: 24 }} /> : (
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
               {visibleOwnerVideos.map(video=>(
-                <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/home',params:{movieIndex:String(video.index),tab:'Neked'}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
+                <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/profile-video',params:{movieIndex:String(video.index)}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
                   <Image source={video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>{video.canEdit && <TouchableOpacity onPress={()=>router.push({pathname:'/video-edit',params:{movieIndex:String(video.index)}} as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{position:'absolute',top:7,right:7,width:30,height:30,borderRadius:15,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center'}}><Ionicons name="create-outline" size={16} color="white"/></TouchableOpacity>}
                   <LinearGradient colors={['transparent','#03040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:54,justifyContent:'flex-end',padding:7}}>
                     <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{video.title}</Text>

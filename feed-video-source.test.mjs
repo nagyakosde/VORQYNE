@@ -29,7 +29,7 @@ test('feed owner Movie a meglévő egyetlen moviePlayer helyi forrását haszná
   assert.equal((home.match(/useVideoPlayer\(/g) ?? []).length, 2);
   assert.match(home, /select\('id,user_id,caption,media_type,media_url,external_key'\)/);
   assert.match(home, /moviePlayer\.replace\(\[vorqyneMovie, vorqyneMovie2, vorqyneMovie3, vorqyneMovie4\]\[activeMovieIndex\]/);
-  assert.match(home, /player=\{postMovieIndex!==null\?moviePlayer:player\}/);
+  assert.match(home, /player=\{activeMovieIndex!==null\?moviePlayer:player\}/);
   assert.match(home, /const active=post&&postMovieIndex===null\?player:moviePlayer;/);
 });
 
@@ -77,11 +77,24 @@ test('szimuláció: autoplay kikapcsolva nem indul magától, koppintásra igen'
   assert.equal(result.playing, false);
 });
 
-test('home.tsx: nincs felesleges replace, readyToPlay újraindít, VideoView kulcsos', () => {
+test('home.tsx: állandó VideoView, nincs felesleges replace, readyToPlay újraindít', () => {
   assert.match(home, /loadedMovieIndex\.current !== activeMovieIndex/);
   assert.match(home, /addListener\('statusChange'/);
   assert.match(home, /status === 'readyToPlay' && movieShouldPlay\.current/);
-  assert.match(home, /<VideoView key=\{post\.id\} player=\{postMovieIndex!==null\?moviePlayer:player\}/);
+  // Egyetlen, állandó VideoView: post érkezésekor/lapozáskor nem mountolódik
+  // újra a natív felület (profil-útvonalon is így működött).
+  assert.equal((home.match(/<VideoView/g) ?? []).length, 1);
+  assert.doesNotMatch(home, /<VideoView key=/);
+  assert.match(home, /<VideoView player=\{activeMovieIndex!==null\?moviePlayer:player\}/);
+});
+
+test('feed: szerző @nagyakos, play jel csak felhasználói megállásnál, nincs ajándék', () => {
+  assert.match(home, /profile\?\.role === 'owner' \? OWNER_VIDEO_AUTHOR/);
+  assert.match(home, /postMovieIndex!==null \? OWNER_VIDEO_AUTHOR : authorName/);
+  assert.match(home, /\{userPaused&&<View pointerEvents="none"/);
+  assert.doesNotMatch(home, /gift/i);
+  assert.match(home, /<VideoActionRail/);
+  assert.match(home, /<PremiumIcon name="search"/);
 });
 
 test('lapozás: profilból megnyitva (post=null) Movie-k között lép, nem post állapotra', () => {
