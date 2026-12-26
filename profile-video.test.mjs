@@ -62,3 +62,5 @@ test('ajándék csak LIVE adásban: sima videón sehol nincs ajándék útvonal'
   // LIVE ajándékozás változatlan.
   assert.match(liveViewer, /supabase\.rpc\('send_gift', \{ p_receiver_id: session\.host_id, p_gift_id: selectedGift\.id, p_quantity: giftQuantity, p_live_session_id: session\.id \}\)/);
 });
+
+// OTA CI újrapróba: bundle ellenőrzés.
