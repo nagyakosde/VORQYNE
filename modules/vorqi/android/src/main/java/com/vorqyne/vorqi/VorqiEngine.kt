@@ -187,15 +187,35 @@ class VorqiEngine(
         // A modellfájl megvan, de még nincs betöltve: az initialize()
         // indítja a betöltést, addig is „loading” az állapot, soha nem
         // kérünk újra letöltést meglévő modellre.
-        loadCrashedPreviously =
+        // A jelző modell-specifikus: csak az a modell számít
+        // összeomlott betöltésnek, amelyik ténylegesen töltődött.
+        // Régi (boolean) jelző erős modellfájl nélkül nem lehetett
+        // erős betöltés: az alapmodell megszakított betöltése hagyta
+        // ott, ezért nem kapcsoljuk ki miatta az Erősebb VORQI-t.
+        val loadMarkerModel =
+            settings.getString(KEY_MODEL_LOAD_IN_PROGRESS_MODEL, null)
+        val legacyLoadMarker =
             settings.getBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false)
+        loadCrashedPreviously = when (loadMarkerModel) {
+            "strong" -> strongEnabled
+            "base" -> !strongEnabled
+            else -> legacyLoadMarker &&
+                (!strongEnabled || strongDownloader.isModelReady())
+        }
+        if (legacyLoadMarker && loadMarkerModel == null &&
+            strongEnabled && !strongDownloader.isModelReady()
+        ) {
+            settings.edit()
+                .putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false).commit()
+        }
         if (loadCrashedPreviously && strongEnabled) {
             // Erősebb modell betöltése ölte meg a folyamatot: visszaállás
             // az 1.7B tartalékra, kapcsoló kikapcsolva, nincs hurok.
             strongEnabled = false
             llm = LlmChat(appContext, modelFile)
             settings.edit().putBoolean(KEY_STRONG_MODEL, false)
-                .putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false).commit()
+                .putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false)
+                .remove(KEY_MODEL_LOAD_IN_PROGRESS_MODEL).commit()
             loadCrashedPreviously = false
             statusMessage = "Az erősebb modell nem fért el a memóriában, " +
                 "ezért visszaálltam a megszokott VORQI-ra."
@@ -418,24 +438,34 @@ class VorqiEngine(
      */
     fun initialize(): Map<String, Any?> {
         synchronized(lock) {
-            // Összeomlás utáni automatikus újrapróbálás tilos.
-            if (loadCrashedPreviously) {
+            if (strongEnabled && !downloader.isModelReady() &&
+                downloadJob?.isActive != true
+            ) {
+                // Erősebb VORQI bekapcsolva, de a 4B modell még nincs
+                // letöltve: letöltés nem betöltés, összeomlás-jelző sem
+                // állíthatja meg. Wi-Fi-n automatikusan indul, mobilneten
+                // látható kártya és gomb jelzi, mi a teendő.
+                if (!runCatching { isMeteredConnection() }
+                        .getOrDefault(false)
+                ) {
+                    startDownloadLocked()
+                } else {
+                    modelState = ModelState.NO_MODEL
+                    statusMessage = "Erősebb VORQI: most mobilneten " +
+                        "vagy, ezért a kb. 2,2 GB-os modell letöltése " +
+                        "nem indult el magától. Wi-Fi-n automatikusan " +
+                        "letöltődik, vagy a lenti gombbal most is " +
+                        "elindíthatod."
+                }
+            } else if (loadCrashedPreviously) {
+                // Összeomlás utáni automatikus betöltés-újrapróbálás tilos.
                 emit()
                 return snapshot()
-            }
-            if (downloader.isModelReady() &&
+            } else if (downloader.isModelReady() &&
                 modelState != ModelState.READY &&
                 initializeJob?.isActive != true
             ) {
                 initializeModelLocked()
-            } else if (strongEnabled && !downloader.isModelReady() &&
-                downloadJob?.isActive != true &&
-                !runCatching { isMeteredConnection() }.getOrDefault(false)
-            ) {
-                // Erősebb VORQI bekapcsolva, de a 4B modell még nincs
-                // letöltve: VORQI megnyitásakor automatikusan indul a
-                // letöltés Wi-Fi-n, külön gombnyomás nélkül.
-                startDownloadLocked()
             }
         }
         emit()
@@ -455,7 +485,11 @@ class VorqiEngine(
         // Jelző szinkron mentése betöltés előtt: natív összeomlás esetén
         // is megmarad, így következő induláskor nem próbálkozunk újra.
         appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, true).commit()
+            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, true)
+            .putString(
+                KEY_MODEL_LOAD_IN_PROGRESS_MODEL,
+                if (strongEnabled) "strong" else "base"
+            ).commit()
         initializeJob = scope.launch {
             try {
                 val contextTurns = synchronized(lock) { contextTurnsForActive() }
@@ -488,8 +522,10 @@ class VorqiEngine(
                 emit()
                 drainPendingQuestions()
             } catch (e: CancellationException) {
-                // Megszakítás nem hiba: állapot marad betöltés alatt,
-                // új initialize() folytathatja.
+                // Megszakítás nem összeomlás: a jelzőt töröljük, különben
+                // újraindításkor tévesen összeomlásnak látszana, és az
+                // Erősebb VORQI kapcsoló is kikapcsolódna miatta.
+                clearLoadInProgressMarker()
                 synchronized(lock) {
                     if (modelState != ModelState.READY) {
                         modelState = ModelState.LOADING
@@ -539,16 +575,26 @@ class VorqiEngine(
                 // Már bekapcsolva, de letöltés még nem indult (pl. korábbi
                 // változatból): kapcsoló újbóli érintése indítsa el.
                 if (enabled && !downloader.isModelReady() &&
-                    downloadJob?.isActive != true &&
-                    !runCatching { isMeteredConnection() }
-                        .getOrDefault(false)
+                    downloadJob?.isActive != true
                 ) {
-                    startDownloadLocked()
+                    if (!runCatching { isMeteredConnection() }
+                            .getOrDefault(false)
+                    ) {
+                        startDownloadLocked()
+                    } else {
+                        modelState = ModelState.NO_MODEL
+                        statusMessage = "Erősebb VORQI: most " +
+                            "mobilneten vagy, ezért a kb. 2,2 GB-os " +
+                            "modell letöltése nem indult el magától. " +
+                            "Wi-Fi-n nyisd meg a VORQI-t, és " +
+                            "automatikusan letöltődik."
+                    }
                     emit()
                 }
                 return snapshot()
             }
             downloadJob?.cancel(); initializeJob?.cancel()
+            clearLoadInProgressMarker()
             strongEnabled = enabled
             appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_STRONG_MODEL, enabled).commit()
@@ -658,7 +704,8 @@ class VorqiEngine(
 
     private fun clearLoadInProgressMarker() {
         appContext.getSharedPreferences("vorqi_settings", Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false).commit()
+            .edit().putBoolean(KEY_MODEL_LOAD_IN_PROGRESS, false)
+            .remove(KEY_MODEL_LOAD_IN_PROGRESS_MODEL).commit()
     }
 
     private fun isMeteredConnection(): Boolean {
@@ -1833,6 +1880,8 @@ class VorqiEngine(
 
     private companion object {
         const val KEY_MODEL_LOAD_IN_PROGRESS = "model_load_in_progress"
+        const val KEY_MODEL_LOAD_IN_PROGRESS_MODEL =
+            "model_load_in_progress_model"
         const val KEY_STRONG_MODEL = "strong_model_enabled"
     }
 }

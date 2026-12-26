@@ -16,6 +16,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import Constants from 'expo-constants';
 import { C } from '@/lib/theme';
 import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeView';
 import { VorqiAvatarView, VorqiWaveView } from '@/components/VorqiAvatar';
@@ -329,6 +330,7 @@ export default function VorqiScreen() {
           <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 58 : 104} />
           <Text style={{ color: C.white, fontSize: 21, fontWeight: '900', letterSpacing: 2, marginTop: 6 }}>VORQI</Text>
           <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{avatarStatus}</Text>
+          <Text style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{`VORQYNE ${Constants.expoConfig?.version ?? ''}`}</Text>
           <TouchableOpacity
             onPress={async () => { setInput(''); setLocalMessages([]); setLocalOptions([]); apply(await vorqi.newChat()); }}
             style={{
