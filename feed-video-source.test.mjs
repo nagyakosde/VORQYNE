@@ -83,3 +83,8 @@ test('home.tsx: nincs felesleges replace, readyToPlay újraindít, VideoView kul
   assert.match(home, /status === 'readyToPlay' && movieShouldPlay\.current/);
   assert.match(home, /<VideoView key=\{post\.id\} player=\{postMovieIndex!==null\?moviePlayer:player\}/);
 });
+
+test('lapozás: profilból megnyitva (post=null) Movie-k között lép, nem post állapotra', () => {
+  assert.match(home, /if \(!post \|\| posts\.length < 2\)/);
+  assert.match(home, /\[posts, postIndex, post, currentUserId, tab, ownerVideoStates\]/);
+});

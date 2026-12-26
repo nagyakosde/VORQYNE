@@ -181,7 +181,9 @@ export default function Home() {
     onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderRelease: (_event, gesture) => {
       if (Math.abs(gesture.dy) < 30) return;
-      if (posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available: number[] = ownerVideoStates.filter(v => v.canView).map(v => v.index as number); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (gesture.dy < 0 ? 1 : available.length - 1)) % available.length]; }); return; }
+      // Profilból megnyitva post=null és movieIndex él: lapozáskor a Movie-k
+      // között lépünk, nem váltunk backend post állapotra (az fekete volt).
+      if (!post || posts.length < 2) { if (tab !== 'Neked') return; setMovieIndex(i => { const available: number[] = ownerVideoStates.filter(v => v.canView).map(v => v.index as number); if (!available.length) return i; const pos = Math.max(0, available.indexOf(i)); return available[(pos + (gesture.dy < 0 ? 1 : available.length - 1)) % available.length]; }); return; }
       const nextIndex = gesture.dy < 0
         ? (postIndex + 1) % posts.length
         : (postIndex - 1 + posts.length) % posts.length;
@@ -214,7 +216,7 @@ export default function Home() {
         }
       })();
     },
-  }), [posts, postIndex, currentUserId, tab, ownerVideoStates]);
+  }), [posts, postIndex, post, currentUserId, tab, ownerVideoStates]);
 
   async function toggleLike() {
     if (!post) { const next=!liked; setLiked(next); setLikeCount(v=>Math.max(0,v+(next?1:-1))); return; }
