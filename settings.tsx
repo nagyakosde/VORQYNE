@@ -29,9 +29,9 @@ export default function Settings(){
  const [birthdate,setBirthdate]=useState('');
  const [vorqiEnabled,setVorqiEnabled]=useState(true);
  const [vorqiFloating,setVorqiFloating]=useState(true);
- const [vorqiStrong,setVorqiStrong]=useState(false);
- useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});vorqi.getState().then(s=>{if(s)setVorqiStrong(!!s.strongModelEnabled);}).catch(()=>{});},[]);
- async function toggleVorqiStrong(value:boolean){setVorqiStrong(value);const s=await vorqi.setStrongModel(value);if(s)setVorqiStrong(!!s.strongModelEnabled);else{setVorqiStrong(!value);Alert.alert('Erősebb VORQI','Ehhez frissítsd az appot a legújabb verzióra.');}}
+ const [vorqiStrong,setVorqiStrong]=useState(false);const [vorqiStrongDownloaded,setVorqiStrongDownloaded]=useState(false);
+ useEffect(()=>{loadVorqiSettings().then(s=>{setVorqiEnabled(s.enabled);setVorqiFloating(s.floating);}).catch(()=>{});vorqi.getState().then(s=>{if(s){setVorqiStrong(!!s.strongModelEnabled);setVorqiStrongDownloaded(!!s.strongModelReady);}}).catch(()=>{});},[]);
+ async function toggleVorqiStrong(value:boolean){if(vorqiStrongDownloaded&&vorqiStrong)return;setVorqiStrong(value);const s=await vorqi.setStrongModel(value);if(s)setVorqiStrong(!!s.strongModelEnabled);else{setVorqiStrong(!value);Alert.alert('Erősebb VORQI','Ehhez frissítsd az appot a legújabb verzióra.');}}
  async function toggleVorqiEnabled(value:boolean){setVorqiEnabled(value);try{await saveVorqiSetting(VORQI_ENABLED_KEY,value);}catch{setVorqiEnabled(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  async function toggleVorqiFloating(value:boolean){setVorqiFloating(value);try{await saveVorqiSetting(VORQI_FLOATING_KEY,value);}catch{setVorqiFloating(!value);Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  useEffect(()=>{loadAgeBand().then(setAgeBand).catch(()=>{});},[]);
@@ -39,7 +39,7 @@ export default function Settings(){
  useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
  async function updateWellbeing(patch:Partial<WellbeingSettings>){const next={...wellbeing,...patch};setWellbeing(next);try{await saveWellbeing(next);}catch{Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
  const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#7C3AED':'#241A3D'}}><Text style={{color:'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
- const Toggle=({label,description,value,onChange}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} trackColor={{false:'#40345E',true:'#8B35F2'}} thumbColor="#FFFFFF"/></View>;
+ const Toggle=({label,description,value,onChange,disabled}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void,disabled?:boolean})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11,opacity:disabled?0.45:1}}><View style={{flex:1}}><Text style={{color:disabled?'#9A9AA5':C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} disabled={!!disabled} trackColor={{false:'#40345E',true:disabled?'#6E6E7A':'#8B35F2'}} thumbColor={disabled?'#C9C9D1':'#FFFFFF'}/></View>;
  useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setIsOwner(profile?.role==='owner');});},[]);
  useEffect(()=>{
   let alive=true;
@@ -134,7 +134,7 @@ export default function Settings(){
     </View>
     <Toggle label="VORQI bekapcsolva" description="Kérdezhetsz tőle az appban" value={vorqiEnabled} onChange={toggleVorqiEnabled}/>
     <Toggle label="Lebegő ikon megjelenítése" description="Pici VORQI ikon a képernyőn" value={vorqiFloating} onChange={toggleVorqiFloating}/>
-    <Toggle label="Erősebb VORQI" description="Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad" value={vorqiStrong} onChange={toggleVorqiStrong}/>
+    <Toggle label="Erősebb VORQI" description={vorqiStrongDownloaded?"Erősebb modell már letöltve ezen a készüléken":"Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad"} value={vorqiStrong} onChange={toggleVorqiStrong} disabled={vorqiStrongDownloaded&&vorqiStrong}/>
     <TouchableOpacity onPress={()=>router.push('/vorqi' as any)} activeOpacity={.78} style={{flexDirection:'row',alignItems:'center',paddingVertical:13,borderTopWidth:1,borderTopColor:C.line}}>
      <View style={{flex:1}}>
       <Text style={{color:C.white,fontWeight:'800',fontSize:13}}>Információforrás</Text>

@@ -805,6 +805,8 @@ export default function VorqiScreen() {
 
   function renderSettings() {
     const strongOn = !!snap?.strongModelEnabled;
+    const strongDownloaded = !!snap?.strongModelReady;
+    const strongLocked = strongDownloaded && strongOn;
     return (
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         <View
@@ -821,20 +823,22 @@ export default function VorqiScreen() {
                 Jobb válaszok, kb. 2,2 GB letöltés Wi-Fi-n; a megszokott modell tartalék marad.
               </Text>
               <Text style={{ color: strongOn ? '#FF55B8' : C.muted, fontWeight: '900', fontSize: 12.5, marginTop: 6 }}>
-                {strongOn ? (snap?.strongModelReady ? 'Bekapcsolva · erősebb modell kész' : 'Bekapcsolva · letöltés Wi-Fi-n indul') : 'Kikapcsolva'}
+                {strongDownloaded ? (strongOn ? 'Bekapcsolva · erősebb modell már letöltve ezen a készüléken' : 'Erősebb modell már letöltve ezen a készüléken') : strongOn ? 'Bekapcsolva · letöltés Wi-Fi-n indul' : 'Kikapcsolva'}
               </Text>
             </View>
             <TouchableOpacity
               accessibilityLabel="Erősebb VORQI kapcsoló"
-              onPress={async () => { apply(await vorqi.setStrongModel(!strongOn)); }}
+              accessibilityState={{ disabled: strongLocked, checked: strongOn }}
+              disabled={strongLocked}
+              onPress={async () => { if (!strongLocked) apply(await vorqi.setStrongModel(!strongOn)); }}
               style={{
                 width: 58, height: 34, borderRadius: 999, padding: 3,
-                justifyContent: 'center',
-                backgroundColor: strongOn ? '#8B35F2' : 'rgba(64,52,94,0.65)',
+                justifyContent: 'center', opacity: strongLocked ? 0.45 : 1,
+                backgroundColor: strongLocked ? 'rgba(120,120,135,0.55)' : strongOn ? '#8B35F2' : 'rgba(64,52,94,0.65)',
               }}
             >
               <View style={{
-                width: 28, height: 28, borderRadius: 999, backgroundColor: '#FFFFFF',
+                width: 28, height: 28, borderRadius: 999, backgroundColor: strongLocked ? '#C9C9D1' : '#FFFFFF',
                 alignSelf: strongOn ? 'flex-end' : 'flex-start',
               }} />
             </TouchableOpacity>
