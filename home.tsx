@@ -58,26 +58,45 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [movieIndex, setMovieIndex] = useState(Math.min(3,Math.max(0,Number(params.movieIndex)||0)));
   const player = useVideoPlayer('', instance => { instance.loop = true; });
-  const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; });
+  // Minden Movie saját, forrással létrehozott lejátszót kap: a hatalmas
+  // beágyazott forrás replace()-szel való cseréje S23-on nem indult el,
+  // a létrehozáskor megadott forrás viszont bizonyítottan játszik.
+  const moviePlayer0 = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
+  const moviePlayer1 = useVideoPlayer(vorqyneMovie2 as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
+  const moviePlayer2 = useVideoPlayer(vorqyneMovie3 as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
+  const moviePlayer3 = useVideoPlayer(vorqyneMovie4 as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
+  const moviePlayers = [moviePlayer0, moviePlayer1, moviePlayer2, moviePlayer3];
+  const activePlayerRef = useRef<any>(null);
   const [autoplay, setAutoplay] = useState<boolean | null>(null);
   const [posterVisible, setPosterVisible] = useState(true);
   useEffect(() => { userPausedRef.current=userPaused; }, [userPaused]);
   useEffect(() => { if (autoplay !== null) autoplayRef.current=autoplay; }, [autoplay]);
   useEffect(() => () => { if (tapTimerRef.current) clearTimeout(tapTimerRef.current); }, []);
   useEffect(() => {
-    const onPlaying = ({ isPlaying: playing }: any) => { setIsPlaying(!!playing); if (playing) { setPosterVisible(false); setUserPaused(false); } };
-    const a = player.addListener('playingChange', onPlaying);
-    const b = moviePlayer.addListener('playingChange', onPlaying);
-    return () => { a.remove(); b.remove(); };
-  }, [player, moviePlayer]);
+    const all = [player, ...moviePlayers];
+    const onPlaying = ({ isPlaying: playing }: any) => {
+      const anyPlaying = all.some(item => { try { return !!item.playing; } catch { return false; } });
+      setIsPlaying(anyPlaying || !!playing);
+      if (playing) setPosterVisible(false);
+    };
+    const onStatus = ({ status }: any) => {
+      // Ha a forrás csak a play() hívás után válik készre, újraindítjuk,
+      // kivéve ha a felhasználó állította meg vagy az autoplay ki van kapcsolva.
+      if (status === 'readyToPlay' && autoplayRef.current && !userPausedRef.current) {
+        try { activePlayerRef.current?.play(); } catch {}
+      }
+    };
+    const subs = all.flatMap(item => [item.addListener('playingChange', onPlaying), item.addListener('statusChange', onStatus)]);
+    return () => { subs.forEach(sub => sub.remove()); };
+  }, [player, moviePlayer0, moviePlayer1, moviePlayer2, moviePlayer3]);
   useEffect(() => { let alive = true; loadWellbeing().then(s => { if (alive) { setAutoplay(s.autoplay); autoplayRef.current=s.autoplay; } }).catch(() => {}); return () => { alive = false; }; }, []);
 
   useFocusEffect(useCallback(() => {
-    if (autoplayRef.current && !userPausedRef.current) { try { (post && ownerMovieIndexFromSource(post.external_key, post.media_url) === null ? player : moviePlayer).play(); } catch {} }
-    return () => { try { player.pause(); } catch {} try { moviePlayer.pause(); } catch {} setIsPlaying(false); };
-  }, [player, moviePlayer, post?.id]));
+    if (autoplayRef.current && !userPausedRef.current) { try { activePlayerRef.current?.play(); } catch {} }
+    return () => { [player, ...moviePlayers].forEach(item => { try { item.pause(); } catch {} }); setIsPlaying(false); };
+  }, [player, moviePlayer0, moviePlayer1, moviePlayer2, moviePlayer3]));
 
-  useEffect(() => { try { const ownerIndex = post ? ownerMovieIndexFromSource(post.external_key, post.media_url) : null; if ((post && ownerIndex === null) || (!post && tab !== 'Neked')) { moviePlayer.pause(); return; } moviePlayer.replace(movieAssets[ownerIndex ?? movieIndex] as any); moviePlayer.loop = true; moviePlayer.muted = false; moviePlayer.volume = 1; setIsPlaying(false); if (autoplay === null) { moviePlayer.pause(); return; } if (autoplay) { setUserPaused(false); moviePlayer.play(); } else { moviePlayer.pause(); setUserPaused(true); } } catch {} }, [movieIndex, tab, post?.id, post?.external_key, post?.media_url, autoplay]);
+  useEffect(() => { try { const ownerIndex = post ? ownerMovieIndexFromSource(post.external_key, post.media_url) : null; const activeIndex = (post && ownerIndex === null) || (!post && tab !== 'Neked') ? null : (ownerIndex ?? movieIndex); moviePlayers.forEach((item, index) => { if (index !== activeIndex) { try { item.pause(); } catch {} } }); if (activeIndex === null) return; const active = moviePlayers[activeIndex]; activePlayerRef.current = active; active.loop = true; active.muted = false; active.volume = 1; if (autoplay === null) { active.pause(); return; } if (autoplay) { if (!userPausedRef.current) active.play(); } else { active.pause(); } } catch {} }, [movieIndex, tab, post?.id, post?.external_key, post?.media_url, autoplay]);
 
   async function loadPostMeta(nextPost: FeedPost, uid: string | null = currentUserId) {
     const token = ++metaTokenRef.current;
@@ -203,7 +222,7 @@ export default function Home() {
         player.loop = true;
         player.muted = false;
         player.volume = 1;
-        setIsPlaying(false); if (autoplay === null) { player.pause(); return; } if (autoplay) { setUserPaused(false); player.play(); } else { player.pause(); setUserPaused(true); }
+        activePlayerRef.current = player; setIsPlaying(false); if (autoplay === null) { player.pause(); return; } if (autoplay) { if (!userPausedRef.current) player.play(); } else { player.pause(); }
       } catch (error) {
         // The native player may already be released during a fast screen transition.
       }
@@ -229,7 +248,7 @@ export default function Home() {
     setActiveFeedIndex(index);
     setPosterVisible(true);
     setIsPlaying(false);
-    setUserPaused(!autoplayRef.current);
+    setUserPaused(false); userPausedRef.current = false;
     if (item.post) {
       setPostIndex(index);
       setPost(item.post);
@@ -251,13 +270,14 @@ export default function Home() {
   function onMediaPress() {
     const hasVideo = post?.media_type === 'video' || (!post && tab === 'Neked');
     if (!hasVideo) return;
-    const activePlayer: any = post && ownerMovieIndexFromSource(post.external_key, post.media_url) === null ? player : moviePlayer;
+    const ownerIdx = post ? ownerMovieIndexFromSource(post.external_key, post.media_url) : movieIndex;
+    const activePlayer: any = post && ownerIdx === null ? player : moviePlayers[ownerIdx ?? movieIndex];
     const now = Date.now();
     if (now - lastTapRef.current < 300) {
       lastTapRef.current = 0;
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
       if (!liked) void toggleLike();
-      try { activePlayer.play(); setUserPaused(false); } catch {}
+      try { userPausedRef.current=false; activePlayer.play(); setUserPaused(false); } catch {}
       return;
     }
     lastTapRef.current = now;
@@ -266,8 +286,8 @@ export default function Home() {
       if (lastTapRef.current !== now) return;
       lastTapRef.current = 0;
       try {
-        if (activePlayer.playing) { activePlayer.pause(); setUserPaused(true); setIsPlaying(false); }
-        else { activePlayer.play(); setUserPaused(false); }
+        if (activePlayer.playing) { userPausedRef.current=true; activePlayer.pause(); setUserPaused(true); setIsPlaying(false); }
+        else { userPausedRef.current=false; activePlayer.play(); setUserPaused(false); }
       } catch {}
     }, 280);
   }
@@ -327,11 +347,11 @@ export default function Home() {
     const caption = item.post?.caption || (ownerIdx !== null ? ownerVideoStates[ownerIdx]?.title || ownerVideoByIndex(ownerIdx).title : '');
     const author = item.post ? authorByPost[item.post.id]?.name || (ownerIdx !== null ? OWNER_VIDEO_AUTHOR : authorName) : OWNER_VIDEO_AUTHOR;
     return <View style={{ height: viewportHeight, backgroundColor: '#03040A', overflow: 'hidden' }}>
-      <Pressable onPress={onMediaPress} accessibilityRole="button" accessibilityLabel={userPaused ? 'Videó indítása' : 'Videó megállítása'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+      <Pressable onPress={onMediaPress} accessibilityRole="button" accessibilityLabel={isPlaying ? 'Videó megállítása' : 'Videó indítása'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         {item.post?.media_type === 'image'
           ? <Image source={{ uri: item.post.media_url }} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />
           : isActive
-            ? <><VideoView player={ownerIdx !== null ? moviePlayer : player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />{posterVisible && !!poster && <Image pointerEvents="none" source={poster as any} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />}</>
+            ? <><VideoView player={ownerIdx !== null ? moviePlayers[ownerIdx] : player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />{posterVisible && !!poster && <Image pointerEvents="none" source={poster as any} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />}</>
             : !!poster && <Image pointerEvents="none" source={poster as any} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />}
       </Pressable>
       <View pointerEvents={isActive ? 'box-none' : 'none'} style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
@@ -375,6 +395,7 @@ export default function Home() {
       </View>}
 
       {userPaused && !isPlaying && hasActiveVideo && <View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
+      {!userPaused && !isPlaying && hasActiveVideo && autoplay !== false && posterVisible && <View pointerEvents="none" style={{position:'absolute',top:'46%',alignSelf:'center',zIndex:20}}><ActivityIndicator size="large" color="#F02BAF"/></View>}
       <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#090611C9', borderWidth: 1, borderColor: '#F02BAF66', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 30 }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
         <View style={{flexDirection:'row',alignItems:'center',gap:11}}>

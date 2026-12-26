@@ -36,9 +36,10 @@ test('mind a négy owner Movie forrása helyi assetre képeződik', () => {
 
 test('owner Movie bizonyított helyi lejátszón fut, valódi URL külön lejátszón', () => {
   assert.match(home, /select\('id,user_id,caption,media_type,media_url,external_key,thumbnail_url'\)/);
-  assert.match(home, /moviePlayer\.replace\(movieAssets\[ownerIndex \?\? movieIndex\] as any\)/);
+  assert.doesNotMatch(home, /moviePlayer\d?\.replace\(/);
+  for (const n of [0,1,2,3]) assert.match(home, new RegExp('useVideoPlayer\\(vorqyneMovie' + (n===0?'':n+1) + ' as any'));
   assert.match(home, /ownerMovieIndex === null\) \{\s+try \{\s+player\.replace\(post\.media_url\)/);
-  assert.match(home, /VideoView player=\{ownerIdx !== null \? moviePlayer : player\}/);
+  assert.match(home, /VideoView player=\{ownerIdx !== null \? moviePlayers\[ownerIdx\] : player\}/);
   assert.doesNotMatch(home, /player\.replace\(source as any\)/);
   for (const asset of ['vorqyneMovie', 'vorqyneMovie2', 'vorqyneMovie3', 'vorqyneMovie4']) assert.ok(home.includes(asset), asset);
 });
@@ -56,7 +57,7 @@ test('automatikus indulás, hang, borító és koppintásos szünet megvan', () 
   assert.match(home, /player\.muted = false/);
   assert.match(home, /player\.volume = 1/);
   assert.match(home, /autoplay === null/);
-  assert.match(home, /if \(autoplay\) \{ setUserPaused\(false\); player\.play\(\); \} else \{ player\.pause\(\); setUserPaused\(true\); \}/);
+  assert.match(home, /if \(autoplay\) \{ if \(!userPausedRef\.current\) player\.play\(\); \} else \{ player\.pause\(\); \}/);
   assert.match(home, /vorqynePosters\[ownerIdx\]/);
   assert.match(home, /posterVisible && !!poster/);
   assert.match(home, /playingChange/);
@@ -115,4 +116,20 @@ test('prémium ikonok megmaradtak, ajándék nincs sima videón', () => {
   }
   assert.doesNotMatch(home, /['"]\/gifts['"]/);
   assert.doesNotMatch(home, /name=["']gift/);
+});
+
+test('play jel csak felhasználói megálláskor, nincs előre beállított indítógomb', () => {
+  // setUserPaused(true) kizárólag a koppintásos megállás ágában szerepelhet
+  assert.equal((home.match(/setUserPaused\(true\)/g) || []).length, 1);
+  assert.match(home, /activePlayer\.playing\) \{ userPausedRef\.current=true; activePlayer\.pause\(\); setUserPaused\(true\);/);
+  assert.doesNotMatch(home, /setUserPaused\(!autoplayRef\.current\)/);
+  assert.match(home, /userPaused && !isPlaying && hasActiveVideo && <View[^>]*><Ionicons name="play"/);
+  // betöltéskor töltésjelző van play gomb helyett
+  assert.match(home, /!userPaused && !isPlaying && hasActiveVideo && autoplay !== false && posterVisible/);
+  assert.match(home, /ActivityIndicator size="large" color="#F02BAF"/);
+  // forrás készre válásakor újraindítás, ha nem felhasználó állította meg
+  assert.match(home, /statusChange/);
+  assert.match(home, /readyToPlay' && autoplayRef\.current && !userPausedRef\.current/);
+  // lejátszás indulásakor borító eltűnik
+  assert.match(home, /if \(playing\) setPosterVisible\(false\);/);
 });
