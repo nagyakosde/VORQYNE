@@ -64,3 +64,5 @@ test('prémium ikonok megmaradtak, ajándék nincs sima videón', () => {
   assert.doesNotMatch(home, /['"]\/gifts['"]/);
   assert.doesNotMatch(home, /name=["']gift/);
 });
+
+// CI újrapróba: Android bundle export.
