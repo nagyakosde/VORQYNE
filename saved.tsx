@@ -5,16 +5,17 @@ import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {supabase} from './supabase';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 export default function Saved(){
  const [rows,setRows]=useState<any[]>([]);
  useEffect(()=>{void (async()=>{const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;
   const {data}=await supabase.from('post_bookmarks').select('post_id,posts(caption)').eq('user_id',auth.user.id);
   setRows(data??[]);})();},[]);
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18}}>
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>Mentett videók</Text>
  <Text style={{color:C.muted,marginBottom:14}}>Ezeket csak te látod.</Text>
  {rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Még nincs mentett videód.</Text></GlassCard>:
  rows.map((r,i)=><GlassCard key={i} style={{padding:16,marginBottom:10}}><Text style={{color:'white',fontWeight:'800'}}>{r.posts?.caption||'VORQYNE-videó'}</Text></GlassCard>)}
- </ScrollView></SafeAreaView>;
+ </PullRefreshScrollView></SafeAreaView>;
 }

@@ -7,11 +7,12 @@ import { C } from '@/lib/theme';
 import { GlassCard } from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { BrandMark } from '@/components/Brand';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 export default function MessagesScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <BrandMark size={31} />
@@ -69,7 +70,7 @@ export default function MessagesScreen() {
           <Ionicons name="shield-checkmark-outline" size={16} color={C.cyan} />
           <Text style={{ color: C.muted, fontSize: 10, lineHeight: 15, flex: 1 }}>A beszélgetések adatvédelmi és jogosultsági védelme a háttérrendszer elkészülte után kapcsolható élesre.</Text>
         </View>
-      </ScrollView>
+      </PullRefreshScrollView>
       <PrimaryNav />
     </SafeAreaView>
   );

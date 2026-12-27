@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { supabase } from './supabase';
 import { GlowButton } from '@/components/PremiumUI';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 const CATALOG:Record<string,{name:string;coins:number;tagline:string;effect:string;description:string}> = {
  'neon-rozsa':{name:'Neon Rózsa',coins:5,tagline:'Világító rózsa',effect:'Egyszerű megjelenés LIVE adásban, különleges animáció nélkül.',description:'Neon rózsaszín-lila rózsa, amellyel gyorsan megköszönheted az élőző pillanatát.'},
@@ -40,7 +41,7 @@ export default function GiftDetails(){
  const id=rawId||'aether';
  const accent=giftAccent(id);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <ScrollView contentContainerStyle={{padding:18,paddingBottom:40}} showsVerticalScrollIndicator={false}>
+  <PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:40}} showsVerticalScrollIndicator={false}>
    <TouchableOpacity onPress={()=>router.back()} style={{height:44,flexDirection:'row',alignItems:'center',gap:7}}>
     <Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza az ajándékokhoz</Text>
    </TouchableOpacity>
@@ -63,6 +64,6 @@ export default function GiftDetails(){
     <Text style={{color:C.white,fontSize:13,lineHeight:20,marginTop:6}}>{gift.effect}</Text>
    </View>
    <GlowButton title="VISSZA AZ AJÁNDÉKBOLTHOZ" icon="gift" onPress={()=>router.replace('/gifts')}/>
-  </ScrollView>
+  </PullRefreshScrollView>
  </SafeAreaView>;
 }

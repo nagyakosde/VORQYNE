@@ -452,8 +452,8 @@ export default function Shop() {
             )}
             {lines.length > 0 && (
               <>
-                <Text style={{color: 'white', fontWeight: '900', marginTop: 6}}>Részösszeg pontos változatárakkal: {formatEuro(subtotal)}</Text>
-                <Text style={{color: '#AFA6C4', marginTop: 6, lineHeight: 19}}>A szállítási költség a rendelés megnyitásakor, fizetés előtt kerül kiszámításra.</Text>
+                <Text style={{color: 'white', fontWeight: '900', marginTop: 6}}>Részösszeg rögzített katalógusárakkal: {formatEuro(subtotal)}</Text>
+                <Text style={{color: '#AFA6C4', marginTop: 6, lineHeight: 19}}>Az árak rögzített katalógusárak, nem élő gyártói árak. A végleges ár, ÁFA és szállítási költség rendelés előtt, fizetés előtt kerül megerősítésre.</Text>
                 <TouchableOpacity onPress={() => setCheckoutDialog(true)} style={{marginTop: 13, borderRadius: 15, overflow: 'hidden'}}>
                   <LinearGradient colors={['#F02BAF', '#7C3AED', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 13, alignItems: 'center'}}>
                     <Text style={{color: 'white', fontWeight: '900'}}>Rendelés leadása</Text>

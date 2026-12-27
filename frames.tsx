@@ -9,6 +9,7 @@ import {Image} from 'react-native';
 import {Image as ExpoImage} from 'expo-image';
 import {wheelArtwork,frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
 import {supabase} from './supabase';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 const FRAMES=[
  {id:'basic1',group:'Alap dizájnos',name:'Neon Kristály',price:50,color:'#38BDF8'},
  {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fénykorona',price:80,color:'#F02BAF'},
@@ -79,7 +80,7 @@ export default function Frames(){
  const remain=Math.max(0,nextSpin-now);
  const countdown=remain>0?`${String(Math.floor(remain/3600000)).padStart(2,'0')}:${String(Math.floor(remain%3600000/60000)).padStart(2,'0')}:${String(Math.floor(remain%60000/1000)).padStart(2,'0')}`:'';
  const rotate=spinAnim.interpolate({inputRange:[0,1],outputRange:['0deg','1440deg']});
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
  <Text style={{color:C.muted,marginBottom:14,lineHeight:19}}>A keretek és a szerencsekerék VORQYNE COIN-t használnak. Ez külön extra rendszer a LIVE-ajándékok COIN-jától: nincs pénzbeli értéke, készpénzre nem váltható.</Text>
@@ -99,5 +100,5 @@ export default function Frames(){
    <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}
- </ScrollView></SafeAreaView>;
+ </PullRefreshScrollView></SafeAreaView>;
 }

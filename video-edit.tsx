@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { loadOwnerVideoStates, ownerVideoByIndex, type OwnerVideoVisibility } from '@/lib/ownerVideos';
 import { vorqynePosters } from '@/components/VorqynePosters';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 const visibilityOptions: { key: OwnerVideoVisibility; label: string; icon: any; hint: string }[] = [
   { key: 'public', label: 'Nyilvános', icon: 'earth-outline', hint: 'Mindenki láthatja' },
@@ -166,7 +167,7 @@ export default function VideoEdit() {
           <Text style={{ color: C.muted, textAlign: 'center', marginTop: 7, lineHeight: 19 }}>Csak a videó tulajdonosa módosíthatja vagy törölheti.</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        <PullRefreshScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#3A1530', borderWidth: 1, borderColor: '#F02BAF66', marginBottom: 16 }}>
             <Text style={{ color: 'white', fontWeight: '900' }}>Backend aktiválás szükséges</Text>
             <Text style={{ color: '#E7DEF5', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
@@ -193,7 +194,7 @@ export default function VideoEdit() {
             <Ionicons name="trash-outline" size={19} color="#FB7185" /><Text style={{ color: '#FB7185', fontWeight: '900' }}>Videó törlése</Text>
           </TouchableOpacity>
           {movieIndex !== null && <Text style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 14 }}>{ownerVideoByIndex(movieIndex).author} feltöltése</Text>}
-        </ScrollView>
+        </PullRefreshScrollView>
       )}
     </KeyboardAvoidingView>
   </SafeAreaView>;

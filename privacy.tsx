@@ -3,6 +3,7 @@ import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-na
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 const title={color:C.white,fontSize:25,fontWeight:'900' as const,marginBottom:8};
 const section={color:C.white,fontSize:16,fontWeight:'800' as const,marginTop:20,marginBottom:7};
@@ -15,7 +16,7 @@ export default function Privacy(){
   <View style={{height:52,flexDirection:'row',alignItems:'center',paddingHorizontal:18,borderBottomWidth:1,borderBottomColor:'#29213A'}}>
    <TouchableOpacity onPress={()=>router.back()} style={{flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>Vissza</Text></TouchableOpacity>
   </View>
-  <ScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
+  <PullRefreshScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
    <Text style={title}>Adatvédelmi tájékoztató</Text>
    <Text style={{color:'#B88CFF',fontSize:11,fontWeight:'700',marginBottom:14}}>VORQYNE · ELŐZETES TERVEZET · 2026. december 13.</Text>
    <View style={{padding:13,borderRadius:13,backgroundColor:'#21172F',borderWidth:1,borderColor:'#7043A0',marginBottom:10}}>
@@ -33,6 +34,6 @@ export default function Privacy(){
    <Section heading="10. A tájékoztató módosítása">A tájékoztató módosulhat, ha a szolgáltatás vagy az adatkezelés változik. Lényeges változás esetén a felhasználókat megfelelő módon tájékoztatjuk. A mindenkor hatályos változat az alkalmazásban lesz elérhető.</Section>
    <Section heading="11. Kapcsolat">Adatvédelmi kérdések és kérelmek: vorqyne@gmail.com. Postai cím: Nagy Ákos, Landrückenstraße 42, 36148 Kalbach, Németország.</Section>
    <Text style={{color:'#8E879D',fontSize:11,lineHeight:17,marginTop:22}}>Ez a tervezet nem állítja, hogy az összes tervezett VORQYNE-funkció már működik. A véglegesítéshez fel kell mérni az éles adatfolyamokat, az összes adatfeldolgozót, a szerverrégiókat, a megőrzési időket és a korhatárra vonatkozó szabályokat.</Text>
-  </ScrollView>
+  </PullRefreshScrollView>
  </SafeAreaView>;
 }

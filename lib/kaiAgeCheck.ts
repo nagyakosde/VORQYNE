@@ -48,3 +48,13 @@ export function kaiAgeCheck(birthdate: string): KaiAgeCheckResult | null {
     ? { provider: 'kai', mode: kaiMode, band, status: 'kai_age_gate' }
     : { provider: 'declaration', mode: 'unconfigured', band, status: 'fallback' };
 }
+
+// Szerveroldali Kai rögzítés előkészítése: secret csak Edge Functionben.
+// Claim token nélkül nem hívunk; secret hiányában backend 501-et ad.
+export async function recordKaiClaimOnServer(claimToken: string, sessionId?: string, challengeId?: string) {
+  if (!claimToken) return { recorded: false, reason: 'missing_claim' } as const;
+  const { supabase } = await import('../supabase');
+  const { data, error } = await supabase.functions.invoke('kai-claim', { body: { claimToken, sessionId, challengeId } });
+  if (error) return { recorded: false, reason: error.message } as const;
+  return { recorded: !!data?.recorded, age_band: data?.age_band } as const;
+}

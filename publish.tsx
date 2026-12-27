@@ -5,6 +5,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 type Visibility = 'public' | 'followers' | 'private';
 
@@ -82,7 +83,7 @@ export default function PublishScreen() {
         <Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginLeft: 12 }}>Közzététel</Text>
         <Text style={{ color: C.muted, marginLeft: 'auto', fontSize: 12 }}>VORQYNE STUDIO</Text>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+      <PullRefreshScrollView contentContainerStyle={{ padding: 18, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
         <Text style={{ color: C.white, fontSize: 23, fontWeight: '900' }}>Oszd meg a pillanatot.</Text>
         <Text style={{ color: C.muted, marginTop: 6, marginBottom: 18 }}>Adj hozzá leírást, és válaszd ki, kik láthatják.</Text>
         {!!assetUri ? <View style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: '#111827', borderWidth: 1, borderColor: C.line, marginBottom: 18, minHeight: 230, justifyContent: 'center' }}>
@@ -104,7 +105,7 @@ export default function PublishScreen() {
           <Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>{publishing ? 'Feltöltés és közzététel…' : 'KÖZZÉTÉTEL'}</Text>
         </TouchableOpacity>
         <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 12 }}>A feltöltés a VORQYNE médiatárába kerül. A közzététel csak sikeres feltöltés után történik meg.</Text>
-      </ScrollView>
+      </PullRefreshScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }

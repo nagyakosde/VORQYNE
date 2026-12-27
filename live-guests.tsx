@@ -4,8 +4,9 @@ import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
-export default function Screen(){return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView contentContainerStyle={{padding:18}}>
+import { PullRefreshScrollView } from '@/components/PullRefresh';
+export default function Screen(){return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
 <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
 <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>LIVE vendégek</Text>
 {[['Meghívás élő adásra','A LIVE gazda maximum 6 vendéget hívhat meg kamerával és mikrofonnal.'],['Osztott képernyő','Ahányan vannak az adásban, annyi ablakra osztódik a képernyő.']].map(([t,b])=><GlassCard key={t} style={{marginBottom:12,padding:18}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{t}</Text><Text style={{color:C.muted,marginTop:6,lineHeight:20}}>{b}</Text></GlassCard>)}
-</ScrollView></SafeAreaView>;}
+</PullRefreshScrollView></SafeAreaView>;}

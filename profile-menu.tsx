@@ -7,6 +7,7 @@ import { BrandMark, CoinMark } from './Brand';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 export default function ProfileMenu() {
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
@@ -55,7 +56,7 @@ export default function ProfileMenu() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <BrandMark size={46} />
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
@@ -103,7 +104,7 @@ export default function ProfileMenu() {
             </TouchableOpacity>
           ))}
         </LinearGradient>
-      </ScrollView>
+      </PullRefreshScrollView>
       <PrimaryNav />
     </SafeAreaView>
   );

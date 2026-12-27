@@ -55,6 +55,8 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
   const [reason, setReason] = useState<string>(MODERATION_REASONS[0]);
   const [customReason, setCustomReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [banUntil, setBanUntil] = useState<string | null>(null);
+  useEffect(() => { if (!open) return; let alive=true; supabase.from('profiles').select(mode==='user'?'banned_until':'live_banned_until').eq('id',targetUserId).maybeSingle().then(({data})=>{if(alive)setBanUntil((data as any)?.[mode==='user'?'banned_until':'live_banned_until']??null);}); return ()=>{alive=false;}; }, [open,mode,targetUserId]);
 
   async function stopLive() {
     if (!sessionId) return;
@@ -97,6 +99,12 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
     } finally { setBusy(false); }
   }
 
+  async function submitUnban() {
+    Alert.alert(mode==='user'?'Tiltás feloldása':'LIVE tiltás feloldása','A tiltás azonnal megszűnik az egész alkalmazásban. Folytatod?',[
+      {text:'Mégse',style:'cancel'},
+      {text:'Feloldás',onPress:async()=>{setBusy(true);const {error}=await supabase.rpc(mode==='user'?'owner_unban_user':'owner_unban_live',{p_target_user_id:targetUserId,p_reason:customReason.trim()||'OWNER feloldotta a tiltást'});setBusy(false);if(error)Alert.alert('Feloldás',error.message);else{setBanUntil(null);setOpen(false);Alert.alert('Feloldva','A tiltás megszűnt.');onDone?.();}}},
+    ]);
+  }
   const chip = (active: boolean) => ({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
     backgroundColor: active ? '#7C3AED' : '#1B1633', borderWidth: 1, borderColor: active ? '#C084FC' : '#3B2D5C',
@@ -116,6 +124,11 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{mode === 'user' ? 'Felhasználó tiltása' : 'LIVE tiltása'}{targetName ? ` · ${targetName}` : ''}</Text>
           <Text style={{ color: C.muted, marginTop: 6, lineHeight: 19 }}>A tiltás az egész alkalmazásban érvényes minden felhasználóra, nem csak nálad rejt el tartalmat. Az okról automatikus e-mail megy a felhasználónak.</Text>
+          {isBanActive(banUntil) && (
+            <TouchableOpacity disabled={busy} onPress={submitUnban} style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: '#047857', alignItems: 'center' }}>
+              <Text style={{ color: 'white', fontWeight: '900' }}>{mode==='user'?'Felhasználó tiltásának feloldása':'LIVE tiltás feloldása'}{banUntil==='infinity'?' (végleges)':''}</Text>
+            </TouchableOpacity>
+          )}
           {mode === 'live' && !!sessionId && (
             <TouchableOpacity onPress={stopLive} style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: '#E11D48', alignItems: 'center' }}>
               <Text style={{ color: 'white', fontWeight: '900' }}>LIVE azonnali leállítása minden nézőnél</Text>

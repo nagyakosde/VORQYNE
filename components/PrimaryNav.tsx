@@ -3,16 +3,18 @@ import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { usePathname, router } from 'expo-router';
 import { PremiumIcon, type PremiumIconName } from './PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useT, type TKey } from '@/lib/i18n/translations';
 
-const items: { path: string; label: string; icon: PremiumIconName }[] = [
-  { path: '/home', label: 'Főoldal', icon: 'home' },
-  { path: '/explore', label: 'Felfedezés', icon: 'compass' },
-  { path: '/create', label: 'Létrehozás', icon: 'plus' },
-  { path: '/videos', label: 'Videók', icon: 'play' },
-  { path: '/profile', label: 'Profil', icon: 'profile' },
+const items: { path: string; labelKey: TKey; icon: PremiumIconName }[] = [
+  { path: '/home', labelKey: 'home', icon: 'home' },
+  { path: '/explore', labelKey: 'explore', icon: 'compass' },
+  { path: '/create', labelKey: 'create', icon: 'plus' },
+  { path: '/videos', labelKey: 'videos', icon: 'play' },
+  { path: '/profile', labelKey: 'profile', icon: 'profile' },
 ];
 
 export function PrimaryNav() {
+  const t = useT();
   const pathname = usePathname();
   return (
     <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 30, height: 64, zIndex: 30 }}>
@@ -28,15 +30,15 @@ export function PrimaryNav() {
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
       >
         {items.map(item => {
-          const selected = item.label === 'Felfedezés' ? pathname === '/explore' : item.label === 'Főoldal' ? pathname === '/home' || pathname === '/' : item.label === 'Profil' ? pathname === '/profile' || pathname === '/profile-menu' || pathname === '/profile-video' : pathname === item.path;
+          const selected = item.path === '/explore' ? pathname === '/explore' : item.path === '/home' ? pathname === '/home' || pathname === '/' : item.path === '/profile' ? pathname === '/profile' || pathname === '/profile-menu' || pathname === '/profile-video' : pathname === item.path;
           const center = item.path === '/create';
           return (
             <TouchableOpacity
-              key={item.label}
+              key={item.path}
               onPress={() => router.replace(item.path as any)}
               activeOpacity={0.82}
               accessibilityRole="button"
-              accessibilityLabel={item.label}
+              accessibilityLabel={t(item.labelKey)}
               accessibilityState={{ selected }}
               style={{ flex: 1, height: 62, alignItems: 'center', justifyContent: 'center' }}
             >
@@ -52,7 +54,7 @@ export function PrimaryNav() {
               ) : (
                 <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(232,45,187,0.22)' : 'transparent' }}>
                   <PremiumIcon name={item.icon} size={27} active={selected} tone="pink" />
-                  <Text numberOfLines={1} style={{ color: selected ? '#FF8AD9' : '#D8CFE8', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{item.label}</Text>
+                  <Text numberOfLines={1} style={{ color: selected ? '#FF8AD9' : '#D8CFE8', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{t(item.labelKey)}</Text>
                   {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF38C2', shadowColor: '#FF38C2', shadowOpacity: 0.9, shadowRadius: 7 }} />}
                 </View>
               )}

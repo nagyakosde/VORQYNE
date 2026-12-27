@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import { loadOwnerVideoStates } from '@/lib/ownerVideos';
 import { isOwnerAccount } from '@/lib/avatarIdentity';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 type Stats = { posts: number; likes: number; comments: number; lives: number };
 function Metric({ icon, label, value, tint }: { icon: any; label: string; value: number; tint: string }) {
@@ -57,7 +58,7 @@ export default function StatsScreen() {
   }, []);
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Stack.Screen options={{ headerShown: false }}/>
-    <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36 }}>
+    <PullRefreshScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
         <Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>ALKOTÓI STATISZTIKÁK</Text>
@@ -80,6 +81,6 @@ export default function StatsScreen() {
       <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginTop: 18, padding: 16, borderRadius: 17, backgroundColor: '#171326', borderWidth: 1, borderColor: '#8055C8', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Ionicons name="wallet" size={23} color="#C4B5FD"/><View style={{ flex: 1 }}><Text style={{ color: 'white', fontWeight: '900' }}>COIN-tranzakciók és bizonylatok</Text><Text style={{ color: '#A8B0C4', fontSize: 11, marginTop: 3 }}>Elköltött és kapott COIN-ok, vásárlási előzmények</Text></View><Ionicons name="chevron-forward" size={19} color="#A78BFA"/>
       </TouchableOpacity>
-    </ScrollView>
+    </PullRefreshScrollView>
   </SafeAreaView>;
 }

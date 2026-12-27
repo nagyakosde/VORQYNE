@@ -14,7 +14,7 @@ test('egységes billentyűzet-kezelő padding viselkedéssel mindkét platformon
 
 test('Screen űrlapok (regisztráció, jelszó, profil, kiutalás, LIVE cím) védettek', () => {
   const s = read('./PremiumUI.tsx');
-  assert.match(s, /<KeyboardSafeView><ScrollView/);
+  assert.match(s, /<KeyboardSafeView><PullRefreshScrollView/);
   assert.match(s, /automaticallyAdjustKeyboardInsets/);
 });
 

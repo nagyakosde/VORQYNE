@@ -32,8 +32,8 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const actionId = String(body.actionId || "");
-    let query = db.from("moderation_email_outbox").select("*").eq("status", "pending").order("created_at").limit(20);
-    if (actionId) query = db.from("moderation_email_outbox").select("*").eq("action_id", actionId).eq("status", "pending");
+    let query = db.from("moderation_email_outbox").select("*").in("status", ["pending", "failed"]).lt("attempts", 5).order("created_at").limit(20);
+    if (actionId) query = db.from("moderation_email_outbox").select("*").eq("action_id", actionId).in("status", ["pending", "failed"]).lt("attempts", 5);
     const { data: rows, error } = await query;
     if (error) throw error;
 
@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
           .eq("id", row.id);
       }
     }
-    return new Response(JSON.stringify({ sent, pending: (rows?.length ?? 0) - sent }), { headers: cors });
+    return new Response(JSON.stringify({ sent, pending: (rows?.length ?? 0) - sent, retry: "failed levelek legfeljebb 5 kísérletig újrapróbálhatók; backlog actionId nélkül is feldolgozható" }), { headers: cors });
   } catch (error) {
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Szerverhiba." }), { status: 400, headers: cors });
   }

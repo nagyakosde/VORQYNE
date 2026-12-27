@@ -8,6 +8,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 export default function LiveGrid() {
   const [rows, setRows] = useState<any[]>([]);
@@ -44,7 +45,7 @@ export default function LiveGrid() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 12, paddingBottom: 128 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 12, paddingBottom: 128 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Vissza" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="chevron-back" size={24} color="white" />
@@ -103,7 +104,7 @@ export default function LiveGrid() {
               ))}
             </View>
           )}
-      </ScrollView>
+      </PullRefreshScrollView>
       <PrimaryNav />
     </SafeAreaView>
   );

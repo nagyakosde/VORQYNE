@@ -61,7 +61,12 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
  useEffect(()=>{AsyncStorage.multiGet(['@vorqyne/notify-prefs','@vorqyne/notify-live-names']).then(([a,b])=>{if(a[1])setPrefs(JSON.parse(a[1]));if(b[1])setWatchNames(b[1]);});},[]);
  async function togglePref(key:string,value:boolean){const next={...prefs,[key]:value};setPrefs(next);await AsyncStorage.setItem('@vorqyne/notify-prefs',JSON.stringify(next));}
  const unread=useMemo(()=>rows.filter(x=>!x.read_at).length,[rows]);
- const visible=useMemo(()=>rows.filter(x=>active==='all'||(active==='follow'&&x.notification_type==='follow')||(active==='gift'&&x.notification_type==='gift')||(active==='system'&&x.notification_type==='system')),[rows,active]);
+ const visible=useMemo(()=>rows.filter(x=>{
+  const prefKey=x.notification_type==='like'?'like':x.notification_type==='comment'?'comment':x.notification_type==='system'&&/live/i.test(x.message||'')?'live':x.notification_type==='system'&&/megoszt/i.test(x.message||'')?'share':null;
+  if(prefKey&&prefs[prefKey]===false)return false;
+  if(prefKey==='live'&&watchNames.trim()){const names=watchNames.split(',').map(v=>v.trim().replace(/^@/,'').toLocaleLowerCase('hu')).filter(Boolean);const actor=(x.actorName||'').replace(/^@/,'').toLocaleLowerCase('hu');if(names.length&&!names.includes(actor))return false;}
+  return active==='all'||(active==='follow'&&x.notification_type==='follow')||(active==='gift'&&x.notification_type==='gift')||(active==='system'&&x.notification_type==='system');
+ }),[rows,active,prefs,watchNames]);
  const load=useCallback(async()=>{
   setLoading(true);
   const {data:auth}=await supabase.auth.getUser();

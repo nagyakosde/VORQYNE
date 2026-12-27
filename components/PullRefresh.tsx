@@ -77,8 +77,9 @@ export function usePullRefresh(reloadContent: () => Promise<void> | void) {
 }
 
 type Props = ScrollViewProps & {
-  refreshing: boolean;
-  onRefresh: () => void;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  onReload?: () => Promise<void> | void;
   children: React.ReactNode;
 };
 
@@ -91,9 +92,12 @@ const PULL_SHOW_PX = 6;
 // ScrollView saját túlhúzás-érzékeléssel: csak a lista tetején, lefele
 // húzva aktiválódik, prémium neon jelzővel, keret nélkül.
 export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof ScrollView>, Props>(function PullRefreshScrollView(
-  { refreshing, onRefresh, children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest },
+  { refreshing: refreshingProp, onRefresh: onRefreshProp, onReload, children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest },
   ref,
 ) {
+  const internal = usePullRefresh(onReload ?? (() => {}));
+  const refreshing = refreshingProp ?? internal.refreshing;
+  const onRefresh = onRefreshProp ?? internal.onRefresh;
   const offsetY = useRef(0);
   const pull = useRef(0);
   const triggered = useRef(false);

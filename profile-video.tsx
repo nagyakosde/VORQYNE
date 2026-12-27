@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions, AppState } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
@@ -49,6 +49,10 @@ export default function ProfileVideo() {
   const player = useVideoPlayer('', instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; instance.muted = false; instance.volume = 1; });
   const item = items[index] ?? null;
+  const wasPlayingRef = useRef(false);
+  const focusedRef = useRef(true);
+  useFocusEffect(useCallback(() => { focusedRef.current = true; if (wasPlayingRef.current && !userPaused) { try { (item?.movieIndex !== null && item?.movieIndex !== undefined ? moviePlayer : player).play(); setPaused(false); } catch {} } return () => { focusedRef.current = false; try { wasPlayingRef.current = player.playing || moviePlayer.playing; player.pause(); moviePlayer.pause(); } catch {} }; }, [item?.key, userPaused]));
+  useEffect(() => { const sub = AppState.addEventListener('change', state => { if (state !== 'active') { try { wasPlayingRef.current = player.playing || moviePlayer.playing; player.pause(); moviePlayer.pause(); } catch {} } else if (focusedRef.current && wasPlayingRef.current && !userPaused) { try { (item?.movieIndex !== null && item?.movieIndex !== undefined ? moviePlayer : player).play(); setPaused(false); } catch {} } }); return () => sub.remove(); }, [item?.key, userPaused]);
 
   useEffect(() => {
     let alive = true;

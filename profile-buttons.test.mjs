@@ -17,6 +17,6 @@ test('fülek szegmentált üvegsávban, eredeti pozícióban', () => {
 });
 test('alsó navigáció lebegő dokk, Profil jobb alsó, eredeti méret és alsó pozíció', () => {
   assert.match(nav, /left: 12, right: 12, bottom: Platform\.OS === 'ios' \? 10 : 30, height: 64/);
-  const labels = [...nav.matchAll(/label: '([^']+)'/g)].map(m => m[1]);
-  assert.deepEqual(labels, ['Főoldal','Felfedezés','Létrehozás','Videók','Profil']);
+  const labels = [...nav.matchAll(/labelKey: '([^']+)'/g)].map(m => m[1]);
+  assert.deepEqual(labels, ['home','explore','create','videos','profile']);
 });

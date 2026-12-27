@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, Image, TouchableOpacity, SafeAreaView, StatusBar, Share, Alert, ActivityIndicator, PanResponder, Dimensions, AppState } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { C } from '@/lib/theme';
@@ -49,6 +49,8 @@ export default function Home() {
   const player = useVideoPlayer('', instance => { instance.loop = true; });
   const moviePlayer = useVideoPlayer(vorqyneMovie as any, instance => { instance.loop = true; });
   const [autoplay, setAutoplay] = useState(true);
+  const wasPlayingRef = useRef(false);
+  const focusedRef = useRef(true);
   useEffect(() => { let alive = true; loadWellbeing().then(s => { if (alive) setAutoplay(s.autoplay); }).catch(() => {}); return () => { alive = false; }; }, []);
 
   // Backend owner Movie post (external_key/media_url = movie-0..3) ugyanazt a
@@ -57,6 +59,12 @@ export default function Home() {
   const postMovieKey = post?.external_key ?? post?.media_url?.replace('vorqyne://', '');
   const postMovieIndex = post?.media_type === 'video' && /^movie-[0-3]$/.test(postMovieKey ?? '') ? Number(postMovieKey!.slice(6)) : null;
   const activeMovieIndex = post ? postMovieIndex : (tab === 'Neked' ? movieIndex : null);
+  useFocusEffect(useCallback(() => {
+    focusedRef.current = true;
+    if (wasPlayingRef.current && !userPaused) { try { (post && postMovieIndex === null ? player : moviePlayer).play(); setPaused(false); } catch {} }
+    return () => { focusedRef.current = false; try { wasPlayingRef.current = player.playing || moviePlayer.playing; player.pause(); moviePlayer.pause(); } catch {} };
+  }, [post?.id, postMovieIndex, userPaused]));
+  useEffect(() => { const sub = AppState.addEventListener('change', state => { if (state !== 'active') { try { wasPlayingRef.current = player.playing || moviePlayer.playing; player.pause(); moviePlayer.pause(); } catch {} } else if (focusedRef.current && wasPlayingRef.current && !userPaused) { try { (post && postMovieIndex === null ? player : moviePlayer).play(); setPaused(false); } catch {} } }); return () => sub.remove(); }, [post?.id, postMovieIndex, userPaused]);
   // Bizonyítottan működő régi útvonal (profilból /home?movieIndex=N, 21:22):
   // minden aktív-index/post/autoplay változáskor replace(forrás) + play().
   // Az őrzött replace + readyToPlay-figyelő változat S23-on nem indult el
@@ -158,7 +166,8 @@ export default function Home() {
     if (post?.media_type === 'video' && post.media_url && postMovieIndex === null) {
       try {
         player.replace(post.media_url);
-        player.play();
+        setUserPaused(false);
+        if (autoplay) { player.play(); setPaused(false); } else { player.pause(); setPaused(true); }
       } catch (error) {
         // The native player may already be released during a fast screen transition.
       }
@@ -169,7 +178,7 @@ export default function Home() {
         // Ignore a stale native-player reference during navigation.
       }
     }
-  }, [post?.id, post?.media_url, post?.media_type, postMovieIndex]);
+  }, [post?.id, post?.media_url, post?.media_type, postMovieIndex, autoplay]);
 
   const swipeResponder = React.useMemo(() => {
     function handleSwipe(gesture: { dy: number; vy: number }) {

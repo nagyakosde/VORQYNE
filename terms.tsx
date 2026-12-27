@@ -3,6 +3,7 @@ import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-na
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 const title={color:C.white,fontSize:25,fontWeight:'900' as const,marginBottom:8};
 const section={color:C.white,fontSize:16,fontWeight:'800' as const,marginTop:20,marginBottom:7};
@@ -15,7 +16,7 @@ export default function Terms(){
   <View style={{height:52,flexDirection:'row',alignItems:'center',paddingHorizontal:18,borderBottomWidth:1,borderBottomColor:'#29213A'}}>
    <TouchableOpacity onPress={()=>router.back()} style={{flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>Vissza</Text></TouchableOpacity>
   </View>
-  <ScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
+  <PullRefreshScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
    <Text style={title}>Felhasználási feltételek</Text>
    <Text style={{color:'#B88CFF',fontSize:11,fontWeight:'700',marginBottom:14}}>VORQYNE · ELŐZETES TERVEZET · 2026. december 13.</Text>
    <View style={{padding:13,borderRadius:13,backgroundColor:'#21172F',borderWidth:1,borderColor:'#7043A0',marginBottom:10}}>
@@ -34,6 +35,6 @@ export default function Terms(){
    <Section heading="10. Módosítások és irányadó jog">A feltételek módosításáról a felhasználók megfelelő tájékoztatást kapnak. A módosítások nem vonhatják el a fogyasztókat megillető kötelező jogokat. Az irányadó jog és az illetékesség meghatározásánál a kötelező német és európai uniós fogyasztóvédelmi szabályokat is figyelembe kell venni.</Section>
    <Section heading="11. Kapcsolat">Kérdés, panasz vagy jogsértő tartalom bejelentése: vorqyne@gmail.com. Postai cím: Nagy Ákos, Landrückenstraße 42, 36148 Kalbach, Németország.</Section>
    <Text style={{color:'#8E879D',fontSize:11,lineHeight:17,marginTop:22}}>A végleges közzététel előtt különösen a korhatárra, a moderációra, a digitális tartalmakra, a COIN-vásárlásra, a visszatérítésekre és a fogyasztói elállási jogra vonatkozó részeket a tényleges üzleti modellhez kell igazítani.</Text>
-  </ScrollView>
+  </PullRefreshScrollView>
  </SafeAreaView>;
 }

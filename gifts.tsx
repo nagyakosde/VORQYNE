@@ -11,6 +11,7 @@ import { supabase } from './supabase';
 import { CoinMark } from './Brand';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
 import { NORMAL_GIFTS, mergeGiftCatalogue } from './lib/normalGifts';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 type Gift = { id: string; name: string; emoji?: string; coin_cost: number; rarity?: string; asset_url?: string | null };
 const fallback: Gift[] = [
@@ -159,7 +160,7 @@ export default function Gifts() {
     </SafeAreaView>;
   }
 
-  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><ScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><PullRefreshScrollView style={{flex:1,backgroundColor:C.bg}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false}>
     <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/profile')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:'white',fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
     <H title="LIVE ajándékok" sub="Ajándékok, amelyeket nézőként COIN-ért küldhetsz az élőzőnek." />
     <LinearGradient colors={['#302052', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A78BFA66' }}>
@@ -271,5 +272,5 @@ export default function Gifts() {
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
-  </ScrollView></SafeAreaView>;
+  </PullRefreshScrollView></SafeAreaView>;
 }

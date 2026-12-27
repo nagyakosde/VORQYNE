@@ -11,6 +11,7 @@ import { ageBandFromBirthdate, canUseGeneral, declareBirthdate } from '@/lib/age
 import { kaiAgeCheck, kaiConfigured, kaiStatusLabel } from '@/lib/kaiAgeCheck';
 import KaiAgeGateStep from '@/components/KaiAgeGate';
 import { validateRealName } from '@/lib/realName';
+import { saveSocialRegistrationPending } from '@/lib/socialRegistration';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
@@ -29,9 +30,16 @@ export default function Register() {
   const [showKaiGate,setShowKaiGate]=useState(false);
   const [kaiPassed,setKaiPassed]=useState(false);
 
-  async function socialSignIn(provider:'google'|'apple'|'facebook') {
+  async function socialSignIn(provider:'google'|'apple'|'facebook',skipKaiGate=false) {
     if(socialLoading)return;
+    const cleanRealName=validateRealName(realName);
+    if(!cleanRealName){Alert.alert('Valódi név szükséges','Közösségi regisztráció előtt add meg a valódi nevedet. Nem jelenik meg másoknak az appban.');return;}
+    const band=ageBandFromBirthdate(birthdate);
+    if(!band||!canUseGeneral(band)){Alert.alert('Korhatár','Közösségi regisztráció előtt add meg születési dátumodat. A VORQYNE általános használata 16 éves kortól érhető el.');return;}
+    if(!acceptedTerms){Alert.alert('Elfogadás szükséges','A közösségi regisztrációhoz fogadd el a Felhasználási feltételeket és az Adatvédelmi irányelveket.');return;}
+    if(kaiConfigured&&!kaiPassed&&!skipKaiGate){setShowKaiGate(true);Alert.alert('Életkor-ellenőrzés','Előbb fejezd be a Kai életkor-ellenőrzést, utána folytatható a közösségi regisztráció.');return;}
     setSocialLoading(true);
+    await saveSocialRegistrationPending(cleanRealName,birthdate);
     try {
       const redirectTo=Linking.createURL('auth/callback');
       const {data,error}=await supabase.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:true}});

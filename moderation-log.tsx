@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, SafeAreaView, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, SafeAreaView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './supabase';
 import { ACTION_LABELS, auditDocumentText, formatAuditTime, formatAuditValueChange, groupAuditByPerson, type AuditEntry } from './lib/auditLog';
+import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 export default function ModerationLog() {
   const insets=useSafeAreaInsets();
@@ -17,6 +18,8 @@ export default function ModerationLog() {
   const [selectedActor,setSelectedActor]=useState<string|null>(null);
 
   const load=useCallback(async()=>{
+    const validDate=(v:string)=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00')));
+    if(!validDate(from)||!validDate(to)){Alert.alert('Naplózások','A dátumot ÉÉÉÉ-HH-NN formátumban add meg.');return;}
     setLoading(true);
     try{
       const {data:auth}=await supabase.auth.getSession();
@@ -29,7 +32,7 @@ export default function ModerationLog() {
       if(currentRole!=='owner'){setEntries([]);return;}
       const {data,error}=await supabase.rpc('get_privileged_audit_log',{
         p_from:from?new Date(`${from}T00:00:00`).toISOString():null,
-        p_to:to?new Date(`${to}T23:59:59`).toISOString():null,
+        p_to:to?new Date(`${to}T23:59:59.999`).toISOString():null,
         p_actor:null,
       });
       if(error)throw error;
@@ -57,16 +60,16 @@ export default function ModerationLog() {
 
   const exportPerson=async()=>{
     if(!selectedPerson)return;
-    try{await Share.share({title:`VORQYNE névre szóló napló – ${selectedPerson.name}`,message:auditDocumentText(visibleEntries,`${selectedPerson.name} (${selectedPerson.role})`)});}
+    try{await Share.share({title:`VORQYNE névre szóló napló – ${selectedPerson.name}`,message:auditDocumentText(visibleEntries,`${selectedPerson.name} (${selectedPerson.role})`)+(entries.length>=1000?'\n\nFIGYELEM: a backend legfeljebb 1000 bejegyzést ad vissza, az export csonkolt lehet. Szűkíts dátum szerint.':'')+(query.trim()?'\nAz export a kereséssel szűrt bejegyzéseket tartalmazza.':'')});}
     catch{Alert.alert('Exportálás','A dokumentum megosztása nem sikerült.');}
   };
   const exportAll=async()=>{
-    try{await Share.share({title:'VORQYNE Naplózások – minden jogosult',message:auditDocumentText(entries,'Minden jogosult')});}
+    try{await Share.share({title:'VORQYNE Naplózások – minden jogosult',message:auditDocumentText(query.trim()?entries.filter(e=>JSON.stringify(e).toLocaleLowerCase('hu').includes(query.trim().toLocaleLowerCase('hu'))):entries,query.trim()?'Minden jogosult – kereséssel szűrve':'Minden jogosult')+(entries.length>=1000?'\n\nFIGYELEM: a backend legfeljebb 1000 bejegyzést ad vissza, az export csonkolt lehet. Szűkíts dátum szerint.':'')});}
     catch{Alert.alert('Exportálás','A dokumentum megosztása nem sikerült.');}
   };
 
   return <SafeAreaView style={{flex:1,backgroundColor:'#05040D'}}>
-    <ScrollView contentContainerStyle={{padding:18,paddingTop:insets.top+12,paddingBottom:110}} keyboardShouldPersistTaps="handled">
+    <PullRefreshScrollView contentContainerStyle={{padding:18,paddingTop:insets.top+12,paddingBottom:110}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:16}}>
         <TouchableOpacity onPress={()=>selectedPerson?setSelectedActor(null):router.back()} accessibilityLabel="Vissza" style={{padding:6}}><Ionicons name="chevron-back" size={28} color="white"/></TouchableOpacity>
         <View style={{flex:1}}>
@@ -76,7 +79,7 @@ export default function ModerationLog() {
         {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#7C3AED',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
       </View>
 
-      {role==='owner'&&<>
+      {role==='owner'&&<>{entries.length>=1000&&<Text style={{color:'#FFD166',marginBottom:10,lineHeight:19}}>A backend legfeljebb 1000 bejegyzést adott vissza, a lista/export csonkolt lehet. Szűkíts dátum szerint.</Text>}
         <TextInput value={query} onChangeText={setQuery} placeholder={selectedPerson?'Keresés művelet, ok vagy tartalom alapján':'Keresés név vagy jogosultság alapján'} placeholderTextColor="#8E82A3" style={{backgroundColor:'#151126',color:'white',borderRadius:14,padding:14,marginBottom:10}}/>
         <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
           <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:'white',borderRadius:14,padding:13}}/>
@@ -105,6 +108,6 @@ export default function ModerationLog() {
           <Text style={{color:'#D8CFE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
           <Text selectable style={{color:'#776C8F',fontSize:10,marginTop:9}}>Naplóazonosító: {e.id}</Text>
         </View>)}
-    </ScrollView>
+    </PullRefreshScrollView>
   </SafeAreaView>;
 }
