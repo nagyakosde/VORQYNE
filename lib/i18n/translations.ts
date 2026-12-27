@@ -40,3 +40,5 @@ export function useT(){
  useEffect(()=>{AsyncStorage.getItem('@vorqyne/language').then(v=>setLang(v||'hu'));},[]);
  return (key:TKey)=>(D[lang]||D.en)[key]||D.en[key];
 }
+
+// Bottom navigation labels are translated for all supported European languages.
