@@ -19,7 +19,8 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.BLUETOOTH_CONNECT",
         "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE"
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "versionCode": 16
     },
@@ -62,11 +63,24 @@
       "@k-id/core-expo",
       "expo-secure-store",
       "./plugins/withVorqiKotlinVersion",
-      "./plugins/withVorqiLargeHeap"
+      "./plugins/withVorqiLargeHeap",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#090611",
+          "defaultChannel": "vorqyne"
+        }
+      ]
     ],
     "platforms": [
       "android",
       "ios"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a918a5cb-dc9f-4c96-b0aa-fa980ef98e67"
+      }
+    }
   }
 }

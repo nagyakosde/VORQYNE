@@ -11,6 +11,7 @@ import MiniLive from '@/components/MiniLive';
 import WellbeingGuard from '@/components/WellbeingGuard';
 import VorqiFloatingIcon from '@/components/VorqiFloatingIcon';
 import { BanGuard } from '@/components/OwnerControls';
+import { registerPushTokenIfAvailable, unregisterPushToken } from '@/lib/pushNotifications';
 
 registerGlobals();
 
@@ -30,6 +31,14 @@ export default function RootLayout() {
     const subscription = Linking.addEventListener('url', ({ url }) => { void handleAuthUrl(url); });
     void Linking.getInitialURL().then(url => { if (url) return handleAuthUrl(url); });
     return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) void registerPushTokenIfAvailable().catch(() => undefined);
+      if (event === 'SIGNED_OUT') void unregisterPushToken().catch(() => undefined);
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   return (
