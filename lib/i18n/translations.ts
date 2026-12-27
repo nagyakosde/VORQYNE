@@ -1,7 +1,5 @@
 import {useEffect,useState} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {useFocusEffect} from 'expo-router';
-import {useCallback} from 'react';
 export type TKey='following'|'forYou'|'trending'|'comment'|'save'|'saved'|'share'|'follow'|'home'|'explore'|'profile'|'create'|'videos';
 const D:Record<string,Record<TKey,string>>={
 hu:{following:'Követed',forYou:'Neked',trending:'Trending',comment:'Komment',save:'Mentés',saved:'Mentve',share:'Megosztás',follow:'Követés',home:'Kezdőlap',explore:'Felfedezés',profile:'Profil',create:'Létrehozás',videos:'Videók'},
@@ -39,6 +37,6 @@ is:{following:'Fylgir',forYou:'Fyrir þig',trending:'Í tísku',comment:'Athugas
 };
 export function useT(){
  const [lang,setLang]=useState('hu');
- useFocusEffect(useCallback(()=>{AsyncStorage.getItem('@vorqyne/language').then(v=>setLang(v||'hu'));},[]));
+ useEffect(()=>{AsyncStorage.getItem('@vorqyne/language').then(v=>setLang(v||'hu'));},[]);
  return (key:TKey)=>(D[lang]||D.en)[key]||D.en[key];
 }
