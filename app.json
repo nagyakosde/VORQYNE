@@ -3,7 +3,7 @@
     "name": "VORQYNE",
     "slug": "vorqyne",
     "scheme": "vorqyne",
-    "version": "0.4.14",
+    "version": "0.4.15",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -22,7 +22,7 @@
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 16
+      "versionCode": 17
     },
     "ios": {
       "bundleIdentifier": "com.vorqyne.app",
