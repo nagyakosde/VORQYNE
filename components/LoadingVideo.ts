@@ -1,0 +1,14 @@
+import {loadingVideoPart0} from './LoadingVideoPart0';
+import {loadingVideoPart1} from './LoadingVideoPart1';
+import {loadingVideoPart2} from './LoadingVideoPart2';
+import {loadingVideoPart3} from './LoadingVideoPart3';
+import {loadingVideoPart4} from './LoadingVideoPart4';
+import {loadingVideoPart5} from './LoadingVideoPart5';
+import {loadingVideoPart6} from './LoadingVideoPart6';
+import {loadingVideoPart7} from './LoadingVideoPart7';
+import {loadingVideoPart8} from './LoadingVideoPart8';
+import {loadingVideoPart9} from './LoadingVideoPart9';
+import {loadingVideoPart10} from './LoadingVideoPart10';
+import {loadingVideoPart11} from './LoadingVideoPart11';
+import {loadingVideoPart12} from './LoadingVideoPart12';
+export const vorqyneLoadingVideo={uri:'data:video/mp4;base64,'+loadingVideoPart0+loadingVideoPart1+loadingVideoPart2+loadingVideoPart3+loadingVideoPart4+loadingVideoPart5+loadingVideoPart6+loadingVideoPart7+loadingVideoPart8+loadingVideoPart9+loadingVideoPart10+loadingVideoPart11+loadingVideoPart12};
