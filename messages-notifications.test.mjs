@@ -23,7 +23,8 @@ test('profil: nincs csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben
 });
 test('Üzenetek képernyő: Üzenetek/Értesítések fülek',()=>{
   assert.ok(messages.includes('NotificationsPanel'));
-  assert.ok(messages.includes("'notifications','Értesítések'"));
+  assert.ok(messages.includes("(['messages','notifications'] as const)"));
+  assert.ok(messages.includes('{t(key)}'));
 });
 test('Értesítések: szűrők és külön Beállítás opció kapcsolókkal',()=>{
   for(const f of ['Összes','Követés','Ajándék','Rendszer']) assert.ok(notifications.includes(f));

@@ -12,6 +12,7 @@ import { notificationsBackdrop } from '@/components/NotificationsBackdrop';
 import { supabase } from './supabase';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
+import { useT } from '@/lib/i18n/translations';
 
 type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string; actorAvatar?:string|null };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
@@ -50,6 +51,7 @@ function relativeTime(iso:string){
 const glass={backgroundColor:'rgba(16,10,34,.72)',borderRadius:24,shadowColor:'#7C3AED',shadowOpacity:.35,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:6} as const;
 
 export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
+ const t=useT();
  const [rows,setRows]=useState<Notice[]>([]);
  const [active,setActive]=useState('all');
  const [showSettings,setShowSettings]=useState(false);
@@ -104,7 +106,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:embedded?12:insets.top+12,paddingBottom:embedded?24:122+insets.bottom}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    {!embedded&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
     <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} accessibilityRole="button" accessibilityLabel="Vissza" style={{width:46,height:46,borderRadius:16,backgroundColor:'rgba(16,10,34,.66)',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
-    <Text style={{color:C.white,fontSize:20,fontWeight:'900'}}>Értesítések</Text>
+    <Text style={{color:C.white,fontSize:20,fontWeight:'900'}}>{t('notifications')}</Text>
     <TouchableOpacity onPress={markAll} disabled={!unread||busy} accessibilityRole="button" accessibilityLabel="Összes értesítés olvasottnak jelölése" accessibilityState={{disabled:!unread||busy}} style={{width:46,height:46,borderRadius:16,backgroundColor:'rgba(16,10,34,.66)',alignItems:'center',justifyContent:'center',opacity:unread?1:.4}}><Ionicons name="checkmark-done" size={23} color={C.cyan}/></TouchableOpacity>
    </View>}
    {showSettings?<>

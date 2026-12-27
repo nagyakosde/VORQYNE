@@ -11,7 +11,9 @@ import {loadAgeBand,isMinor} from '@/lib/ageAssurance';
 import {NotificationsPanel} from './notifications';
 import {KeyboardSafeView} from '@/components/KeyboardSafeView';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
+import {useT} from '@/lib/i18n/translations';
 export default function PrivateMessages(){
+ const t=useT();
  const params=useLocalSearchParams<{postId?:string;to?:string;tab?:string}>();
  const [tab,setTab]=useState<'messages'|'notifications'>(params.tab==='notifications'?'notifications':'messages');
  const [username,setUsername]=useState(params.to??'');
@@ -46,17 +48,17 @@ export default function PrivateMessages(){
    <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:16,borderBottomWidth:1,borderBottomColor:'#A855F733'}}>
     <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
     <View style={{flex:1}}>
-     <Text style={{color:'white',fontSize:20,fontWeight:'900'}}>Üzenetek</Text>
+     <Text style={{color:'white',fontSize:20,fontWeight:'900'}}>{t('messages')}</Text>
      <Text style={{color:'#AFA6C4',fontSize:12}}>Csak ti látjátok egymás üzeneteit</Text>
     </View>
     <Ionicons name="chatbubble-ellipses" size={24} color="#E879F9"/>
    </View>
    <View style={{flexDirection:'row',marginHorizontal:16,marginTop:12,borderWidth:1,borderColor:'#A855F755',borderRadius:999,padding:4,backgroundColor:'#FFFFFF0D'}}>
-    {([['messages','Üzenetek'],['notifications','Értesítések']] as const).map(([key,label])=>(
+    {(['messages','notifications'] as const).map(key=>(
      <TouchableOpacity key={key} onPress={()=>setTab(key)} accessibilityRole="button" accessibilityState={{selected:tab===key}} style={{flex:1,borderRadius:999,overflow:'hidden'}}>
       {tab===key
-       ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:0}} style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:14}}>{label}</Text></LinearGradient>
-       :<View style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'#AFA6C4',fontWeight:'900',fontSize:14}}>{label}</Text></View>}
+       ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:0}} style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:14}}>{t(key)}</Text></LinearGradient>
+       :<View style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'#AFA6C4',fontWeight:'900',fontSize:14}}>{t(key)}</Text></View>}
      </TouchableOpacity>))}
    </View>
    {tab==='notifications'?<View style={{flex:1}}><NotificationsPanel embedded/></View>:<>

@@ -13,11 +13,13 @@ import {loadAgeBand,declareBirthdate,isMinor,type AgeBand} from '@/lib/ageAssura
 import {loadVorqiSettings,saveVorqiSetting,VORQI_ENABLED_KEY,VORQI_FLOATING_KEY,VORQI_SETTINGS_EVENT,vorqi} from '@/lib/vorqi';
 import {VorqiAvatarView} from '@/components/VorqiAvatar';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
+import {useT} from '@/lib/i18n/translations';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
 
 export default function Settings(){
+ const t=useT();
  const [reduceMotion,setReduceMotion]=useState(false);
  const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
@@ -97,14 +99,14 @@ export default function Settings(){
    </TouchableOpacity>
    <View style={{marginTop:8,marginBottom:19}}>
     <Text style={{color:'#C78CFF',fontSize:10,fontWeight:'900',letterSpacing:3.2}}>V O R Q Y N E  /  P R E F E R E N C E S</Text>
-    <Text style={{color:C.white,fontSize:31,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>Beállítások</Text>
+    <Text style={{color:C.white,fontSize:31,fontWeight:'900',letterSpacing:-.8,marginTop:8}}>{t('settings')}</Text>
     <Text style={{color:C.muted,fontSize:13,lineHeight:20,marginTop:6}}>A fiókod és az alkalmazásélmény személyre szabása.</Text>
    </View>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>FIÓK ÉS BIZTONSÁG</Text>
     <Link icon="person-circle-outline" label="Profil szerkesztése" description="Név, felhasználónév és profilkép" route="/profile-edit"/>
     <Link icon="shield-checkmark-outline" label="Adatvédelem" description="Láthatóság és fiókbiztonság" route="/privacy"/>
-    <Link icon="notifications-outline" label="Értesítések" description="Értesítési központ és olvasatlan események" route="/notifications"/>
+    <Link icon="notifications-outline" label={t('notifications')} description="Értesítési központ és olvasatlan események" route="/notifications"/>
     <Link icon="language-outline" label="Nyelv" description="Az alkalmazás nyelvének kiválasztása" route="/language"/>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>

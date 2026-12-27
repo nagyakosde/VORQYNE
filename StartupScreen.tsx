@@ -8,6 +8,7 @@ import * as Updates from 'expo-updates';
 import {VideoView,useVideoPlayer} from 'expo-video';
 import {vorqyneLoadingVideo} from './components/LoadingVideo';
 const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+const MIN_LOADING_MS=10000;
 const timeout=<T,>(promise:Promise<T>,ms:number)=>Promise.race<T|null>([promise,new Promise<null>(resolve=>setTimeout(()=>resolve(null),ms))]);
 export default function StartupScreen(){
  const {width}=useWindowDimensions(); const [step,setStep]=useState(0); const wave=useRef(new Animated.Value(0)).current; const player=useVideoPlayer(vorqyneLoadingVideo as any,instance=>{instance.loop=true;instance.muted=false;instance.volume=1;instance.play();});
@@ -16,11 +17,11 @@ export default function StartupScreen(){
   const launch=async()=>{try{setStep(0);await wait(200);if(!active)return;
    if(Platform.OS==='android'&&Updates.isEnabled){setStep(1);const update=await timeout(Updates.checkForUpdateAsync(),15000);if(!active)return;
     if(update?.isAvailable){setStep(2);const fetched=await timeout(Updates.fetchUpdateAsync(),60000);if(!active)return;
-     if(fetched?.isNew){setStep(3);await wait(250);void Updates.reloadAsync().catch(e=>{console.warn('VORQYNE reload',e);if(active)router.replace('/welcome');});return;}
+     if(fetched?.isNew){setStep(3);await wait(Math.max(250,MIN_LOADING_MS-(Date.now()-started)));void Updates.reloadAsync().catch(e=>{console.warn('VORQYNE reload',e);if(active)router.replace('/welcome');});return;}
     }
    }
   }catch(e){console.warn('VORQYNE update check',e);}
-  if(!active)return;setStep(3);await wait(Math.max(350,1400-(Date.now()-started)));if(active)router.replace('/welcome');
+  if(!active)return;setStep(3);await wait(Math.max(350,MIN_LOADING_MS-(Date.now()-started)));if(active)router.replace('/welcome');
   };void launch();return()=>{active=false;};
  },[]);
  const tx=wave.interpolate({inputRange:[0,1],outputRange:[-width*.12,width*.12]});

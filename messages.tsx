@@ -8,8 +8,10 @@ import { GlassCard } from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { BrandMark } from '@/components/Brand';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import { useT } from '@/lib/i18n/translations';
 
 export default function MessagesScreen() {
+  const t = useT();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
@@ -18,7 +20,7 @@ export default function MessagesScreen() {
             <BrandMark size={31} />
             <View>
               <Text style={{ color: C.muted, fontSize: 9, fontWeight: '900', letterSpacing: 2.6 }}>VORQYNE / CONNECT</Text>
-              <Text style={{ color: C.white, fontSize: 25, fontWeight: '900', letterSpacing: -0.7, marginTop: 2 }}>Üzenetek</Text>
+              <Text style={{ color: C.white, fontSize: 25, fontWeight: '900', letterSpacing: -0.7, marginTop: 2 }}>{t('messages')}</Text>
             </View>
           </View>
           <TouchableOpacity onPress={() => router.push('/message-requests')} accessibilityRole="button" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: '#17152B', borderWidth: 1, borderColor: '#74519B', alignItems: 'center', justifyContent: 'center' }}>
