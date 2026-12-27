@@ -32,6 +32,7 @@ const positions: Record<string,{accent:string;rarity:string}> = {
 
 // Database gift IDs are UUIDs; resolve the visual asset from the stable gift name.
 export function resolveGiftKey(id: string, name?: string) {
+ if (id && artwork[id]) return id;
  const raw = (name || id || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z]/g, '');
  const aliases: Record<string,string> = {
   neonrozsa:'neon-rozsa',csillagporkave:'csillagpor-kave',holdfenylufi:'holdfeny-lufi',szivfeny:'szivfeny',
@@ -237,4 +238,4 @@ export function LiveTapLikeArtwork({size=116}:{size?:number}) {
 }
 export function giftAccent(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.accent??'#C77DFF';}
 export function giftRarityLabel(id:string,name?:string,rarity?:string){return positions[resolveGiftKey(id,name)]?.rarity ?? (rarity||'basic').toUpperCase();}
-export function giftRarity(id:string,name?:string){return positions[resolveGiftKey(id,name)]?.rarity??'PREMIUM';}
+export function giftRarity(id:string,name?:string,rarity?:string){return positions[resolveGiftKey(id,name)]?.rarity ?? (rarity ? rarity.toUpperCase().replace('BASIC','NORMÁL') : 'NORMÁL');}

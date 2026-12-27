@@ -9,7 +9,7 @@ import { GlassCard } from '@/components/PremiumUI';
 export default function MessageRequestsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, padding: 18 }}>
-      <TouchableOpacity onPress={() => router.replace('/messages')} style={{ height: 46, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <TouchableOpacity onPress={() => router.replace('/private-messages')} style={{ height: 46, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name="chevron-back" size={23} color={C.white} />
         <Text style={{ color: C.white, fontWeight: '800' }}>Üzenetek</Text>
       </TouchableOpacity>
@@ -30,7 +30,7 @@ export default function MessageRequestsScreen() {
         <Text style={{ color: C.muted, fontSize: 11, lineHeight: 17, flex: 1 }}>A kérelemlista és az elfogadás/elutasítás csak a privát üzenetek backend-tábláinak és jogosultsági szabályainak elkészülte után lesz aktív. Itt nem jelenítünk meg kitalált kérelmeket.</Text>
       </GlassCard>
       <View style={{ flex: 1 }} />
-      <TouchableOpacity onPress={() => router.replace('/messages')} style={{ height: 52, borderRadius: 16, backgroundColor: '#211833', borderWidth: 1, borderColor: '#8055A8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
+      <TouchableOpacity onPress={() => router.replace('/private-messages')} style={{ height: 52, borderRadius: 16, backgroundColor: '#211833', borderWidth: 1, borderColor: '#8055A8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
         <Ionicons name="chatbubbles-outline" size={18} color={C.cyan} />
         <Text style={{ color: C.white, fontWeight: '900' }}>Vissza a beszélgetésekhez</Text>
       </TouchableOpacity>

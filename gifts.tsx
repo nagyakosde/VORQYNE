@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, TextInput, Modal, Alert, Image } from 'react-native';
+import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, TextInput, Modal, Alert, Image, KeyboardAvoidingView } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useIsOwner } from '@/components/OwnerControls';
 import { Ionicons } from '@expo/vector-icons';
@@ -181,7 +181,7 @@ export default function Gifts() {
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 70, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: accent + '12' }} />
             <GiftArtwork id={g.id} name={g.name} size={88} assetUrl={g.asset_url} rarity={g.rarity} />
             <Text numberOfLines={2} style={{ color: C.white, fontWeight: '900', marginTop: 7, letterSpacing: 0.4, textAlign: 'center' }}>{g.name}</Text>
-            <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginTop: 2 }}>{giftRarity(g.id)}</Text>
+            <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginTop: 2 }}>{giftRarity(g.id,g.name,g.rarity)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, backgroundColor: '#080B16', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: accent + '55' }}>
               <CoinMark size={17} />
               <Text style={{ color: C.gold, fontWeight: '900', fontSize: 11 }}>{g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
@@ -206,7 +206,7 @@ export default function Gifts() {
     <GlowButton title="COIN FELTÖLTÉSE" icon="add-circle" onPress={() => router.push('/coin-purchase')} />
 
     <Modal visible={!!editGift} transparent animationType="slide" onRequestClose={() => setEditGift(null)}>
-      <View style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>Árazás módosítása · {editGift?.name}</Text>
           <Text style={{ color: C.muted, marginTop: 6 }}>Az új ár minden felhasználónál érvényes lesz.</Text>
@@ -220,10 +220,10 @@ export default function Gifts() {
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
     <Modal visible={!!renameGift} transparent animationType="slide" onRequestClose={() => setRenameGift(null)}>
-      <View style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>Ajándék nevének átírása</Text>
           <Text style={{ color: C.muted, marginTop: 6 }}>Régi név: {renameGift?.name}. Az új név minden felhasználónál érvényes lesz, a módosítás naplózódik.</Text>
@@ -238,10 +238,10 @@ export default function Gifts() {
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
     <Modal visible={uploadOpen} transparent animationType="slide" onRequestClose={() => setUploadOpen(false)}>
-      <View style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>Ajándék feltöltése</Text>
@@ -269,7 +269,7 @@ export default function Gifts() {
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
           </TouchableOpacity>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   </ScrollView></SafeAreaView>;
 }

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { C } from '@/lib/theme';
 import { GiftArtwork, giftAccent, giftRarity } from '@/components/GiftArtwork';
+import { supabase } from './supabase';
 import { GlowButton } from '@/components/PremiumUI';
 
 const CATALOG:Record<string,{name:string;coins:number;tagline:string;effect:string;description:string}> = {
@@ -26,8 +27,17 @@ const CATALOG:Record<string,{name:string;coins:number;tagline:string;effect:stri
 
 export default function GiftDetails(){
  const params=useLocalSearchParams<{giftId?:string}>();
- const gift=CATALOG[typeof params.giftId==='string'?params.giftId:'']??CATALOG.aether;
- const id=typeof params.giftId==='string'&&CATALOG[params.giftId]?params.giftId:'aether';
+ const rawId=typeof params.giftId==='string'?params.giftId:'';
+ const base=CATALOG[rawId];
+ const [live,setLive]=useState<{name:string;coin_cost:number;rarity?:string;asset_url?:string|null}|null>(null);
+ useEffect(()=>{let alive=true;if(!rawId)return;
+  void supabase.from('gifts').select('name,coin_cost,rarity,asset_url').eq('id',rawId).eq('active',true).maybeSingle()
+   .then(({data})=>{if(alive&&data)setLive(data as any);});
+  return()=>{alive=false;};},[rawId]);
+ const gift={name:live?.name??base?.name??'Ajándék',coins:live?.coin_cost??base?.coins??0,
+  tagline:base?.tagline??'Egyedi VORQYNE ajándék',effect:base?.effect??'Megjelenés LIVE adásban, egységes belépő és eltűnő animációval.',
+  description:base?.description??'Saját készítésű VORQYNE ajándék, amely LIVE adásban küldhető.'};
+ const id=rawId||'aether';
  const accent=giftAccent(id);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <ScrollView contentContainerStyle={{padding:18,paddingBottom:40}} showsVerticalScrollIndicator={false}>
@@ -37,9 +47,9 @@ export default function GiftDetails(){
    <LinearGradient colors={[giftAccent(id)+'55','#17152D','#090D1B']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:accent+'AA',padding:24,alignItems:'center',marginTop:14,overflow:'hidden'}}>
     <View style={{position:'absolute',top:-70,width:230,height:230,borderRadius:120,backgroundColor:accent+'22'}}/>
     <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:2}}>VORQYNE GIFT STUDIO</Text>
-    <View style={{marginVertical:22}}><GiftArtwork id={id} size={210}/></View>
+    <View style={{marginVertical:22}}><GiftArtwork id={id} name={gift.name} size={210} assetUrl={live?.asset_url} rarity={live?.rarity}/></View>
     <Text style={{color:C.white,fontSize:25,fontWeight:'900',letterSpacing:2}}>{gift.name}</Text>
-    <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginTop:7}}>{giftRarity(id)}</Text>
+    <Text style={{color:accent,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginTop:7}}>{giftRarity(id,gift.name,live?.rarity)}</Text>
     <Text style={{color:C.muted,fontSize:13,marginTop:9,textAlign:'center'}}>{gift.tagline}</Text>
     <View style={{marginTop:18,backgroundColor:'#080B16AA',borderWidth:1,borderColor:accent+'66',borderRadius:16,paddingHorizontal:18,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}>
      <Ionicons name="flash" size={17} color={C.gold}/><Text style={{color:C.gold,fontWeight:'900',fontSize:16}}>{gift.coins.toLocaleString('hu-HU')} COIN</Text>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { supabase } from '../supabase';
@@ -80,14 +80,17 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
       if (error) throw error;
       // Automatikus e-mail: az RPC outboxba teszi, az Edge Function küldi.
       const actionId = (data as any)?.action_id ?? data;
+      let mailSent = false;
       if (actionId) {
         const { error: mailError } = await supabase.functions.invoke('moderation-email', { body: { actionId } });
+        mailSent = !mailError;
         if (mailError) console.warn('moderation-email pending', mailError.message);
       }
+      const mailNote = mailSent ? 'Az értesítő e-mail kiküldve.' : 'Az értesítő e-mail még függőben van (küldési beállítás hiányzik), nem ment ki.';
       setOpen(false);
       Alert.alert(mode === 'user' ? 'Felhasználó tiltva' : 'LIVE tiltva',
-        permanent ? 'Végleges tiltás érvényes az egész alkalmazásban. Az értesítő e-mail kiküldése elindult.'
-          : `Tiltás ${amount} ${unit === 'day' ? 'napra' : 'órára'} érvényes az egész alkalmazásban. Az értesítő e-mail kiküldése elindult.`);
+        permanent ? `Végleges tiltás érvényes az egész alkalmazásban. ${mailNote}`
+          : `Tiltás ${amount} ${unit === 'day' ? 'napra' : 'órára'} érvényes az egész alkalmazásban. ${mailNote}`);
       onDone?.();
     } catch (e) {
       Alert.alert('Tiltás', e instanceof Error ? e.message : 'Nem sikerült a tiltás.');
@@ -108,7 +111,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
       {!compact && <Text style={{ color: 'white', fontWeight: '900' }}>{label ?? (mode === 'user' ? 'OWNER · Felhasználó tiltása' : 'OWNER · LIVE kezelése')}</Text>}
     </TouchableOpacity>
     <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-      <View style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{mode === 'user' ? 'Felhasználó tiltása' : 'LIVE tiltása'}{targetName ? ` · ${targetName}` : ''}</Text>
@@ -148,7 +151,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
           </TouchableOpacity>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   </>;
 }

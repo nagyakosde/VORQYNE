@@ -260,7 +260,7 @@ const OPTION_STEPS: Record<string, { texts: string[]; options?: [string, string]
     options: [['coins-difference', 'Mi a különbség a két coin között?'], ['gift-prices', 'Ajándékárak'], ['frame-prices', 'Keretárak'], ['wheel', 'Szerencsekerék']],
   },
   'coins-difference': { texts: ['Kétféle coin van. A COIN a LIVE ajándékokra való, valódi pénzbeli értékkel. A VORQYNE COIN-nak nincs pénzbeli értéke: profilkép-keretekre, szerencsekerékre és játékokra használhatod.'] },
-  'gift-prices': { texts: ['LIVE-ban hat ajándékot küldhetsz: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted.'] },
+  'gift-prices': { texts: ['LIVE-ban normál ajándékok is vannak: Neon Rózsa 5, Csillagpor Kávé 10, Holdfény Lufi 15, Szívfény 20, Tapsvihar 25, Konfetti Ágyú 30, Neon Mikrofon 40 és Fénykorona 50 COIN. Prémium ajándékok: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted, csak LIVE adásban.'] },
   'frame-prices': { texts: ['A profilkép-kereteket VORQYNE COIN-ért veheted meg: Neon Kristály 50, Rózsaszín Fénykorona 80, Lila Csillagaura 200, Kék Gyöngyhullám 300, Kristály Korona 700, Tűzgyűrű 1000, Jégkristály Korona 2500 és Lángörvény 5000 VORQYNE COIN.'] },
   wheel: { texts: ['A szerencsekerékkel 24 óránként egyszer ingyen pörgethetsz. Nyerhetsz 1, 3 vagy 5 VORQYNE COIN-t, illetve profilkép-keretet is.'] },
   shop: { texts: ['A webshopban meg tudod nézni a VORQYNE termékeket, de az éles rendelés és fizetés még nem érhető el. Amint elindul, az appban fogod tudni leadni a rendelésedet.'] },
@@ -354,7 +354,7 @@ const FAQ = [
       hasAny(words, ['ajandek', 'ajandekot', 'ajandekok']) &&
       hasAny(words, ['mennyibe', 'ar', 'arak', 'kuldjek', 'kuldeni', 'hogy', 'milyen']),
     answers: [
-      'LIVE-ban hat ajándékot küldhetsz: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted.',
+      'LIVE-ban normál ajándékok is vannak: Neon Rózsa 5, Csillagpor Kávé 10, Holdfény Lufi 15, Szívfény 20, Tapsvihar 25, Konfetti Ágyú 30, Neon Mikrofon 40 és Fénykorona 50 COIN. Prémium ajándékok: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Mindegyiket ×1, ×3 és ×5 kombóban is elküldheted, csak LIVE adásban.',
       'Hat LIVE ajándék van: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000, NEXUS 9000 COIN, mindegyik ×1, ×3 és ×5 kombóban is.',
       'Az ajándékárak: AETHER 120, PRISMA 250, IGNIS 900, VELOCITY 1800, NOCTIS 5000 és NEXUS 9000 COIN. Kombóban ×1, ×3 és ×5 is küldhető.',
     ],

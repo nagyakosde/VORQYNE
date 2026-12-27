@@ -21,8 +21,8 @@ export default function PrivateMessages(){
  const [people,setPeople]=useState<Record<string,any>>({});
  const [error,setError]=useState<string|null>(null);
  async function load(){const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;setMyId(auth.user.id);
-  const {data}=await supabase.from('direct_messages').select('*').or(`sender_id.eq.${auth.user.id},recipient_id.eq.${auth.user.id}`).order('created_at',{ascending:true}).limit(100);
-  const list=data??[];setRows(list);
+  const {data}=await supabase.from('direct_messages').select('*').or(`sender_id.eq.${auth.user.id},recipient_id.eq.${auth.user.id}`).order('created_at',{ascending:false}).limit(100);
+  const list=[...(data??[])].reverse();setRows(list);
   const ids=[...new Set(list.flatMap((r:any)=>[r.sender_id,r.recipient_id]))];
   if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
    setPeople(Object.fromEntries((profiles??[]).map((p:any)=>[p.id,p])));}}

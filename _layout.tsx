@@ -20,6 +20,7 @@ export default function RootLayout() {
   useEffect(() => {
     const handleAuthUrl = async (url: string) => {
       const parsed = Linking.parse(url);
+      if ((parsed.path || '').includes('reset-password')) return;
       const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : null;
       if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);

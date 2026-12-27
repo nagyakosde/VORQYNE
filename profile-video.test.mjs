@@ -20,7 +20,7 @@ test('profilvideó saját lejátszófelület: profilból nem Főoldalra ugrik', 
   assert.match(profile, /pathname:'\/profile-video',params:\{movieIndex:String\(video\.index\)\}/);
   assert.match(profile, /pathname: '\/profile-video', params: \{ postId: post\.id \}/);
   assert.doesNotMatch(profile, /pathname:'\/home',params:\{movieIndex/);
-  assert.match(creatorProfile, /pathname: '\/profile-video', params: \{ movieIndex: String\(item\.index\) \}/);
+  assert.match(creatorProfile, /pathname: '\/profile-video', params: \{ movieIndex: String\(item\.index\), userId: profile\.id \}/);
   // Vissza gomb profilba tér, alsó navigációban Profil aktív.
   assert.match(profileVideo, /router\.canGoBack\(\)\) router\.back\(\); else router\.replace\('\/profile'\)/);
   assert.match(primaryNav, /pathname === '\/profile-video'/);

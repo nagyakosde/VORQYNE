@@ -88,6 +88,8 @@ export function isVorqiFloatingHiddenRoute(pathname: string | null | undefined):
     route === '/register' ||
     route === '/forgot-password' ||
     route === '/vorqi' ||
+    route === '/home' ||
+    route === '/reset-password' ||
     route.toLowerCase().includes('live')
   );
 }

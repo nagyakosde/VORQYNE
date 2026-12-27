@@ -98,7 +98,7 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
     ]));
     loop.start(); return () => loop.stop();
   }, [announce]);
-  const title = winner === 'draw' ? 'DÖNTETLEN' : 'GYŐZTES!';
+  const title = winner === 'draw' ? 'DÖNTETLEN' : 'PÁRBAJ VÉGE';
   const name = winner === 'me' ? (me.name || 'Te') : winner === 'opp' ? (opponent.name || 'Ellenfél') : `${me.name || 'Te'} · ${opponent.name || 'Ellenfél'}`;
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.92)', alignItems: 'center', justifyContent: 'center', zIndex: 50, paddingHorizontal: 24, paddingBottom: 90 }}>
@@ -110,7 +110,7 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
         {/* felkonferáló szalag: csak a fénye lüktet, nem mozog */}
         <Animated.View style={{ backgroundColor: 'rgba(60,5,55,0.92)', borderRadius: 99, paddingHorizontal: 18, paddingVertical: 5, marginTop: 4,
           opacity: announce.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }) }}>
-          <Text style={{ color: '#FFD6F2', fontSize: 13, fontWeight: '900', letterSpacing: 3 }}>🎙 A PÁRBAJ GYŐZTESE</Text>
+          <Text style={{ color: '#FFD6F2', fontSize: 13, fontWeight: '900', letterSpacing: 3 }}>🎙 A PÁRBAJ VÉGE</Text>
         </Animated.View>
         <Text style={{ color: 'white', fontSize: 38, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#FF2EAA', textShadowRadius: 22, marginTop: 4 }}>{title}</Text>
         <View style={{ width: 264, height: 264, alignItems: 'center', justifyContent: 'center', marginTop: 2, overflow: 'visible' }}>
@@ -506,7 +506,7 @@ export default function GamesScreen() {
               <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(25,8,50,0.94)', borderRadius: 16, paddingHorizontal: 8, paddingVertical: 5, marginTop: 5 }}>
                 <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 22, height: 22 }} />
                 <View style={{ flex: 1 }}>
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: '#FF8AD9', fontSize: 9, fontWeight: '900' }}>GYŐZTES JUTALMA</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: '#FF8AD9', fontSize: 9, fontWeight: '900' }}>JUTALOM</Text>
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: 'white', fontSize: 11.5, fontWeight: '900' }}>10 VORQYNE COIN</Text>
                 </View>
               </View>

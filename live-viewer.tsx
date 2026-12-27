@@ -315,6 +315,8 @@ export default function LiveViewer() {
 
   const openGifts = () => {
     setGiftOpen(true);
+    void supabase.from('gifts').select('id,name,emoji,coin_cost,rarity,asset_url').eq('active', true).order('sort_order')
+      .then(({ data }) => { if (data) setGifts(mergeGiftCatalogue(data as Gift[]) as Gift[]); });
     if (myId) void supabase.from('coin_wallets').select('*').eq('user_id', myId).maybeSingle().then(({data}) => { setBalance(data ? Number(data.balance) : 0); setUnlimitedCoins(!!data?.unlimited); });
     if (selectedGift) {
       const index = gifts.findIndex(item => item.id === selectedGift.id);
@@ -492,7 +494,7 @@ export default function LiveViewer() {
             >
               <GiftArtwork id={item.id} name={item.name} size={48} assetUrl={item.asset_url} rarity={item.rarity} />
               <Text numberOfLines={2} style={{ color: 'white', fontWeight: '900', fontSize: 9, marginTop: 7, textAlign: 'center', minHeight: 22 }}>{item.name}</Text>
-              <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id)}</Text>
+              <Text style={{ color: accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.6, marginTop: 2 }}>{giftRarity(item.id,item.name,item.rarity)}</Text>
               <View style={{ flexDirection:'row', alignItems:'center', gap:3, marginTop:3 }}><CoinMark size={12}/><Text style={{ color: '#F6D77A', fontSize: 10, fontWeight: '900' }}>{item.coin_cost.toLocaleString('hu-HU')} COIN</Text></View>
             </TouchableOpacity>;
           }}

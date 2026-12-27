@@ -16,8 +16,8 @@ const FRAMES=[
  {id:'mid2',group:'Közepes',name:'Kék Gyöngyhullám',price:300,color:'#237BFF'},
  {id:'adv1',group:'Haladó',name:'Kristály Korona',price:700,color:'#E879F9'},
  {id:'adv2',group:'Haladó',name:'Tűzgyűrű',price:1000,color:'#FB7185'},
- {id:'prem1',group:'Prémium',name:'Lángörvény',price:2500,color:'#F6C453'},
- {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:5000,color:'#22D3EE'},
+ {id:'prem1',group:'Prémium',name:'Lángörvény',price:5000,color:'#F6C453'},
+ {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:2500,color:'#22D3EE'},
 ];
 export default function Frames(){
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
@@ -31,14 +31,14 @@ export default function Frames(){
   const [{data:frames,error:framesError},{data:profile},{data:wallet},{data:wheel}] = await Promise.all([
    supabase.from('user_frames').select('frame_id').eq('user_id',auth.user.id),
    supabase.from('profiles').select('frame_id').eq('id',auth.user.id).maybeSingle(),
-   supabase.from('coin_wallets').select('balance,unlimited').eq('user_id',auth.user.id).maybeSingle(),
+   supabase.from('vorqyne_coin_wallets').select('balance').eq('user_id',auth.user.id).maybeSingle(),
    supabase.from('wheel_state').select('last_spin_at').eq('user_id',auth.user.id).maybeSingle(),
   ]);
   if(framesError){setOwned([]);}
   else setOwned((frames??[]).map((x:any)=>x.frame_id));
   setSelected(profile?.frame_id||'');
   setBalance(typeof wallet?.balance==='number'?wallet.balance:null);
-  setUnlimited(!!wallet?.unlimited);
+  setUnlimited(false);
   setNextSpin(wheel?.last_spin_at?new Date(wheel.last_spin_at).getTime()+86400000:0);
  }
  useEffect(()=>{void load();const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);

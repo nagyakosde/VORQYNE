@@ -45,14 +45,17 @@ export async function loadAgeBand(): Promise<AgeBand> {
     if (auth.user) {
       const { data } = await supabase.from('age_assurance').select('age_band').eq('user_id', auth.user.id).maybeSingle();
       if (data?.age_band) {
-        await AsyncStorage.setItem(CACHE_KEY, data.age_band).catch(() => {});
+        await AsyncStorage.setItem(CACHE_KEY, auth.user.id + ':' + data.age_band).catch(() => {});
         return data.age_band as AgeBand;
       }
     }
   } catch {}
   try {
+    const { data: auth } = await supabase.auth.getUser();
     const cached = await AsyncStorage.getItem(CACHE_KEY);
-    if (cached) return cached as AgeBand;
+    if (cached && auth.user && cached.startsWith(auth.user.id + ':')) {
+      return cached.slice(auth.user.id.length + 1) as AgeBand;
+    }
   } catch {}
   return 'unknown';
 }

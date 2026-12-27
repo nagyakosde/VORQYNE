@@ -25,7 +25,7 @@ test('gemstorm rebuilt on free open-source match3 engine old plate deleted',()=>
  assert.doesNotMatch(games,/VORQYNE Match|VORQYNE COIN TÉT/);
 });
 test('gemstorm illustration layout single live layer no duplication',()=>{
- for(const text of ['BrandMark size={34}','GEMSTORM 💎','⚔ PÁRBAJ','HÁTRA VAN','GYŐZTES JUTALMA','Saját profilkép helye','Ellenfél profilkép helye','AvatarWithFrame size={50}','előre nincs keret beállítva sehova','SOROZAT','SZINT','SZABÁLY','Több pont nyer','LÉPÉS','JUTALOM','Szuper kombó!','BOOSTER BOLT','paddingBottom: bottomPad','bottomPad = Platform.OS === \'ios\' ? 82 : 102','windowHeight - topPad - bottomPad - 358','width: 140','előrajzolt karika nélkül','adjustsFontSizeToFit','<PrimaryNav />']) assert.ok(games.includes(text),text);
+ for(const text of ['BrandMark size={34}','GEMSTORM 💎','⚔ PÁRBAJ','HÁTRA VAN','Saját profilkép helye','Ellenfél profilkép helye','AvatarWithFrame size={50}','előre nincs keret beállítva sehova','SOROZAT','SZINT','SZABÁLY','Több pont nyer','LÉPÉS','JUTALOM','Szuper kombó!','BOOSTER BOLT','paddingBottom: bottomPad','bottomPad = Platform.OS === \'ios\' ? 82 : 102','windowHeight - topPad - bottomPad - 358','width: 140','előrajzolt karika nélkül','adjustsFontSizeToFit','<PrimaryNav />']) assert.ok(games.includes(text),text);
  assert.equal((games.match(/<PrimaryNav \/>/g)||[]).length,2); // menu + game, one per screen
  assert.equal((games.match(/GEMSTORM párbaj csatlakozás/g)||[]).length,1);
 });
@@ -68,7 +68,7 @@ test('gemstorm booster shop winner earns coin',()=>{
 });
 
 test('gemstorm 5 rounds winner 10 coin no pre-drawn ring closing celebration',()=>{
- for(const text of ['MATCH_ROUNDS = 5','MATCH_WINNER_REWARD = 10','5 forduló','10 VORQYNE COIN','WinnerCelebration','GYŐZTES!','forduló után','Új párbaj','endOpen','setEndOpen(true)']) assert.ok(games.includes(text),text);
+ for(const text of ['MATCH_ROUNDS = 5','MATCH_WINNER_REWARD = 10','5 forduló','10 VORQYNE COIN','WinnerCelebration','PÁRBAJ VÉGE','forduló után','Új párbaj','endOpen','setEndOpen(true)']) assert.ok(games.includes(text),text);
  assert.ok(!games.includes('GYŐZTES · VESZTES'));
  assert.ok(!games.includes('6 VORQYNE COIN'));
  assert.ok(!games.includes("borderColor: '#22D3EE', backgroundColor: '#071A33'")); // bot előrajzolt karika törölve
@@ -78,7 +78,7 @@ test('gemstorm purchased frame visible and lifelike winner backdrop',()=>{
 });
 test('gemstorm auto-recognizes profile and frame, winner static, frame animation free',()=>{
  const avatar=fs.readFileSync(new URL('./components/AvatarWithFrame.tsx',import.meta.url),'utf8');
- for(const text of ['meRecognized','automatikusan felismeri','Előre feltöltött','felismerésig üres a fenntartott hely','A PÁRBAJ GYŐZTESE','A PÁRBAJ GYŐZTESE','mozdulatlanul állnak',"overflow: 'visible'",'recognized={meRecognized}']) assert.ok(games.includes(text),text);
+ for(const text of ['meRecognized','automatikusan felismeri','Előre feltöltött','felismerésig üres a fenntartott hely','A PÁRBAJ VÉGE','mozdulatlanul állnak',"overflow: 'visible'",'recognized={meRecognized}']) assert.ok(games.includes(text),text);
  // a zárókép nem mozgatja a profilképet/keretet/gombokat
  assert.ok(!games.includes('coinPop'));
  assert.ok(!games.includes('enter.interpolate'));
