@@ -15,8 +15,8 @@ function proposalFile(x: any) {
 }
 export default function VorqiOwner() {
   const insets = useSafeAreaInsets();
-  const topPad = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 18;
-  const bottomPad = Math.max(insets.bottom, 48) + 96;
+  const topPad = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 28;
+  const bottomPad = Math.max(insets.bottom, 64) + 120;
   const [isOwner, setIsOwner] = useState<boolean | null>(null);
   const [mode, setMode] = useState<'off' | 'shadow'>('off');
   const [strictness, setStrictness] = useState<'lenient' | 'balanced' | 'strict'>('lenient');
@@ -30,6 +30,8 @@ export default function VorqiOwner() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
   const [showRejectedLog, setShowRejectedLog] = useState(false);
+  const [showKnowledge, setShowKnowledge] = useState(false);
+  const [openKnowledgeId, setOpenKnowledgeId] = useState<string | null>(null);
   const [gh, setGh] = useState('GitHub: ellenőrzés…');
   const [sb, setSb] = useState('Supabase: ellenőrzés…');
   useEffect(() => { (async () => {
@@ -64,7 +66,7 @@ export default function VorqiOwner() {
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
     <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
       <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text></TouchableOpacity>);
-  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: topPad, paddingBottom: bottomPad }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D', paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQI panel · OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginVertical: 12 }}>Felhasználóknak láthatatlan. VORQI javaslata írásos fájlként érkezik ide, pontos javaslattal. Más felhasználó nem látja.</Text>
     <Text style={{ color: '#8E819E', marginBottom: 4 }}>{gh}</Text>
@@ -94,12 +96,17 @@ export default function VorqiOwner() {
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI csak ellenőrzött forrásokból szed információt, hogy okosabb lehessen: {VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}. Eredmény javaslat fájlként érkezik ide. Tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése után, automata kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
     {learnMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{learnMsg}</Text> : null}
-    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Tudásbázis · jóváhagyott · csak OWNER</Text>
-    {VORQI_APPROVED_KNOWLEDGE.map((k: any) => (<View key={k.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
-      <Text style={{ color: 'white', fontWeight: '800' }}>{k.title} · jóváhagyott</Text>
-      <Text style={{ color: '#B9AEC8', marginTop: 6 }}>{k.summary}</Text>
-      <Text style={{ color: '#8E819E', marginTop: 6, fontSize: 12 }}>Forrás: {k.sourceUrl} · Ákos jóváhagyta: {k.ownerApprovedAt} · Veyra ellenőrizte: {k.veyraReviewedAt}</Text>
-    </View>))}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Naplózott javaslatok · tudásbázis</Text>
+    {btn(`✓ Jóváhagyott tudásbázis (${VORQI_APPROVED_KNOWLEDGE.length}) ${showKnowledge ? '▲' : '▼'}`, showKnowledge, () => setShowKnowledge(!showKnowledge))}
+    {showKnowledge ? VORQI_APPROVED_KNOWLEDGE.map((k: any) => { const open = openKnowledgeId === k.id; return (<View key={k.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
+      <TouchableOpacity onPress={() => setOpenKnowledgeId(open ? null : k.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ color: '#2EE66B', fontSize: 30, fontWeight: '900' }}>✓</Text>
+        <View style={{ flex: 1 }}><Text style={{ color: 'white', fontWeight: '800' }}>{k.title}</Text>
+        <Text style={{ color: '#2EE66B', marginTop: 3, fontWeight: '800' }}>Jóváhagyott · {open ? 'bezárás ▲' : 'megnyitás ▼'}</Text></View>
+      </TouchableOpacity>
+      {open ? (<View><Text style={{ color: '#B9AEC8', marginTop: 10 }}>{k.summary}</Text>
+      <Text style={{ color: '#8E819E', marginTop: 6, fontSize: 12 }}>Forrás: {k.sourceUrl} · Ákos jóváhagyta: {k.ownerApprovedAt} · Veyra ellenőrizte: {k.veyraReviewedAt}</Text></View>) : null}
+    </View>); }) : null}
     {(() => {
       const isApproved = (x: any) => String(x.status || '').includes('approved');
       const isRejected = (x: any) => String(x.status || '').includes('rejected') || x.status === 'quarantined';
