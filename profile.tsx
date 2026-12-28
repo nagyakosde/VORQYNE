@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,33 +17,61 @@ import { loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string; visibility?: string; thumbnail_url?: string | null; external_key?: string | null };
 
+type ProfileSnapshot = {
+  userId: string | null;
+  displayName: string;
+  username: string;
+  bio: string;
+  avatarUrl: string | null;
+  role: string;
+  followers: string;
+  following: string;
+  likes: string;
+  unreadNotifications: number;
+  myPosts: Post[];
+  repostedPosts: Post[];
+  savedPosts: Post[];
+  likedPosts: Post[];
+  ownerVideoStates: OwnerVideoState[];
+};
+
+// Modul-szintű cache: képernyő újramountolásakor is a legutóbb betöltött
+// saját profil látszik, placeholder/spinner csak legelső betöltéskor van.
+let profileSnapshotCache: ProfileSnapshot | null = null;
+
 export default function Profile() {
-  const [myPosts, setMyPosts] = useState<Post[]>([]);
-  const [postsLoading, setPostsLoading] = useState(true);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState('VORQYNE-felhasználó');
-  const [username, setUsername] = useState('@felhasználó');
-  const [bio, setBio] = useState('Üdvözlünk a VORQYNE közösségében!');
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [role, setRole] = useState('member');
-  const [followers, setFollowers] = useState('0');
-  const [following, setFollowing] = useState('0');
-  const [likes, setLikes] = useState('0');
+  const cached = profileSnapshotCache;
+  const hasLoadedRef = useRef(Boolean(cached));
+  const [myPosts, setMyPosts] = useState<Post[]>(cached?.myPosts ?? []);
+  const [postsLoading, setPostsLoading] = useState(!cached);
+  const [profileLoading, setProfileLoading] = useState(!cached);
+  const [userId, setUserId] = useState<string | null>(cached?.userId ?? null);
+  const [displayName, setDisplayName] = useState(cached?.displayName ?? 'VORQYNE-felhasználó');
+  const [username, setUsername] = useState(cached?.username ?? '@felhasználó');
+  const [bio, setBio] = useState(cached?.bio ?? 'Üdvözlünk a VORQYNE közösségében!');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(cached?.avatarUrl ?? null);
+  const [role, setRole] = useState(cached?.role ?? 'member');
+  const [followers, setFollowers] = useState(cached?.followers ?? '0');
+  const [following, setFollowing] = useState(cached?.following ?? '0');
+  const [likes, setLikes] = useState(cached?.likes ?? '0');
   const [frameId,setFrameId]=useState('');
   useFocusEffect(useCallback(()=>{AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>setFrameId(v||''));},[]));
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(cached?.unreadNotifications ?? 0);
   const [activeTab, setActiveTab] = useState<'uploads'|'private'|'reposts'|'saved'|'liked'>('uploads');
-  const [repostedPosts, setRepostedPosts] = useState<Post[]>([]);
-  const [savedPosts, setSavedPosts] = useState<Post[]>([]);
-  const [likedPosts, setLikedPosts] = useState<Post[]>([]);
-  const [ownerVideoStates, setOwnerVideoStates] = useState<OwnerVideoState[]>([]);
+  const [repostedPosts, setRepostedPosts] = useState<Post[]>(cached?.repostedPosts ?? []);
+  const [savedPosts, setSavedPosts] = useState<Post[]>(cached?.savedPosts ?? []);
+  const [likedPosts, setLikedPosts] = useState<Post[]>(cached?.likedPosts ?? []);
+  const [ownerVideoStates, setOwnerVideoStates] = useState<OwnerVideoState[]>(cached?.ownerVideoStates ?? []);
   const { width } = useWindowDimensions();
 
   const loadProfile = useCallback(async () => {
     const alive = true;
-    setProfileLoading(true);
-    setPostsLoading(true);
+    // Frissítés alatt a meglévő saját adat marad látható minden
+    // felhasználónál; placeholder/spinner csak első betöltéskor.
+    if (!hasLoadedRef.current) {
+      setProfileLoading(true);
+      setPostsLoading(true);
+    }
     await (async () => {
       try {
         const { data: auth, error: authError } = await supabase.auth.getSession();
@@ -51,6 +79,9 @@ export default function Profile() {
         const user = auth.session?.user;
         if (!user) {
           if (alive) {
+            profileSnapshotCache = null;
+            hasLoadedRef.current = true;
+            setOwnerVideoStates([]);
             setUserId(null);
             setDisplayName('Vendég');
             setUsername('@vendég');
@@ -67,6 +98,21 @@ export default function Profile() {
           return;
         }
 
+        // Fiókváltáskor az előző felhasználó cache-e nem maradhat látható.
+        if (profileSnapshotCache && profileSnapshotCache.userId !== user.id) {
+          profileSnapshotCache = null;
+          hasLoadedRef.current = false;
+          setProfileLoading(true);
+          setPostsLoading(true);
+          setMyPosts([]); setRepostedPosts([]); setSavedPosts([]); setLikedPosts([]);
+          setOwnerVideoStates([]);
+          setDisplayName('VORQYNE-felhasználó');
+          setUsername('@felhasználó');
+          setAvatarUrl(null);
+          setRole('member');
+          setFollowers('0'); setFollowing('0'); setLikes('0');
+          setUnreadNotifications(0);
+        }
         if (alive) setUserId(user.id);
         const [
           { data: profile, error: profileError },
@@ -101,20 +147,40 @@ export default function Profile() {
         if (!alive) return;
         const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'VORQYNE-felhasználó';
         const resolvedUsername = profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'felhasználó';
-        setDisplayName(profile?.display_name || fallbackName);
-        setUsername('@' + String(resolvedUsername).replace(/^@/, ''));
-        setBio(profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.');
-        setAvatarUrl(profile?.avatar_url || null);
-        setRole(profile?.role || 'member');
-        setMyPosts(resolvedPosts);
         const joined = (rows:any) => ((rows ?? []) as any[]).map(r=>Array.isArray(r.posts)?r.posts[0]:r.posts).filter(Boolean) as Post[];
-        setRepostedPosts(joined(reposts)); setSavedPosts(joined(bookmarks)); setLikedPosts(joined(liked));
-        setFollowers(String(followerCount ?? 0));
-        setFollowing(String(followingCount ?? 0));
-        setLikes(String(totalLikes));
-        setUnreadNotifications(unreadCount ?? 0);
+        const snapshot: ProfileSnapshot = {
+          userId: user.id,
+          displayName: profile?.display_name || fallbackName,
+          username: '@' + String(resolvedUsername).replace(/^@/, ''),
+          bio: profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.',
+          avatarUrl: profile?.avatar_url || null,
+          role: profile?.role || 'member',
+          followers: String(followerCount ?? 0),
+          following: String(followingCount ?? 0),
+          likes: String(totalLikes),
+          unreadNotifications: unreadCount ?? 0,
+          myPosts: resolvedPosts,
+          repostedPosts: joined(reposts),
+          savedPosts: joined(bookmarks),
+          likedPosts: joined(liked),
+          ownerVideoStates: ownerState.videos,
+        };
+        profileSnapshotCache = snapshot;
+        hasLoadedRef.current = true;
+        setDisplayName(snapshot.displayName);
+        setUsername(snapshot.username);
+        setBio(snapshot.bio);
+        setAvatarUrl(snapshot.avatarUrl);
+        setRole(snapshot.role);
+        setMyPosts(snapshot.myPosts);
+        setRepostedPosts(snapshot.repostedPosts); setSavedPosts(snapshot.savedPosts); setLikedPosts(snapshot.likedPosts);
+        setFollowers(snapshot.followers);
+        setFollowing(snapshot.following);
+        setLikes(snapshot.likes);
+        setUnreadNotifications(snapshot.unreadNotifications);
       } catch (error) {
-        if (alive) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
+        // Frissítési hibánál a meglévő adat marad, nem villan placeholder.
+        if (alive && !hasLoadedRef.current) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
       } finally {
         if (alive) {
           setPostsLoading(false);
