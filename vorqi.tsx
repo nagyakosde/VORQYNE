@@ -34,6 +34,11 @@ import {
   type VorqiSnapshot,
 } from '@/lib/vorqi';
 import { vorqiGreetingReplyOptions, vorqiLocalReply, vorqiOptionReply, type VorqiOption } from '@/lib/vorqiAnswers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+// @ts-ignore — közös jóváhagyott tudás/célok, OWNER belső adat nélkül
+import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
+// @ts-ignore — memória tisztítása nyilvános szűréshez
+import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
 
 /**
  * VORQI képernyő – a tesztapp 0.2.6 felülete a VORQYNE-ban.
@@ -250,6 +255,21 @@ export default function VorqiScreen() {
     // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
     // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
     const localReply = vorqiLocalReply(value);
+    if (!localReply) {
+      // Közös jóváhagyott tudás/célok: OWNER kapcsolóval szabályozható,
+      // belső moderációs adat és kitalált ár nélkül, természetes válasszal.
+      try {
+        const enabledRaw = await AsyncStorage.getItem(VORQI_SHARED_KNOWLEDGE_KEY);
+        const memRaw = await AsyncStorage.getItem('@vorqyne/vorqi-memory');
+        const shared = answerFromSharedKnowledge(value, { enabled: enabledRaw !== 'off', memory: memRaw ? sanitizeVorqiMemory(JSON.parse(memRaw)) : null });
+        if (shared) {
+          const at = nativeMessages.length;
+          setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: shared.text }]);
+          setLocalOptions([]);
+          return;
+        }
+      } catch {}
+    }
     if (localReply) {
       const at = nativeMessages.length;
       setLocalMessages((prev) => [

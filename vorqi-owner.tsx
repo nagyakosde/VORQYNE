@@ -12,6 +12,8 @@ import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
 import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, addMemoryEntry, removeMemoryEntry, bindProposalToGoal, isGoalEnabled } from './lib/vorqiMemory';
 // @ts-ignore — VORQI önmodell: identitás, belső állapot, folytonosság, önreflexió
 import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitizeContinuity } from './lib/vorqiSelfModel';
+// @ts-ignore — felhasználói közös tudás kapcsoló
+import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 const MKEY = '@vorqyne/vorqi-memory';
@@ -39,6 +41,8 @@ export default function VorqiOwner() {
   const [goalNotes, setGoalNotes] = useState<Record<string, string>>({});
   const [continuity, setContinuity] = useState<any>(null);
   const [reflectionMsg, setReflectionMsg] = useState('');
+  const [sharedEnabled, setSharedEnabled] = useState(true);
+  const [memoryPublic, setMemoryPublic] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
   const [showRejectedLog, setShowRejectedLog] = useState(false);
@@ -54,6 +58,7 @@ export default function VorqiOwner() {
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); setProposals(cleaned.proposals); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned.proposals)); } } catch {}
     try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
     try { const cc = await AsyncStorage.getItem(CKEY); const touched = touchContinuity(sanitizeContinuity(cc ? JSON.parse(cc) : null)); setContinuity(touched); await AsyncStorage.setItem(CKEY, JSON.stringify(touched)); } catch {}
+    try { const sh = await AsyncStorage.getItem(VORQI_SHARED_KNOWLEDGE_KEY); setSharedEnabled(sh !== 'off'); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
@@ -64,7 +69,7 @@ export default function VorqiOwner() {
   const saveMemory = async (next: any) => { setMemory(next); await AsyncStorage.setItem(MKEY, JSON.stringify(next)); };
   const toggleGoal = async (goalId: string) => { const r = updateGoal(memory, goalId, { enabled: !isGoalEnabled(memory, goalId) }); await saveMemory(r.memory); setMemoryMsg(r.error || 'Cél frissítve.'); };
   const saveGoalNote = async (goalId: string) => { const r = updateGoal(memory, goalId, { note: goalNotes[goalId] || '' }); await saveMemory(r.memory); setMemoryMsg('Céljegyzet mentve.'); };
-  const addMemory = async () => { const r = addMemoryEntry(memory, { text: memoryText }); if (r.error) { setMemoryMsg(r.error); return; } await saveMemory(r.memory); setMemoryText(''); setMemoryMsg('Memóriába mentve.'); };
+  const addMemory = async () => { const r = addMemoryEntry(memory, { text: memoryText }); if (r.error) { setMemoryMsg(r.error); return; } const next = memoryPublic && r.entry ? { ...r.memory, entries: r.memory.entries.map((e: any) => e.id === r.entry.id ? { ...e, public: true } : e) } : r.memory; await saveMemory(next); setMemoryText(''); setMemoryMsg(memoryPublic ? 'Nyilvános memóriába mentve, felhasználói VORQI használhatja.' : 'Memóriába mentve, csak OWNER látja.'); };
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
       if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
@@ -133,6 +138,9 @@ export default function VorqiOwner() {
       <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{String(e.at).slice(0, 16).replace('T', ' ')}</Text>
       <Text style={{ color: 'white', marginTop: 4 }}>{e.text}</Text></View>))}
     </View>); })()}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 18, marginBottom: 8 }}>Felhasználói VORQI közös tudás</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>Bekapcsolva felhasználói VORQI jóváhagyott tudásból, nyilvános célokból és kifejezetten nyilvános memóriából is válaszol, természetesen. OWNER titok és moderációs belső adat nem szivároghat ki, kitalált ár tilos.</Text>
+    {btn(sharedEnabled ? 'Közös tudás felhasználóknak: BE' : 'Közös tudás felhasználóknak: KI', sharedEnabled, async () => { const next = !sharedEnabled; setSharedEnabled(next); await AsyncStorage.setItem(VORQI_SHARED_KNOWLEDGE_KEY, next ? 'on' : 'off'); })}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI memória és célok · csak OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI minden javaslata ezekhez a célokhoz kötődik. Zárolt cél nem kapcsolható ki. Memóriába titok (jelszó/kulcs/token) nem kerülhet.</Text>
     {VORQI_CORE_GOALS.map((g: any) => (<View key={g.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
@@ -144,11 +152,12 @@ export default function VorqiOwner() {
     </View>))}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>Memória ({(memory.entries || []).length})</Text>
     {(memory.entries || []).slice(-10).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
-      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{e.kind}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
+      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{e.kind}{e.public ? ' · nyilvános' : ' · csak OWNER'}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
       <Text style={{ color: 'white', marginTop: 4 }}>{e.text}</Text>
       {btn('Memóriabejegyzés törlése', false, async () => { await saveMemory(removeMemoryEntry(memory, e.id)); setMemoryMsg('Bejegyzés törölve.'); })}
     </View>))}
     <TextInput value={memoryText} onChangeText={setMemoryText} placeholder="Új memóriabejegyzés VORQI-nak…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#120A2E', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
+    {btn(memoryPublic ? 'Új bejegyzés: nyilvános (felhasználói VORQI használhatja)' : 'Új bejegyzés: csak OWNER', memoryPublic, () => setMemoryPublic(!memoryPublic))}
     {btn('Memóriába mentés', false, addMemory)}
     {memoryMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{memoryMsg}</Text> : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
