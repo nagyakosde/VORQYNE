@@ -113,7 +113,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setDutyMsg(approve ? 'Jóváhagyás Veyra fotelből naplózva. Beépítés csak Veyra ellenőrzés + zöld teszt után.' : 'Elutasítás Veyra fotelből naplózva.');
   };
   const syncBridge = async (watch: any) => { setChairWorking(true);
-    const r = await syncVeyraBridge(supabase, { ownerId, messages: veyraMessages, dutyLog, watch });
+    const r = await (syncVeyraBridge as any)(supabase, { ownerId, messages: veyraMessages, dutyLog, watch });
     setChairWorking(false);
     setBridgeMsg(r.ok ? `Veyra híd szinkron kész: ${r.synced} sor elküldve.` : 'Veyra híd még nem aktív: ' + r.error + ' Üzenet/jóváhagyás helyben naplózva marad.'); };
   const sendVeyraMessage = async () => { const r = addVeyraMessage(veyraMessages, veyraMsgText); if (r.error) { setVeyraMsgInfo(r.error); return; }
@@ -181,7 +181,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {isFotel ? (() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
-    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking }); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E' }}>
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking } as any); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E' }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <Animated.View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#3B0A4D', alignItems: 'center', justifyContent: 'center', transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }, { scale: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
           <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>{presence.avatarInitial}</Text></Animated.View>
@@ -237,7 +237,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>) : null}
     {fotelTab === 'monitor' ? (<View>
     {btn(showMonitor ? 'Veyra gépe/monitora almenü bezárása' : '🖥️ Veyra gépe/monitora almenü', false, () => setShowMonitor(!showMonitor))}
-    {showMonitor ? (() => { const monitor = buildVeyraMonitor({ watch, dutyLog, messages: veyraMessages }); return (<View style={{ padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: '#020208' }}>
+    {showMonitor ? (() => { const monitor = buildVeyraMonitor({ watch, dutyLog, messages: veyraMessages } as any); return (<View style={{ padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: '#020208' }}>
       <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_MONITOR_LIMIT}</Text>
       {monitor.lines.map((line: string, i: number) => <Text key={i} style={{ color: '#2EE66B', fontFamily: 'monospace', marginBottom: 3 }}>{line}</Text>)}
     </View>); })() : null}
