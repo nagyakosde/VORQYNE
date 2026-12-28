@@ -1,6 +1,7 @@
 // OWNER-only VORQI panel — felhasználónak nem jelenik meg.
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 // @ts-ignore — tiszta JS modul, zárakkal (allowlist forrás, csak javaslat)
@@ -13,6 +14,9 @@ function proposalFile(x: any) {
   return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${x.ownerApprovedAt}` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
 export default function VorqiOwner() {
+  const insets = useSafeAreaInsets();
+  const topPad = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 18;
+  const bottomPad = Math.max(insets.bottom, 48) + 96;
   const [isOwner, setIsOwner] = useState<boolean | null>(null);
   const [mode, setMode] = useState<'off' | 'shadow'>('off');
   const [strictness, setStrictness] = useState<'lenient' | 'balanced' | 'strict'>('lenient');
@@ -34,7 +38,7 @@ export default function VorqiOwner() {
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) setProposals(JSON.parse(pr)); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
-    try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · ' + (j.commit?.message || 'elérhető')); } catch { setGh('GitHub: nem elérhető'); }
+    try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
   const save = async (m: typeof mode, s: typeof strictness) => { setMode(m); setStrictness(s);
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
@@ -53,11 +57,11 @@ export default function VorqiOwner() {
       knowledgeTitles: VORQI_APPROVED_KNOWLEDGE.map((k: any) => k.title) });
     const next = [...chat, { from: 'Ákos', text: t, at: new Date().toISOString() }, { from: 'VORQI', text: reply, at: new Date().toISOString() }];
     setChat(next); setMsg(''); await AsyncStorage.setItem('@vorqyne/vorqi-owner-chat', JSON.stringify(next)); };
-  if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><Text style={{ color: '#B9AEC8', padding: 20 }}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></SafeAreaView>;
+  if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><Text style={{ color: '#B9AEC8', padding: 20, paddingTop: topPad }}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></SafeAreaView>;
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
     <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
       <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text></TouchableOpacity>);
-  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 140 }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: topPad, paddingBottom: bottomPad }}>
     <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQI panel · OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginVertical: 12 }}>Felhasználóknak láthatatlan. VORQI javaslata írásos fájlként érkezik ide, pontos javaslattal. Más felhasználó nem látja.</Text>
     <Text style={{ color: '#8E819E', marginBottom: 4 }}>{gh}</Text>

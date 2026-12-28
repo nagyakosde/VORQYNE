@@ -20,3 +20,8 @@ test('ékezet nélkül is ért', () => {
   assert.equal(matchOwnerCommand('moderacio panasz').id, 'moderation');
   assert.equal(matchOwnerCommand('tudasbazis mit tudsz').id, 'knowledge-base');
 });
+test('állapot válasz magyar ékezetekkel, lenient nélkül', () => {
+  const r = ownerReply('Állapot jelentés', { strictness: 'lenient', github: 'GitHub: 2a3bc63 · elérhető', supabase: 'Supabase: elérhető (csak olvasás)', pendingCount: 0, approvedCount: 4, rejectedCount: 2 });
+  assert.match(r, /szigorúság enyhe/);
+  assert.doesNotMatch(r, /lenient|valaszok|tudasbazisbol/);
+});
