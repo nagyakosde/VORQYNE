@@ -261,7 +261,7 @@ export default function VorqiScreen() {
       try {
         const enabledRaw = await AsyncStorage.getItem(VORQI_SHARED_KNOWLEDGE_KEY);
         const memRaw = await AsyncStorage.getItem('@vorqyne/vorqi-memory');
-        const shared = answerFromSharedKnowledge(value, { enabled: enabledRaw !== 'off', memory: memRaw ? sanitizeVorqiMemory(JSON.parse(memRaw)) : null });
+        const shared = answerFromSharedKnowledge(value, { enabled: enabledRaw !== 'off', memory: memRaw ? sanitizeVorqiMemory(JSON.parse(memRaw)) : null } as any);
         if (shared) {
           const at = nativeMessages.length;
           setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: shared.text }]);

@@ -140,10 +140,10 @@ export default function VorqiOwner() {
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
-    {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length });
-      const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled });
+    {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
+      const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
-    {(() => { const presence = buildVeyraPresence({ dutyLog, watch }); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
       <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#3B0A4D', alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: 'white', fontSize: 24, fontWeight: '900' }}>{presence.avatarInitial}</Text></View>
       <View style={{ flex: 1 }}>
@@ -179,7 +179,7 @@ export default function VorqiOwner() {
     </View>}
     {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
     </View>); })()}
-    {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length }); const refl = selfReflection(model); return (<View>
+    {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any); const refl = selfReflection(model); return (<View>
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI önmodell · őszintén · csak OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>{model.identity.statement}</Text>
     <Text style={{ color: 'white', fontWeight: '800' }}>Identitás: {model.identity.name} · {model.identity.role}</Text>
