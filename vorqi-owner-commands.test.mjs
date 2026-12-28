@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { VORQI_OWNER_COMMANDS, matchOwnerCommand, ownerReply } from './lib/vorqiOwnerCommands.js';
+
+test('parancs gombok tudásbázis témákkal', () => {
+  assert.ok(VORQI_OWNER_COMMANDS.length >= 10);
+  for (const id of ['status','moderation','development','knowledge','github','supabase','proposals','knowledge-base','strictness','help'])
+    assert.ok(VORQI_OWNER_COMMANDS.some(c => c.id === id), id);
+});
+test('sima magyar írás értelmes válasz', () => {
+  assert.match(ownerReply('Szia, hogy állunk?'), /Ákos/);
+  assert.match(ownerReply('mi van a moderációval és a panaszokkal'), /Moderáció/);
+  assert.match(ownerReply('fejleszteni kéne valamit, hiba van'), /Fejlesztés/);
+  assert.match(ownerReply('tanulj internetről'), /Önfejlesztés/);
+  assert.match(ownerReply('github ota állapot'), /GitHub/);
+  assert.match(ownerReply('supabase backend'), /Supabase/);
+  assert.match(ownerReply('valami teljesen más'), /Értem, Ákos/);
+});
+test('ékezet nélkül is ért', () => {
+  assert.equal(matchOwnerCommand('moderacio panasz').id, 'moderation');
+  assert.equal(matchOwnerCommand('tudasbazis mit tudsz').id, 'knowledge-base');
+});
