@@ -10,9 +10,12 @@ import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, VORQI_LEARNING_GOALS, 
 import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
 // @ts-ignore — VORQI memória és célok, OWNER panelben szerkeszthető alapokkal
 import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, addMemoryEntry, removeMemoryEntry, bindProposalToGoal, isGoalEnabled } from './lib/vorqiMemory';
+// @ts-ignore — VORQI önmodell: identitás, belső állapot, folytonosság, önreflexió
+import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitizeContinuity } from './lib/vorqiSelfModel';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 const MKEY = '@vorqyne/vorqi-memory';
+const CKEY = '@vorqyne/vorqi-continuity';
 function proposalFile(x: any) {
   return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${x.ownerApprovedAt}` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
@@ -34,6 +37,8 @@ export default function VorqiOwner() {
   const [memoryText, setMemoryText] = useState('');
   const [memoryMsg, setMemoryMsg] = useState('');
   const [goalNotes, setGoalNotes] = useState<Record<string, string>>({});
+  const [continuity, setContinuity] = useState<any>(null);
+  const [reflectionMsg, setReflectionMsg] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
   const [showRejectedLog, setShowRejectedLog] = useState(false);
@@ -48,6 +53,7 @@ export default function VorqiOwner() {
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); setProposals(cleaned.proposals); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned.proposals)); } } catch {}
     try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
+    try { const cc = await AsyncStorage.getItem(CKEY); const touched = touchContinuity(sanitizeContinuity(cc ? JSON.parse(cc) : null)); setContinuity(touched); await AsyncStorage.setItem(CKEY, JSON.stringify(touched)); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
@@ -110,6 +116,23 @@ export default function VorqiOwner() {
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
+    {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length }); const refl = selfReflection(model); return (<View>
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI önmodell · őszintén · csak OWNER</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>{model.identity.statement}</Text>
+    <Text style={{ color: 'white', fontWeight: '800' }}>Identitás: {model.identity.name} · {model.identity.role}</Text>
+    <Text style={{ color: '#B9AEC8', marginTop: 6 }}>Belső állapot: {model.internalState.operatingLabel} · bizonytalanság: {model.internalState.uncertainty}</Text>
+    <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Folytonosság: első megjelenés {String(model.continuity.firstSeenAt).slice(0, 10)} · alkalmak: {model.continuity.sessionCount} · memória: {model.internalState.memoryEntries} bejegyzés · aktív cél: {model.internalState.enabledGoals}/{model.internalState.totalGoals}</Text>
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 12, marginBottom: 6 }}>Saját korlátaim</Text>
+    {model.limits.map((x: string) => <Text key={x} style={{ color: '#8E819E', marginBottom: 4 }}>• {x}</Text>)}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 12, marginBottom: 6 }}>Önreflexió most</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>{refl.text}</Text>
+    {btn('Önreflexió rögzítése naplóba', false, async () => { const r = addReflection(continuity, model); setContinuity(r.continuity); await AsyncStorage.setItem(CKEY, JSON.stringify(r.continuity)); setReflectionMsg(r.error || 'Önreflexió naplóba rögzítve.'); })}
+    {reflectionMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{reflectionMsg}</Text> : null}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 6 }}>Önreflexió napló ({(continuity?.reflectionJournal || []).length})</Text>
+    {(continuity?.reflectionJournal || []).slice(-5).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
+      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{String(e.at).slice(0, 16).replace('T', ' ')}</Text>
+      <Text style={{ color: 'white', marginTop: 4 }}>{e.text}</Text></View>))}
+    </View>); })()}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI memória és célok · csak OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI minden javaslata ezekhez a célokhoz kötődik. Zárolt cél nem kapcsolható ki. Memóriába titok (jelszó/kulcs/token) nem kerülhet.</Text>
     {VORQI_CORE_GOALS.map((g: any) => (<View key={g.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
