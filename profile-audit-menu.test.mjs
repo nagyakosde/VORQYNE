@@ -10,7 +10,10 @@ const migration=read('./supabase/migrations/202612260005_owner_only_audit_log.sq
 test('Profil menüben Naplózások csak OWNER fióknál',()=>{
   assert.match(menu,/role === 'owner' \? \[.*label: 'Naplózások'/s);
   assert.match(menu,/route: '\/moderation-log'/);
-  assert.match(profile,/role === 'owner' && <TouchableOpacity onPress=\{\(\) => router\.push\('\/moderation-log'\)\}/);
+  assert.match(profile,/role === 'owner' && <View accessibilityLabel="OWNER rang">/);
+  assert.match(profile,/♛ OWNER<\/Text>/);
+  assert.doesNotMatch(profile,/OWNER · NAPLÓZÁSOK/);
+  assert.doesNotMatch(profile,/router\.push\('\/moderation-log'\)/);
   assert.doesNotMatch(profile,/MODERATOR.*NAPLÓ/);
 });
 test('névre szóló külön naplók külön megnyithatók és exportálhatók',()=>{
