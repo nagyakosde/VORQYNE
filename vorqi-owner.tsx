@@ -14,6 +14,7 @@ export default function VorqiOwner() {
   const [strictness, setStrictness] = useState<'lenient' | 'balanced' | 'strict'>('lenient');
   const [proposals, setProposals] = useState<any[]>([]);
   const [approval, setApproval] = useState<Record<number, string>>({});
+  const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
   const [gh, setGh] = useState('GitHub: ellenőrzés…');
   const [sb, setSb] = useState('Supabase: ellenőrzés…');
   useEffect(() => { (async () => {
@@ -22,6 +23,7 @@ export default function VorqiOwner() {
     const { data: p } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
     setIsOwner(p?.role === 'owner');
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
+    try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) setProposals(JSON.parse(pr)); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · ' + (j.commit?.message || 'elérhető')); } catch { setGh('GitHub: nem elérhető'); }
@@ -30,6 +32,14 @@ export default function VorqiOwner() {
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
   const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
+  const sendOwnerMsg = async () => { const t = msg.trim(); if (!t) return; const low = t.toLowerCase();
+    const reply = low.includes('github') ? gh + '. Írás csak jóváhagyásod és Veyra ellenőrzése után.'
+      : low.includes('supabase') ? sb + '. Írás/élesítés csak jóváhagyásod és Veyra ellenőrzése után, titok kliensben nincs.'
+      : low.includes('moder') || low.includes('tilt') ? 'Moderáció shadow módban csak javaslatot készítek neked, szankciót nem alkalmazok. Szigorúság fent állítható, alap enyhe.'
+      : low.includes('fejleszt') || low.includes('kód') || low.includes('kod') ? 'Fejlesztési javaslatot írásos fájlként küldök ide. Kódot csak jóváhagyásodra fejtek le, beépítés csak te + Veyra + zöld teszt után.'
+      : 'Értem, OWNER. Ezt privátban kezeljük, felhasználók nem látják. Javaslat esetén írásos fájlt készítek ide jóváhagyásra.';
+    const next = [...chat, { from: 'Ákos', text: t, at: new Date().toISOString() }, { from: 'VORQI', text: reply, at: new Date().toISOString() }];
+    setChat(next); setMsg(''); await AsyncStorage.setItem('@vorqyne/vorqi-owner-chat', JSON.stringify(next)); };
   if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><Text style={{ color: '#B9AEC8', padding: 20 }}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></SafeAreaView>;
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
     <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
@@ -45,6 +55,11 @@ export default function VorqiOwner() {
     {btn('Enyhe (alap)', strictness === 'lenient', () => save(mode, 'lenient'))}
     {btn('Kiegyensúlyozott', strictness === 'balanced', () => save(mode, 'balanced'))}
     {btn('Szigorúbb javaslat', strictness === 'strict', () => save(mode, 'strict'))}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Privát OWNER–VORQI kommunikáció</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Ez nem a felhasználói VORQI felület. Itt moderációról, fejlesztésről, GitHubról és Supabase-ről kommunikálhatsz VORQI-val, más nem látja.</Text>
+    {chat.map((c:any,i:number)=>(<View key={i} style={{padding:12,borderRadius:14,marginBottom:8,backgroundColor:c.from==='Ákos'?'#3B0A4D':'#120A2E'}}><Text style={{color:'#FF8AD9',fontWeight:'900'}}>{c.from}</Text><Text style={{color:'white',marginTop:4}}>{c.text}</Text></View>))}
+    <TextInput value={msg} onChangeText={setMsg} placeholder="Írj VORQI-nak OWNER-ként…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#120A2E', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
+    {btn('Küldés VORQI-nak', false, sendOwnerMsg)}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI javaslat fájlok · csak OWNER</Text>
     {proposals.length === 0 ? <Text style={{ color: '#8E819E' }}>Még nincs javaslat fájl. Shadow módban itt jelennek meg.</Text> : proposals.map((x: any, i: number) => {
       const canBuild = Boolean(x.code && x.ownerApprovedAt && x.veyraReviewedAt && x.testsPassed === true);
