@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { VORQI_TRUSTED_SOURCES, VORQI_SELFLEARN_LOCKS, isTrustedSourceUrl, sanitizeFetchedText, knowledgeProposal, canApplyKnowledge, collectKnowledge } from './lib/vorqiSelfLearn.js';
+import { VORQI_TRUSTED_SOURCES, VORQI_SELFLEARN_LOCKS, isTrustedSourceUrl, sanitizeFetchedText, knowledgeProposal, canApplyKnowledge, collectKnowledge, VORQI_APPROVED_KNOWLEDGE } from './lib/vorqiSelfLearn.js';
 test('csak ellenőrzött https forrás', () => {
   assert.equal(isTrustedSourceUrl('https://docs.expo.dev/versions/latest/'), true);
   assert.equal(isTrustedSourceUrl('http://docs.expo.dev/'), false);
@@ -41,4 +41,18 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
   const r = await collectKnowledge({ fetchFn, sources: [VORQI_TRUSTED_SOURCES[0], VORQI_TRUSTED_SOURCES[1], { id: 'evil', label: 'evil', url: 'https://evil.example.com/' }] });
   assert.equal(r.proposals.length, 1); assert.equal(r.proposals[0].status, 'pending_owner_and_veyra');
   assert.equal(r.errors.length, 2); assert.equal(r.autoApplied, false); assert.equal(r.visibleTo, 'owner_only');
+});
+
+test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
+  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 2);
+  const urls = VORQI_APPROVED_KNOWLEDGE.map(k => k.sourceUrl);
+  assert.ok(urls.includes('https://docs.expo.dev/versions/latest/sdk/updates/'));
+  assert.ok(urls.includes('https://reactnative.dev/docs/getting-started'));
+  for (const k of VORQI_APPROVED_KNOWLEDGE) {
+    assert.equal(k.status, 'approved'); assert.equal(k.kind, 'knowledge');
+    assert.equal(k.code, null); assert.equal(k.visibleTo, 'owner_only');
+    assert.ok(k.ownerApprovedAt && k.veyraReviewedAt);
+    assert.equal(isTrustedSourceUrl(k.sourceUrl), true);
+    assert.equal(canApplyKnowledge(k), true);
+  }
 });

@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, Text, 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 // @ts-ignore — tiszta JS modul, zárakkal (allowlist forrás, csak javaslat)
-import { VORQI_TRUSTED_SOURCES, collectKnowledge } from './lib/vorqiSelfLearn';
+import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, collectKnowledge } from './lib/vorqiSelfLearn';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 function proposalFile(x: any) {
@@ -73,6 +73,12 @@ export default function VorqiOwner() {
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI csak ellenőrzött forrásokból szed információt, hogy okosabb lehessen: {VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}. Eredmény javaslat fájlként érkezik ide. Tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése után, automata kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
     {learnMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{learnMsg}</Text> : null}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Tudásbázis · jóváhagyott · csak OWNER</Text>
+    {VORQI_APPROVED_KNOWLEDGE.map((k: any) => (<View key={k.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
+      <Text style={{ color: 'white', fontWeight: '800' }}>{k.title} · jóváhagyott</Text>
+      <Text style={{ color: '#B9AEC8', marginTop: 6 }}>{k.summary}</Text>
+      <Text style={{ color: '#8E819E', marginTop: 6, fontSize: 12 }}>Forrás: {k.sourceUrl} · Ákos jóváhagyta: {k.ownerApprovedAt} · Veyra ellenőrizte: {k.veyraReviewedAt}</Text>
+    </View>))}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI javaslat fájlok · csak OWNER</Text>
     {proposals.length === 0 ? <Text style={{ color: '#8E819E' }}>Még nincs javaslat fájl. Shadow módban itt jelennek meg.</Text> : proposals.map((x: any, i: number) => {
       const canBuild = Boolean(x.code && x.ownerApprovedAt && x.veyraReviewedAt && x.testsPassed === true);
