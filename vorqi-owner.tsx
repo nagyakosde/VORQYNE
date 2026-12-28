@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 // @ts-ignore — tiszta JS modul, zárakkal (allowlist forrás, csak javaslat)
-import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, collectKnowledge, pruneHandledDuplicates } from './lib/vorqiSelfLearn';
+import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, VORQI_LEARNING_GOALS, collectKnowledge, collectOpenWebKnowledge, pruneHandledDuplicates } from './lib/vorqiSelfLearn';
 // @ts-ignore — OWNER parancsok tudásbázis alapján
 import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
 const KEY = '@vorqyne/vorqi-shadow-config';
@@ -53,6 +53,13 @@ export default function VorqiOwner() {
       const skippedCount = (r.skipped || []).length;
       setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
     } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } };
+  const collectOpenWeb = async () => { setLearnMsg('Szabad internetes tudásgyűjtés célokhoz kötve… (kézi indítás, max 8 javaslat)');
+    try { const r = await collectOpenWebKnowledge({ existingProposals: proposals } as any);
+      if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
+      const skippedCount = (r.skipped || []).length;
+      const quarantined = r.proposals.filter((x: any) => x.status === 'quarantined').length;
+      setLearnMsg(`Kész: ${r.proposals.length} szabad webes javaslat fájl érkezett (${quarantined} karanténban), ${skippedCount} már kezelt forrás kihagyva. Szabad web nem ellenőrzött: tudásbázisba csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
+    } catch (e: any) { setLearnMsg('Szabad webes tudásgyűjtés hiba: ' + String(e?.message || e)); } };
   const sendOwnerMsg = async (preset?: string) => { const t = (preset || msg).trim(); if (!t) return;
     const reply = ownerReply(t, { github: gh, supabase: sb, mode, strictness,
       pendingCount: proposals.filter((x: any) => !String(x.status || '').includes('approved') && !String(x.status || '').includes('rejected') && x.status !== 'quarantined').length,
@@ -92,8 +99,9 @@ export default function VorqiOwner() {
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
-    <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI csak ellenőrzött forrásokból szed információt, hogy okosabb lehessen: {VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}. Eredmény javaslat fájlként érkezik ide. Tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése után, automata kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Csak kézi indítás, max 8 javaslat, forrásonként korlátozott méret mobiladat-kímélésért. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
+    {btn('Szabad internetes tudásgyűjtés célokhoz (kézi, max 8)', false, collectOpenWeb)}
     {learnMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{learnMsg}</Text> : null}
     {(() => {
       const isApproved = (x: any) => String(x.status || '').includes('approved');
