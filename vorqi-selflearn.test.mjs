@@ -44,10 +44,12 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
 });
 
 test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
-  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 2);
+  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 3);
   const urls = VORQI_APPROVED_KNOWLEDGE.map(k => k.sourceUrl);
   assert.ok(urls.includes('https://docs.expo.dev/versions/latest/sdk/updates/'));
   assert.ok(urls.includes('https://reactnative.dev/docs/getting-started'));
+  assert.ok(urls.includes('https://docs.github.com/en/actions'));
+  assert.ok(!urls.some(u => u.includes('supabase.com')), 'karanténos Supabase javaslat nem kerülhet be');
   for (const k of VORQI_APPROVED_KNOWLEDGE) {
     assert.equal(k.status, 'approved'); assert.equal(k.kind, 'knowledge');
     assert.equal(k.code, null); assert.equal(k.visibleTo, 'owner_only');
