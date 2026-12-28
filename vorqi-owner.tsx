@@ -18,6 +18,9 @@ export default function VorqiOwner() {
   const [approval, setApproval] = useState<Record<number, string>>({});
   const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
   const [learnMsg, setLearnMsg] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showApprovedLog, setShowApprovedLog] = useState(false);
+  const [showRejectedLog, setShowRejectedLog] = useState(false);
   const [gh, setGh] = useState('GitHub: ellenőrzés…');
   const [sb, setSb] = useState('Supabase: ellenőrzés…');
   useEffect(() => { (async () => {
@@ -79,20 +82,51 @@ export default function VorqiOwner() {
       <Text style={{ color: '#B9AEC8', marginTop: 6 }}>{k.summary}</Text>
       <Text style={{ color: '#8E819E', marginTop: 6, fontSize: 12 }}>Forrás: {k.sourceUrl} · Ákos jóváhagyta: {k.ownerApprovedAt} · Veyra ellenőrizte: {k.veyraReviewedAt}</Text>
     </View>))}
-    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI javaslat fájlok · csak OWNER</Text>
-    {proposals.length === 0 ? <Text style={{ color: '#8E819E' }}>Még nincs javaslat fájl. Shadow módban itt jelennek meg.</Text> : proposals.map((x: any, i: number) => {
-      const canBuild = Boolean(x.code && x.ownerApprovedAt && x.veyraReviewedAt && x.testsPassed === true);
-      return (<View key={i} style={{ padding: 14, borderRadius: 16, marginBottom: 12, backgroundColor: '#120A2E' }}>
-        <Text style={{ color: 'white', fontWeight: '800' }}>{x.title || 'Javaslat'}</Text>
-        <Text style={{ color: '#B9AEC8', marginTop: 6, fontSize: 12 }}>{proposalFile(x)}</Text>
-        <Text style={{ color: 'white', fontWeight: '900', marginTop: 14 }}>Ákos jóváhagyása kód lefejtésére/legyártására</Text>
-        <TextInput value={approval[i] ?? x.ownerApprovalText ?? ''} onChangeText={t => setApproval({ ...approval, [i]: t })} placeholder="Írd ide a jóváhagyást VORQI-nak…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 56 }} />
-        {btn('Jóváhagyom', x.status === 'owner_approved_pending_veyra', () => decide(i, true))}
-        {btn('Elutasítom', x.status === 'rejected_by_owner', () => decide(i, false))}
-        {btn('Javaslat fájl küldése Veyrának felülvizsgálatra', false, () => Share.share({ title: 'VORQI javaslat — Veyra felülvizsgálatra', message: proposalFile({ ...x, ownerApprovalText: approval[i] || x.ownerApprovalText }) }))}
-        {btn(canBuild ? 'Beépítés (minden feltétel kész)' : 'Beépítés zárolva: kód + Ákos + Veyra + zöld teszt kell', false, () => {}, !canBuild)}
+    {(() => {
+      const isApproved = (x: any) => String(x.status || '').includes('approved');
+      const isRejected = (x: any) => String(x.status || '').includes('rejected') || x.status === 'quarantined';
+      const pending = proposals.map((x: any, i: number) => ({ x, i })).filter(({ x }: any) => !isApproved(x) && !isRejected(x));
+      const approvedLog = proposals.map((x: any, i: number) => ({ x, i })).filter(({ x }: any) => isApproved(x));
+      const rejectedLog = proposals.map((x: any, i: number) => ({ x, i })).filter(({ x }: any) => isRejected(x));
+      const mark = (x: any) => isApproved(x)
+        ? <Text style={{ color: '#2EE66B', fontSize: 30, fontWeight: '900' }}>✓</Text>
+        : isRejected(x) ? <Text style={{ color: '#FF3B5C', fontSize: 30, fontWeight: '900' }}>✕</Text>
+        : <Text style={{ color: '#FFD166', fontSize: 24, fontWeight: '900' }}>•</Text>;
+      const statusLabel = (x: any) => isApproved(x) ? 'Jóváhagyott' : x.status === 'quarantined' ? 'Karantén · elutasított' : isRejected(x) ? 'Elutasított' : 'Kezelésre vár';
+      const renderFile = ({ x, i }: any) => {
+        const id = String(x.id || i); const open = openId === id;
+        const canBuild = Boolean(x.code && x.ownerApprovedAt && x.veyraReviewedAt && x.testsPassed === true);
+        return (<View key={id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
+          <TouchableOpacity onPress={() => setOpenId(open ? null : id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {mark(x)}
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: 'white', fontWeight: '800' }}>{x.title || 'Javaslat'}</Text>
+              <Text style={{ color: isApproved(x) ? '#2EE66B' : isRejected(x) ? '#FF3B5C' : '#FFD166', marginTop: 3, fontWeight: '800' }}>{statusLabel(x)} · {open ? 'bezárás ▲' : 'fájl megnyitása ▼'}</Text>
+            </View>
+          </TouchableOpacity>
+          {open ? (<View>
+            <Text style={{ color: '#B9AEC8', marginTop: 12, fontSize: 12 }}>{proposalFile(x)}</Text>
+            {!isApproved(x) && !isRejected(x) ? (<View>
+              <Text style={{ color: 'white', fontWeight: '900', marginTop: 14 }}>Ákos jóváhagyása kód lefejtésére/legyártására</Text>
+              <TextInput value={approval[i] ?? x.ownerApprovalText ?? ''} onChangeText={t => setApproval({ ...approval, [i]: t })} placeholder="Írd ide a jóváhagyást VORQI-nak…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 56 }} />
+              {btn('✓ Jóváhagyom', false, () => { decide(i, true); setOpenId(null); })}
+              {btn('✕ Elutasítom', false, () => { decide(i, false); setOpenId(null); })}
+            </View>) : null}
+            {btn('Javaslat fájl küldése Veyrának felülvizsgálatra', false, () => Share.share({ title: 'VORQI javaslat — Veyra felülvizsgálatra', message: proposalFile({ ...x, ownerApprovalText: approval[i] || x.ownerApprovalText }) }))}
+            {btn(canBuild ? 'Beépítés (minden feltétel kész)' : 'Beépítés zárolva: kód + Ákos + Veyra + zöld teszt kell', false, () => {}, !canBuild)}
+          </View>) : null}
+        </View>);
+      };
+      return (<View>
+        <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI javaslat fájlok · kezelésre vár ({pending.length}) · csak OWNER</Text>
+        {pending.length === 0 ? <Text style={{ color: '#8E819E', marginBottom: 10 }}>Nincs kezelésre váró javaslat fájl.</Text> : pending.map(renderFile)}
+        <Text style={{ color: 'white', fontWeight: '900', marginTop: 18, marginBottom: 8 }}>Naplózott javaslatok</Text>
+        {btn(`✓ Jóváhagyott napló (${approvedLog.length}) ${showApprovedLog ? '▲' : '▼'}`, showApprovedLog, () => setShowApprovedLog(!showApprovedLog))}
+        {showApprovedLog ? (approvedLog.length ? approvedLog.map(renderFile) : <Text style={{ color: '#8E819E', marginBottom: 10 }}>Még nincs jóváhagyott javaslat.</Text>) : null}
+        {btn(`✕ Elutasított napló (${rejectedLog.length}) ${showRejectedLog ? '▲' : '▼'}`, showRejectedLog, () => setShowRejectedLog(!showRejectedLog))}
+        {showRejectedLog ? (rejectedLog.length ? rejectedLog.map(renderFile) : <Text style={{ color: '#8E819E', marginBottom: 10 }}>Még nincs elutasított javaslat.</Text>) : null}
       </View>);
-    })}
+    })()}
     <View style={{ marginTop: 16 }}><Text style={{ color: '#FF8AD9' }}>Amíg VORQI nem küldi a kódot és te nem továbbítod Veyrának, VORQI nem építheti be. Végleges tiltásról és kódélesítésről soha nem dönt egyedül.</Text></View>
   </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }
