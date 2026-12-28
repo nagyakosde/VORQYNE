@@ -48,7 +48,7 @@ export default function VorqiOwner() {
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
   const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
-    try { const r = await collectKnowledge({ existingProposals: proposals });
+    try { const r = await collectKnowledge({ existingProposals: proposals } as any);
       if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
       const skippedCount = (r.skipped || []).length;
       setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
