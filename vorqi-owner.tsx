@@ -1,6 +1,6 @@
 // OWNER-only VORQI panel — felhasználónak nem jelenik meg.
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
@@ -15,7 +15,9 @@ import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitiz
 // @ts-ignore — felhasználói közös tudás kapcsoló
 import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 // @ts-ignore — Veyra figyelő felület OWNER panelben
-import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages } from './lib/vorqiVeyraWatch';
+import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages, veyraActivity, buildVeyraMonitor, VEYRA_MONITOR_LIMIT, chairDecision } from './lib/vorqiVeyraWatch';
+// @ts-ignore — Veyra híd Supabase szinkron, secret kliensben nincs
+import { syncVeyraBridge, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 const KEY = '@vorqyne/vorqi-shadow-config';
@@ -27,7 +29,8 @@ const VMKEY = '@vorqyne/veyra-messages';
 function proposalFile(x: any) {
   return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${x.ownerApprovedAt}` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
-export default function VorqiOwner() {
+export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel' }) {
+  const isFotel = view === 'fotel';
   const insets = useSafeAreaInsets();
   const topPad = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0) + 28;
   const bottomPad = Math.max(insets.bottom, 64) + 120;
@@ -53,6 +56,7 @@ export default function VorqiOwner() {
   const [dutyMsg, setDutyMsg] = useState('');
   const [veyraMessages, setVeyraMessages] = useState<any[]>([]);
   const [showMonitor, setShowMonitor] = useState(false);
+  const [fotelTab, setFotelTab] = useState<'overview' | 'message' | 'approval' | 'monitor'>('overview');
   const [chairWorking, setChairWorking] = useState(false);
   const [bridgeMsg, setBridgeMsg] = useState('');
   const [ownerId, setOwnerId] = useState('');
@@ -136,13 +140,20 @@ export default function VorqiOwner() {
       knowledgeTitles: VORQI_APPROVED_KNOWLEDGE.map((k: any) => k.title) });
     const next = [...chat, { from: 'Ákos', text: t, at: new Date().toISOString() }, { from: 'VORQI', text: reply, at: new Date().toISOString() }];
     setChat(next); setMsg(''); await AsyncStorage.setItem('@vorqyne/vorqi-owner-chat', JSON.stringify(next)); };
-  if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><Text style={{ color: '#B9AEC8', padding: 20, paddingTop: topPad }}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></SafeAreaView>;
+  if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}><Text style={{ color: '#B9AEC8', padding: 20, paddingTop: topPad }}>Ez az oldal csak OWNER jogosultsággal érhető el. Nem OWNER felhasználó nem láthatja és nem érheti el.</Text></SafeAreaView>;
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
     <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
       <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text></TouchableOpacity>);
-  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D', paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
-    <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQI panel · OWNER</Text>
-    <Text style={{ color: '#B9AEC8', marginVertical: 12 }}>Felhasználóknak láthatatlan. VORQI javaslata írásos fájlként érkezik ide, pontos javaslattal. Más felhasználó nem látja.</Text>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D', paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
+    <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>{isFotel ? '🪑 Veyra fotel · OWNER' : 'VORQI panel · OWNER'}</Text>
+    <Text style={{ color: '#B9AEC8', marginVertical: 12 }}>{isFotel ? 'Külön OWNER menü a Profil menüből. Nem OWNER nem látja, nem éri el. Kommunikáció, jóváhagyás, monitor és híd egy átlátható helyen.' : 'Felhasználóknak láthatatlan. Veyra fotel külön menüben van a Profil menüben. Itt VORQI háttér mód, kommunikáció, memória és javaslatok vannak.'}</Text>
+    {isFotel ? (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+      {([['overview','Áttekintés'],['message','Üzenet'],['approval','Jóváhagyás'],['monitor','Monitor · Híd']] as const).map(([id,label]) => (
+        <TouchableOpacity key={id} onPress={() => setFotelTab(id)} accessibilityRole="button" accessibilityLabel={label} style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: fotelTab === id ? '#3B0A4D' : '#120A2E', borderWidth: 1, borderColor: fotelTab === id ? '#FF8AD9' : '#2A1A4D' }}>
+          <Text style={{ color: 'white', fontWeight: '900' }}>{label}</Text></TouchableOpacity>))}
+    </View>) : null}
+    {!isFotel ? (<View>
+    <Text style={{ color: '#FF8AD9', fontWeight: '900', marginBottom: 8 }}>1 · Háttér mód és szigorúság</Text>
     <Text style={{ color: '#8E819E', marginBottom: 4 }}>{gh}</Text>
     <Text style={{ color: '#8E819E', marginBottom: 14 }}>{sb} · írás/élesítés csak Ákos + Veyra + teszt után, titok kliensben nincs</Text>
     {btn('Ki (alap)', mode === 'off', () => save('off', strictness))}
@@ -166,7 +177,8 @@ export default function VorqiOwner() {
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
-    {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
+    </View>) : null}
+    {isFotel ? (() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
     {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking }); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E' }}>
@@ -183,7 +195,8 @@ export default function VorqiOwner() {
       <Text style={{ color: '#B9AEC8', marginTop: 10 }}>Ez az elsődleges OWNER munkafelület: kommunikáció, jóváhagyás, monitor és állapot egy helyen. Muse app csak vizuális fejlesztésre marad.</Text>
       <Text style={{ color: '#FF8AD9', marginTop: 4 }}>Őszintén: Muse/Veyra szó szerint nem költöztethető az appba. Valós idejű kapcsolat és valódi válasz backend híddal lehetséges; addig ez naplózott munkafelület, hamis élő jelenlét nélkül.</Text>
     </View>); })()}
-    <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 8 }}>🪑 Veyra figyelő · csak OWNER</Text>
+    {fotelTab === 'overview' ? (<View>
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 8 }}>Áttekintés · Veyra figyelő · csak OWNER</Text>
     <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{watch.limit}</Text>
     <Text style={{ color: '#B9AEC8' }}>VORQI állapot: {watch.vorqiState?.operatingLabel} · bizonytalanság: {watch.vorqiState?.uncertainty}</Text>
     <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Memória/cél: {watch.memory.entries} bejegyzés ({watch.memory.publicEntries} nyilvános) · aktív cél {watch.memory.goals.filter((g: any) => g.enabled).length}/{watch.memory.goals.length}</Text>
@@ -198,7 +211,8 @@ export default function VorqiOwner() {
     {dutyMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{dutyMsg}</Text> : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 6 }}>Veyra ügyeleti napló ({dutyLog.length})</Text>
     {dutyLog.slice(-5).reverse().map((e: any, i: number) => <Text key={i} style={{ color: '#8E819E', marginBottom: 4 }}>• {String(e.at).slice(0, 16).replace('T', ' ')} · {e.action}: {e.title} ({e.reason})</Text>)}
-    {<View>
+    </View>) : null}
+    {fotelTab === 'message' ? (<View>
       <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Üzenet Veyrának · csak OWNER</Text>
       <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>Őszintén: itt üzenetet és jelentést hagyhatsz Veyrának, de valós idejű Veyra válasz csak backend/kapcsolat után lesz. Addig az üzenet naplózva várakozik, hamis választ nem írok.</Text>
       {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
@@ -208,7 +222,8 @@ export default function VorqiOwner() {
       <TextInput value={veyraMsgText} onChangeText={setVeyraMsgText} placeholder="Írj Veyrának…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
       {btn('Üzenet naplózása Veyrának', false, sendVeyraMessage)}
       {veyraMsgInfo ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{veyraMsgInfo}</Text> : null}
-    </View>}
+    </View>) : null}
+    {fotelTab === 'approval' ? (<View>
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Jóváhagyás Veyra fotelből · csak OWNER</Text>
     <Text style={{ color: '#8E819E', marginBottom: 8 }}>Itt adhatsz jóváhagyást, nem kell a Muse chatből. Minden döntés naplózva; kritikus kód/tiltás/pénz/jogi továbbra is csak a te döntésed, beépítés Veyra ellenőrzés + zöld teszt után.</Text>
     {proposals.map((x: any, i: number) => x.status === 'pending_owner_and_veyra' ? (<View key={i} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
@@ -219,6 +234,8 @@ export default function VorqiOwner() {
         <View style={{ flex: 1 }}>{btn('✕ Elutasítom', false, () => decideFromChair(i, false))}</View>
       </View></View>) : null)}
     {!proposals.some((x: any) => x.status === 'pending_owner_and_veyra') ? <Text style={{ color: '#8E819E', marginBottom: 8 }}>Nincs jóváhagyásra váró javaslat a fotelben.</Text> : null}
+    </View>) : null}
+    {fotelTab === 'monitor' ? (<View>
     {btn(showMonitor ? 'Veyra gépe/monitora almenü bezárása' : '🖥️ Veyra gépe/monitora almenü', false, () => setShowMonitor(!showMonitor))}
     {showMonitor ? (() => { const monitor = buildVeyraMonitor({ watch, dutyLog, messages: veyraMessages }); return (<View style={{ padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: '#020208' }}>
       <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_MONITOR_LIMIT}</Text>
@@ -229,7 +246,10 @@ export default function VorqiOwner() {
     {btn('Veyra híd szinkron kísérlet (üzenet/jóváhagyás/állapot)', false, () => syncBridge(watch))}
     {bridgeMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{bridgeMsg}</Text> : null}
     {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
-    </View>); })()}
+    </View>) : null}
+    </View>); })() : null}
+    {!isFotel ? (<View>
+    <Text style={{ color: '#FF8AD9', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>2 · Önmodell, memória, önfejlesztés és javaslatok</Text>
     {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any); const refl = selfReflection(model); return (<View>
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI önmodell · őszintén · csak OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>{model.identity.statement}</Text>
@@ -355,5 +375,6 @@ export default function VorqiOwner() {
       </View>);
     })()}
     <View style={{ marginTop: 16 }}><Text style={{ color: '#FF8AD9' }}>Amíg VORQI nem küldi a kódot és te nem továbbítod Veyrának, VORQI nem építheti be. Végleges tiltásról és kódélesítésről soha nem dönt egyedül.</Text></View>
+    </View>) : null}
   </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }
