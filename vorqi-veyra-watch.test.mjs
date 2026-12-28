@@ -29,3 +29,21 @@ test('állapot, karantén, hiba, Veyra státusz, utolsó események', () => {
   assert.ok(s.includes('Veyra figyelő jelentés Ákosnak'));
   assert.ok(s.includes('nem szó szerint 24 órás'));
 });
+
+import { buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages, VEYRA_MESSAGE_LIMIT } from './lib/vorqiVeyraWatch.js';
+test('Veyra jelenlét OWNER-only, avatar/név/állapot/utolsó ellenőrzés', () => {
+  const p = buildVeyraPresence({ dutyLog: [{ at: '2026-12-28T20:55:00Z', action: 'veyra_eloeellenorzes' }],
+    watch: { veyraReview: { pendingCount: 2 } } });
+  assert.equal(p.visibleTo, 'owner_only'); assert.equal(p.name, 'Veyra'); assert.equal(p.avatarInitial, 'V');
+  assert.ok(p.status.includes('előellenőrzésre vár'));
+  assert.ok(p.lastCheckLabel.includes('2026-12-28 20:55'));
+  assert.equal(p.livePresence24h, false);
+});
+test('üzenetdoboz naplóz, hamis valós idejű válasz nélkül', () => {
+  const r = addVeyraMessage([], 'Veyra, nézd át kérlek a javaslatokat.');
+  assert.equal(r.error, null); assert.equal(r.messages.length, 1);
+  assert.ok(r.entry.status.includes('backend/kapcsolat után'));
+  assert.ok(VEYRA_MESSAGE_LIMIT.includes('hamis választ nem írok'));
+  assert.equal(addVeyraMessage([], '  ').error, 'üres üzenet');
+  assert.equal(sanitizeVeyraMessages([{ text: 'szia' }, { text: '' }, null]).length, 1);
+});

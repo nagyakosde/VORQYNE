@@ -15,7 +15,7 @@ import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitiz
 // @ts-ignore — felhasználói közös tudás kapcsoló
 import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 // @ts-ignore — Veyra figyelő felület OWNER panelben
-import { buildVeyraWatch, veyraWatchSummary } from './lib/vorqiVeyraWatch';
+import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages } from './lib/vorqiVeyraWatch';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 const KEY = '@vorqyne/vorqi-shadow-config';
@@ -23,6 +23,7 @@ const PKEY = '@vorqyne/vorqi-proposals';
 const MKEY = '@vorqyne/vorqi-memory';
 const CKEY = '@vorqyne/vorqi-continuity';
 const DKEY = '@vorqyne/veyra-duty-log';
+const VMKEY = '@vorqyne/veyra-messages';
 function proposalFile(x: any) {
   return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${x.ownerApprovedAt}` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
@@ -50,6 +51,9 @@ export default function VorqiOwner() {
   const [memoryPublic, setMemoryPublic] = useState(false);
   const [dutyLog, setDutyLog] = useState<any[]>([]);
   const [dutyMsg, setDutyMsg] = useState('');
+  const [veyraMessages, setVeyraMessages] = useState<any[]>([]);
+  const [veyraMsgText, setVeyraMsgText] = useState('');
+  const [veyraMsgInfo, setVeyraMsgInfo] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
   const [showRejectedLog, setShowRejectedLog] = useState(false);
@@ -66,6 +70,7 @@ export default function VorqiOwner() {
     try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
     try { const cc = await AsyncStorage.getItem(CKEY); const touched = touchContinuity(sanitizeContinuity(cc ? JSON.parse(cc) : null)); setContinuity(touched); await AsyncStorage.setItem(CKEY, JSON.stringify(touched)); } catch {}
     try { const dl = await AsyncStorage.getItem(DKEY); if (dl) setDutyLog(JSON.parse(dl)); } catch {}
+    try { const vm = await AsyncStorage.getItem(VMKEY); if (vm) setVeyraMessages(sanitizeVeyraMessages(JSON.parse(vm))); } catch {}
     try { const sh = await AsyncStorage.getItem(VORQI_SHARED_KNOWLEDGE_KEY); setSharedEnabled(sh !== 'off'); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
@@ -81,6 +86,9 @@ export default function VorqiOwner() {
   const runVeyraDuty = async () => { const r = veyraDutyPreReview(proposals); await saveProposals(r.proposals);
     const nextLog = appendDutyLog(dutyLog, r.log); setDutyLog(nextLog); await AsyncStorage.setItem(DKEY, JSON.stringify(nextLog));
     setDutyMsg(`Veyra ügyeleti előellenőrzés kész: ${r.preChecked} alacsony kockázatú előellenőrizve, ${r.escalated} kritikus Ákos jóváhagyására jelölve. ${r.note}`); };
+  const sendVeyraMessage = async () => { const r = addVeyraMessage(veyraMessages, veyraMsgText); if (r.error) { setVeyraMsgInfo(r.error); return; }
+    setVeyraMessages(r.messages); await AsyncStorage.setItem(VMKEY, JSON.stringify(r.messages)); setVeyraMsgText('');
+    setVeyraMsgInfo('Üzenet naplózva Veyrának. Valós idejű válasz csak backend/kapcsolat után lesz.'); };
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
       if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
@@ -135,7 +143,15 @@ export default function VorqiOwner() {
     {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length });
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled });
       return (<View>
-    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>🪑 Veyra figyelő · csak OWNER</Text>
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch }); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#3B0A4D', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: 'white', fontSize: 24, fontWeight: '900' }}>{presence.avatarInitial}</Text></View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: 'white', fontWeight: '900' }}>{presence.seat} · {presence.name}</Text>
+        <Text style={{ color: presence.statusDot === 'green' ? '#2EE66B' : '#FFD166', marginTop: 3, fontWeight: '800' }}>● {presence.status}</Text>
+        <Text style={{ color: '#8E819E', marginTop: 2 }}>{presence.lastCheckLabel} · felhasználóknak láthatatlan</Text>
+      </View></View>); })()}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 8 }}>🪑 Veyra figyelő · csak OWNER</Text>
     <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{watch.limit}</Text>
     <Text style={{ color: '#B9AEC8' }}>VORQI állapot: {watch.vorqiState?.operatingLabel} · bizonytalanság: {watch.vorqiState?.uncertainty}</Text>
     <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Memória/cél: {watch.memory.entries} bejegyzés ({watch.memory.publicEntries} nyilvános) · aktív cél {watch.memory.goals.filter((g: any) => g.enabled).length}/{watch.memory.goals.length}</Text>
@@ -150,6 +166,17 @@ export default function VorqiOwner() {
     {dutyMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{dutyMsg}</Text> : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 6 }}>Veyra ügyeleti napló ({dutyLog.length})</Text>
     {dutyLog.slice(-5).reverse().map((e: any, i: number) => <Text key={i} style={{ color: '#8E819E', marginBottom: 4 }}>• {String(e.at).slice(0, 16).replace('T', ' ')} · {e.action}: {e.title} ({e.reason})</Text>)}
+    {<View>
+      <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Üzenet Veyrának · csak OWNER</Text>
+      <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>Őszintén: itt üzenetet és jelentést hagyhatsz Veyrának, de valós idejű Veyra válasz csak backend/kapcsolat után lesz. Addig az üzenet naplózva várakozik, hamis választ nem írok.</Text>
+      {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
+        <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{m.from} · {String(m.at).slice(0, 16).replace('T', ' ')}</Text>
+        <Text style={{ color: 'white', marginTop: 4 }}>{m.text}</Text>
+        <Text style={{ color: '#8E819E', marginTop: 4 }}>{m.status}</Text></View>))}
+      <TextInput value={veyraMsgText} onChangeText={setVeyraMsgText} placeholder="Írj Veyrának…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
+      {btn('Üzenet naplózása Veyrának', false, sendVeyraMessage)}
+      {veyraMsgInfo ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{veyraMsgInfo}</Text> : null}
+    </View>}
     {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
     </View>); })()}
     {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length }); const refl = selfReflection(model); return (<View>
