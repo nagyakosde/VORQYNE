@@ -39,8 +39,9 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
     ? { ok: true, text: async () => '<html><body>Expo Updates runtime</body></html>' }
     : { ok: false, status: 503, text: async () => '' };
   const r = await collectKnowledge({ fetchFn, sources: [VORQI_TRUSTED_SOURCES[0], VORQI_TRUSTED_SOURCES[1], { id: 'evil', label: 'evil', url: 'https://evil.example.com/' }] });
-  assert.equal(r.proposals.length, 1); assert.equal(r.proposals[0].status, 'pending_owner_and_veyra');
-  assert.equal(r.errors.length, 2); assert.equal(r.autoApplied, false); assert.equal(r.visibleTo, 'owner_only');
+  // Expo + React Native már jóváhagyott tudásbázisban van: dedupe kihagyja őket
+  assert.equal(r.proposals.length, 0); assert.equal(r.skipped.length, 2);
+  assert.equal(r.errors.length, 1); assert.equal(r.autoApplied, false); assert.equal(r.visibleTo, 'owner_only');
 });
 
 test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
@@ -58,4 +59,41 @@ test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkü
     assert.equal(isTrustedSourceUrl(k.sourceUrl), true);
     assert.equal(canApplyKnowledge(k), true);
   }
+});
+
+import { filterNewKnowledgeProposals, pruneHandledDuplicates, handledReasonFor } from './lib/vorqiSelfLearn.js';
+test('dedupe: jóváhagyott/karantén/elutasított forrás nem kerül újra függőbe', async () => {
+  let fetched = 0;
+  const fetchFn = async () => { fetched++; return { ok: true, text: async () => '<p>szöveg</p>' }; };
+  const r = await collectKnowledge({ fetchFn });
+  assert.equal(r.proposals.length, 0, 'mind a 6 forrás már kezelt');
+  assert.equal(r.skipped.length, 6);
+  assert.equal(fetched, 0, 'kezelt forrást le sem tölt');
+  assert.ok(r.skipped.some(x => x.reason.includes('jóváhagyott')));
+  assert.ok(r.skipped.some(x => x.reason.includes('karantén')));
+  assert.ok(r.skipped.some(x => x.reason.includes('elutasított')));
+});
+test('dedupe: meglévő függő/elutasított javaslat URL alapján kihagyva', () => {
+  const existing = [
+    { title: 'Tudásjavaslat: Expo dokumentáció', status: 'pending_owner_and_veyra', detail: 'Forrás: Expo (https://docs.expo.dev/versions/latest/sdk/updates/)' },
+    { title: 'Egyedi', status: 'rejected_by_owner', sourceUrl: 'https://reactnative.dev/docs/getting-started/' },
+  ];
+  const fresh1 = knowledgeProposal({ source: VORQI_TRUSTED_SOURCES[0], excerpt: 'x' });
+  const fresh2 = knowledgeProposal({ source: VORQI_TRUSTED_SOURCES[1], excerpt: 'x' });
+  const { fresh, skipped } = filterNewKnowledgeProposals([fresh1, fresh2, fresh2], existing);
+  assert.equal(fresh.length, 0); assert.equal(skipped.length, 3);
+  assert.ok(handledReasonFor(fresh1, existing));
+});
+test('prune: függő duplikátumok kikerülnek, kezelt napló marad', () => {
+  const list = [
+    { title: 'Tudásjavaslat: Expo dokumentáció', status: 'pending_owner_and_veyra', sourceUrl: 'https://docs.expo.dev/versions/latest/sdk/updates/' },
+    { title: 'Tudásjavaslat: EUR-Lex (EU jog)', status: 'pending_owner_and_veyra', sourceUrl: 'https://eur-lex.europa.eu/homepage.html' },
+    { title: 'Tudásjavaslat: Supabase dokumentáció', status: 'quarantined', sourceUrl: 'https://supabase.com/docs/guides/auth' },
+    { title: 'Új egyedi', status: 'pending_owner_and_veyra', sourceUrl: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+    { title: 'Új egyedi', status: 'pending_owner_and_veyra', sourceUrl: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+  ];
+  const { proposals, removed } = pruneHandledDuplicates(list);
+  assert.equal(removed, 3);
+  assert.equal(proposals.length, 2);
+  assert.ok(proposals.some(x => x.status === 'quarantined'));
 });

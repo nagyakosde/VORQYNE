@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 // @ts-ignore — tiszta JS modul, zárakkal (allowlist forrás, csak javaslat)
-import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, collectKnowledge } from './lib/vorqiSelfLearn';
+import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, collectKnowledge, pruneHandledDuplicates } from './lib/vorqiSelfLearn';
 // @ts-ignore — OWNER parancsok tudásbázis alapján
 import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
 const KEY = '@vorqyne/vorqi-shadow-config';
@@ -39,7 +39,7 @@ export default function VorqiOwner() {
     setIsOwner(p?.role === 'owner');
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
-    try { const pr = await AsyncStorage.getItem(PKEY); if (pr) setProposals(JSON.parse(pr)); } catch {}
+    try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); setProposals(cleaned.proposals); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned.proposals)); } } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
@@ -48,9 +48,10 @@ export default function VorqiOwner() {
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
   const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
-    try { const r = await collectKnowledge({});
+    try { const r = await collectKnowledge({ existingProposals: proposals });
       if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
-      setLearnMsg(`Kész: ${r.proposals.length} tudásjavaslat fájl érkezett ide jóváhagyásra. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
+      const skippedCount = (r.skipped || []).length;
+      setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
     } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } };
   const sendOwnerMsg = async (preset?: string) => { const t = (preset || msg).trim(); if (!t) return;
     const reply = ownerReply(t, { github: gh, supabase: sb, mode, strictness,
