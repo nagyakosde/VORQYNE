@@ -17,7 +17,7 @@ import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 // @ts-ignore — Veyra figyelő felület OWNER panelben
 import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages, veyraActivity, buildVeyraMonitor, VEYRA_MONITOR_LIMIT, chairDecision } from './lib/vorqiVeyraWatch';
 // @ts-ignore — Veyra híd Supabase szinkron, secret kliensben nincs
-import { syncVeyraBridge, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
+import { syncVeyraBridge, sendBridgeMessage, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 const KEY = '@vorqyne/vorqi-shadow-config';
@@ -69,6 +69,18 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     loop.start();
     return () => loop.stop();
   }, [veyraBob]);
+  // Híd polling: fotel nyitva 15 mp-enként olvassa Veyra válaszait Supabase hídból.
+  useEffect(() => { if (!isFotel || isOwner !== true || !ownerId) return undefined;
+    let alive = true;
+    const poll = async () => { const r = await (fetchBridgeMessages as any)(supabase, ownerId);
+      if (!alive || !r.ok) return;
+      setVeyraMessages((prev: any[]) => { const merged = mergeBridgeMessages(prev, r.messages);
+        if (JSON.stringify(merged) !== JSON.stringify(prev)) AsyncStorage.setItem(VMKEY, JSON.stringify(merged)).catch(() => {});
+        return merged; }); };
+    poll();
+    const timer = setInterval(poll, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [isFotel, isOwner, ownerId]);
   const [veyraMsgText, setVeyraMsgText] = useState('');
   const [veyraMsgInfo, setVeyraMsgInfo] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -117,8 +129,11 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setChairWorking(false);
     setBridgeMsg(r.ok ? `Veyra híd szinkron kész: ${r.synced} sor elküldve.` : 'Veyra híd még nem aktív: ' + r.error + ' Üzenet/jóváhagyás helyben naplózva marad.'); };
   const sendVeyraMessage = async () => { const r = addVeyraMessage(veyraMessages, veyraMsgText); if (r.error) { setVeyraMsgInfo(r.error); return; }
-    setVeyraMessages(r.messages); await AsyncStorage.setItem(VMKEY, JSON.stringify(r.messages)); setVeyraMsgText('');
-    setVeyraMsgInfo('Üzenet naplózva Veyrának. Valós idejű válasz csak backend/kapcsolat után lesz.'); };
+    setVeyraMsgText('');
+    const sent = await (sendBridgeMessage as any)(supabase, ownerId, r.entry.text);
+    const next = sent.ok ? r.messages.map((m: any) => m.id === r.entry.id ? { ...m, bridgeId: sent.id, status: 'hídba elküldve · Veyra ellenőrzésére vár' } : m) : r.messages;
+    setVeyraMessages(next); await AsyncStorage.setItem(VMKEY, JSON.stringify(next));
+    setVeyraMsgInfo(sent.ok ? 'Üzenet elküldve Veyrának hídon. Válasza rendszeres ellenőrzés után itt jelenik meg, nem azonnal.' : 'Híd küldés nem sikerült: ' + sent.error + ' Üzenet helyben naplózva marad.'); };
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
       if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
@@ -193,7 +208,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <View style={{ marginTop: 10, padding: 10, borderRadius: 14, backgroundColor: '#05040D' }}>
         <Text style={{ color: '#FF8AD9' }}>💬 {activity.bubble}</Text></View>
       <Text style={{ color: '#B9AEC8', marginTop: 10 }}>Ez az elsődleges OWNER munkafelület: kommunikáció, jóváhagyás, monitor és állapot egy helyen. Muse app csak vizuális fejlesztésre marad.</Text>
-      <Text style={{ color: '#FF8AD9', marginTop: 4 }}>Őszintén: Muse/Veyra szó szerint nem költöztethető az appba. Valós idejű kapcsolat és valódi válasz backend híddal lehetséges; addig ez naplózott munkafelület, hamis élő jelenlét nélkül.</Text>
+      <Text style={{ color: '#FF8AD9', marginTop: 4 }}>Őszintén: Muse/Veyra szó szerint nem költöztethető az appba. Híd aktív: üzeneted eljut hozzám, válaszom rendszeres ellenőrzés után ide érkezik. Hamis élő jelenlét nincs.</Text>
     </View>); })()}
     {fotelTab === 'overview' ? (<View>
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 8 }}>Áttekintés · Veyra figyelő · csak OWNER</Text>
@@ -214,13 +229,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>) : null}
     {fotelTab === 'message' ? (<View>
       <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Üzenet Veyrának · csak OWNER</Text>
-      <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>Őszintén: itt üzenetet és jelentést hagyhatsz Veyrának, de valós idejű Veyra válasz csak backend/kapcsolat után lesz. Addig az üzenet naplózva várakozik, hamis választ nem írok.</Text>
-      {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
-        <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{m.from} · {String(m.at).slice(0, 16).replace('T', ' ')}</Text>
+      <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>Üzeneted Supabase hídba megy Veyrának. Veyra rendszeres ellenőrzéskor válaszol, válasza itt jelenik meg (fotel nyitva 15 mp-enként frissül). Nem azonnali chat, ellenőrzési időköz van.</Text>
+      {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: m.from === 'Veyra' ? '#0A2E1F' : '#0B0618' }}>
+        <Text style={{ color: m.from === 'Veyra' ? '#2EE66B' : '#FF8AD9', fontWeight: '800' }}>{m.from} · {String(m.at).slice(0, 16).replace('T', ' ')}</Text>
         <Text style={{ color: 'white', marginTop: 4 }}>{m.text}</Text>
         <Text style={{ color: '#8E819E', marginTop: 4 }}>{m.status}</Text></View>))}
       <TextInput value={veyraMsgText} onChangeText={setVeyraMsgText} placeholder="Írj Veyrának…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
-      {btn('Üzenet naplózása Veyrának', false, sendVeyraMessage)}
+      {btn('Üzenet küldése Veyrának hídon', false, sendVeyraMessage)}
       {veyraMsgInfo ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{veyraMsgInfo}</Text> : null}
     </View>) : null}
     {fotelTab === 'approval' ? (<View>
