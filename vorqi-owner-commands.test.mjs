@@ -25,3 +25,14 @@ test('állapot válasz magyar ékezetekkel, lenient nélkül', () => {
   assert.match(r, /szigorúság enyhe/);
   assert.doesNotMatch(r, /lenient|valaszok|tudasbazisbol/);
 });
+import { readFileSync } from 'node:fs';
+test('OWNER chat lapozható dobozban, nem telíti el képernyőt', () => {
+  const src = readFileSync(new URL('./vorqi-owner.tsx', import.meta.url), 'utf8');
+  assert.match(src, /height: 340/);
+  assert.match(src, /nestedScrollEnabled/);
+  assert.match(src, /Korábbi üzenetek betöltése/);
+  assert.match(src, /chat\.slice\(-visibleChatCount\)/);
+  assert.match(src, /scrollToEnd/);
+  assert.match(src, /Írj VORQI-nak OWNER-ként/);
+  assert.match(src, /OWNER parancsok/);
+});

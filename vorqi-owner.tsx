@@ -1,5 +1,5 @@
 // OWNER-only VORQI panel — felhasználónak nem jelenik meg.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,6 +23,9 @@ export default function VorqiOwner() {
   const [proposals, setProposals] = useState<any[]>([]);
   const [approval, setApproval] = useState<Record<number, string>>({});
   const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
+  const [visibleChatCount, setVisibleChatCount] = useState(20);
+  const chatScrollRef = useRef<ScrollView>(null);
+  useEffect(() => { const t = setTimeout(() => chatScrollRef.current?.scrollToEnd({ animated: true }), 80); return () => clearTimeout(t); }, [chat.length]);
   const [learnMsg, setLearnMsg] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
@@ -74,7 +77,14 @@ export default function VorqiOwner() {
     {btn('Szigorúbb javaslat', strictness === 'strict', () => save(mode, 'strict'))}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Privát OWNER–VORQI kommunikáció</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Ez nem a felhasználói VORQI felület. Itt moderációról, fejlesztésről, GitHubról és Supabase-ről kommunikálhatsz VORQI-val, más nem látja.</Text>
-    {chat.map((c:any,i:number)=>(<View key={i} style={{padding:12,borderRadius:14,marginBottom:8,backgroundColor:c.from==='Ákos'?'#3B0A4D':'#120A2E'}}><Text style={{color:'#FF8AD9',fontWeight:'900'}}>{c.from}</Text><Text style={{color:'white',marginTop:4}}>{c.text}</Text></View>))}
+    <View style={{ height: 340, borderRadius: 16, backgroundColor: '#0B0618', padding: 8, marginBottom: 4 }}>
+      <ScrollView ref={chatScrollRef} nestedScrollEnabled showsVerticalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }}>
+        {chat.length > visibleChatCount ? btn(`Korábbi üzenetek betöltése (${chat.length - visibleChatCount} régebbi)`, false, () => setVisibleChatCount((n) => n + 20)) : null}
+        {chat.length === 0 ? <Text style={{ color: '#8E819E', padding: 8 }}>Még nincs üzenet. Írj lent, vagy válassz parancsot.</Text> : null}
+        {chat.slice(-visibleChatCount).map((c:any,i:number)=>(<View key={`${c.at || ''}-${i}`} style={{padding:12,borderRadius:14,marginBottom:8,backgroundColor:c.from==='Ákos'?'#3B0A4D':'#120A2E'}}><Text style={{color:'#FF8AD9',fontWeight:'900'}}>{c.from}</Text><Text style={{color:'white',marginTop:4}}>{c.text}</Text></View>))}
+      </ScrollView>
+    </View>
+    <Text style={{ color: '#8E819E', marginBottom: 4 }}>A beszélgetés ebben a dobozban lapozható, nem telíti el a képernyőt. Beviteli mező és parancsok lent elérhetőek.</Text>
     <TextInput value={msg} onChangeText={setMsg} placeholder="Írj VORQI-nak OWNER-ként…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#120A2E', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
     {btn('Küldés VORQI-nak', false, () => sendOwnerMsg())}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
