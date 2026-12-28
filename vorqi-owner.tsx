@@ -24,7 +24,7 @@ export default function VorqiOwner() {
   const [approval, setApproval] = useState<Record<number, string>>({});
   const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
   const [visibleChatCount, setVisibleChatCount] = useState(20);
-  const chatScrollRef = useRef<ScrollView>(null);
+  const chatScrollRef = useRef<any>(null);
   useEffect(() => { const t = setTimeout(() => chatScrollRef.current?.scrollToEnd({ animated: true }), 80); return () => clearTimeout(t); }, [chat.length]);
   const [learnMsg, setLearnMsg] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
