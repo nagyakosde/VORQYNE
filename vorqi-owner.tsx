@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+// @ts-ignore — tiszta JS modul, zárakkal (allowlist forrás, csak javaslat)
+import { VORQI_TRUSTED_SOURCES, collectKnowledge } from './lib/vorqiSelfLearn';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 function proposalFile(x: any) {
@@ -15,6 +17,7 @@ export default function VorqiOwner() {
   const [proposals, setProposals] = useState<any[]>([]);
   const [approval, setApproval] = useState<Record<number, string>>({});
   const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
+  const [learnMsg, setLearnMsg] = useState('');
   const [gh, setGh] = useState('GitHub: ellenőrzés…');
   const [sb, setSb] = useState('Supabase: ellenőrzés…');
   useEffect(() => { (async () => {
@@ -32,10 +35,16 @@ export default function VorqiOwner() {
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
   const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
+  const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
+    try { const r = await collectKnowledge({});
+      if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
+      setLearnMsg(`Kész: ${r.proposals.length} tudásjavaslat fájl érkezett ide jóváhagyásra. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
+    } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } };
   const sendOwnerMsg = async () => { const t = msg.trim(); if (!t) return; const low = t.toLowerCase();
     const reply = low.includes('github') ? gh + '. Írás csak jóváhagyásod és Veyra ellenőrzése után.'
       : low.includes('supabase') ? sb + '. Írás/élesítés csak jóváhagyásod és Veyra ellenőrzése után, titok kliensben nincs.'
       : low.includes('moder') || low.includes('tilt') ? 'Moderáció shadow módban csak javaslatot készítek neked, szankciót nem alkalmazok. Szigorúság fent állítható, alap enyhe.'
+      : low.includes('tanul') || low.includes('internet') || low.includes('okos') || low.includes('tudás') || low.includes('tudas') ? 'Önfejlesztés: csak ellenőrzött forrásokból gyűjtök (Expo, React Native, Supabase, GitHub, MDN, EUR-Lex), javaslat fájlként ide, neked. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi. Indítsd a lenti Tudásgyűjtés gombbal.'
       : low.includes('fejleszt') || low.includes('kód') || low.includes('kod') ? 'Fejlesztési javaslatot írásos fájlként küldök ide. Kódot csak jóváhagyásodra fejtek le, beépítés csak te + Veyra + zöld teszt után.'
       : 'Értem, OWNER. Ezt privátban kezeljük, felhasználók nem látják. Javaslat esetén írásos fájlt készítek ide jóváhagyásra.';
     const next = [...chat, { from: 'Ákos', text: t, at: new Date().toISOString() }, { from: 'VORQI', text: reply, at: new Date().toISOString() }];
@@ -60,6 +69,10 @@ export default function VorqiOwner() {
     {chat.map((c:any,i:number)=>(<View key={i} style={{padding:12,borderRadius:14,marginBottom:8,backgroundColor:c.from==='Ákos'?'#3B0A4D':'#120A2E'}}><Text style={{color:'#FF8AD9',fontWeight:'900'}}>{c.from}</Text><Text style={{color:'white',marginTop:4}}>{c.text}</Text></View>))}
     <TextInput value={msg} onChangeText={setMsg} placeholder="Írj VORQI-nak OWNER-ként…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#120A2E', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
     {btn('Küldés VORQI-nak', false, sendOwnerMsg)}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI csak ellenőrzött forrásokból szed információt, hogy okosabb lehessen: {VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}. Eredmény javaslat fájlként érkezik ide. Tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése után, automata kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
+    {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
+    {learnMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{learnMsg}</Text> : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI javaslat fájlok · csak OWNER</Text>
     {proposals.length === 0 ? <Text style={{ color: '#8E819E' }}>Még nincs javaslat fájl. Shadow módban itt jelennek meg.</Text> : proposals.map((x: any, i: number) => {
       const canBuild = Boolean(x.code && x.ownerApprovedAt && x.veyraReviewedAt && x.testsPassed === true);
