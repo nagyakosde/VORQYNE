@@ -8,8 +8,11 @@ import { supabase } from './supabase';
 import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, VORQI_LEARNING_GOALS, collectKnowledge, collectOpenWebKnowledge, pruneHandledDuplicates } from './lib/vorqiSelfLearn';
 // @ts-ignore — OWNER parancsok tudásbázis alapján
 import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
+// @ts-ignore — VORQI memória és célok, OWNER panelben szerkeszthető alapokkal
+import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, addMemoryEntry, removeMemoryEntry, bindProposalToGoal, isGoalEnabled } from './lib/vorqiMemory';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
+const MKEY = '@vorqyne/vorqi-memory';
 function proposalFile(x: any) {
   return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${x.ownerApprovedAt}` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
@@ -27,6 +30,10 @@ export default function VorqiOwner() {
   const chatScrollRef = useRef<any>(null);
   useEffect(() => { const t = setTimeout(() => chatScrollRef.current?.scrollToEnd({ animated: true }), 80); return () => clearTimeout(t); }, [chat.length]);
   const [learnMsg, setLearnMsg] = useState('');
+  const [memory, setMemory] = useState<any>(() => createVorqiMemory());
+  const [memoryText, setMemoryText] = useState('');
+  const [memoryMsg, setMemoryMsg] = useState('');
+  const [goalNotes, setGoalNotes] = useState<Record<string, string>>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [showApprovedLog, setShowApprovedLog] = useState(false);
   const [showRejectedLog, setShowRejectedLog] = useState(false);
@@ -40,6 +47,7 @@ export default function VorqiOwner() {
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); setProposals(cleaned.proposals); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned.proposals)); } } catch {}
+    try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
@@ -47,15 +55,19 @@ export default function VorqiOwner() {
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
   const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
+  const saveMemory = async (next: any) => { setMemory(next); await AsyncStorage.setItem(MKEY, JSON.stringify(next)); };
+  const toggleGoal = async (goalId: string) => { const r = updateGoal(memory, goalId, { enabled: !isGoalEnabled(memory, goalId) }); await saveMemory(r.memory); setMemoryMsg(r.error || 'Cél frissítve.'); };
+  const saveGoalNote = async (goalId: string) => { const r = updateGoal(memory, goalId, { note: goalNotes[goalId] || '' }); await saveMemory(r.memory); setMemoryMsg('Céljegyzet mentve.'); };
+  const addMemory = async () => { const r = addMemoryEntry(memory, { text: memoryText }); if (r.error) { setMemoryMsg(r.error); return; } await saveMemory(r.memory); setMemoryText(''); setMemoryMsg('Memóriába mentve.'); };
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
-      if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
+      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
       const skippedCount = (r.skipped || []).length;
       setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
     } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } };
   const collectOpenWeb = async () => { setLearnMsg('Szabad internetes tudásgyűjtés célokhoz kötve… (kézi indítás, max 8 javaslat)');
     try { const r = await collectOpenWebKnowledge({ existingProposals: proposals } as any);
-      if (r.proposals.length) await saveProposals([...r.proposals, ...proposals]);
+      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
       const skippedCount = (r.skipped || []).length;
       const quarantined = r.proposals.filter((x: any) => x.status === 'quarantined').length;
       setLearnMsg(`Kész: ${r.proposals.length} szabad webes javaslat fájl érkezett (${quarantined} karanténban), ${skippedCount} már kezelt forrás kihagyva. Szabad web nem ellenőrzött: tudásbázisba csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
@@ -98,6 +110,24 @@ export default function VorqiOwner() {
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI memória és célok · csak OWNER</Text>
+    <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI minden javaslata ezekhez a célokhoz kötődik. Zárolt cél nem kapcsolható ki. Memóriába titok (jelszó/kulcs/token) nem kerülhet.</Text>
+    {VORQI_CORE_GOALS.map((g: any) => (<View key={g.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
+      <Text style={{ color: 'white', fontWeight: '900' }}>{isGoalEnabled(memory, g.id) ? '✓ ' : '✕ '}{g.label}{g.locked ? ' · zárolt' : ''}</Text>
+      <Text style={{ color: '#B9AEC8', marginTop: 4 }}>{g.description}</Text>
+      <TextInput value={goalNotes[g.id] ?? ''} onChangeText={t => setGoalNotes({ ...goalNotes, [g.id]: t })} placeholder="Céljegyzet Ákostól…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 44 }} />
+      {btn('Céljegyzet mentése: ' + g.label, false, () => saveGoalNote(g.id))}
+      {btn(g.locked ? 'Zárolt cél · mindig aktív' : (isGoalEnabled(memory, g.id) ? 'Cél kikapcsolása: ' + g.label : 'Cél bekapcsolása: ' + g.label), isGoalEnabled(memory, g.id), () => toggleGoal(g.id), g.locked)}
+    </View>))}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>Memória ({(memory.entries || []).length})</Text>
+    {(memory.entries || []).slice(-10).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
+      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{e.kind}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
+      <Text style={{ color: 'white', marginTop: 4 }}>{e.text}</Text>
+      {btn('Memóriabejegyzés törlése', false, async () => { await saveMemory(removeMemoryEntry(memory, e.id)); setMemoryMsg('Bejegyzés törölve.'); })}
+    </View>))}
+    <TextInput value={memoryText} onChangeText={setMemoryText} placeholder="Új memóriabejegyzés VORQI-nak…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#120A2E', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
+    {btn('Memóriába mentés', false, addMemory)}
+    {memoryMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{memoryMsg}</Text> : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Csak kézi indítás, max 8 javaslat, forrásonként korlátozott méret mobiladat-kímélésért. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
@@ -122,6 +152,7 @@ export default function VorqiOwner() {
             {mark(x)}
             <View style={{ flex: 1 }}>
               <Text style={{ color: 'white', fontWeight: '800' }}>{x.title || 'Javaslat'}</Text>
+              {x.goalLabel ? <Text style={{ color: '#8E819E', marginTop: 2 }}>Cél: {x.goalLabel}</Text> : null}
               <Text style={{ color: isApproved(x) ? '#2EE66B' : isRejected(x) ? '#FF3B5C' : '#FFD166', marginTop: 3, fontWeight: '800' }}>{statusLabel(x)} · {open ? 'bezárás ▲' : 'fájl megnyitása ▼'}</Text>
             </View>
           </TouchableOpacity>
