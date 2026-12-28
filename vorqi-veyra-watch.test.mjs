@@ -47,3 +47,25 @@ test('üzenetdoboz naplóz, hamis valós idejű válasz nélkül', () => {
   assert.equal(addVeyraMessage([], '  ').error, 'üres üzenet');
   assert.equal(sanitizeVeyraMessages([{ text: 'szia' }, { text: '' }, null]).length, 1);
 });
+
+import { veyraActivity, buildVeyraMonitor, chairDecision, VEYRA_MONITOR_LIMIT } from './lib/vorqiVeyraWatch.js';
+test('tevékenység-buborék állapot szerint', () => {
+  assert.ok(veyraActivity({ working: true }).bubble.includes('Dolgozom'));
+  assert.ok(veyraActivity({ watch: { proposals: { quarantined: 1 }, veyraReview: { pendingCount: 0 } } }).bubble.includes('karantén'));
+  assert.ok(veyraActivity({}).bubble.includes('Figyelek'));
+});
+test('monitor naplófelület, nem hamis élő gép', () => {
+  const m = buildVeyraMonitor({ watch: buildVeyraWatch({}), dutyLog: [], messages: [{ at: '2026-12-28T21:00:00Z', text: 'Szia Veyra' }] });
+  assert.equal(m.isLiveMachine, false); assert.equal(m.visibleTo, 'owner_only');
+  assert.ok(VEYRA_MONITOR_LIMIT.includes('nem hamis élő kép'));
+  assert.ok(m.lines.some(l => l.includes('Szia Veyra')));
+});
+test('jóváhagyás fotelből naplózva, Ákos dönt', () => {
+  const list = [{ title: 'Tudás', status: 'pending_owner_and_veyra' }];
+  const r = chairDecision(list, 0, true);
+  assert.equal(r.proposals[0].status, 'owner_approved_pending_veyra');
+  assert.equal(r.logEntry.action, 'akos_jovahagyas_fotelbol');
+  const r2 = chairDecision(list, 0, false);
+  assert.equal(r2.proposals[0].status, 'rejected_by_owner');
+  assert.ok(chairDecision(list, 9, true).error);
+});

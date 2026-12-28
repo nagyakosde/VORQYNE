@@ -52,6 +52,19 @@ export default function VorqiOwner() {
   const [dutyLog, setDutyLog] = useState<any[]>([]);
   const [dutyMsg, setDutyMsg] = useState('');
   const [veyraMessages, setVeyraMessages] = useState<any[]>([]);
+  const [showMonitor, setShowMonitor] = useState(false);
+  const [chairWorking, setChairWorking] = useState(false);
+  const [bridgeMsg, setBridgeMsg] = useState('');
+  const [ownerId, setOwnerId] = useState('');
+  const veyraBob = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(veyraBob, { toValue: 1, duration: 1400, useNativeDriver: true }),
+      Animated.timing(veyraBob, { toValue: 0, duration: 1400, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [veyraBob]);
   const [veyraMsgText, setVeyraMsgText] = useState('');
   const [veyraMsgInfo, setVeyraMsgInfo] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -62,6 +75,7 @@ export default function VorqiOwner() {
   useEffect(() => { (async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) { setIsOwner(false); return; }
+    setOwnerId(data.user.id);
     const { data: p } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
     setIsOwner(p?.role === 'owner');
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
@@ -83,9 +97,21 @@ export default function VorqiOwner() {
   const toggleGoal = async (goalId: string) => { const r = updateGoal(memory, goalId, { enabled: !isGoalEnabled(memory, goalId) }); await saveMemory(r.memory); setMemoryMsg(r.error || 'Cél frissítve.'); };
   const saveGoalNote = async (goalId: string) => { const r = updateGoal(memory, goalId, { note: goalNotes[goalId] || '' }); await saveMemory(r.memory); setMemoryMsg('Céljegyzet mentve.'); };
   const addMemory = async () => { const r = addMemoryEntry(memory, { text: memoryText }); if (r.error) { setMemoryMsg(r.error); return; } const next = memoryPublic && r.entry ? { ...r.memory, entries: r.memory.entries.map((e: any) => e.id === r.entry.id ? { ...e, public: true } : e) } : r.memory; await saveMemory(next); setMemoryText(''); setMemoryMsg(memoryPublic ? 'Nyilvános memóriába mentve, felhasználói VORQI használhatja.' : 'Memóriába mentve, csak OWNER látja.'); };
-  const runVeyraDuty = async () => { const r = veyraDutyPreReview(proposals); await saveProposals(r.proposals);
+  const runVeyraDuty = async () => { setChairWorking(true); setTimeout(() => setChairWorking(false), 2500); const r = veyraDutyPreReview(proposals); await saveProposals(r.proposals);
     const nextLog = appendDutyLog(dutyLog, r.log); setDutyLog(nextLog); await AsyncStorage.setItem(DKEY, JSON.stringify(nextLog));
     setDutyMsg(`Veyra ügyeleti előellenőrzés kész: ${r.preChecked} alacsony kockázatú előellenőrizve, ${r.escalated} kritikus Ákos jóváhagyására jelölve. ${r.note}`); };
+  const decideFromChair = async (index: number, approve: boolean) => {
+    const result = chairDecision(proposals, index, approve);
+    if (result.error) { setDutyMsg('Fotel döntés: ' + result.error); return; }
+    await saveProposals(result.proposals);
+    const nextLog = appendDutyLog(dutyLog, [result.logEntry]); setDutyLog(nextLog);
+    await AsyncStorage.setItem(DKEY, JSON.stringify(nextLog));
+    setDutyMsg(approve ? 'Jóváhagyás Veyra fotelből naplózva. Beépítés csak Veyra ellenőrzés + zöld teszt után.' : 'Elutasítás Veyra fotelből naplózva.');
+  };
+  const syncBridge = async (watch: any) => { setChairWorking(true);
+    const r = await syncVeyraBridge(supabase, { ownerId, messages: veyraMessages, dutyLog, watch });
+    setChairWorking(false);
+    setBridgeMsg(r.ok ? `Veyra híd szinkron kész: ${r.synced} sor elküldve.` : 'Veyra híd még nem aktív: ' + r.error + ' Üzenet/jóváhagyás helyben naplózva marad.'); };
   const sendVeyraMessage = async () => { const r = addVeyraMessage(veyraMessages, veyraMsgText); if (r.error) { setVeyraMsgInfo(r.error); return; }
     setVeyraMessages(r.messages); await AsyncStorage.setItem(VMKEY, JSON.stringify(r.messages)); setVeyraMsgText('');
     setVeyraMsgInfo('Üzenet naplózva Veyrának. Valós idejű válasz csak backend/kapcsolat után lesz.'); };
@@ -143,14 +169,20 @@ export default function VorqiOwner() {
     {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
-    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#3B0A4D', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: 'white', fontSize: 24, fontWeight: '900' }}>{presence.avatarInitial}</Text></View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: 'white', fontWeight: '900' }}>{presence.seat} · {presence.name}</Text>
-        <Text style={{ color: presence.statusDot === 'green' ? '#2EE66B' : '#FFD166', marginTop: 3, fontWeight: '800' }}>● {presence.status}</Text>
-        <Text style={{ color: '#8E819E', marginTop: 2 }}>{presence.lastCheckLabel} · felhasználóknak láthatatlan</Text>
-      </View></View>); })()}
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking }); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 22, marginBottom: 10, backgroundColor: '#120A2E' }}>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+        <Animated.View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#3B0A4D', alignItems: 'center', justifyContent: 'center', transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }, { scale: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
+          <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>{presence.avatarInitial}</Text></Animated.View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: 'white', fontWeight: '900' }}>{presence.seat} · {presence.name}</Text>
+          <Text style={{ color: presence.statusDot === 'green' ? '#2EE66B' : '#FFD166', marginTop: 3, fontWeight: '800' }}>● {presence.status}</Text>
+          <Text style={{ color: '#8E819E', marginTop: 2 }}>{presence.lastCheckLabel} · felhasználóknak láthatatlan</Text>
+        </View></View>
+      <View style={{ marginTop: 10, padding: 10, borderRadius: 14, backgroundColor: '#05040D' }}>
+        <Text style={{ color: '#FF8AD9' }}>💬 {activity.bubble}</Text></View>
+      <Text style={{ color: '#B9AEC8', marginTop: 10 }}>Ez az elsődleges OWNER munkafelület: kommunikáció, jóváhagyás, monitor és állapot egy helyen. Muse app csak vizuális fejlesztésre marad.</Text>
+      <Text style={{ color: '#FF8AD9', marginTop: 4 }}>Őszintén: Muse/Veyra szó szerint nem költöztethető az appba. Valós idejű kapcsolat és valódi válasz backend híddal lehetséges; addig ez naplózott munkafelület, hamis élő jelenlét nélkül.</Text>
+    </View>); })()}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 8, marginBottom: 8 }}>🪑 Veyra figyelő · csak OWNER</Text>
     <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{watch.limit}</Text>
     <Text style={{ color: '#B9AEC8' }}>VORQI állapot: {watch.vorqiState?.operatingLabel} · bizonytalanság: {watch.vorqiState?.uncertainty}</Text>
@@ -177,6 +209,25 @@ export default function VorqiOwner() {
       {btn('Üzenet naplózása Veyrának', false, sendVeyraMessage)}
       {veyraMsgInfo ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{veyraMsgInfo}</Text> : null}
     </View>}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Jóváhagyás Veyra fotelből · csak OWNER</Text>
+    <Text style={{ color: '#8E819E', marginBottom: 8 }}>Itt adhatsz jóváhagyást, nem kell a Muse chatből. Minden döntés naplózva; kritikus kód/tiltás/pénz/jogi továbbra is csak a te döntésed, beépítés Veyra ellenőrzés + zöld teszt után.</Text>
+    {proposals.map((x: any, i: number) => x.status === 'pending_owner_and_veyra' ? (<View key={i} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
+      <Text style={{ color: 'white', fontWeight: '800' }}>{x.title}</Text>
+      <Text style={{ color: '#8E819E', marginTop: 3 }}>{x.veyraDutyStatus || 'Veyra előellenőrzés még nincs'} · {x.goalLabel || 'cél nincs kötve'}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+        <View style={{ flex: 1 }}>{btn('✓ Jóváhagyom fotelből', false, () => decideFromChair(i, true))}</View>
+        <View style={{ flex: 1 }}>{btn('✕ Elutasítom', false, () => decideFromChair(i, false))}</View>
+      </View></View>) : null)}
+    {!proposals.some((x: any) => x.status === 'pending_owner_and_veyra') ? <Text style={{ color: '#8E819E', marginBottom: 8 }}>Nincs jóváhagyásra váró javaslat a fotelben.</Text> : null}
+    {btn(showMonitor ? 'Veyra gépe/monitora almenü bezárása' : '🖥️ Veyra gépe/monitora almenü', false, () => setShowMonitor(!showMonitor))}
+    {showMonitor ? (() => { const monitor = buildVeyraMonitor({ watch, dutyLog, messages: veyraMessages }); return (<View style={{ padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: '#020208' }}>
+      <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_MONITOR_LIMIT}</Text>
+      {monitor.lines.map((line: string, i: number) => <Text key={i} style={{ color: '#2EE66B', fontFamily: 'monospace', marginBottom: 3 }}>{line}</Text>)}
+    </View>); })() : null}
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Veyra híd · Supabase · csak OWNER</Text>
+    <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_BRIDGE_LIMIT}</Text>
+    {btn('Veyra híd szinkron kísérlet (üzenet/jóváhagyás/állapot)', false, () => syncBridge(watch))}
+    {bridgeMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{bridgeMsg}</Text> : null}
     {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
     </View>); })()}
     {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any); const refl = selfReflection(model); return (<View>
