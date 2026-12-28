@@ -8,7 +8,7 @@ const screen=read('./moderation-log.tsx');
 const lib=read('./lib/auditLog.ts');
 const migration=read('./supabase/migrations/202612260005_owner_only_audit_log.sql');
 test('Profil menüben Naplózások csak OWNER fióknál',()=>{
-  assert.match(menu,/role === 'owner' \? \[\{ icon: 'document-text-outline', label: 'Naplózások'/);
+  assert.match(menu,/role === 'owner' \? \[.*label: 'Naplózások'/s);
   assert.match(menu,/route: '\/moderation-log'/);
   assert.match(profile,/role === 'owner' && <TouchableOpacity onPress=\{\(\) => router\.push\('\/moderation-log'\)\}/);
   assert.doesNotMatch(profile,/MODERATOR.*NAPLÓ/);

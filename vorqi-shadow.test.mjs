@@ -1,0 +1,23 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { VORQI_SHADOW_DEFAULT, sanitizeConfig, evaluateShadow, proposeAppChange, canDeploy, developmentSuggestions, shadowAuditEntry } from './lib/vorqiShadow.js';
+test('alapból ki és láthatatlan', () => { assert.equal(VORQI_SHADOW_DEFAULT.mode, 'off'); assert.equal(VORQI_SHADOW_DEFAULT.visibleToUsers, false);
+  assert.deepEqual(evaluateShadow({ text: 'megollek' }).visibleTo, 'nobody'); });
+test('config nem oldhatja fel a zárakat', () => { const c = sanitizeConfig({ mode: 'shadow', autoSanction: true, autoPermanentBan: true, autoCodeDeploy: true, visibleToUsers: true });
+  assert.equal(c.autoSanction, false); assert.equal(c.autoPermanentBan, false); assert.equal(c.autoCodeDeploy, false); assert.equal(c.visibleToUsers, false); });
+test('shadow csak javaslat, intézkedés nincs', () => { const r = evaluateShadow({ text: 'megöllek', config: { mode: 'shadow' } });
+  assert.equal(r.actionTaken, 'none'); assert.equal(r.sanctionApplied, false); assert.equal(r.userNotified, false); assert.equal(r.visibleTo, 'owner_only'); assert.ok(r.suggestion); });
+test('enyhe alap nem túl szigorú: trágárság/spam nem javaslat', () => {
+  assert.equal(evaluateShadow({ text: 'bassza meg', config: { mode: 'shadow' } }).suggestion, null);
+  assert.equal(evaluateShadow({ text: 'https://a.hu https://b.hu https://c.hu', config: { mode: 'shadow' } }).suggestion, null); });
+test('szigorúság állítható', () => { assert.ok(evaluateShadow({ text: 'https://a.hu https://b.hu https://c.hu', config: { mode: 'shadow', strictness: 'strict' } }).suggestion); });
+test('kemény szabály: Ákos + Veyra + teszt nélkül nincs élesítés', () => { const p = proposeAppChange({ title: 'x' });
+  assert.equal(canDeploy(p), false); assert.equal(canDeploy({ ...p, ownerApprovedAt: '2026-12-28' }), false);
+  assert.equal(canDeploy({ ...p, ownerApprovedAt: '2026-12-28', veyraReviewedAt: '2026-12-28' }), false);
+  assert.equal(canDeploy({ ...p, ownerApprovedAt: '2026-12-28', veyraReviewedAt: '2026-12-28', testsPassed: true }), true); });
+test('fejlesztési javaslat csak OWNER-nak, nem élesít', () => { const s = developmentSuggestions({ crashCount: 5 });
+  assert.equal(s.length, 1); assert.equal(s[0].visibleTo, 'owner_only'); assert.equal(canDeploy(s[0]), false); });
+test('napló láncolható', () => { const a = shadowAuditEntry({ event: 'mode_changed' }); const b = shadowAuditEntry({ event: 'suggestion', previousHash: a.hash }); assert.equal(b.previousHash, a.hash); assert.ok(b.hash); });
+test('32 nyelv szókincs váz, hiány nem késznek jelölve', () => { const v = JSON.parse(fs.readFileSync(new URL('./lib/vorqiVocabulary32.json', import.meta.url)));
+  assert.equal(Object.keys(v.languages).length, 32); assert.equal(v.baseKeysExisting, 48);
+  for (const [code, l] of Object.entries(v.languages)) { assert.equal(Object.keys(l.terms).length, 12, code);
+    if (code !== 'hu') assert.equal(l.status, 'draft_needs_review', code); } });

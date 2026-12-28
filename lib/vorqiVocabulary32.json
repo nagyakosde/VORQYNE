@@ -1,0 +1,565 @@
+{
+ "version": "vorqi-vocab-draft-2026-12-28",
+ "baseKeysExisting": 48,
+ "note": "Meglévő 48 alap UI-kulcsra épül. Új VORQI szókincs vázlat, anyanyelvi ellenőrzés előtt nem kész fordítás.",
+ "keys": [
+  "greeting",
+  "helpOffer",
+  "thanks",
+  "goodbye",
+  "gift",
+  "frame",
+  "wheel",
+  "report",
+  "appeal",
+  "warning",
+  "rules",
+  "live"
+ ],
+ "languages": {
+  "hu": {
+   "status": "source",
+   "terms": {
+    "greeting": "Szia!",
+    "helpOffer": "Miben segíthetek?",
+    "thanks": "Köszönöm",
+    "goodbye": "Viszlát",
+    "gift": "ajándék",
+    "frame": "keret",
+    "wheel": "szerencsekerék",
+    "report": "bejelentés",
+    "appeal": "fellebbezés",
+    "warning": "figyelmeztetés",
+    "rules": "szabályzat",
+    "live": "élő adás"
+   }
+  },
+  "en": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hello!",
+    "helpOffer": "How can I help?",
+    "thanks": "Thank you",
+    "goodbye": "Goodbye",
+    "gift": "gift",
+    "frame": "frame",
+    "wheel": "wheel of fortune",
+    "report": "report",
+    "appeal": "appeal",
+    "warning": "warning",
+    "rules": "rules",
+    "live": "live stream"
+   }
+  },
+  "de": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hallo!",
+    "helpOffer": "Wie kann ich helfen?",
+    "thanks": "Danke",
+    "goodbye": "Auf Wiedersehen",
+    "gift": "Geschenk",
+    "frame": "Rahmen",
+    "wheel": "Glücksrad",
+    "report": "Meldung",
+    "appeal": "Einspruch",
+    "warning": "Warnung",
+    "rules": "Regeln",
+    "live": "Livestream"
+   }
+  },
+  "fr": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Bonjour !",
+    "helpOffer": "Comment puis-je aider ?",
+    "thanks": "Merci",
+    "goodbye": "Au revoir",
+    "gift": "cadeau",
+    "frame": "cadre",
+    "wheel": "roue de la fortune",
+    "report": "signalement",
+    "appeal": "recours",
+    "warning": "avertissement",
+    "rules": "règles",
+    "live": "direct"
+   }
+  },
+  "es": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "¡Hola!",
+    "helpOffer": "¿Cómo puedo ayudar?",
+    "thanks": "Gracias",
+    "goodbye": "Adiós",
+    "gift": "regalo",
+    "frame": "marco",
+    "wheel": "rueda de la fortuna",
+    "report": "denuncia",
+    "appeal": "apelación",
+    "warning": "advertencia",
+    "rules": "reglas",
+    "live": "en directo"
+   }
+  },
+  "it": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Ciao!",
+    "helpOffer": "Come posso aiutare?",
+    "thanks": "Grazie",
+    "goodbye": "Arrivederci",
+    "gift": "regalo",
+    "frame": "cornice",
+    "wheel": "ruota della fortuna",
+    "report": "segnalazione",
+    "appeal": "ricorso",
+    "warning": "avviso",
+    "rules": "regole",
+    "live": "diretta"
+   }
+  },
+  "pt": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Olá!",
+    "helpOffer": "Como posso ajudar?",
+    "thanks": "Obrigado",
+    "goodbye": "Adeus",
+    "gift": "presente",
+    "frame": "moldura",
+    "wheel": "roda da fortuna",
+    "report": "denúncia",
+    "appeal": "recurso",
+    "warning": "aviso",
+    "rules": "regras",
+    "live": "direto"
+   }
+  },
+  "nl": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hallo!",
+    "helpOffer": "Hoe kan ik helpen?",
+    "thanks": "Dank je",
+    "goodbye": "Tot ziens",
+    "gift": "cadeau",
+    "frame": "kader",
+    "wheel": "geluksrad",
+    "report": "melding",
+    "appeal": "bezwaar",
+    "warning": "waarschuwing",
+    "rules": "regels",
+    "live": "livestream"
+   }
+  },
+  "pl": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Cześć!",
+    "helpOffer": "Jak mogę pomóc?",
+    "thanks": "Dziękuję",
+    "goodbye": "Do widzenia",
+    "gift": "prezent",
+    "frame": "ramka",
+    "wheel": "koło fortuny",
+    "report": "zgłoszenie",
+    "appeal": "odwołanie",
+    "warning": "ostrzeżenie",
+    "rules": "zasady",
+    "live": "transmisja na żywo"
+   }
+  },
+  "cs": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Ahoj!",
+    "helpOffer": "Jak mohu pomoci?",
+    "thanks": "Děkuji",
+    "goodbye": "Nashledanou",
+    "gift": "dárek",
+    "frame": "rámeček",
+    "wheel": "kolo štěstí",
+    "report": "hlášení",
+    "appeal": "odvolání",
+    "warning": "varování",
+    "rules": "pravidla",
+    "live": "živé vysílání"
+   }
+  },
+  "sk": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Ahoj!",
+    "helpOffer": "Ako môžem pomôcť?",
+    "thanks": "Ďakujem",
+    "goodbye": "Dovidenia",
+    "gift": "darček",
+    "frame": "rámček",
+    "wheel": "koleso šťastia",
+    "report": "hlásenie",
+    "appeal": "odvolanie",
+    "warning": "varovanie",
+    "rules": "pravidlá",
+    "live": "živé vysielanie"
+   }
+  },
+  "ro": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Salut!",
+    "helpOffer": "Cum te pot ajuta?",
+    "thanks": "Mulțumesc",
+    "goodbye": "La revedere",
+    "gift": "cadou",
+    "frame": "ramă",
+    "wheel": "roata norocului",
+    "report": "raportare",
+    "appeal": "contestație",
+    "warning": "avertisment",
+    "rules": "reguli",
+    "live": "transmisie live"
+   }
+  },
+  "bg": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Здравей!",
+    "helpOffer": "Как мога да помогна?",
+    "thanks": "Благодаря",
+    "goodbye": "Довиждане",
+    "gift": "подарък",
+    "frame": "рамка",
+    "wheel": "колело на късмета",
+    "report": "сигнал",
+    "appeal": "обжалване",
+    "warning": "предупреждение",
+    "rules": "правила",
+    "live": "на живо"
+   }
+  },
+  "hr": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Bok!",
+    "helpOffer": "Kako mogu pomoći?",
+    "thanks": "Hvala",
+    "goodbye": "Doviđenja",
+    "gift": "poklon",
+    "frame": "okvir",
+    "wheel": "kolo sreće",
+    "report": "prijava",
+    "appeal": "žalba",
+    "warning": "upozorenje",
+    "rules": "pravila",
+    "live": "uživo"
+   }
+  },
+  "sr": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Здраво!",
+    "helpOffer": "Како могу да помогнем?",
+    "thanks": "Хвала",
+    "goodbye": "Довиђења",
+    "gift": "поклон",
+    "frame": "оквир",
+    "wheel": "точак среће",
+    "report": "пријава",
+    "appeal": "жалба",
+    "warning": "упозорење",
+    "rules": "правила",
+    "live": "уживо"
+   }
+  },
+  "sl": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Živjo!",
+    "helpOffer": "Kako lahko pomagam?",
+    "thanks": "Hvala",
+    "goodbye": "Nasvidenje",
+    "gift": "darilo",
+    "frame": "okvir",
+    "wheel": "kolo sreče",
+    "report": "prijava",
+    "appeal": "pritožba",
+    "warning": "opozorilo",
+    "rules": "pravila",
+    "live": "v živo"
+   }
+  },
+  "uk": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Привіт!",
+    "helpOffer": "Чим можу допомогти?",
+    "thanks": "Дякую",
+    "goodbye": "До побачення",
+    "gift": "подарунок",
+    "frame": "рамка",
+    "wheel": "колесо фортуни",
+    "report": "скарга",
+    "appeal": "апеляція",
+    "warning": "попередження",
+    "rules": "правила",
+    "live": "прямий ефір"
+   }
+  },
+  "ru": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Привет!",
+    "helpOffer": "Чем могу помочь?",
+    "thanks": "Спасибо",
+    "goodbye": "До свидания",
+    "gift": "подарок",
+    "frame": "рамка",
+    "wheel": "колесо фортуны",
+    "report": "жалоба",
+    "appeal": "апелляция",
+    "warning": "предупреждение",
+    "rules": "правила",
+    "live": "прямой эфир"
+   }
+  },
+  "el": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Γεια σου!",
+    "helpOffer": "Πώς μπορώ να βοηθήσω;",
+    "thanks": "Ευχαριστώ",
+    "goodbye": "Αντίο",
+    "gift": "δώρο",
+    "frame": "κορνίζα",
+    "wheel": "τροχός της τύχης",
+    "report": "αναφορά",
+    "appeal": "έφεση",
+    "warning": "προειδοποίηση",
+    "rules": "κανόνες",
+    "live": "ζωντανή μετάδοση"
+   }
+  },
+  "sv": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hej!",
+    "helpOffer": "Hur kan jag hjälpa?",
+    "thanks": "Tack",
+    "goodbye": "Hej då",
+    "gift": "gåva",
+    "frame": "ram",
+    "wheel": "lyckohjul",
+    "report": "anmälan",
+    "appeal": "överklagande",
+    "warning": "varning",
+    "rules": "regler",
+    "live": "direktsändning"
+   }
+  },
+  "da": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hej!",
+    "helpOffer": "Hvordan kan jeg hjælpe?",
+    "thanks": "Tak",
+    "goodbye": "Farvel",
+    "gift": "gave",
+    "frame": "ramme",
+    "wheel": "lykkehjul",
+    "report": "anmeldelse",
+    "appeal": "klage",
+    "warning": "advarsel",
+    "rules": "regler",
+    "live": "direkte"
+   }
+  },
+  "fi": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hei!",
+    "helpOffer": "Miten voin auttaa?",
+    "thanks": "Kiitos",
+    "goodbye": "Näkemiin",
+    "gift": "lahja",
+    "frame": "kehys",
+    "wheel": "onnenpyörä",
+    "report": "ilmoitus",
+    "appeal": "valitus",
+    "warning": "varoitus",
+    "rules": "säännöt",
+    "live": "suora lähetys"
+   }
+  },
+  "nb": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Hei!",
+    "helpOffer": "Hvordan kan jeg hjelpe?",
+    "thanks": "Takk",
+    "goodbye": "Ha det",
+    "gift": "gave",
+    "frame": "ramme",
+    "wheel": "lykkehjul",
+    "report": "rapport",
+    "appeal": "anke",
+    "warning": "advarsel",
+    "rules": "regler",
+    "live": "direkte"
+   }
+  },
+  "et": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Tere!",
+    "helpOffer": "Kuidas saan aidata?",
+    "thanks": "Aitäh",
+    "goodbye": "Head aega",
+    "gift": "kingitus",
+    "frame": "raam",
+    "wheel": "õnneratas",
+    "report": "teade",
+    "appeal": "vaie",
+    "warning": "hoiatus",
+    "rules": "reeglid",
+    "live": "otseülekanne"
+   }
+  },
+  "lv": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Sveiki!",
+    "helpOffer": "Kā varu palīdzēt?",
+    "thanks": "Paldies",
+    "goodbye": "Uz redzēšanos",
+    "gift": "dāvana",
+    "frame": "rāmis",
+    "wheel": "laimes rats",
+    "report": "ziņojums",
+    "appeal": "pārsūdzība",
+    "warning": "brīdinājums",
+    "rules": "noteikumi",
+    "live": "tiešraide"
+   }
+  },
+  "lt": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Labas!",
+    "helpOffer": "Kuo galiu padėti?",
+    "thanks": "Ačiū",
+    "goodbye": "Viso gero",
+    "gift": "dovana",
+    "frame": "rėmelis",
+    "wheel": "laimės ratas",
+    "report": "pranešimas",
+    "appeal": "apeliacija",
+    "warning": "įspėjimas",
+    "rules": "taisyklės",
+    "live": "tiesioginė transliacija"
+   }
+  },
+  "ga": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Dia duit!",
+    "helpOffer": "Conas is féidir liom cabhrú?",
+    "thanks": "Go raibh maith agat",
+    "goodbye": "Slán",
+    "gift": "bronntanas",
+    "frame": "fráma",
+    "wheel": "roth an áidh",
+    "report": "tuairisc",
+    "appeal": "achomharc",
+    "warning": "rabhadh",
+    "rules": "rialacha",
+    "live": "beo"
+   }
+  },
+  "mt": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Bongu!",
+    "helpOffer": "Kif nista' ngħin?",
+    "thanks": "Grazzi",
+    "goodbye": "Saħħa",
+    "gift": "rigal",
+    "frame": "gwarniċ",
+    "wheel": "rota tax-xorti",
+    "report": "rapport",
+    "appeal": "appell",
+    "warning": "twissija",
+    "rules": "regoli",
+    "live": "dirett"
+   }
+  },
+  "sq": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Përshëndetje!",
+    "helpOffer": "Si mund të ndihmoj?",
+    "thanks": "Faleminderit",
+    "goodbye": "Mirupafshim",
+    "gift": "dhuratë",
+    "frame": "kornizë",
+    "wheel": "rrota e fatit",
+    "report": "raportim",
+    "appeal": "ankim",
+    "warning": "paralajmërim",
+    "rules": "rregulla",
+    "live": "drejtpërdrejt"
+   }
+  },
+  "mk": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Здраво!",
+    "helpOffer": "Како можам да помогнам?",
+    "thanks": "Благодарам",
+    "goodbye": "Довидување",
+    "gift": "подарок",
+    "frame": "рамка",
+    "wheel": "тркало на среќата",
+    "report": "пријава",
+    "appeal": "жалба",
+    "warning": "предупредување",
+    "rules": "правила",
+    "live": "во живо"
+   }
+  },
+  "bs": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Zdravo!",
+    "helpOffer": "Kako mogu pomoći?",
+    "thanks": "Hvala",
+    "goodbye": "Doviđenja",
+    "gift": "poklon",
+    "frame": "okvir",
+    "wheel": "točak sreće",
+    "report": "prijava",
+    "appeal": "žalba",
+    "warning": "upozorenje",
+    "rules": "pravila",
+    "live": "uživo"
+   }
+  },
+  "is": {
+   "status": "draft_needs_review",
+   "terms": {
+    "greeting": "Halló!",
+    "helpOffer": "Hvernig get ég hjálpað?",
+    "thanks": "Takk",
+    "goodbye": "Bless",
+    "gift": "gjöf",
+    "frame": "rammi",
+    "wheel": "hamingjuhjól",
+    "report": "tilkynning",
+    "appeal": "áfrýjun",
+    "warning": "viðvörun",
+    "rules": "reglur",
+    "live": "bein útsending"
+   }
+  }
+ }
+}
