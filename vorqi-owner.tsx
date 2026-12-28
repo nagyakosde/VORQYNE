@@ -14,6 +14,8 @@ import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, a
 import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitizeContinuity } from './lib/vorqiSelfModel';
 // @ts-ignore — felhasználói közös tudás kapcsoló
 import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
+// @ts-ignore — Veyra figyelő felület OWNER panelben
+import { buildVeyraWatch, veyraWatchSummary } from './lib/vorqiVeyraWatch';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 const MKEY = '@vorqyne/vorqi-memory';
@@ -121,6 +123,21 @@ export default function VorqiOwner() {
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 8 }}>OWNER parancsok · tudásbázis alapján</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>Válassz parancsot, VORQI reagál. Sima magyar írással is kérdezhetsz fent, nem kell kód.</Text>
     {VORQI_OWNER_COMMANDS.map((c: any) => btn(c.label, false, () => sendOwnerMsg(c.label)))}
+    {(() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length });
+      const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled });
+      return (<View>
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>🪑 Veyra figyelő · csak OWNER</Text>
+    <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{watch.limit}</Text>
+    <Text style={{ color: '#B9AEC8' }}>VORQI állapot: {watch.vorqiState?.operatingLabel} · bizonytalanság: {watch.vorqiState?.uncertainty}</Text>
+    <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Memória/cél: {watch.memory.entries} bejegyzés ({watch.memory.publicEntries} nyilvános) · aktív cél {watch.memory.goals.filter((g: any) => g.enabled).length}/{watch.memory.goals.length}</Text>
+    <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Javaslatok: {watch.proposals.pending} kezelésre vár · {watch.proposals.approved} jóváhagyott · {watch.proposals.rejected} elutasított · {watch.proposals.quarantined} karantén</Text>
+    {watch.proposals.quarantineTitles.length ? <Text style={{ color: '#FF3B5C', marginTop: 4 }}>Karantén: {watch.proposals.quarantineTitles.join(', ')}</Text> : null}
+    <Text style={{ color: watch.errors.length ? '#FFD166' : '#8E819E', marginTop: 4 }}>{watch.errors.length ? 'Hibák/figyelmeztetések: ' + watch.errors.join('; ') : 'Hiba nem látszik.'}</Text>
+    <Text style={{ color: '#B9AEC8', marginTop: 4 }}>Veyra ellenőrzési státusz: {watch.veyraReview.status} · közös tudás felhasználóknak: {watch.veyraReview.sharedKnowledgeEnabled ? 'BE' : 'KI'}</Text>
+    <Text style={{ color: 'white', fontWeight: '900', marginTop: 12, marginBottom: 6 }}>Utolsó események</Text>
+    {watch.lastEvents.length ? watch.lastEvents.map((e: any, i: number) => <Text key={i} style={{ color: '#8E819E', marginBottom: 4 }}>• {String(e.at).slice(0, 16).replace('T', ' ')} · {e.kind}: {e.text}</Text>) : <Text style={{ color: '#8E819E' }}>Még nincs esemény.</Text>}
+    {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
+    </View>); })()}
     {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length }); const refl = selfReflection(model); return (<View>
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI önmodell · őszintén · csak OWNER</Text>
     <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>{model.identity.statement}</Text>
