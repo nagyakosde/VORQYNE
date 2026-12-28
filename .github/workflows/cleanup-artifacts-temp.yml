@@ -1,0 +1,14 @@
+name: Cleanup artifacts temp
+on: workflow_dispatch
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 18022816515 17912818942 17910598835 17907024531 17905966651 17852487629 17850571772 17848802949 17839563556 17837247549 17798208628 17795785263 17789699155 17787811685 17784902258 17781968707; do echo "DELETE $id"; gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || echo "failed $id"; done
+          echo remaining
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq .total_count
