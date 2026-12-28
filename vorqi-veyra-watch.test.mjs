@@ -42,7 +42,7 @@ test('Veyra jelenlét OWNER-only, avatar/név/állapot/utolsó ellenőrzés', ()
 test('üzenetdoboz naplóz, hamis valós idejű válasz nélkül', () => {
   const r = addVeyraMessage([], 'Veyra, nézd át kérlek a javaslatokat.');
   assert.equal(r.error, null); assert.equal(r.messages.length, 1);
-  assert.ok(r.entry.status.includes('backend/kapcsolat után'));
+  assert.ok(r.entry.status.includes('küldésre vár'));
   assert.ok(VEYRA_MESSAGE_LIMIT.includes('hamis választ nem írok'));
   assert.equal(addVeyraMessage([], '  ').error, 'üres üzenet');
   assert.equal(sanitizeVeyraMessages([{ text: 'szia' }, { text: '' }, null]).length, 1);
