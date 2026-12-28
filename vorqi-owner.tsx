@@ -130,8 +130,8 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setBridgeMsg(r.ok ? `Veyra híd szinkron kész: ${r.synced} sor elküldve.` : 'Veyra híd még nem aktív: ' + r.error + ' Üzenet/jóváhagyás helyben naplózva marad.'); };
   const sendVeyraMessage = async () => { const r = addVeyraMessage(veyraMessages, veyraMsgText); if (r.error) { setVeyraMsgInfo(r.error); return; }
     setVeyraMsgText('');
-    const sent = await (sendBridgeMessage as any)(supabase, ownerId, r.entry.text);
-    const next = sent.ok ? r.messages.map((m: any) => m.id === r.entry.id ? { ...m, bridgeId: sent.id, status: 'hídba elküldve · Veyra ellenőrzésére vár' } : m) : r.messages;
+    const sent = await (sendBridgeMessage as any)(supabase, ownerId, (r.entry as any).text);
+    const next = sent.ok ? r.messages.map((m: any) => m.id === (r.entry as any).id ? { ...m, bridgeId: sent.id, status: 'hídba elküldve · Veyra ellenőrzésére vár' } : m) : r.messages;
     setVeyraMessages(next); await AsyncStorage.setItem(VMKEY, JSON.stringify(next));
     setVeyraMsgInfo(sent.ok ? 'Üzenet elküldve Veyrának hídon. Válasza rendszeres ellenőrzés után itt jelenik meg, nem azonnal.' : 'Híd küldés nem sikerült: ' + sent.error + ' Üzenet helyben naplózva marad.'); };
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
