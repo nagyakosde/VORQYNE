@@ -9,8 +9,9 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
 import { loadOwnerVideoStates, ownerVideoById } from '@/lib/ownerVideos';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 
-type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string };
+type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string; author_role?: string|null };
 export default function Comments() {
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const [items, setItems] = useState<Comment[]>([]);
@@ -71,16 +72,16 @@ export default function Comments() {
     }
     if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); const rows:Comment[]=raw?JSON.parse(raw):[];
       const ids=[...new Set(rows.map(r=>r.user_id))];
-      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
-        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr);}); }
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr); r.author_role=pr?.role||null;}); }
       setItems(rows); setLoading(false); return; }
     const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id,parent_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
     else { const rows=(data ?? []) as Comment[]; const ids=[...new Set(rows.map(r=>r.user_id))];
-      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+      if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
-        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr);}); }
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr); r.author_role=pr?.role||null;}); }
       setItems(rows); }
     setLoading(false);
   }
@@ -108,7 +109,7 @@ export default function Comments() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: 'white', fontSize: 18, fontWeight: '900' }}>Kommentek</Text><Text style={{ color: '#A8B0C4' }}>{items.length}</Text></View>
           {!!videoAuthor && <TouchableOpacity onPress={() => videoAuthor.id && videoAuthor.id !== myId ? router.push({ pathname: '/creator-profile', params: { userId: videoAuthor.id } } as any) : router.push('/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 5 }}>
             <AvatarWithFrame size={24} uri={videoAuthor.avatar} name={videoAuthor.name} userId={videoAuthor.id} verified={videoAuthor.verified} />
-            <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12, fontWeight: '800', flex: 1 }}>{videoAuthor.name} · {videoAuthor.title}</Text>
+            <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12, fontWeight: '800' }}>{videoAuthor.name}</Text><OwnerBadge role={videoAuthor.verified?'owner':null} height={16}/><Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12, fontWeight: '800', flex: 1 }}>· {videoAuthor.title}</Text>
           </TouchableOpacity>}
         </View>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 5 }}><Ionicons name="close" size={25} color="white"/></TouchableOpacity>
@@ -120,8 +121,8 @@ export default function Comments() {
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
           <FlatList keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets data={[...items.filter(x=>!x.parent_id),...items.filter(x=>x.parent_id)].sort((a,b)=>{const root=(x:Comment)=>x.parent_id||x.id;const ra=items.find(x=>x.id===root(a));const rb=items.find(x=>x.id===root(b));return String(ra?.created_at||a.created_at).localeCompare(String(rb?.created_at||b.created_at))||String(a.created_at).localeCompare(String(b.created_at));})} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
-        {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan,flex:1}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
+            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><OwnerBadge role={item.author_role} height={15}/></View><Text style={{ color: 'white', marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+        {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><View style={{marginLeft:6,flex:1}}><OwnerBadge role={replyTo.author_role} height={15}/></View><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         <KeyboardAvoidingView behavior="padding">
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color: 'white', backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>

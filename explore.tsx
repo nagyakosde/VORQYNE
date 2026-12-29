@@ -18,6 +18,7 @@ import { useCallback } from 'react';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 import { loadOwnerVideoStates, searchEffectiveOwnerVideos, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import { vorqynePosters } from '@/components/VorqynePosters';
 
 const filters = [
@@ -213,7 +214,7 @@ export default function Explore() {
                   <AvatarWithFrame size={44} uri={(profile as any).avatar_url} name={profile.display_name} userId={profile.id}/>
                   <View style={{ marginLeft: 12, flex: 1 }}>
                     <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{profile.display_name}</Text>
-                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginTop: 3 }}>{formatProfileHandle(profile)}</Text>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{ color: '#B9ACCA', fontSize: 11 }}>{formatProfileHandle(profile)}</Text><OwnerBadge role={profile.role} height={16}/></View>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color="#E65CCB" />
                 </TouchableOpacity>
@@ -227,7 +228,7 @@ export default function Explore() {
                   <Text numberOfLines={2} style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{video.title}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
                     <AvatarWithFrame size={22} uri={ownerProfile?.avatar_url} name={video.author} userId={ownerProfile?.id} verified />
-                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginLeft: 6 }}>{video.author}</Text>
+                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginLeft: 6 }}>{video.author}</Text><View style={{marginLeft:6}}><OwnerBadge role="owner" height={16}/></View>
                   </View>
                 </View>
                 <Ionicons name="play-circle" size={24} color="#E65CCB" />

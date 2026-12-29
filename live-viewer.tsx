@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Track } from 'livekit-client';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Path, Ellipse, Circle } from 'react-native-svg';
 
-type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string };
+type ChatMessage = { id: string; user_id: string; body: string; created_at: string; username?: string; role?: string|null };
 type LiveSession = { id: string; host_id: string; title: string; status: string; stream_url: string | null; current_viewers: number; likes_total: number };
 type Gift = { id: string; name: string; emoji: string; coin_cost: number; rarity?: string; asset_url?: string | null };
 type LiveKitConnection = { token: string; serverUrl: string; roomName: string; sessionId: string; canPublish: boolean };
@@ -49,7 +50,7 @@ export default function LiveViewer() {
   const [inputOpen, setInputOpen] = useState(false);
   const [optionsOpen,setOptionsOpen]=useState(false);
   const [chatVisible,setChatVisible]=useState(true);
-  const [hostProfile,setHostProfile]=useState<{username:string|null;display_name:string;avatar_url:string|null}|null>(null);
+  const [hostProfile,setHostProfile]=useState<{username:string|null;display_name:string;avatar_url:string|null;role?:string|null}|null>(null);
   const [followingHost,setFollowingHost]=useState(false);
   const [followBusy,setFollowBusy]=useState(false);
   const [myId, setMyId] = useState<string | null>(null);
@@ -167,7 +168,7 @@ export default function LiveViewer() {
     setSession(live as LiveSession | null);
     if (live?.host_id) {
       const [{data:host},{data:relation}] = await Promise.all([
-        supabase.from('profiles').select('username,display_name,avatar_url').eq('id',live.host_id).maybeSingle(),
+        supabase.from('profiles').select('username,display_name,avatar_url,role').eq('id',live.host_id).maybeSingle(),
         auth.user && auth.user.id!==live.host_id ? supabase.from('follows').select('follower_id').eq('follower_id',auth.user.id).eq('following_id',live.host_id).maybeSingle() : Promise.resolve({data:null}),
       ]);
       if (host) setHostProfile(host as any);
@@ -185,7 +186,7 @@ export default function LiveViewer() {
     } else if (live?.status === 'live' && !auth.user) {
       setLiveKitError('A LIVE-videó megtekintéséhez be kell jelentkezni.');
     }
-    setMessages((chat ?? []) as ChatMessage[]);
+    const chatRows=(chat ?? []) as ChatMessage[]; const chatIds=[...new Set(chatRows.map(r=>r.user_id))]; if(chatIds.length){const {data:chatProfiles}=await supabase.from('profiles').select('id,username,display_name,role').in('id',chatIds); const byId=new Map((chatProfiles??[]).map((p:any)=>[p.id,p])); chatRows.forEach(r=>{const p:any=byId.get(r.user_id); r.username=formatProfileHandle(p); r.role=p?.role||null;});} setMessages(chatRows);
     setMyId(auth.user?.id ?? null);
     if (auth.user) {
       const [{ data: wallet }, { data: catalogue }] = await Promise.all([
@@ -205,7 +206,7 @@ export default function LiveViewer() {
     const channel = supabase.channel('live-chat-' + sessionId)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'live_chat_messages', filter: 'live_session_id=eq.' + sessionId }, payload => {
         const row = payload.new as ChatMessage;
-        setMessages(current => [row, ...current.slice(0, 79)]);
+        void supabase.from('profiles').select('username,display_name,role').eq('id',row.user_id).maybeSingle().then(({data:p})=>{row.username=formatProfileHandle(p as any); row.role=(p as any)?.role||null; setMessages(current => [row, ...current.filter(x=>x.id!==row.id).slice(0, 79)]);});
       }).subscribe();
     const statsChannel = supabase.channel('live-stats-' + sessionId)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId }, payload => {
@@ -401,14 +402,14 @@ export default function LiveViewer() {
       {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
         <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <AvatarWithFrame size={38} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session.host_id}/>
-          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text></View>
+          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text><OwnerBadge role={hostProfile?.role} height={15}/></View></View>
         </TouchableOpacity>
         {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
       </View>}
       {chatVisible && <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
-            <Text numberOfLines={2} style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'} <Text style={{ color: 'white', fontWeight: '500' }}>{item.body}</Text></Text>
+            <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'}</Text><OwnerBadge role={item.role} height={14}/><Text style={{ color: 'white', fontSize: 11 }}>{item.body}</Text></View>
           </View>} />
       </View>}
       <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 17 }}>

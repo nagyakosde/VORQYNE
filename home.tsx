@@ -19,6 +19,7 @@ import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
 import { loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string; external_key?: string | null };
@@ -278,7 +279,7 @@ export default function Home() {
     }
   }
 
-  async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);setSharePeople(profiles??[]);}}}
+  async function sharePost(){setShareOpen(true);if(currentUserId){const {data}=await supabase.from('follows').select('following_id').eq('follower_id',currentUserId).limit(12);const ids=(data??[]).map((r:any)=>r.following_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);setSharePeople(profiles??[]);}}}
   const lastTap=React.useRef(0);
   const touchStart=React.useRef<{x:number;y:number}|null>(null);
   function onVideoTap(){const hasVideo=post?.media_type==='video'||(!post&&tab==='Neked');if(!hasVideo){setPaused(false);return;}const now=Date.now();if(now-lastTap.current<350){if(!liked)void toggleLike();lastTap.current=0;return;}lastTap.current=now;setTimeout(()=>{if(lastTap.current===now){const active=post&&postMovieIndex===null?player:moviePlayer;try{/* Tényleges lejátszási állapot dönt, nem a paused state: ha a videó nem mozog (autoplay ki vagy indítás elakadt), koppintásra indul; ha mozog, megáll. */if(active.playing){active.pause();setPaused(true);setUserPaused(true);}else{active.play();setPaused(false);setUserPaused(false);}}catch{}}},360);}
@@ -339,13 +340,13 @@ export default function Home() {
       />
 
       {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
 
     </View>
-    <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
+    <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,role:person.role,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
       {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#8B35F2',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))+'\n\nVORQYNE'})},

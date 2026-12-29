@@ -22,6 +22,7 @@ import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage
 import { syncVeyraBridge, sendBridgeMessage, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
+import { OwnerBadge } from '@/components/OwnerBadge';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
 const MKEY = '@vorqyne/vorqi-memory';
@@ -177,7 +178,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />
       </Animated.View>
       <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>Veyra fotel</Text><Text style={{ color: 'white', backgroundColor: '#EC4899', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, fontWeight: '900', overflow: 'hidden' }}>OWNER</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>Veyra fotel</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color: '#B9AEC8', marginTop: 3 }}>Csak neked látható</Text>
       </View>
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● Figyel</Text>
@@ -185,7 +186,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
       <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#8B5CF6', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
       <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQI</Text><Text style={{ color: 'white', backgroundColor: '#EC4899', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, fontWeight: '900', overflow: 'hidden' }}>♛ OWNER</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQI</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color: '#B9AEC8', marginTop: 3 }}>Háttér mód · csak neked látható</Text>
       </View>
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● {mode === 'shadow' ? 'Figyel' : 'Ki'}</Text>

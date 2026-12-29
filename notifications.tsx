@@ -13,8 +13,9 @@ import { supabase } from './supabase';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 import { useT } from '@/lib/i18n/translations';
+import { OwnerBadge } from '@/components/OwnerBadge';
 
-type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string; actorAvatar?:string|null };
+type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string; actorAvatar?:string|null; actorRole?:string|null };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
 
 // Modern premium type badge on the avatar's bottom-right corner (v4):
@@ -78,9 +79,9 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   const notices=(data??[]) as Notice[];
   const actorIds=[...new Set(notices.map(n=>n.actor_id).filter(Boolean))] as string[];
   let names=new Map<string,string>();
-  let avatars=new Map<string,string|null>();
-  if(actorIds.length){const {data:profiles}=await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id',actorIds);(profiles??[]).forEach(p=>{names.set(p.id,p.display_name||('@'+(p.username||'alkoto')));avatars.set(p.id,(p as any).avatar_url||null);});}
-  setRows(notices.map(n=>({...n,actorName:n.actor_id?names.get(n.actor_id):undefined,actorAvatar:n.actor_id?avatars.get(n.actor_id):null})));
+  let avatars=new Map<string,string|null>(); let roles=new Map<string,string|null>();
+  if(actorIds.length){const {data:profiles}=await supabase.from('profiles').select('id,display_name,username,avatar_url,role').in('id',actorIds);(profiles??[]).forEach(p=>{names.set(p.id,p.display_name||('@'+(p.username||'alkoto')));avatars.set(p.id,(p as any).avatar_url||null);roles.set(p.id,(p as any).role||null);});}
+  setRows(notices.map(n=>({...n,actorName:n.actor_id?names.get(n.actor_id):undefined,actorAvatar:n.actor_id?avatars.get(n.actor_id):null,actorRole:n.actor_id?roles.get(n.actor_id):null})));
   setLoading(false);
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
@@ -147,7 +148,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
       </View>
       <View style={{flex:1}}>
        <View style={{flexDirection:'row',alignItems:'flex-start',gap:8}}>
-        <Text style={{color:C.white,fontWeight:'900',fontSize:16,flex:1}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text>
+        <Text style={{color:C.white,fontWeight:'900',fontSize:16}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text><OwnerBadge role={item.actorRole} height={17}/>
         <Text style={{color:'#CFC6E8',fontSize:12}}>{relativeTime(item.created_at)}</Text>
        </View>
        <Text style={{color:'#E4DEF5',fontSize:14,marginTop:4,lineHeight:19}}>{item.message||'Új esemény történt a fiókodban.'}</Text>

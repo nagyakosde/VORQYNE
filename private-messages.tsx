@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -27,7 +28,7 @@ export default function PrivateMessages(){
   const {data}=await supabase.from('direct_messages').select('*').or(`sender_id.eq.${auth.user.id},recipient_id.eq.${auth.user.id}`).order('created_at',{ascending:false}).limit(100);
   const list=[...(data??[])].reverse();setRows(list);
   const ids=[...new Set(list.flatMap((r:any)=>[r.sender_id,r.recipient_id]))];
-  if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+  if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);
    setPeople(Object.fromEntries((profiles??[]).map((p:any)=>[p.id,p])));}}
  useEffect(()=>{void load();},[]);
  const {refreshing,onRefresh}=usePullRefresh(load);
@@ -72,7 +73,7 @@ export default function PrivateMessages(){
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
       {!mine&&<AvatarWithFrame size={32} uri={other?.avatar_url} name={other?.display_name||other?.username} userId={other?.id}/>}
       <View style={{maxWidth:'76%'}}>
-       {!mine&&<Text style={{color:'#AFA6C4',fontSize:11,fontWeight:'800',marginBottom:3,marginLeft:4}}>{other?.display_name||formatProfileHandle(other)}</Text>}
+       {!mine&&<View style={{flexDirection:'row',alignItems:'center',gap:5,marginBottom:3,marginLeft:4}}><Text style={{color:'#AFA6C4',fontSize:11,fontWeight:'800'}}>{other?.display_name||formatProfileHandle(other)}</Text><OwnerBadge role={other?.role} height={15}/></View>}
        {mine
         ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:'white',fontSize:15,lineHeight:20}}>{r.body}</Text>

@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import {SafeAreaView,View,Text,ScrollView,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -18,7 +19,7 @@ import {loadAgeBand,canLiveOrPurchase,ADULT_ONLY_MESSAGE} from '@/lib/ageAssuran
 import {appendGiftEffectQueue,canFinishGiftEffect,getGiftEffectDuration,type GiftEffectEvent} from './lib/giftEffectQueue';
 
 type Connection={token:string;serverUrl:string;sessionId:string;roomName:string;canPublish:boolean};
-type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:string};
+type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:string;role?:string|null};
 
 function StudioAction({icon,label,onPress,active=false,danger=false,disabled=false}:{icon:any;label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
  return <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={{alignItems:'center',justifyContent:'center',gap:6,opacity:disabled?0.5:1}}>
@@ -97,17 +98,17 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    const rows=(chat??[]) as ChatItem[];
    if(rows.length){
     const ids=[...new Set(rows.map(row=>row.user_id))];
-    const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);
-    const names=new Map((profiles??[]).map(p=>[p.id,formatProfileHandle(p)]));
-    if(active)setMessages(rows.reverse().map(row=>({...row,username:names.get(row.user_id)??'VORQYNE-tag'})));
+    const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,role').in('id',ids);
+    const names=new Map((profiles??[]).map(p=>[p.id,formatProfileHandle(p)])); const roles=new Map((profiles??[]).map(p=>[p.id,(p as any).role]));
+    if(active)setMessages(rows.reverse().map(row=>({...row,username:names.get(row.user_id)??'VORQYNE-tag',role:roles.get(row.user_id)})));
    }
   };
   void load().catch(error=>console.warn('LIVE studio initial data:',error));
   const chatChannel=supabase.channel('studio-chat-'+session.sessionId)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_chat_messages',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
     const row=payload.new as ChatItem;
-    const {data:profile}=await supabase.from('profiles').select('username,display_name').eq('id',row.user_id).maybeSingle();
-    if(active)setMessages(current=>[...current.slice(-3),{...row,username:formatProfileHandle(profile)}]);
+    const {data:profile}=await supabase.from('profiles').select('username,display_name,role').eq('id',row.user_id).maybeSingle();
+    if(active)setMessages(current=>[...current.slice(-3),{...row,username:formatProfileHandle(profile),role:(profile as any)?.role}]);
    }).subscribe();
   const statsChannel=supabase.channel('studio-stats-'+session.sessionId)
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_sessions',filter:'id=eq.'+session.sessionId},payload=>{
@@ -205,7 +206,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   {activeGiftEffect&&<View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}><GiftEffect key={activeGiftEffect.id} eventId={activeGiftEffect.id} id={activeGiftEffect.giftId} name={activeGiftEffect.giftName} quantity={activeGiftEffect.quantity} onDisplay={()=>{if(activeGiftEffectIdRef.current===activeGiftEffect.id)setDisplayedGiftEffectId(activeGiftEffect.id);}} onError={message=>{console.warn('[GiftEffectMetrics] studio playback failed',activeGiftEffect.id,message);finishGiftEffect(activeGiftEffect.id);}}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom+keyboardHeight,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
-    <Text numberOfLines={2} style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'} <Text style={{color:'white',fontWeight:'500'}}>{item.body}</Text></Text>
+    <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><OwnerBadge role={item.role} height={14}/><Text style={{color:'white',fontSize:11}}>{item.body}</Text></View>
    </View>)}
   </View>
   {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>

@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -262,7 +263,7 @@ export default function Profile() {
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color: '#C8BCD6', fontSize: 15 }}>{username}</Text>
-                {role === 'owner' && <View accessibilityLabel="OWNER rang"><LinearGradient colors={['#E82DBB','#8B3DFF','#2E7CF6']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:12,paddingHorizontal:10,paddingVertical:3,shadowColor:'#8B3DFF',shadowOpacity:0.45,shadowRadius:8,elevation:4}}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>♛ OWNER</Text></LinearGradient></View>}
+                <OwnerBadge role={role} height={20}/>
               </View>
               <Text style={{ color: '#C4B9D2', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 320 }}>{bio}</Text>
             </View>

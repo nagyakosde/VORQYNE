@@ -13,6 +13,7 @@ import KaiAgeGateStep from '@/components/KaiAgeGate';
 import { validateRealName } from '@/lib/realName';
 import { saveSocialRegistrationPending } from '@/lib/socialRegistration';
 import BirthdatePicker from '@/components/BirthdatePicker';
+import { reservedProfileNameError } from '@/lib/profileName';
 
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
@@ -54,7 +55,7 @@ export default function Register() {
 
   async function checkUsername(value=username) {
     const clean=value.trim().replace(/^@/,'');
-    if(clean.length<3||clean.length>24||!/^[a-zA-Z0-9_]+$/.test(clean)){setUsernameState('idle');return false;}
+    if(clean.length<3||clean.length>24||!/^[a-zA-Z0-9_]+$/.test(clean)||reservedProfileNameError(clean,null,null)){setUsernameState(reservedProfileNameError(clean,null,null)?'taken':'idle');return false;}
     setUsernameState('checking');
     const {data,error}=await supabase.rpc('vorqyne_username_available',{p_username:clean,p_user_id:null});
     if(error){setUsernameState('idle');return false;}
@@ -70,7 +71,7 @@ export default function Register() {
     if(cleanUsername.length<3||cleanUsername.length>24||!/^[a-zA-Z0-9_]+$/.test(cleanUsername)){
       Alert.alert('Hibás felhasználónév','3–24 karaktert használj: angol betűk, számok és aláhúzás.');return;
     }
-    if(cleanNickname.length<2||cleanNickname.length>30){Alert.alert('Hibás becenév','A becenév 2–30 karakter hosszú lehet.');return;}
+    if(cleanNickname.length<2||cleanNickname.length>30){Alert.alert('Hibás becenév','A becenév 2–30 karakter hosszú lehet.');return;}const reservedError=reservedProfileNameError(cleanUsername,cleanNickname,null);if(reservedError){Alert.alert('Védett név',reservedError);return;}
     if(!cleanRealName){Alert.alert('Valódi név szükséges','Add meg a valódi nevedet (vezetéknév és keresztnév). Nem jelenik meg másoknak az appban.');return;}
     if(!await checkUsername(cleanUsername)){Alert.alert('Foglalt felhasználónév','Ez a felhasználónév már foglalt, vagy most nem ellenőrizhető. Válassz másikat.');return;}
     if(!email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){Alert.alert('Hibás e-mail cím','Ellenőrizd az e-mail címedet.');return;}

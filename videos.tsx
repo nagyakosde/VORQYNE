@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
+import { OwnerBadge } from '@/components/OwnerBadge';
 import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,7 +15,7 @@ import { loadOwnerVideoStates } from '@/lib/ownerVideos';
 import { ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 
 type Tab = 'Neked' | 'Követed' | 'Trending' | 'Mentett';
-type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number; canEdit?: boolean };
+type Item = { id: string; kind: 'post' | 'movie'; title: string; author: string; authorRole?: string|null; userId?: string; avatar?: string | null; image: any; likes: number; movieIndex?: number; canEdit?: boolean };
 const tabs: Tab[] = ['Neked', 'Követed', 'Trending', 'Mentett'];
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -46,7 +47,7 @@ export default function Videos() {
         const rows = (posts ?? []).filter((row: any) => !String(row.external_key || '').startsWith('movie-'));
         const ids = [...new Set(rows.map((row: any) => row.user_id))];
         const [{ data: profiles }, followsResult, bookmarksResult, likesResult] = await Promise.all([
-          ids.length ? supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', ids) : Promise.resolve({ data: [] }),
+          ids.length ? supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id', ids) : Promise.resolve({ data: [] }),
           uid ? supabase.from('follows').select('following_id').eq('follower_id', uid) : Promise.resolve({ data: [] }),
           uid ? supabase.from('post_bookmarks').select('post_id').eq('user_id', uid) : Promise.resolve({ data: [] }),
           rows.length ? supabase.from('post_likes').select('post_id').in('post_id', rows.map((row: any) => row.id)) : Promise.resolve({ data: [] }),
@@ -60,13 +61,13 @@ export default function Videos() {
           const profile: any = profileMap.get(row.user_id);
           return {
             id: row.id, kind: 'post', title: row.caption || 'VORQYNE-videó',
-            author: formatProfileHandle(profile),
+            author: formatProfileHandle(profile), authorRole: (profile as any)?.role || null,
             userId: row.user_id, avatar: profile?.avatar_url || null,
             image: row.thumbnail_url ? { uri: row.thumbnail_url } : vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0, canEdit: row.user_id === uid,
           };
         });
         const movieItems: Item[] = ownerState.videos.filter(video => video.canView).map(video => ({
-          id: video.id, kind: 'movie', title: video.title, author: video.author,
+          id: video.id, kind: 'movie', title: video.title, author: video.author, authorRole: 'owner',
           userId: owner?.id, avatar: owner?.avatar_url || null,
           image: video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index], likes: 0, movieIndex: video.index, canEdit: video.canEdit,
         }));
@@ -147,7 +148,7 @@ export default function Videos() {
               <View style={{ position: 'absolute', alignSelf: 'center', top: 72, width: 58, height: 58, borderRadius: 29, backgroundColor: '#FF2EAAE6', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}><Ionicons name="play" size={28} color="white" style={{ marginLeft: 3 }} /></View>
               <View style={{ position: 'absolute', left: 14, right: 14, bottom: 13 }}>
                 <Text numberOfLines={2} style={{ color: 'white', fontSize: 19, lineHeight: 23, fontWeight: '900' }}>{featured.title}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}><AvatarWithFrame size={24} uri={featured.avatar} name={featured.author} userId={featured.userId} verified={featured.kind === 'movie'} /><Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12.5, marginLeft: 7 }}>{featured.author}{featured.likes ? '  ·  ♥ ' + featured.likes : ''}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}><AvatarWithFrame size={24} uri={featured.avatar} name={featured.author} userId={featured.userId} verified={featured.kind === 'movie'} /><Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 12.5, marginLeft: 7 }}>{featured.author}</Text><View style={{marginLeft:6}}><OwnerBadge role={featured.authorRole} height={16}/></View>{featured.likes ? <Text style={{ color: '#E7DEF5', fontSize: 12.5, marginLeft: 6 }}>{'♥ ' + featured.likes}</Text> : null}</View>
               </View>
             </TouchableOpacity>
 
@@ -174,7 +175,7 @@ export default function Videos() {
                     <Text numberOfLines={2} style={{ color: 'white', fontSize: 14, lineHeight: 18, fontWeight: '900' }}>{item.title}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
                       <TouchableOpacity onPress={() => openAuthor(item)} accessibilityRole="button" accessibilityLabel={item.author + ' profilja'}><AvatarWithFrame size={22} uri={item.avatar} name={item.author} userId={item.userId} verified={item.kind === 'movie'} /></TouchableOpacity>
-                      <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginLeft: 6, flex: 1 }}>{item.author}</Text>
+                      <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginLeft: 6 }}>{item.author}</Text><View style={{marginLeft:5}}><OwnerBadge role={item.authorRole} height={15}/></View>
                       {!!item.likes && <Text style={{ color: '#FF8AD9', fontSize: 11, fontWeight: '800' }}>♥ {item.likes}</Text>}
                     </View>
                   </View>

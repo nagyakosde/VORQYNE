@@ -9,6 +9,7 @@ import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import { OwnerBadge } from '@/components/OwnerBadge';
 
 export default function LiveGrid() {
   const [rows, setRows] = useState<any[]>([]);
@@ -27,9 +28,9 @@ export default function LiveGrid() {
         const real = (data ?? []).filter((r: any) => !/teszt|ajándékpróba|ajandekproba/i.test(String(r.title || '')));
         const ids = [...new Set(real.map((r: any) => r.host_id))];
         if (ids.length) {
-          const { data: profiles } = await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', ids);
+          const { data: profiles } = await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id', ids);
           const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
-          real.forEach((r: any) => { const p: any = byId.get(r.host_id); r.username = p?.username; r.display_name = p?.display_name; r.avatar_url = p?.avatar_url; });
+          real.forEach((r: any) => { const p: any = byId.get(r.host_id); r.username = p?.username; r.display_name = p?.display_name; r.avatar_url = p?.avatar_url; r.role = p?.role; });
         }
         if (alive) setRows(real);
       } catch {
@@ -97,7 +98,7 @@ export default function LiveGrid() {
                   </View>
                   <View style={{ position: 'absolute', left: 13, right: 13, bottom: 13 }}>
                     <AvatarWithFrame size={40} uri={live.avatar_url} name={live.display_name || live.username} userId={live.host_id} />
-                    <Text numberOfLines={1} style={{ color: 'white', fontSize: 15, fontWeight: '900', marginTop: 7 }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:7}}><Text numberOfLines={1} style={{ color: 'white', fontSize: 15, fontWeight: '900' }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text><OwnerBadge role={live.role} height={16}/></View>
                     <Text numberOfLines={2} style={{ color: '#D8CFE8', fontSize: 12, marginTop: 2 }}>{live.title || live.category || 'Élő közvetítés'}</Text>
                   </View>
                 </TouchableOpacity>
