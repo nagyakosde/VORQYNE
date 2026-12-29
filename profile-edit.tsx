@@ -38,7 +38,7 @@ export default function ProfileEdit(){
           esetén szárnyas V logó kerettel, másoknál a saját profilkép.
           A feltöltött fotó megmarad az adatbázisban, mentéskor nem
           írjuk felül. Újonnan kiválasztott kép előnézete látszik. */}
-      <View style={{width:150,height:150,alignItems:'center',justifyContent:'center'}}>
+      <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
        {avatarUri?<LinearGradient colors={['#E879F9','#8B5CF6','#22D3EE']} style={{width:124,height:124,borderRadius:62,padding:4,alignItems:'center',justifyContent:'center'}}><Image source={{uri:avatarUri}} style={{width:116,height:116,borderRadius:58}}/></LinearGradient>:<AvatarWithFrame size={116} uri={displayAvatarUri({role,username,avatar_url:avatarUrl})} name={displayName} userId={userId}/>}
       </View>
       <View style={{position:'absolute',right:8,bottom:8,width:38,height:38,borderRadius:19,backgroundColor:'#7C3AED',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:C.bg}}><Ionicons name="camera" size={18} color="white"/></View>

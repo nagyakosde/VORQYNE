@@ -52,10 +52,10 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
  const frameSize=Math.round(size*1.69);
  return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
   {effectiveUri?<Image source={{uri:effectiveUri}} style={{width:size,height:size,borderRadius:size/2}}/>:
-   <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#120E24',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+   <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:'transparent',alignItems:'center',justifyContent:'center',overflow:'visible'}}>
     <Image source={productLogo} style={{width:size*0.92,height:size*0.92}} resizeMode="contain"/>
    </View>}
-  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-4,bottom:-3,zIndex:2}}><Image source={productLogo} resizeMode="contain" style={{width:Math.max(18,size*0.46),height:Math.max(14,size*0.35)}}/></View>}
-  {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',width:frameSize,height:frameSize}}/>}
+  {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',left:(size-frameSize)/2,top:(size-frameSize)/2,width:frameSize,height:frameSize,backgroundColor:'transparent'}}/>}
+  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-4,bottom:-3,zIndex:3}}><Image source={productLogo} resizeMode="contain" style={{width:Math.max(18,size*0.46),height:Math.max(14,size*0.35)}}/></View>}
  </View>;
 }

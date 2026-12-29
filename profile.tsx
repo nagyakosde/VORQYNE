@@ -259,9 +259,8 @@ export default function Profile() {
             <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}}/>
             <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:12}}>CREATE · CONNECT · INSPIRE</Text>
             <View style={{ alignItems: 'center' }}>
-              <View style={{width:150,height:150,alignItems:'center',justifyContent:'center'}}>
-                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} frameId={frameId}/>
-                {userId && role === 'owner' && <View style={{ position: 'absolute', bottom: 18, right: 14, width: 28, height: 28, borderRadius: 14, backgroundColor: '#168CEB', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={17} color="white" /></View>}
+              <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
+                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} frameId={frameId} verified={role==='owner'}/>
               </View>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>

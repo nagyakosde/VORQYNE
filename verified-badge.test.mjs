@@ -21,3 +21,17 @@ test('ellenőrzött jelvény: eredeti szárnyas V, keret/háttér nélkül, OWNE
   assert.doesNotMatch(avatar, /#168CEB|checkmark/);
   assert.match(avatar, /Ellenőrzött fiók/);
 });
+
+test('avatar keret nem vágódik, háttere átlátszó minden témában, nincs kék pipa', () => {
+  const avatar = read('components/AvatarWithFrame.tsx');
+  assert.doesNotMatch(avatar, /#120E24/);
+  assert.match(avatar, /backgroundColor:'transparent'/);
+  assert.match(avatar, /left:\(size-frameSize\)\/2,top:\(size-frameSize\)\/2/);
+  assert.match(avatar, /overflow:'visible'/);
+  for (const f of ['profile.tsx','profile-edit.tsx']) {
+    assert.match(read(f), /width:208,height:208/, f);
+  }
+  assert.doesNotMatch(read('profile.tsx'), /#168CEB/);
+  assert.match(read('profile.tsx'), /verified=\{role==='owner'\}/);
+  assert.match(read('creator-profile.tsx'), /minHeight:150/);
+});
