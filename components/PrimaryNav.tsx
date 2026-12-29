@@ -4,6 +4,8 @@ import { usePathname, router } from 'expo-router';
 import { PremiumIcon, type PremiumIconName } from './PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useT, type TKey } from '@/lib/i18n/translations';
+import { C } from '@/lib/theme';
+import { useAppTheme } from '@/lib/appTheme';
 
 const items: { path: string; labelKey: TKey; icon: PremiumIconName }[] = [
   { path: '/home', labelKey: 'home', icon: 'home' },
@@ -14,18 +16,19 @@ const items: { path: string; labelKey: TKey; icon: PremiumIconName }[] = [
 ];
 
 export function PrimaryNav() {
+  useAppTheme();
   const t = useT();
   const pathname = usePathname();
   return (
     <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 30, height: 64, zIndex: 30 }}>
       <LinearGradient
         pointerEvents="none"
-        colors={['#1E1832', '#0D0A18']}
+        colors={[C.nav2, C.nav]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 26, shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 16, elevation: 8 }}
       />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 22, right: 22, height: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 22, right: 22, height: 1, backgroundColor: C.line }} />
       <View
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
       >
@@ -54,7 +57,7 @@ export function PrimaryNav() {
               ) : (
                 <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(232,45,187,0.22)' : 'transparent' }}>
                   <PremiumIcon name={item.icon} size={27} active={selected} tone="pink" />
-                  <Text numberOfLines={1} style={{ color: selected ? '#FF8AD9' : '#D8CFE8', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{t(item.labelKey)}</Text>
+                  <Text numberOfLines={1} style={{ color: selected ? C.pink : C.muted, fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{t(item.labelKey)}</Text>
                   {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF38C2', shadowColor: '#FF38C2', shadowOpacity: 0.9, shadowRadius: 7 }} />}
                 </View>
               )}

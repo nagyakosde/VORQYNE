@@ -213,7 +213,7 @@ test("colour media plumbing accepts verified mockup, 3D and lifestyle images per
 
 test("approved black animated webshop design is present without concept prices", () => {
   const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
-  assert.match(source, /backgroundColor: '#000000'/);
+  assert.match(source, /backgroundColor: C.bg/);
   assert.match(source, /Animated\.loop/);
   assert.match(source, /YOUR WORLD\./);
   assert.match(source, /YOUR /);

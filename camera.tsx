@@ -73,7 +73,7 @@ export default function CameraScreen() {
           <Text style={{color:'white',fontWeight:'900',letterSpacing:.7}}>VIDEÓ RÖGZÍTÉSE</Text>
         </LinearGradient>
       </TouchableOpacity>
-      <TouchableOpacity onPress={choose} disabled={busy} style={{height:54,borderRadius:18,borderWidth:1,borderColor:'#76549A',backgroundColor:'#17152B',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9,marginTop:10}}>
+      <TouchableOpacity onPress={choose} disabled={busy} style={{height:54,borderRadius:18,borderWidth:1,borderColor:'#76549A',backgroundColor:C.panel2,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9,marginTop:10}}>
         <Ionicons name="images-outline" size={20} color={C.cyan}/><Text style={{color:C.white,fontWeight:'800'}}>Választás a galériából</Text>
       </TouchableOpacity>
     </View>

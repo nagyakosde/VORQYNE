@@ -76,13 +76,13 @@ export default function MediaStudio() {
         <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginTop:8}}>Készítsd elő a tartalmad.</Text>
         <Text style={{color:C.muted,fontSize:13,lineHeight:20,marginTop:6}}>Válassz videót vagy fotót. A fotót kivághatod, a videót ellenőrizheted közzététel előtt.</Text>
       </View>
-      <View style={{flex:1,minHeight:230,borderRadius:24,borderWidth:1,borderColor:'#7956A4',backgroundColor:'#101426',overflow:'hidden',alignItems:'center',justifyContent:'center'}}>
+      <View style={{flex:1,minHeight:230,borderRadius:24,borderWidth:1,borderColor:'#7956A4',backgroundColor:C.panel,overflow:'hidden',alignItems:'center',justifyContent:'center'}}>
         {asset ? (asset.type==='image'
           ? <Image source={{uri:asset.uri}} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
           : <><VideoView player={player} contentFit="contain" nativeControls={false} style={{width:'100%',height:'100%'}}/><TouchableOpacity onPress={togglePlayback} style={{position:'absolute',alignSelf:'center',width:58,height:58,borderRadius:29,backgroundColor:'#17112BCC',borderWidth:1,borderColor:'#D8B4FE',alignItems:'center',justifyContent:'center'}}><Ionicons name={playing?'pause':'play'} size={27} color="white"/></TouchableOpacity><View style={{position:'absolute',top:12,left:12,paddingHorizontal:10,paddingVertical:6,borderRadius:12,backgroundColor:'#17112BCC'}}><Text style={{color:'#E9D5FF',fontSize:9,fontWeight:'900',letterSpacing:1}}>ELŐNÉZET</Text></View></>)
           : <><LinearGradient colors={['#321A50','#111426']} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><View style={{width:86,height:86,borderRadius:28,backgroundColor:'#A855F733',borderWidth:1,borderColor:'#D8B4FE88',alignItems:'center',justifyContent:'center'}}><Ionicons name="film-outline" size={40} color="#D8B4FE"/></View><Text style={{color:C.white,fontSize:16,fontWeight:'900',marginTop:16}}>A vászon készen áll</Text><Text style={{color:C.muted,fontSize:11,marginTop:6}}>A kiválasztott média itt jelenik meg.</Text></>}
       </View>
-      {asset?.type==='video'&&<View style={{marginTop:10,padding:12,borderRadius:16,backgroundColor:'#17152B',borderWidth:1,borderColor:'#76549A'}}>
+      {asset?.type==='video'&&<View style={{marginTop:10,padding:12,borderRadius:16,backgroundColor:C.panel2,borderWidth:1,borderColor:'#76549A'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
           <Text style={{color:C.white,fontSize:12,fontWeight:'800'}}>Lejátszási sebesség</Text>
           <TouchableOpacity onPress={()=>setMuted(value=>!value)} style={{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:7,borderRadius:10,backgroundColor:'#FFFFFF0D'}}>

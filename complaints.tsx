@@ -15,13 +15,13 @@ export default function Complaints(){
   setRows((data??[]).map((r:any)=>({...r,reporterName:names.get(r.reporter_id)||'VORQYNE-tag',reportedName:names.get(r.reported_user_id)||'VORQYNE-tag'})));setLoading(false);})();},[]);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
- <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>Panaszok · OWNER</Text>
+ <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:16}}>Panaszok · OWNER</Text>
  {loading?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Betöltés…</Text></GlassCard>:isOwner===false?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></GlassCard>:errorText?<GlassCard style={{padding:18}}><Text style={{color:'#FF8BB5'}}>Nem sikerült betölteni: {errorText}</Text></GlassCard>:rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Nincs panaszbejelentés.</Text></GlassCard>:
  rows.map(r=><GlassCard key={r.id} style={{padding:16,marginBottom:10}}>
-  <Text style={{color:'white',fontWeight:'900'}}>{r.category}</Text>
+  <Text style={{color:C.white,fontWeight:'900'}}>{r.category}</Text>
   <Text style={{color:C.muted,marginTop:6}}>Típus: {r.content_type} · Tartalom: {r.content_id}</Text>
   <Text style={{color:C.muted}}>Bejelentő: {r.reporterName} · Jelentett: {r.reportedName}</Text>
-  <Text style={{color:'white',marginTop:8}}>{r.details}</Text>
+  <Text style={{color:C.white,marginTop:8}}>{r.details}</Text>
   <Text style={{color:C.muted,marginTop:6}}>{new Date(r.created_at).toLocaleString('hu-HU')}</Text>
   {!!r.link&&<TouchableOpacity onPress={()=>Linking.openURL(r.link)}><Text style={{color:C.cyan,marginTop:8,fontWeight:'800'}}>Hivatkozás megnyitása</Text></TouchableOpacity>}
  </GlassCard>)}

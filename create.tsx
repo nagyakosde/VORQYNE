@@ -76,7 +76,7 @@ export default function Create() {
         <LinearGradient colors={['#9D35C9', '#5426A3', '#20204A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 126, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 10 }}>
             <Text style={{ color: '#FFD4F0', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 }}>VORQYNE LIVE</Text>
-            <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', marginTop: 7 }}>Indíts élő adást</Text>
+            <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', marginTop: 7 }}>Indíts élő adást</Text>
             <Text style={{ color: '#E4D6F4', fontSize: 12, marginTop: 5 }}>Kapcsolódj a közösségedhez valós időben.</Text>
           </View>
           <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: '#FFFFFF24', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF55' }}>

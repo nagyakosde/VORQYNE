@@ -107,7 +107,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
   }
   const chip = (active: boolean) => ({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    backgroundColor: active ? '#7C3AED' : '#1B1633', borderWidth: 1, borderColor: active ? '#C084FC' : '#3B2D5C',
+    backgroundColor: active ? '#7C3AED' : C.panel2, borderWidth: 1, borderColor: active ? '#C084FC' : '#3B2D5C',
   });
   return <>
     <TouchableOpacity onPress={() => setOpen(true)} accessibilityRole="button"
@@ -116,36 +116,36 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
         ? { width: 36, height: 36, borderRadius: 18, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center' }
         : { marginTop: 10, padding: 13, borderRadius: 14, backgroundColor: '#7F1D1D', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
       <Ionicons name="shield-outline" size={compact ? 18 : 19} color="white" />
-      {!compact && <Text style={{ color: 'white', fontWeight: '900' }}>{label ?? (mode === 'user' ? 'OWNER · Felhasználó tiltása' : 'OWNER · LIVE kezelése')}</Text>}
+      {!compact && <Text style={{ color:'white', fontWeight: '900' }}>{label ?? (mode === 'user' ? 'OWNER · Felhasználó tiltása' : 'OWNER · LIVE kezelése')}</Text>}
     </TouchableOpacity>
     <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
-        <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+        <ScrollView style={{ maxHeight: '88%', backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{mode === 'user' ? 'Felhasználó tiltása' : 'LIVE tiltása'}{targetName ? ` · ${targetName}` : ''}</Text>
+          <Text style={{ color:C.white, fontSize: 20, fontWeight: '900' }}>{mode === 'user' ? 'Felhasználó tiltása' : 'LIVE tiltása'}{targetName ? ` · ${targetName}` : ''}</Text>
           <Text style={{ color: C.muted, marginTop: 6, lineHeight: 19 }}>A tiltás az egész alkalmazásban érvényes minden felhasználóra, nem csak nálad rejt el tartalmat. Az okról automatikus e-mail megy a felhasználónak.</Text>
           {isBanActive(banUntil) && (
             <TouchableOpacity disabled={busy} onPress={submitUnban} style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: '#047857', alignItems: 'center' }}>
-              <Text style={{ color: 'white', fontWeight: '900' }}>{mode==='user'?'Felhasználó tiltásának feloldása':'LIVE tiltás feloldása'}{banUntil==='infinity'?' (végleges)':''}</Text>
+              <Text style={{ color:'white', fontWeight: '900' }}>{mode==='user'?'Felhasználó tiltásának feloldása':'LIVE tiltás feloldása'}{banUntil==='infinity'?' (végleges)':''}</Text>
             </TouchableOpacity>
           )}
           {mode === 'live' && !!sessionId && (
             <TouchableOpacity onPress={stopLive} style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: '#E11D48', alignItems: 'center' }}>
-              <Text style={{ color: 'white', fontWeight: '900' }}>LIVE azonnali leállítása minden nézőnél</Text>
+              <Text style={{ color:'white', fontWeight: '900' }}>LIVE azonnali leállítása minden nézőnél</Text>
             </TouchableOpacity>
           )}
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
-            <TouchableOpacity style={chip(!permanent)} onPress={() => setPermanent(false)}><Text style={{ color: 'white', fontWeight: '800' }}>Ideiglenes</Text></TouchableOpacity>
-            <TouchableOpacity style={chip(permanent)} onPress={() => setPermanent(true)}><Text style={{ color: 'white', fontWeight: '800' }}>Végleges</Text></TouchableOpacity>
+            <TouchableOpacity style={chip(!permanent)} onPress={() => setPermanent(false)}><Text style={{ color:C.white, fontWeight: '800' }}>Ideiglenes</Text></TouchableOpacity>
+            <TouchableOpacity style={chip(permanent)} onPress={() => setPermanent(true)}><Text style={{ color:C.white, fontWeight: '800' }}>Végleges</Text></TouchableOpacity>
             {!permanent && <>
-              <TouchableOpacity style={chip(unit === 'hour')} onPress={() => setUnit('hour')}><Text style={{ color: 'white', fontWeight: '800' }}>Órában</Text></TouchableOpacity>
-              <TouchableOpacity style={chip(unit === 'day')} onPress={() => setUnit('day')}><Text style={{ color: 'white', fontWeight: '800' }}>Napban</Text></TouchableOpacity>
+              <TouchableOpacity style={chip(unit === 'hour')} onPress={() => setUnit('hour')}><Text style={{ color:C.white, fontWeight: '800' }}>Órában</Text></TouchableOpacity>
+              <TouchableOpacity style={chip(unit === 'day')} onPress={() => setUnit('day')}><Text style={{ color:C.white, fontWeight: '800' }}>Napban</Text></TouchableOpacity>
             </>}
           </View>
           {!permanent && <TextInput value={amount} onChangeText={v => setAmount(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad"
             accessibilityLabel="Tiltás időtartama"
-            style={{ marginTop: 12, color: 'white', backgroundColor: '#171233', borderRadius: 14, padding: 14, fontSize: 17, fontWeight: '800' }} />}
-          <Text style={{ color: 'white', fontWeight: '900', marginTop: 18, marginBottom: 8 }}>Tiltás oka</Text>
+            style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14, fontSize: 17, fontWeight: '800' }} />}
+          <Text style={{ color:C.white, fontWeight: '900', marginTop: 18, marginBottom: 8 }}>Tiltás oka</Text>
           <View style={{ gap: 8 }}>
             {MODERATION_REASONS.map(r => (
               <TouchableOpacity key={r} onPress={() => { setReason(r); setCustomReason(''); }}
@@ -155,10 +155,10 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
             ))}
           </View>
           <TextInput value={customReason} onChangeText={setCustomReason} placeholder="Egyéni ok (opcionális)" placeholderTextColor="#8B84A8"
-            style={{ marginTop: 12, color: 'white', backgroundColor: '#171233', borderRadius: 14, padding: 14 }} />
+            style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14 }} />
           <TouchableOpacity disabled={busy} onPress={submitBan}
             style={{ marginTop: 18, padding: 15, borderRadius: 15, backgroundColor: busy ? '#4B3A6B' : '#DC2626', alignItems: 'center' }}>
-            <Text style={{ color: 'white', fontWeight: '900' }}>{busy ? 'Tiltás folyamatban…' : permanent ? 'Végleges tiltás mindenhol' : 'Ideiglenes tiltás mindenhol'}</Text>
+            <Text style={{ color:'white', fontWeight: '900' }}>{busy ? 'Tiltás folyamatban…' : permanent ? 'Végleges tiltás mindenhol' : 'Ideiglenes tiltás mindenhol'}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setOpen(false)} style={{ marginTop: 10, padding: 13, alignItems: 'center' }}>
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
@@ -189,9 +189,9 @@ export function BanGuard() {
   }, []);
   if (!ban) return null;
   const permanent = ban.until === 'infinity';
-  return <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#070512', zIndex: 9998, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+  return <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.bg, zIndex: 9998, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
     <Ionicons name="shield-outline" size={54} color="#F43F5E" />
-    <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', marginTop: 16, textAlign: 'center' }}>Fiókod tiltva van</Text>
+    <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', marginTop: 16, textAlign: 'center' }}>Fiókod tiltva van</Text>
     <Text style={{ color: C.muted, marginTop: 10, textAlign: 'center', lineHeight: 21 }}>
       {permanent ? 'A tiltás végleges.' : `A tiltás eddig tart: ${new Date(ban.until).toLocaleString('hu-HU')}. Lejárat után automatikusan feloldódik.`}
       {ban.reason ? `\nOk: ${ban.reason}` : ''}

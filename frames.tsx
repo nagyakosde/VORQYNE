@@ -1,3 +1,4 @@
+import {useAppTheme} from '@/lib/appTheme';
 import React,{useEffect,useRef,useState} from 'react';
 import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,Animated,Easing,Alert} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -21,6 +22,7 @@ const FRAMES=[
  {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:2500,color:'#22D3EE'},
 ];
 export default function Frames(){
+ useAppTheme();
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
  const [nextSpin,setNextSpin]=useState(0);const [prize,setPrize]=useState('');
  const [balance,setBalance]=useState<number|null>(null);const [unlimited,setUnlimited]=useState(false);
@@ -82,10 +84,10 @@ export default function Frames(){
  const rotate=spinAnim.interpolate({inputRange:[0,1],outputRange:['0deg','1440deg']});
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
- <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
+ <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
  <Text style={{color:C.muted,marginBottom:14,lineHeight:19}}>A keretek és a szerencsekerék VORQYNE COIN-t használnak. Ez külön extra rendszer a LIVE-ajándékok COIN-jától: nincs pénzbeli értéke, készpénzre nem váltható.</Text>
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
-  <Text style={{color:'white',fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
+  <Text style={{color:C.white,fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
   <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · VORQYNE COIN egyenleg: {unlimited?'∞':balance??'—'} VORQYNE COIN</Text>
   <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
@@ -96,7 +98,7 @@ export default function Frames(){
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
   {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:'#120E24',borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
    <ExpoImage source={group==='Prémium'?frameArtwork:group==='Haladó'?frameAdv:group==='Közepes'?frameMid:frameBasic} contentFit="contain" style={{width:96,height:96}}/>
-   <Text style={{color:'white',fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
+   <Text style={{color:C.white,fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
    <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}

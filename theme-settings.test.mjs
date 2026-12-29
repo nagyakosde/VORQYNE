@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+
+function luminance(hex) {
+  const c = hex.replace('#', '').slice(0, 6);
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function palette(mode) {
+  const src = read('theme.ts');
+  const block = src.split(mode + ': {')[1].split('}')[0];
+  const get = k => block.match(new RegExp(k + ": '(#[0-9A-Fa-f]{6})'"))[1];
+  return { bg: get('bg'), text: get('white'), muted: get('muted') };
+}
+
+test('téma beállítás: világos fehér/fekete, sötét fekete/fehér, VORQYNE alapértelmezett, olvasható kontraszt', () => {
+  const light = palette('light'), dark = palette('dark'), vorqyne = palette('vorqyne');
+  assert.equal(light.bg, '#FFFFFF');
+  assert.ok(luminance(light.text) < 0.05, 'világos módban fekete szöveg');
+  assert.equal(dark.bg, '#000000');
+  assert.ok(luminance(dark.text) > 0.9, 'sötét módban fehér szöveg');
+  assert.ok(luminance(vorqyne.bg) < 0.05 && luminance(vorqyne.text) > 0.8);
+  for (const p of [light, dark, vorqyne]) {
+    const ratio = (Math.max(luminance(p.bg), luminance(p.text)) + 0.05) /
+      (Math.min(luminance(p.bg), luminance(p.text)) + 0.05);
+    assert.ok(ratio > 10, 'fő szöveg kontrasztja erős');
+    const mutedRatio = (Math.max(luminance(p.bg), luminance(p.muted)) + 0.05) /
+      (Math.min(luminance(p.bg), luminance(p.muted)) + 0.05);
+    assert.ok(mutedRatio > 4.5, 'másodlagos szöveg is olvasható');
+  }
+});
+
+test('téma beállítás: Beállításokban mindenki elérheti, választás perzisztens, egész appra hat', () => {
+  const settings = read('settings.tsx');
+  assert.match(settings, /TÉMA BEÁLLÍTÁS/);
+  assert.match(settings, /Világos mód/);
+  assert.match(settings, /Sötét mód/);
+  assert.match(settings, /VORQYNE mód/);
+  assert.match(settings, /Alapértelmezett neon világ/);
+  assert.match(settings, /useAppTheme/);
+  const provider = read('lib/appTheme.tsx');
+  assert.match(provider, /THEME_STORAGE_KEY/);
+  assert.match(provider, /AsyncStorage\.setItem\(THEME_STORAGE_KEY/);
+  assert.match(provider, /AsyncStorage\.getItem\(THEME_STORAGE_KEY/);
+  assert.match(provider, /applyThemeMode/);
+  const layout = read('_layout.tsx');
+  assert.match(layout, /ThemeProvider/);
+  assert.match(layout, /mode==='light'\?'dark':'light'/);
+  // Shared surfaces follow the palette, not fixed dark colours.
+  assert.match(read('PremiumUI.tsx'), /backgroundColor:C\.glass/);
+  assert.match(read('components/PrimaryNav.tsx'), /colors=\{\[C\.nav2, C\.nav\]\}/);
+  for (const f of ['profile.tsx', 'explore.tsx', 'notifications.tsx', 'shop.tsx', 'settings.tsx']) {
+    assert.match(read(f), /useAppTheme\(\)/, f);
+  }
+});
+
+test('téma beállítás: videófelületen a szöveg fehér marad minden témában', () => {
+  for (const f of ['home.tsx', 'live-viewer.tsx', 'components/VideoActionRail.tsx']) {
+    assert.match(read(f), /color: ?'white'|color="white"/, f);
+  }
+  assert.doesNotMatch(read('components/VideoActionRail.tsx'), /color: ?C\.white/);
+});

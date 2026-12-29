@@ -24,7 +24,7 @@ export default function AudioLibrary() {
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
     <Screen>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:7,marginBottom:10}}>
-        <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} style={{width:42,height:42,borderRadius:14,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}>
+        <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} style={{width:42,height:42,borderRadius:14,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}>
           <Ionicons name="chevron-back" size={22} color={C.white}/>
         </TouchableOpacity>
         <View style={{alignItems:'flex-end'}}>

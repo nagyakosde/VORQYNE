@@ -1,3 +1,4 @@
+import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,6 +34,7 @@ const filters = [
 type Profile = { id: string; username: string | null; display_name: string; avatar_url?: string | null; role?: string | null };
 
 export default function Explore() {
+ useAppTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Profile[]>([]);
   const [videoResults, setVideoResults] = useState<OwnerVideoState[]>([]);
@@ -106,25 +108,25 @@ export default function Explore() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
       <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />
-            <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1.1, marginLeft: 9 }}>VORQYNE</Text>
+            <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', letterSpacing: 1.1, marginLeft: 9 }}>VORQYNE</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', shadowColor: '#A855F7', shadowOpacity: 0.45, shadowRadius: 12 }}>
+            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', shadowColor: '#A855F7', shadowOpacity: 0.45, shadowRadius: 12 }}>
               <Ionicons name="notifications-outline" size={22} color="white" />
               <View style={{ position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF2EAA' }} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 12 }}>
+            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 12 }}>
               <BrandMark size={34} />
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={{ color: 'white', fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>Felfedezés</Text>
+        <Text style={{ color:C.white, fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>Felfedezés</Text>
         <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 2, marginBottom: 8 }}>Fedezd fel, ami inspirál.</Text>
 
         <LinearGradient colors={['#1B0B32', '#2A1160', '#160B38']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 15, paddingRight: 5, marginBottom: 8, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
@@ -138,23 +140,23 @@ export default function Explore() {
           </TouchableOpacity>
         </LinearGradient>
 
-        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Fedezd fel, élő adások megnyitása" style={{ height: 208, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
+        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Fedezd fel, élő adások megnyitása" style={{ height: 208, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
           <Image source={exploreHeroArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '84%', height: '100%' }} />
           <LinearGradient colors={['#030008', '#030008E8', '#03000855', 'transparent']} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
           <View style={{ flex: 1, padding: 14, justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ backgroundColor: '#FF2E7E', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color: 'white', fontSize: 11, fontWeight: '900' }}>● LIVE</Text></View>
-              <Text style={{ color: 'white', fontSize: 12, fontWeight: '700' }}>12,4 E néző</Text>
+              <View style={{ backgroundColor: '#FF2E7E', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 11, fontWeight: '900' }}>● LIVE</Text></View>
+              <Text style={{ color:'white', fontSize: 12, fontWeight: '700' }}>12,4 E néző</Text>
               <Ionicons name="eye-outline" size={15} color="white" />
             </View>
             <View>
-              <Text style={{ color: 'white', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>CREATE</Text>
+              <Text style={{ color:'white', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>CREATE</Text>
               <Text style={{ color: '#FF4BC4', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>CONNECT</Text>
               <Text style={{ color: '#38BDF8', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>INSPIRE</Text>
-              <Text style={{ color: 'white', fontSize: 12.5, marginTop: 5 }}>Fedezd fel a pillanatot</Text>
+              <Text style={{ color:'white', fontSize: 12.5, marginTop: 5 }}>Fedezd fel a pillanatot</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9 }}>
                 <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 15, paddingVertical: 8 }}>
-                  <Text style={{ color: 'white', fontSize: 12.5, fontWeight: '800' }}>Fedezd fel  →</Text>
+                  <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>Fedezd fel  →</Text>
                 </LinearGradient>
                 <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>Alkotók most élőben</Text>
               </View>
@@ -168,8 +170,8 @@ export default function Explore() {
             return (
               <TouchableOpacity key={item.label} onPress={() => chooseFilter(item.label)} accessibilityRole="button" accessibilityState={{ selected }} activeOpacity={0.85} style={{ flex: item.label === 'Hashtag' ? 1.18 : 1 }}>
                 <LinearGradient colors={selected ? ['#FF2EAA', '#7C3AED', '#2563EB'] : item.label === 'LIVE' ? ['#4A1038', '#2A1160'] : ['#24103F', '#1B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 40, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6, shadowColor: selected ? '#F02BAF' : 'transparent', shadowOpacity: selected ? 0.45 : 0, shadowRadius: 14, elevation: selected ? 6 : 0 }}>
-                  {item.label === 'Hashtag' ? <Text style={{ color: 'white', fontSize: 17, fontWeight: '900' }}>#</Text> : <Ionicons name={item.icon as any} size={17} color="white" />}
-                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 13, fontWeight: '800' }}>{item.label}</Text>
+                  {item.label === 'Hashtag' ? <Text style={{ color:'white', fontSize: 17, fontWeight: '900' }}>#</Text> : <Ionicons name={item.icon as any} size={17} color="white" />}
+                  <Text numberOfLines={1} style={{ color:'white', fontSize: 13, fontWeight: '800' }}>{item.label}</Text>
                   {item.label === 'LIVE' && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF2EAA' }} />}
                 </LinearGradient>
               </TouchableOpacity>
@@ -191,10 +193,10 @@ export default function Explore() {
                 <Text style={{ color: 'white', fontSize: 12, fontWeight: '900', letterSpacing: 1 }}>AI</Text>
               </View>
               <View style={{ position: 'absolute', left: 14, bottom: 13, right: 150 }}>
-                <Text style={{ color: 'white', fontSize: 23, fontWeight: '900' }}>VORQI AI segéd</Text>
+                <Text style={{ color:'white', fontSize: 23, fontWeight: '900' }}>VORQI AI segéd</Text>
                 <Text style={{ color: '#F3EAFB', fontSize: 12.5, marginTop: 3, lineHeight: 17 }}>Kérdezz bármit – magyarul is ért.</Text>
                 <LinearGradient colors={['#FF2EAA', '#7C3AED', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 9 }}>
-                  <Text style={{ color: 'white', fontSize: 12.5, fontWeight: '800' }}>Beszélgetés indítása</Text>
+                  <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>Beszélgetés indítása</Text>
                 </LinearGradient>
               </View>
             </LinearGradient>
@@ -238,52 +240,52 @@ export default function Explore() {
           </>
         ) : (
           <>
-            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ height: 128, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ height: 128, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#7C3AED', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreShopArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '80%', height: '100%' }} />
               <LinearGradient colors={['#030008', '#030008D9', '#03000844', 'transparent']} locations={[0, 0.36, 0.64, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', left: 14, bottom: 13 }}>
                 <Text style={{ color: '#FF7AD7', fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>VORQYNE</Text>
-                <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', marginTop: 2 }}>VORQYNE Webshop</Text>
-                <Text style={{ color: '#E7DEF5', fontSize: 12, marginTop: 2 }}>Új merch drop érkezett</Text>
+                <Text style={{ color:'white', fontSize: 19, fontWeight: '900', marginTop: 2 }}>VORQYNE Webshop</Text>
+                <Text style={{ color:C.muted, fontSize: 12, marginTop: 2 }}>Új merch drop érkezett</Text>
               </View>
               <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: '#03000899', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999 }}>
-                <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>Új kollekció</Text>
+                <Text style={{ color:'white', fontSize: 11, fontWeight: '700' }}>Új kollekció</Text>
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/games' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Játékok, párbajozz VORQYNE COIN tétben" style={{ height: 150, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/games' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Játékok, párbajozz VORQYNE COIN tétben" style={{ height: 150, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D82FC2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={gamesBannerArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
             </TouchableOpacity>
 
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              <TouchableOpacity onPress={() => router.push('/frames')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Nyereményjáték" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#F59E0B', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
+              <TouchableOpacity onPress={() => router.push('/frames')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Nyereményjáték" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor:C.panel2, shadowColor: '#F59E0B', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreWheelArtwork as any} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: 112 }} />
                 <LinearGradient colors={['transparent', '#0B0518']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                <View style={{ position: 'absolute', top: 9, left: 9, backgroundColor: '#030008B3', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color: 'white', fontSize: 10.5, fontWeight: '700' }}>🎁 Nyeremények</Text></View>
+                <View style={{ position: 'absolute', top: 9, left: 9, backgroundColor: '#030008B3', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 10.5, fontWeight: '700' }}>🎁 Nyeremények</Text></View>
                 <View style={{ position: 'absolute', left: 11, right: 34, bottom: 10 }}>
-                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 14, fontWeight: '900' }} adjustsFontSizeToFit minimumFontScale={0.82}>Nyereményjáték</Text>
-                  <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginTop: 2 }}>Nyerj prémium jutalmakat</Text>
+                  <Text numberOfLines={1} style={{ color:'white', fontSize: 14, fontWeight: '900' }} adjustsFontSizeToFit minimumFontScale={0.82}>Nyereményjáték</Text>
+                  <Text numberOfLines={1} style={{ color:C.muted, fontSize: 11, marginTop: 2 }}>Nyerj prémium jutalmakat</Text>
                 </View>
                 <View style={{ position: 'absolute', right: 9, bottom: 9, width: 28, height: 28, borderRadius: 14, backgroundColor: '#2A1160CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="arrow-forward" size={15} color="white" /></View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setActive('Trend')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Felkapott alkotók" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor: '#160B28', shadowColor: '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
+              <TouchableOpacity onPress={() => setActive('Trend')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Felkapott alkotók" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor:C.panel2, shadowColor: '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreCreatorsArtwork as any} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: 112 }} />
                 <LinearGradient colors={['transparent', '#0B0518']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
                 <View style={{ position: 'absolute', left: 11, right: 34, bottom: 10 }}>
                   <Text style={{ color: '#FF7AD7', fontSize: 10.5, fontWeight: '800' }}>↗ Felkapott</Text>
-                  <Text numberOfLines={1} style={{ color: 'white', fontSize: 14, fontWeight: '900', marginTop: 1 }} adjustsFontSizeToFit minimumFontScale={0.82}>Felkapott alkotók</Text>
-                  <Text numberOfLines={1} style={{ color: '#E7DEF5', fontSize: 11, marginTop: 2 }}>Ezen a héten</Text>
+                  <Text numberOfLines={1} style={{ color:'white', fontSize: 14, fontWeight: '900', marginTop: 1 }} adjustsFontSizeToFit minimumFontScale={0.82}>Felkapott alkotók</Text>
+                  <Text numberOfLines={1} style={{ color:C.muted, fontSize: 11, marginTop: 2 }}>Ezen a héten</Text>
                 </View>
                 <View style={{ position: 'absolute', right: 9, bottom: 9, width: 28, height: 28, borderRadius: 14, backgroundColor: '#2A1160CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="arrow-forward" size={15} color="white" /></View>
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity onPress={() => router.push('/hashtag' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Hashtagek" style={{ height: 138, borderRadius: 16, overflow: 'hidden', marginBottom: 4, backgroundColor: '#120826', shadowColor: '#2563EB', shadowOpacity: 0.32, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/hashtag' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Hashtagek" style={{ height: 138, borderRadius: 16, overflow: 'hidden', marginBottom: 4, backgroundColor:C.panel2, shadowColor: '#2563EB', shadowOpacity: 0.32, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreHashtagArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '82%', height: '100%' }} />
               <LinearGradient colors={['#030008', '#030008D9', '#03000844', 'transparent']} locations={[0, 0.38, 0.66, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', left: 14, bottom: 12, right: 52 }}>
-                <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}><Text style={{ color: '#FF4BC4' }}>#</Text> Hashtagek</Text>
-                <Text style={{ color: '#E7DEF5', fontSize: 12, marginTop: 2 }}>Találd meg a közösséged</Text>
+                <Text style={{ color:C.white, fontSize: 20, fontWeight: '900' }}><Text style={{ color: '#FF4BC4' }}>#</Text> Hashtagek</Text>
+                <Text style={{ color:C.muted, fontSize: 12, marginTop: 2 }}>Találd meg a közösséged</Text>
                 <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
                   {['#vorqyne', '#live', '#create', '#inspire'].map(tag => <View key={tag} style={{ backgroundColor: '#24103FCC', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 }}><Text style={{ color: '#F0A6E4', fontSize: 10, fontWeight: '700' }}>{tag}</Text></View>)}
                 </View>

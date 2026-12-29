@@ -12,10 +12,12 @@ import WellbeingGuard from '@/components/WellbeingGuard';
 import VorqiFloatingIcon from '@/components/VorqiFloatingIcon';
 import { BanGuard } from '@/components/OwnerControls';
 import { registerPushTokenIfAvailable, unregisterPushToken } from '@/lib/pushNotifications';
+import { ThemeProvider, useAppTheme } from '@/lib/appTheme';
 
 registerGlobals();
 
-export default function RootLayout() {
+function RootInner() {
+  const { mode } = useAppTheme();
   const [debug,setDebug]=useState('');
   useEffect(()=>{const g:any=globalThis;const old=g.ErrorUtils?.getGlobalHandler?.();g.ErrorUtils?.setGlobalHandler?.((e:any,f:boolean)=>{setDebug(String(e?.message||e));old?.(e,f);});},[]);
   useEffect(() => {
@@ -43,8 +45,10 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={mode==='light'?'dark':'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade', gestureEnabled: false }} />
-    <MiniLive /><WellbeingGuard /><VorqiFloatingIcon /><BanGuard />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:'white',fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
+    <MiniLive /><WellbeingGuard /><VorqiFloatingIcon /><BanGuard />{!!debug&&<View style={{position:'absolute',top:40,left:12,right:12,backgroundColor:'#7F1D1D',borderRadius:12,padding:12,zIndex:9999}}><Text style={{color:C.white,fontWeight:'800'}}>HIBA: {debug}</Text></View>}</SafeAreaProvider>
   );
 }
+
+export default function RootLayout() { return <ThemeProvider><RootInner /></ThemeProvider>; }

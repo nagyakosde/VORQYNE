@@ -1,3 +1,5 @@
+import {useAppTheme} from '@/lib/appTheme';
+import {C} from '@/lib/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
@@ -21,6 +23,7 @@ const tabs: Tab[] = ['Neked', 'Követed', 'Trending', 'Mentett'];
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function Videos() {
+ useAppTheme();
   const [tab, setTab] = useState<Tab>('Neked');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
@@ -101,19 +104,19 @@ export default function Videos() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#030008' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
       <KeyboardSafeView><ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BrandMark size={42} />
-            <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1.1, marginLeft: 9 }}>VORQYNE</Text>
+            <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', letterSpacing: 1.1, marginLeft: 9 }}>VORQYNE</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', shadowColor: '#A855F7', shadowOpacity: 0.45, shadowRadius: 12 }}>
-              <Ionicons name="notifications-outline" size={22} color="white" />
+            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', shadowColor: '#A855F7', shadowOpacity: 0.45, shadowRadius: 12 }}>
+              <Ionicons name="notifications-outline" size={22} color={C.white} />
               <View style={{ position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF2EAA' }} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#160B28', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 12 }}>
+            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#FF2EAA', shadowOpacity: 0.45, shadowRadius: 12 }}>
               <BrandMark size={34} />
             </TouchableOpacity>
           </View>
@@ -141,7 +144,7 @@ export default function Videos() {
           </View>
         ) : (
           <>
-            <TouchableOpacity onPress={() => open(featured)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={'Kiemelt videó: ' + featured.title} style={{ height: 218, borderRadius: 18, overflow: 'hidden', marginBottom: 10, backgroundColor: '#120826', shadowColor: '#D82FC2', shadowOpacity: 0.38, shadowRadius: 18, elevation: 8 }}>
+            <TouchableOpacity onPress={() => open(featured)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={'Kiemelt videó: ' + featured.title} style={{ height: 218, borderRadius: 18, overflow: 'hidden', marginBottom: 10, backgroundColor:C.panel2, shadowColor: '#D82FC2', shadowOpacity: 0.38, shadowRadius: 18, elevation: 8 }}>
               <Image source={featured.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
               <LinearGradient colors={['transparent', '#030008E6']} locations={[0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               {isOwner && featured.kind === 'post' && featured.userId !== currentUserId && <TouchableOpacity onPress={() => ownerDeleteVideo(featured.id, () => { setItems(current => current.filter(x => x.id !== featured.id)); setAllItems(current => current.filter(x => x.id !== featured.id)); })} accessibilityRole="button" accessibilityLabel="OWNER videó törlése mindenkinél" style={{ position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}><Ionicons name="trash-outline" size={18} color="white" /></TouchableOpacity>}
@@ -168,7 +171,7 @@ export default function Videos() {
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
               {visible.map((item, index) => (
-                <TouchableOpacity key={item.id} onPress={() => open(item)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={item.title} style={{ width: '48.8%', height: 218, borderRadius: 16, overflow: 'hidden', marginBottom: 10, backgroundColor: '#160B28', shadowColor: index % 2 ? '#2563EB' : '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
+                <TouchableOpacity key={item.id} onPress={() => open(item)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={item.title} style={{ width: '48.8%', height: 218, borderRadius: 16, overflow: 'hidden', marginBottom: 10, backgroundColor:C.panel2, shadowColor: index % 2 ? '#2563EB' : '#D82FC2', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                   <Image source={item.image} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} />
                   <LinearGradient colors={['transparent', '#030008F2']} locations={[0.42, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
                   <View style={{ position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#030008B3', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play" size={17} color="white" style={{ marginLeft: 2 }} /></View>{item.canEdit && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: item.kind === 'movie' ? { movieIndex: String(item.movieIndex ?? 0) } : { postId: item.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={17} color="white" /></TouchableOpacity>}{isOwner && item.kind === 'post' && item.userId !== currentUserId && <TouchableOpacity onPress={() => ownerDeleteVideo(item.id, () => { setItems(current => current.filter(x => x.id !== item.id)); setAllItems(current => current.filter(x => x.id !== item.id)); })} accessibilityRole="button" accessibilityLabel="OWNER videó törlése mindenkinél" style={{ position: 'absolute', top: 9, left: 9, width: 34, height: 34, borderRadius: 17, backgroundColor: '#7F1D1D', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="trash-outline" size={17} color="white" /></TouchableOpacity>}

@@ -7,6 +7,6 @@ import {GlassCard} from '@/components/PremiumUI';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 export default function Screen(){return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
 <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
-<Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>LIVE vendégek</Text>
-{[['Meghívás élő adásra','A LIVE gazda maximum 6 vendéget hívhat meg kamerával és mikrofonnal.'],['Osztott képernyő','Ahányan vannak az adásban, annyi ablakra osztódik a képernyő.']].map(([t,b])=><GlassCard key={t} style={{marginBottom:12,padding:18}}><Text style={{color:'white',fontWeight:'900',fontSize:16}}>{t}</Text><Text style={{color:C.muted,marginTop:6,lineHeight:20}}>{b}</Text></GlassCard>)}
+<Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:16}}>LIVE vendégek</Text>
+{[['Meghívás élő adásra','A LIVE gazda maximum 6 vendéget hívhat meg kamerával és mikrofonnal.'],['Osztott képernyő','Ahányan vannak az adásban, annyi ablakra osztódik a képernyő.']].map(([t,b])=><GlassCard key={t} style={{marginBottom:12,padding:18}}><Text style={{color:C.white,fontWeight:'900',fontSize:16}}>{t}</Text><Text style={{color:C.muted,marginTop:6,lineHeight:20}}>{b}</Text></GlassCard>)}
 </PullRefreshScrollView></SafeAreaView>;}

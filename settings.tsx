@@ -15,12 +15,15 @@ import {VorqiAvatarView} from '@/components/VorqiAvatar';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 import {useT} from '@/lib/i18n/translations';
 import BirthdatePicker from '@/components/BirthdatePicker';
+import {useAppTheme} from '@/lib/appTheme';
+import type {ThemeMode} from '@/lib/theme';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
 
 export default function Settings(){
  const t=useT();
+ const {mode:themeMode,setMode:setThemeMode}=useAppTheme();
  const [reduceMotion,setReduceMotion]=useState(false);
  const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
@@ -109,6 +112,35 @@ export default function Settings(){
     <Link icon="shield-checkmark-outline" label="Adatvédelem" description="Láthatóság és fiókbiztonság" route="/privacy"/>
     <Link icon="notifications-outline" label={t('notifications')} description="Értesítési központ és olvasatlan események" route="/notifications"/>
     <Link icon="language-outline" label="Nyelv" description="Az alkalmazás nyelvének kiválasztása" route="/language"/>
+   </GlassCard>
+
+   <GlassCard style={{padding:16,marginBottom:13}}>
+    <Text style={{color:C.pink,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>TÉMA BEÁLLÍTÁS</Text>
+    <Text style={{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:-.4}}>Válaszd ki a megjelenést</Text>
+    <Text style={{color:C.muted,fontSize:11,marginTop:4,marginBottom:12}}>Mindenki számára elérhető, a választásod megmarad ezen az eszközön.</Text>
+    {([
+      {mode:'light' as ThemeMode,label:'Világos mód',desc:'Fehér háttér · fekete szöveg',swatch:'#FFFFFF',swatchText:'#0D0D14'},
+      {mode:'dark' as ThemeMode,label:'Sötét mód',desc:'Fekete háttér · fehér szöveg',swatch:'#000000',swatchText:'#FFFFFF'},
+      {mode:'vorqyne' as ThemeMode,label:'VORQYNE mód',desc:'Alapértelmezett neon világ',swatch:'#2A0B3D',swatchText:'#FF55A8'},
+    ]).map(o=>{
+      const selected=themeMode===o.mode;
+      return <TouchableOpacity key={o.mode} accessibilityRole="radio" accessibilityState={{selected}} accessibilityLabel={o.label}
+        onPress={()=>{setThemeMode(o.mode).catch(()=>Alert.alert('Mentési hiba','A téma beállítást nem sikerült elmenteni.'));}}
+        activeOpacity={.82}
+        style={{flexDirection:'row',alignItems:'center',padding:14,borderRadius:22,marginBottom:10,backgroundColor:selected?'rgba(216,27,116,0.14)':C.panel2,shadowColor:'#8B5CF6',shadowOpacity:selected?.22:.08,shadowRadius:14,shadowOffset:{width:0,height:5},elevation:selected?5:2}}>
+        <View style={{width:42,height:42,borderRadius:21,backgroundColor:o.swatch,alignItems:'center',justifyContent:'center',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,elevation:3}}>
+          <Text style={{color:o.swatchText,fontWeight:'900',fontSize:15}}>{o.mode==='vorqyne'?'V':o.mode==='light'?'☀':'☾'}</Text>
+        </View>
+        <View style={{marginLeft:13,flex:1}}>
+          <Text style={{color:C.white,fontWeight:'900',fontSize:15}}>{o.label}</Text>
+          <Text style={{color:C.muted,fontSize:11,marginTop:3}}>{o.desc}</Text>
+        </View>
+        <View style={{width:28,height:28,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:selected?'#D81B74':C.line}}>
+          {selected&&<Ionicons name="checkmark" size={17} color="#FFFFFF"/>}
+        </View>
+      </TouchableOpacity>;
+    })}
+    <Text style={{color:C.muted,fontSize:10,lineHeight:15}}>Világos módban a fehér szöveg automatikusan feketére vált, sötét módban fordítva. Videókon a szöveg olvasható marad.</Text>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>MEGJELENÉS ÉS HASZNÁLAT</Text>

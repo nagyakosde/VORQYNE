@@ -18,10 +18,10 @@ export default function Payouts(){
     Alert.alert('Kiutalási kérelem','A kérelem rögzítéséhez a kifizetési szolgáltató és az azonosítás aktiválása szükséges. A megadott adatok nem kerültek elküldésre.');
   };
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
-    <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={()=>router.canGoBack()?router.back():router.replace('/wallet')} style={{color:'white',fontWeight:'800'}}>Vissza</Text></View>
+    <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8}}><Ionicons name="chevron-back" size={22} color="white"/><Text onPress={()=>router.canGoBack()?router.back():router.replace('/wallet')} style={{color:C.white,fontWeight:'800'}}>Vissza</Text></View>
     <H title="Egyenleg kiutalása" sub="A COIN-egyenlegedet a bankszámlád devizanemében utalhatod ki." />
     <GlassCard>
-      <Text style={{color:'white',fontWeight:'900',marginBottom:10}}>Devizanem</Text>
+      <Text style={{color:C.white,fontWeight:'900',marginBottom:10}}>Devizanem</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap'}}>{currencies.map(c=><Chip key={c} label={c} active={currency===c} onPress={()=>setCurrency(c)}/>)}</View>
       <Field placeholder="Kiutalni kívánt COIN mennyiség" value={amount} onChangeText={setAmount} keyboardType="numeric"/>
       <Field placeholder="Számlatulajdonos neve" value={name} onChangeText={setName}/>

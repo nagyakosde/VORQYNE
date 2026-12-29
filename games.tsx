@@ -1,3 +1,4 @@
+import {C} from '@/lib/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions, Animated, Easing, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -420,23 +421,22 @@ export default function GamesScreen() {
 
   if (selectedGame !== 'gemstorm') {
     return (
-      <View style={{ flex: 1, backgroundColor: '#05040D' }}>
-        <StatusBar barStyle="light-content" />
-        <LinearGradient colors={['#160A33', '#05040D', '#071A33']} style={{ flex: 1, paddingHorizontal: 18, paddingTop: Platform.OS === 'ios' ? 58 : 42, paddingBottom: 112 }}>
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <LinearGradient colors={[C.panel2, C.bg, C.bg2]} style={{ flex: 1, paddingHorizontal: 18, paddingTop: Platform.OS === 'ios' ? 58 : 42, paddingBottom: 112 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <BrandMark size={44} />
             <View>
-              <Text style={{ color: 'white', fontSize: 26, fontWeight: '900' }}>VORQYNE <Text style={{ color: '#FF2EAA' }}>Játékok</Text></Text>
-              <Text style={{ color: '#CDBFE8', fontSize: 12 }}>Egyetlen játék, prémium szinten.</Text>
+              <Text style={{ color: C.white, fontSize: 26, fontWeight: '900' }}>VORQYNE <Text style={{ color: '#FF2EAA' }}>Játékok</Text></Text>
+              <Text style={{ color: C.muted, fontSize: 12 }}>Egyetlen játék, prémium szinten.</Text>
             </View>
           </View>
           {gameCards.map(game => (
             <TouchableOpacity key={game.id} onPress={() => router.push(`/games?game=${game.id}` as any)} activeOpacity={0.88}
-              style={{ marginTop: 22, borderRadius: 26, overflow: 'hidden', backgroundColor: '#120E24', shadowColor: '#FF2EAA', shadowOpacity: 0.55, shadowRadius: 22, elevation: 10 }}>
+              style={{ marginTop: 22, borderRadius: 26, overflow: 'hidden', backgroundColor: C.panel, shadowColor: '#FF2EAA', shadowOpacity: 0.55, shadowRadius: 22, elevation: 10 }}>
               <Image source={game.artwork as any} resizeMode="cover" style={{ width: '100%', height: 330 }} />
               <View style={{ padding: 16 }}>
-                <Text style={{ color: 'white', fontSize: 22, fontWeight: '900' }}>{game.title}</Text>
-                <Text style={{ color: '#CDBFE8', marginTop: 4 }}>{game.sub}</Text>
+                <Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>{game.title}</Text>
+                <Text style={{ color: C.muted, marginTop: 4 }}>{game.sub}</Text>
                 <Text style={{ color: '#FF8AD9', fontWeight: '900', marginTop: 10 }}>▶ Párbaj megnyitása</Text>
               </View>
             </TouchableOpacity>

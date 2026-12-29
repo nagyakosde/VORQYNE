@@ -1,3 +1,4 @@
+import {useAppTheme} from '@/lib/appTheme';
 import React,{useEffect,useState} from 'react';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Image,Alert,ActivityIndicator} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,6 +14,7 @@ import {reservedProfileNameError} from '@/lib/profileName';
 
 const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'#51456B',backgroundColor:'#0C1220',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
 export default function ProfileEdit(){
+ useAppTheme();
  const [userId,setUserId]=useState<string|null>(null);
  const [username,setUsername]=useState('');
  const [displayName,setDisplayName]=useState('');

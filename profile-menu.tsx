@@ -1,3 +1,5 @@
+import {useAppTheme} from '@/lib/appTheme';
+import {C} from '@/lib/theme';
 import React, { useCallback, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
@@ -13,6 +15,7 @@ import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 
 export default function ProfileMenu() {
+ useAppTheme();
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
   const [unlimitedCoins, setUnlimitedCoins] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
@@ -58,31 +61,31 @@ export default function ProfileMenu() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
       <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <BrandMark size={46} />
-          <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
+          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
           <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Bezárás" style={{ padding: 7 }}>
             <Ionicons name="close" size={28} color="white" />
           </TouchableOpacity>
         </View>
 
         <View style={{flexDirection:'row',alignItems:'flex-end',marginTop:14,marginBottom:16}}>
-          <Text style={{ color: 'white', fontSize: 30, fontWeight: '900' }}>Profil </Text>
+          <Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>Profil </Text>
           <Text style={{ color: '#FF5BCB', fontSize: 30, fontWeight: '900' }}>menü</Text>
-          <Text style={{ color: '#B9AEC8', fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
+          <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
         </View>
 
         <LinearGradient colors={['#3B0A4D','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
-          {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'#05040D',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
+          {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:C.bg,alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
           <View style={{flex:1}}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:17,fontWeight:'900'}}>{displayName}</Text>
-            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{color:'#C8BCD6',fontSize:12}}>{username}</Text><VerifiedBadge role={role} height={17}/><OwnerBadge role={role} height={17}/></View>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:17,fontWeight:'900'}}>{displayName}</Text>
+            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{color:C.muted,fontSize:12}}>{username}</Text><VerifiedBadge role={role} height={17}/><OwnerBadge role={role} height={17}/></View>
           </View>
           <View style={{alignItems:'flex-end'}}>
-            <Text style={{color:'white',fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>
-            <Text style={{color:'#B9AEC8',fontSize:10,marginTop:2}}>COIN egyenleg</Text>
+            <Text style={{color:C.white,fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>
+            <Text style={{color:C.muted,fontSize:10,marginTop:2}}>COIN egyenleg</Text>
           </View>
         </LinearGradient>
 

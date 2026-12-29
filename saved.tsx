@@ -13,9 +13,9 @@ export default function Saved(){
   setRows(data??[]);})();},[]);
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
- <Text style={{color:'white',fontSize:28,fontWeight:'900',marginVertical:16}}>Mentett videók</Text>
+ <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:16}}>Mentett videók</Text>
  <Text style={{color:C.muted,marginBottom:14}}>Ezeket csak te látod.</Text>
  {rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Még nincs mentett videód.</Text></GlassCard>:
- rows.map((r,i)=><GlassCard key={i} style={{padding:16,marginBottom:10}}><Text style={{color:'white',fontWeight:'800'}}>{r.posts?.caption||'VORQYNE-videó'}</Text></GlassCard>)}
+ rows.map((r,i)=><GlassCard key={i} style={{padding:16,marginBottom:10}}><Text style={{color:C.white,fontWeight:'800'}}>{r.posts?.caption||'VORQYNE-videó'}</Text></GlassCard>)}
  </PullRefreshScrollView></SafeAreaView>;
 }

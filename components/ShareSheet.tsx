@@ -1,3 +1,4 @@
+import {C} from '@/lib/theme';
 import React from 'react';
 import {Modal,View,Text,TouchableOpacity,Pressable,ScrollView,Image} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -10,17 +11,17 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
   <Pressable onPress={onClose} style={{flex:1,backgroundColor:'#00000099',justifyContent:'flex-end'}}>
    <Pressable onPress={()=>{}} style={{borderTopLeftRadius:28,borderTopRightRadius:28,overflow:'hidden',borderWidth:1,borderColor:'#A855F766'}}>
-    <LinearGradient colors={['#1B0F33','#0B0718','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,paddingBottom:34}}>
+    <LinearGradient colors={[C.panel2,C.bg,C.bg2]} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,paddingBottom:34}}>
      <View style={{alignSelf:'center',width:42,height:4,borderRadius:4,backgroundColor:'#667085',marginBottom:14}}/>
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
       <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3}}>VORQYNE</Text>
-      <Text style={{color:'white',fontSize:18,fontWeight:'900'}}>Küldés ide:</Text>
-      <TouchableOpacity onPress={onClose} style={{padding:4}}><Ionicons name="close" size={24} color="white"/></TouchableOpacity>
+      <Text style={{color:C.white,fontSize:18,fontWeight:'900'}}>Küldés ide:</Text>
+      <TouchableOpacity onPress={onClose} style={{padding:4}}><Ionicons name="close" size={24} color={C.white}/></TouchableOpacity>
      </View>
      {!!people?.length&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:16,paddingTop:18}}>
       {people.map(person=><TouchableOpacity key={person.id} onPress={()=>{onClose();person.onPress();}} style={{alignItems:'center',width:64}}>
        {person.avatar?<Image source={{uri:person.avatar}} style={{width:54,height:54,borderRadius:27,borderWidth:1.5,borderColor:'#E879F9'}}/>:<View style={{width:54,height:54,borderRadius:27,backgroundColor:'#2A1650',alignItems:'center',justifyContent:'center',borderWidth:1.5,borderColor:'#E879F9'}}><Text style={{color:'white',fontWeight:'900',fontSize:18}}>{person.name.slice(0,1).toUpperCase()}</Text></View>}
-       <Text numberOfLines={1} style={{color:'#E9E2F5',fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={person.role} height={13}/><OwnerBadge role={person.role} height={13}/></View>
+       <Text numberOfLines={1} style={{color:C.muted,fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={person.role} height={13}/><OwnerBadge role={person.role} height={13}/></View>
       </TouchableOpacity>)}
      </ScrollView>}
      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:18,paddingVertical:20}}>
@@ -28,7 +29,7 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
        <View style={{width:60,height:60,borderRadius:30,backgroundColor:a.color,alignItems:'center',justifyContent:'center',shadowColor:a.color,shadowOpacity:0.55,shadowRadius:12,elevation:6}}>
         <Ionicons name={a.icon as any} size={27} color="white"/>
        </View>
-       <Text numberOfLines={2} style={{color:'white',fontSize:11,fontWeight:'800',textAlign:'center',marginTop:8}}>{a.label}</Text>
+       <Text numberOfLines={2} style={{color:C.white,fontSize:11,fontWeight:'800',textAlign:'center',marginTop:8}}>{a.label}</Text>
       </TouchableOpacity>)}
      </ScrollView>
     </LinearGradient>

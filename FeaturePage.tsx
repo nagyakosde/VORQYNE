@@ -45,9 +45,9 @@ export function FeaturePage({title,subtitle='VORQYNE prémium funkció',icon='sp
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <Screen>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8,marginBottom:20}}>
-    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
     <View style={{flexDirection:'row',alignItems:'center',gap:8}}><BrandMark size={27}/><Text style={{color:C.white,fontSize:12,fontWeight:'900',letterSpacing:2}}>VORQYNE</Text></View>
-    <TouchableOpacity onPress={()=>router.push('/settings')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.push('/settings')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
    </View>
    <LinearGradient colors={['#40205E','#211936','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:'#A855F799',padding:22,marginBottom:20,overflow:'hidden'}}>
     <LinearGradient pointerEvents="none" colors={['#D8B4FE20','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:150}}/>

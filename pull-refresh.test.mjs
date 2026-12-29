@@ -21,7 +21,7 @@ test('lehúzás OTA-t is ellenőriz, letölt és alkalmaz, hibaüzenet nélkül'
 
 test('prémium neon frissítésjelző keret nélkül, natív RefreshControl nélkül', () => {
   assert.match(pull, /#FF2EAA/);
-  assert.match(pull, /backgroundColor: '#160B28'/);
+  assert.match(pull, /backgroundColor:C.panel2/);
   assert.doesNotMatch(pull, /borderWidth/);
   // Regresszió: natív RefreshControl (SwipeRefreshLayout) S23-on teljes
   // sötétségbe borította a Felfedezés/Profil tartalmát (0.4.8/0.4.9).

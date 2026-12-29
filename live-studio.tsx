@@ -185,7 +185,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  return <View style={{flex:1,backgroundColor:'#05030C'}}>
   {gridTracks.length?<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,flexDirection:'row',flexWrap:'wrap'}}>{gridTracks.map(t=><View key={t.participant.identity+t.source} style={{width:gridTracks.length===1?'100%':'50%',height:gridTracks.length<=2?'100%':gridTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View>:
    <LinearGradient colors={['#211038','#090B1A','#050711']} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}>
-    <Ionicons name="videocam-off" size={54} color="#C78CFF"/><Text style={{color:'white',fontWeight:'900',marginTop:12}}>Kamera előnézet</Text><Text style={{color:'#BBAED0',fontSize:11,marginTop:5}}>Ellenőrizd a kameraengedélyeket.</Text>
+    <Ionicons name="videocam-off" size={54} color="#C78CFF"/><Text style={{color:C.white,fontWeight:'900',marginTop:12}}>Kamera előnézet</Text><Text style={{color:'#BBAED0',fontSize:11,marginTop:5}}>Ellenőrizd a kameraengedélyeket.</Text>
    </LinearGradient>}
   <LinearGradient pointerEvents="none" colors={['#05030CD9','#05030C00','#05030C00','#05030CEB']} locations={[0,.25,.58,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
   <View style={{position:'absolute',top:Platform.OS==='ios'?12:18,left:14,right:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
@@ -193,7 +193,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#FF3D78'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#F4D9FB',fontSize:11,fontWeight:'800'}}>{clock}</Text>
    </View>
    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#130C20D9',borderRadius:18,borderWidth:1,borderColor:'#FFFFFF33',paddingHorizontal:11,paddingVertical:8}}>
-    <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text><View style={{width:1,height:14,backgroundColor:'#FFFFFF35',marginHorizontal:3}}/><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{color:'#E9D5FF',fontSize:11,fontWeight:'900'}}>{likesTotal.toLocaleString('hu-HU')}</Text>
+    <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:C.white,fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text><View style={{width:1,height:14,backgroundColor:'#FFFFFF35',marginHorizontal:3}}/><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{color:'#E9D5FF',fontSize:11,fontWeight:'900'}}>{likesTotal.toLocaleString('hu-HU')}</Text>
    </View>
 
   </View>
@@ -207,7 +207,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   {activeGiftEffect&&<View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}><GiftEffect key={activeGiftEffect.id} eventId={activeGiftEffect.id} id={activeGiftEffect.giftId} name={activeGiftEffect.giftName} quantity={activeGiftEffect.quantity} onDisplay={()=>{if(activeGiftEffectIdRef.current===activeGiftEffect.id)setDisplayedGiftEffectId(activeGiftEffect.id);}} onError={message=>{console.warn('[GiftEffectMetrics] studio playback failed',activeGiftEffect.id,message);finishGiftEffect(activeGiftEffect.id);}}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom+keyboardHeight,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{color:'white',fontSize:11}}>{item.body}</Text></View>
+    <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{color:C.white,fontSize:11}}>{item.body}</Text></View>
    </View>)}
   </View>
   {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
@@ -227,7 +227,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   </TouchableOpacity>
   <View style={{position:'absolute',left:12,right:12,bottom:(Platform.OS==='ios'?25:17)+insets.bottom+keyboardHeight,backgroundColor:'#090A16E8',borderWidth:1,borderColor:'#9F78C877',borderRadius:25,padding:10}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
-    <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:44,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:'white',fontSize:12}}/>
+    <TextInput value={draft} onChangeText={setDraft} maxLength={300} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A99AB8" returnKeyType="send" onSubmitEditing={sendMessage} style={{flex:1,minHeight:44,maxHeight:72,borderRadius:19,backgroundColor:'#FFFFFF12',borderWidth:1,borderColor:'#FFFFFF28',paddingHorizontal:14,color:C.white,fontSize:12}}/>
     <TouchableOpacity onPress={sendMessage} disabled={sending||!draft.trim()} style={{width:45,height:45,borderRadius:23,backgroundColor:draft.trim()?'#9D35DB':'#4B3C5B',alignItems:'center',justifyContent:'center'}}>
      {sending?<ActivityIndicator color="white"/>:<Ionicons name="send" size={18} color="white"/>}
     </TouchableOpacity>
@@ -294,13 +294,13 @@ export default function LiveStudio(){
   <GlassCard>
    <Text style={{color:C.white,fontSize:16,fontWeight:'900',marginBottom:14}}>Közvetítés beállítása</Text>
    <Text style={{color:'#C8B6E0',fontSize:10,fontWeight:'900',letterSpacing:1,marginBottom:7}}>ADÁS CÍME</Text>
-   <TextInput value={title} onChangeText={setTitle} maxLength={80} placeholder="Miről szól az adás?" placeholderTextColor={C.muted} style={{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:'#090D1B',paddingHorizontal:13,color:C.white,marginBottom:14}}/>
+   <TextInput value={title} onChangeText={setTitle} maxLength={80} placeholder="Miről szól az adás?" placeholderTextColor={C.muted} style={{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:C.input,paddingHorizontal:13,color:C.white,marginBottom:14}}/>
    <Text style={{color:'#C8B6E0',fontSize:10,fontWeight:'900',letterSpacing:1,marginBottom:8}}>KATEGÓRIA</Text>
    <View style={{flexDirection:'row',flexWrap:'wrap',marginBottom:4}}>
     {categories.map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:8,backgroundColor:category===item?'#6735A0':'#19172B',borderWidth:1,borderColor:category===item?'#F0A5F0':'#40345E'}}><Text style={{color:category===item?C.white:C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
    </View>
    <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:56,borderRadius:18,overflow:'hidden',opacity:(loading||!title.trim())?.55:1,marginTop:7}}>
-    <LinearGradient colors={['#F02BAF','#C52AE0','#7537F5']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading ? <ActivityIndicator color="white"/> : <><Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text></>}</LinearGradient>
+    <LinearGradient colors={['#F02BAF','#C52AE0','#7537F5']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading ? <ActivityIndicator color="white"/> : <><Ionicons name="radio" size={20} color="white"/><Text style={{color:C.white,fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text></>}</LinearGradient>
    </TouchableOpacity>
   </GlassCard>
   <View style={{flexDirection:'row',alignItems:'flex-start',gap:10,padding:14,borderRadius:17,backgroundColor:'#111629',borderWidth:1,borderColor:'#34314F',marginBottom:20}}>

@@ -17,7 +17,7 @@ export default function AudioSettings() {
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
     <Screen>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:7,marginBottom:10}}>
-        <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/audio')} style={{width:42,height:42,borderRadius:14,backgroundColor:'#17152B',borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}>
+        <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/audio')} style={{width:42,height:42,borderRadius:14,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}>
           <Ionicons name="chevron-back" size={22} color={C.white}/>
         </TouchableOpacity>
         <Text style={{color:'#C78CFF',fontSize:9,fontWeight:'900',letterSpacing:2.4}}>VORQYNE / LIVE AUDIO</Text>
@@ -68,7 +68,7 @@ export default function AudioSettings() {
       <TouchableOpacity onPress={()=>router.push('/live')} activeOpacity={.85} style={{marginTop:14,borderRadius:17,overflow:'hidden'}}>
         <LinearGradient colors={['#9D4EDD','#6D28D9']} style={{minHeight:52,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}>
           <Ionicons name="radio-outline" size={18} color="white"/>
-          <Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:.8}}>VISSZA A LIVE FELÜLETRE</Text>
+          <Text style={{color:C.white,fontSize:11,fontWeight:'900',letterSpacing:.8}}>VISSZA A LIVE FELÜLETRE</Text>
         </LinearGradient>
       </TouchableOpacity>
     </Screen>

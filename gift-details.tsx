@@ -56,7 +56,7 @@ export default function GiftDetails(){
      <Ionicons name="flash" size={17} color={C.gold}/><Text style={{color:C.gold,fontWeight:'900',fontSize:16}}>{gift.coins.toLocaleString('hu-HU')} COIN</Text>
     </View>
    </LinearGradient>
-   <View style={{backgroundColor:'#111526',borderRadius:20,borderWidth:1,borderColor:'#51416F',padding:17,marginTop:16}}>
+   <View style={{backgroundColor:C.panel,borderRadius:20,borderWidth:1,borderColor:'#51416F',padding:17,marginTop:16}}>
     <Text style={{color:C.white,fontSize:16,fontWeight:'900'}}>Az ajándék története</Text>
     <Text style={{color:C.muted,fontSize:13,lineHeight:21,marginTop:8}}>{gift.description}</Text>
     <View style={{height:1,backgroundColor:'#FFFFFF18',marginVertical:14}}/>

@@ -40,17 +40,17 @@ export default function CoinPurchase() {
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><CoinMark size={24}/><Text style={{color:C.white,fontWeight:'900'}}>COIN</Text></View>
       </View>
       <H title="COIN" sub="Töltsd fel a COIN egyenlegedet LIVE-ajándékokhoz. Ez külön rendszer a pénzbeli érték nélküli VORQYNE COIN extrától." />
-      <LinearGradient colors={['#341A58','#17132B','#090D1B']} style={{borderRadius:22,borderWidth:1,borderColor:'#9D5BDB',padding:18,marginBottom:18}}>
+      <LinearGradient colors={[C.panel2,C.panel,C.bg2]} style={{borderRadius:22,borderWidth:1,borderColor:'#9D5BDB',padding:18,marginBottom:18}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
           <View style={{width:56,height:56,borderRadius:18,backgroundColor:'#A855F733',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#D8B4FE88'}}><Ionicons name="layers" size={28} color="#D8B4FE"/></View>
-          <View style={{flex:1}}><Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'900',letterSpacing:1.2}}>COIN</Text><Text style={{color:'white',fontSize:18,fontWeight:'900',marginTop:4}}>Egyenlegfeltöltés</Text></View>
+          <View style={{flex:1}}><Text style={{color:'#D8B4FE',fontSize:10,fontWeight:'900',letterSpacing:1.2}}>COIN</Text><Text style={{color:C.white,fontSize:18,fontWeight:'900',marginTop:4}}>Egyenlegfeltöltés</Text></View>
         </View>
       </LinearGradient>
-      <Text style={{ color: 'white', fontSize: 16, fontWeight: '900', marginBottom: 10 }}>Válassz COIN-csomagot</Text>
-      {packages.map(p => <TouchableOpacity key={p.id} onPress={() => setSelected(p.id)} activeOpacity={0.85} style={{ marginBottom: 10, borderRadius: 17, borderWidth: 1, borderColor: selected === p.id ? C.purple : C.line, backgroundColor: selected === p.id ? '#281A40' : C.panel, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={{ color:C.white, fontSize: 16, fontWeight: '900', marginBottom: 10 }}>Válassz COIN-csomagot</Text>
+      {packages.map(p => <TouchableOpacity key={p.id} onPress={() => setSelected(p.id)} activeOpacity={0.85} style={{ marginBottom: 10, borderRadius: 17, borderWidth: 1, borderColor: selected === p.id ? C.purple : C.line, backgroundColor: selected === p.id ? C.panel2 : C.panel, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
         <CoinMark size={29}/>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={{ color: 'white', fontWeight: '900', letterSpacing:.5 }}>{p.coins.toLocaleString('hu-HU')} COIN</Text>
+          <Text style={{ color:C.white, fontWeight: '900', letterSpacing:.5 }}>{p.coins.toLocaleString('hu-HU')} COIN</Text>
           <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{p.title} · {p.subtitle}</Text>
         </View>
         <View style={{alignItems:'flex-end'}}>
@@ -62,7 +62,7 @@ export default function CoinPurchase() {
       <TouchableOpacity onPress={continuePurchase} activeOpacity={0.9} style={{ marginTop: 8 }}>
         <LinearGradient colors={['#C04DFF', '#7B2CFF']} style={{ minHeight: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
           <Ionicons name="lock-closed" size={17} color="white" />
-          <Text style={{ color: 'white', fontWeight: '900', letterSpacing:.5 }}>TOVÁBB A FIZETÉSHEZ · {chosen.price}</Text>
+          <Text style={{ color:C.white, fontWeight: '900', letterSpacing:.5 }}>TOVÁBB A FIZETÉSHEZ · {chosen.price}</Text>
         </LinearGradient>
       </TouchableOpacity>
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 11, textAlign: 'center' }}>A megjelenített árak a látványterv szerinti tervezett csomagárak. Valódi fizetés csak a fizetési szolgáltató bekötése után indítható.</Text>

@@ -1,3 +1,4 @@
+import {useAppTheme} from '@/lib/appTheme';
 import React from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,6 +12,7 @@ import { PullRefreshScrollView } from '@/components/PullRefresh';
 import { useT } from '@/lib/i18n/translations';
 
 export default function MessagesScreen() {
+ useAppTheme();
   const t = useT();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -23,7 +25,7 @@ export default function MessagesScreen() {
               <Text style={{ color: C.white, fontSize: 25, fontWeight: '900', letterSpacing: -0.7, marginTop: 2 }}>{t('messages')}</Text>
             </View>
           </View>
-          <TouchableOpacity onPress={() => router.push('/message-requests')} accessibilityRole="button" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: '#17152B', borderWidth: 1, borderColor: '#74519B', alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity onPress={() => router.push('/message-requests')} accessibilityRole="button" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor:C.panel2, borderWidth: 1, borderColor: '#74519B', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="mail-unread-outline" size={20} color={C.cyan} />
           </TouchableOpacity>
         </View>
@@ -54,7 +56,7 @@ export default function MessagesScreen() {
         </View>
         <GlassCard style={{ padding: 22, alignItems: 'center', borderColor: '#594276' }}>
           <LinearGradient colors={['#9D4EDD', '#5B36A6', '#1F9EB7']} style={{ width: 76, height: 76, borderRadius: 25, alignItems: 'center', justifyContent: 'center', padding: 1 }}>
-            <View style={{ flex: 1, width: '100%', borderRadius: 24, backgroundColor: '#17152B', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, width: '100%', borderRadius: 24, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="chatbubble-ellipses-outline" size={34} color="#D8B4FE" />
             </View>
           </LinearGradient>
@@ -63,7 +65,7 @@ export default function MessagesScreen() {
           <TouchableOpacity onPress={() => router.push('/explore')} activeOpacity={0.86} style={{ marginTop: 18, borderRadius: 14, overflow: 'hidden' }}>
             <LinearGradient colors={['#B45BFA', '#7438D7']} style={{ paddingHorizontal: 18, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <Ionicons name="compass-outline" size={17} color="white" />
-              <Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Alkotók felfedezése</Text>
+              <Text style={{ color:C.white, fontWeight: '900', fontSize: 12 }}>Alkotók felfedezése</Text>
             </LinearGradient>
           </TouchableOpacity>
         </GlassCard>

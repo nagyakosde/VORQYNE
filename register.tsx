@@ -15,7 +15,7 @@ import { saveSocialRegistrationPending } from '@/lib/socialRegistration';
 import BirthdatePicker from '@/components/BirthdatePicker';
 import { reservedProfileNameError } from '@/lib/profileName';
 
-const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor: '#090D1B', paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
+const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor:C.input, paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
 export default function Register() {
   const [username,setUsername]=useState('');

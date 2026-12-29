@@ -1,3 +1,4 @@
+import {C} from '@/lib/theme';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, View, ViewStyle } from 'react-native';
 import { vorqiAvatarArtwork } from './VorqiAvatarArtwork';
@@ -33,7 +34,7 @@ export function VorqiAvatarView({
   // a 0.4.0 APK-ban natív összeomlást okozott). Jóváhagyott előnézet
   // alapján, 2026-12-24.
   return (
-    <VorqiErrorBoundary fallback={<View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#120A2E' }, style]} />}>
+    <VorqiErrorBoundary fallback={<View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor:C.panel2 }, style]} />}>
       <Image
         source={vorqiAvatarArtwork as any}
         resizeMode="contain"

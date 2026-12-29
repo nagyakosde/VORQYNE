@@ -1,3 +1,4 @@
+import {useAppTheme} from '@/lib/appTheme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Alert, Switch, TextInput, Image, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -113,9 +114,9 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    </View>}
    {showSettings?<>
    <TouchableOpacity onPress={()=>setShowSettings(false)} style={{flexDirection:'row',alignItems:'center',gap:6,marginBottom:14}} accessibilityRole="button" accessibilityLabel="Vissza az értesítésekhez"><Ionicons name="chevron-back" size={22} color={C.white}/><Text style={{color:C.white,fontSize:17,fontWeight:'900'}}>Értesítés beállításai</Text></TouchableOpacity>
-   <View style={{...glass,padding:18,marginBottom:14}}><Text style={{color:'white',fontWeight:'900',marginBottom:8}}>Miről kérsz értesítést?</Text>
+   <View style={{...glass,padding:18,marginBottom:14}}><Text style={{color:C.white,fontWeight:'900',marginBottom:8}}>Miről kérsz értesítést?</Text>
    {[['like','Kedvelik a videómat'],['comment','Hozzászólnak'],['share','Megosztják'],['live','Kijelölt személy LIVE-ot indít']].map(([k,label])=><View key={k} style={{flexDirection:'row',alignItems:'center',paddingVertical:7}}><Text style={{color:'#D8D2EA',flex:1}}>{label}</Text><Switch value={!!prefs[k]} onValueChange={v=>togglePref(k,v)}/></View>)}
-   <TextInput value={watchNames} onChangeText={async v=>{setWatchNames(v);await AsyncStorage.setItem('@vorqyne/notify-live-names',v);}} placeholder="@név, @név2 — LIVE értesítéshez" placeholderTextColor={C.muted} style={{color:'white',backgroundColor:'rgba(255,255,255,.07)',borderRadius:14,padding:12,marginTop:8}}/></View>
+   <TextInput value={watchNames} onChangeText={async v=>{setWatchNames(v);await AsyncStorage.setItem('@vorqyne/notify-live-names',v);}} placeholder="@név, @név2 — LIVE értesítéshez" placeholderTextColor={C.muted} style={{color:C.white,backgroundColor:'rgba(255,255,255,.07)',borderRadius:14,padding:12,marginTop:8}}/></View>
    </>:<>
    <Text style={{color:'#D8A7FF',fontSize:12,fontWeight:'900',letterSpacing:3}}>VORQYNE / COMMUNITY</Text>
    <Text style={{color:C.white,fontSize:40,fontWeight:'900',marginTop:6}}>Neked szól</Text>
@@ -126,9 +127,9 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-18,marginBottom:16}} contentContainerStyle={{paddingHorizontal:18,gap:8,alignItems:'center'}}>
     {filters.map(f=>f.key===active?
-     <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" accessibilityState={{selected:true}}><LinearGradient colors={['#FF4FA3','#8B5CF6']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10}}><Text style={{color:'#FFFFFF',fontWeight:'900',fontSize:13}}>{f.label}</Text></LinearGradient></TouchableOpacity>:
+     <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" accessibilityState={{selected:true}}><LinearGradient colors={['#FF4FA3','#8B5CF6']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10}}><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>{f.label}</Text></LinearGradient></TouchableOpacity>:
      <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10,backgroundColor:'rgba(16,10,34,.66)'}}><Text style={{color:'#E4DEF5',fontWeight:'800',fontSize:13}}>{f.label}</Text></TouchableOpacity>)}
-    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel="Értesítés beállításai" style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:'rgba(16,10,34,.66)'}}><Ionicons name="settings" size={15} color="#FF6B9A"/><Text style={{color:'#FFFFFF',fontWeight:'900',fontSize:13}}>Beállítás</Text></TouchableOpacity>
+    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel="Értesítés beállításai" style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:'rgba(16,10,34,.66)'}}><Ionicons name="settings" size={15} color="#FF6B9A"/><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>Beállítás</Text></TouchableOpacity>
    </ScrollView>
    {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:visible.length===0?
     <View style={{alignItems:'center',paddingTop:44,paddingHorizontal:24}}>
@@ -164,4 +165,5 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   {!embedded&&<PrimaryNav />}
  </View>;
 }
-export default function Notifications(){return <NotificationsPanel/>;}
+export default function Notifications(){
+ useAppTheme();return <NotificationsPanel/>;}
