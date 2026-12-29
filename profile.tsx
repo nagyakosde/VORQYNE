@@ -270,7 +270,7 @@ export default function Profile() {
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color:C.muted, fontSize: 15 }}>{username}</Text>
-                <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact/><OwnerBadge role={role} height={20}/>
+                <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={20}/>
               </View>
               <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 320 }}>{bio}</Text>
             </View>
@@ -289,7 +289,7 @@ export default function Profile() {
             ))}
           </View>
 
-          {!!userId && <XpBar xp={myXp} ownProfile />}
+          {!!userId && <XpBar xp={myXp} ownProfile role={role} />}
           <View style={{flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14}}>
             <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:16,overflow:'hidden',shadowColor:'#3D83C1',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
               <LinearGradient colors={['#3A414D','#23272F','#12161D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>

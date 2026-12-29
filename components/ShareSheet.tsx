@@ -22,7 +22,7 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
      {!!people?.length&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:16,paddingTop:18}}>
       {people.map(person=><TouchableOpacity key={person.id} onPress={()=>{onClose();person.onPress();}} style={{alignItems:'center',width:64}}>
        {person.avatar?<Image source={{uri:person.avatar}} style={{width:54,height:54,borderRadius:27,borderWidth:1.5,borderColor:'#C9A24B'}}/>:<View style={{width:54,height:54,borderRadius:27,backgroundColor:'#1E3448',alignItems:'center',justifyContent:'center',borderWidth:1.5,borderColor:'#C9A24B'}}><Text style={{color:'white',fontWeight:'900',fontSize:18}}>{person.name.slice(0,1).toUpperCase()}</Text></View>}
-       <Text numberOfLines={1} style={{color:C.muted,fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={person.role} height={13}/><LevelBadge level={0} compact/><OwnerBadge role={person.role} height={13}/></View>
+       <Text numberOfLines={1} style={{color:C.muted,fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={person.role} height={13}/><LevelBadge level={0} compact role={person.role}/><OwnerBadge role={person.role} height={13}/></View>
       </TouchableOpacity>)}
      </ScrollView>}
      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:18,paddingVertical:20}}>

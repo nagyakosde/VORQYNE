@@ -152,7 +152,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
       </View>
       <View style={{flex:1}}>
        <View style={{flexDirection:'row',alignItems:'flex-start',gap:8}}>
-        <Text style={{color:C.white,fontWeight:'900',fontSize:16}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text><VerifiedBadge role={item.actorRole} height={17}/><LevelBadge level={0} compact/><OwnerBadge role={item.actorRole} height={17}/>
+        <Text style={{color:C.white,fontWeight:'900',fontSize:16}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text><VerifiedBadge role={item.actorRole} height={17}/><LevelBadge level={0} compact role={item.actorRole}/><OwnerBadge role={item.actorRole} height={17}/>
         <Text style={{color:C.muted,fontSize:12}}>{relativeTime(item.created_at)}</Text>
        </View>
        <Text style={{color:C.muted,fontSize:14,marginTop:4,lineHeight:19}}>{item.message||'Új esemény történt a fiókodban.'}</Text>

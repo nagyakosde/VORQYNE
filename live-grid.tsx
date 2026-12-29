@@ -103,7 +103,7 @@ export default function LiveGrid() {
                   </View>
                   <View style={{ position: 'absolute', left: 13, right: 13, bottom: 13 }}>
                     <AvatarWithFrame size={40} uri={live.avatar_url} name={live.display_name || live.username} userId={live.host_id} />
-                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:7}}><Text numberOfLines={1} style={{ color:C.white, fontSize: 15, fontWeight: '900' }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text><VerifiedBadge role={live.role} height={16}/><LevelBadge level={0} compact/><OwnerBadge role={live.role} height={16}/></View>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:7}}><Text numberOfLines={1} style={{ color:C.white, fontSize: 15, fontWeight: '900' }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text><VerifiedBadge role={live.role} height={16}/><LevelBadge level={0} compact role={live.role}/><OwnerBadge role={live.role} height={16}/></View>
                     <Text numberOfLines={2} style={{ color: '#CFDCE8', fontSize: 12, marginTop: 2 }}>{live.title || live.category || 'Élő közvetítés'}</Text>
                   </View>
                 </TouchableOpacity>

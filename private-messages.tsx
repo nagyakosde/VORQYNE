@@ -77,7 +77,7 @@ export default function PrivateMessages(){
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
       {!mine&&<AvatarWithFrame size={32} uri={other?.avatar_url} name={other?.display_name||other?.username} userId={other?.id}/>}
       <View style={{maxWidth:'76%'}}>
-       {!mine&&<View style={{flexDirection:'row',alignItems:'center',gap:5,marginBottom:3,marginLeft:4}}><Text style={{color:C.muted,fontSize:11,fontWeight:'800'}}>{other?.display_name||formatProfileHandle(other)}</Text><VerifiedBadge role={other?.role} height={15}/><LevelBadge level={0} compact/><OwnerBadge role={other?.role} height={15}/></View>}
+       {!mine&&<View style={{flexDirection:'row',alignItems:'center',gap:5,marginBottom:3,marginLeft:4}}><Text style={{color:C.muted,fontSize:11,fontWeight:'800'}}>{other?.display_name||formatProfileHandle(other)}</Text><VerifiedBadge role={other?.role} height={15}/><LevelBadge level={0} compact role={other?.role}/><OwnerBadge role={other?.role} height={15}/></View>}
        {mine
         ?<LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:'white',fontSize:15,lineHeight:20}}>{r.body}</Text>

@@ -51,10 +51,10 @@ export default function Leaderboard() {
       const ids = lvls.map((l: any) => l.user_id);
       const { data: profs } = await supabase.from('profiles').select('id,username,display_name,role,verified').in('id', ids);
       const byId = Object.fromEntries((profs || []).map((p: any) => [p.id, p]));
-      setRows(lvls.map((l: any) => ({ id: l.user_id, xp: Number(l.xp) || 0, level: Number(l.level) || levelForXp(Number(l.xp) || 0), ...(byId[l.user_id] || {}) })));
+      setRows(lvls.filter((l: any) => byId[l.user_id]?.role !== 'owner').map((l: any) => ({ id: l.user_id, xp: Number(l.xp) || 0, level: Number(l.level) || levelForXp(Number(l.xp) || 0), ...(byId[l.user_id] || {}) })));
     } else {
       const { data: profs } = await supabase.from('profiles').select('id,username,display_name,role,verified').limit(100);
-      setRows((profs || []).map((p: any) => ({ ...p, xp: 0, level: 0 })));
+      setRows((profs || []).filter((p: any) => p.role !== 'owner').map((p: any) => ({ ...p, xp: 0, level: 0 })));
     }
     setLoading(false);
   }, []);
@@ -91,17 +91,17 @@ export default function Leaderboard() {
           <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Bezárás" style={{ padding: 7 }}><Ionicons name="close" size={28} color="white" /></TouchableOpacity>
         </View>
 
-        <LinearGradient colors={['#3A414D', '#23272F', '#12161D']} style={{ borderRadius: 24, padding: 16, marginBottom: 12 }}>
+        {role !== 'owner' && <LinearGradient colors={['#3A414D', '#23272F', '#12161D']} style={{ borderRadius: 24, padding: 16, marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ color: '#FAFCFE', fontSize: 18, fontWeight: '900' }}>Saját szinted</Text>
-            <LevelBadge level={myLevel} />
+            <LevelBadge level={myLevel} role={role} />
           </View>
           <Text style={{ color: '#B9C2DC', marginTop: 6 }}>{myXp.toLocaleString('hu-HU')} XP{myLevel < 100 ? ` · következő szint: ${xpForLevel(myLevel + 1).toLocaleString('hu-HU')} XP` : ' · maximum szint'}</Text>
           <View style={{ height: 10, borderRadius: 5, backgroundColor: '#12161D', marginTop: 10, overflow: 'hidden' }}>
             <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E3B95C', width: `${myLevel >= 100 ? 100 : Math.min(100, Math.max(0, (myXp - xpForLevel(myLevel)) / Math.max(1, xpForLevel(myLevel + 1) - xpForLevel(myLevel)) * 100))}%` }} />
           </View>
           {!backendLive && <Text style={{ color: '#BFE0EE', fontSize: 11, marginTop: 8 }}>Mindenki LV 0-ról indul. LIVE csak szintkapu után, kamu profilok ajándékkunyerálása ellen. XP gyűjtés éles backend aktiválás után indul; a feltételek már most állíthatók.</Text>}
-        </LinearGradient>
+        </LinearGradient>}
 
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
           {TABS.map(t => (
@@ -122,7 +122,7 @@ export default function Leaderboard() {
                     <Text numberOfLines={1} style={{ color: C.white, fontWeight: '900' }}>{row.display_name || row.username || 'VORQYNE-felhasználó'}</Text>
                     <VerifiedBadge role={row.role} verified={row.verified} height={16} /><OwnerBadge role={row.role} height={16} />
                   </View>
-                  <View style={{ marginTop: 4 }}><LevelBadge level={row.level} compact /></View>
+                  <View style={{ marginTop: 4 }}><LevelBadge level={row.level} compact role={row.role} /></View>
                 </View>
                 <Text style={{ color: C.white, fontWeight: '900' }}>{row.xp.toLocaleString('hu-HU')} XP</Text>
               </View>

@@ -273,7 +273,7 @@ export default function ProfileVideo() {
         onEdit={() => router.push({ pathname: '/video-edit', params: item.postId ? { postId: item.postId } : { movieIndex: String(item.movieIndex ?? 0) } } as any)}
       />}
       {item && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{item.author}</Text><VerifiedBadge role={item.verified?'owner':null} height={19}/><LevelBadge level={0} compact/><OwnerBadge role={item.verified?'owner':null} height={19}/></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{item.author}</Text><VerifiedBadge role={item.verified?'owner':null} height={19}/><LevelBadge level={0} compact role={item.verified?'owner':null}/><OwnerBadge role={item.verified?'owner':null} height={19}/></View>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{item.title}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}

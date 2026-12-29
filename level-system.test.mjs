@@ -30,8 +30,8 @@ test('XP-sáv csak profilban, Küldetések csak saját profilon', () => {
   assert.match(bar, /Küldetések ›/);
   assert.match(bar, /SZINTEM/); assert.match(bar, /SZINTJE/);
   assert.match(read('lib/levelSystem.ts'), /xpProgress/);
-  assert.match(read('profile.tsx'), /<XpBar xp=\{myXp\} ownProfile \/>/);
-  assert.match(read('creator-profile.tsx'), /<XpBar xp=\{creatorXp\} ownProfile=\{isOwnProfile\} \/>/);
+  assert.match(read('profile.tsx'), /<XpBar xp=\{myXp\} ownProfile role=\{role\} \/>/);
+  assert.match(read('creator-profile.tsx'), /<XpBar xp=\{creatorXp\} ownProfile=\{isOwnProfile\} role=\{profile\.role\} \/>/);
   for (const f of ['home.tsx','comments.tsx','live.tsx','notifications.tsx']) assert.doesNotMatch(read(f), /XpBar/, f);
 });
 
@@ -60,4 +60,13 @@ test('prémium szintjelvények csoportonként, rétegelt modulokban, korona nél
     assert.ok(badge.includes("'" + name + "'"), name + ' a LevelBadge-ben');
   }
   assert.doesNotMatch(badge, /name="level-badge"/);
+});
+
+test('OWNER-nek nincs szintje/XP jelvénye, csak OWNER jelzés', () => {
+  assert.match(read('components/LevelBadge.tsx'), /if \(role === 'owner'\) return null/);
+  assert.match(read('components/XpBar.tsx'), /if \(role === 'owner'\) return null/);
+  assert.match(read('leaderboard.tsx'), /role !== 'owner'/);
+  assert.match(read('leaderboard.tsx'), /p\.role !== 'owner'/);
+  for (const f of ['home.tsx','profile.tsx','creator-profile.tsx','comments.tsx','live.tsx','profile-menu.tsx','notifications.tsx'])
+    assert.match(read(f), /<LevelBadge[^>]*role=/, f);
 });

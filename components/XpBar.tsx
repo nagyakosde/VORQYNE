@@ -7,7 +7,9 @@ import { xpProgress } from '@/lib/levelSystem';
 
 // Rétegelt XP-sáv: csak profilban jelenik meg (saját + más alkotó profilja).
 // Küldetések gomb kizárólag saját profilon; más küldetése nem látható.
-export function XpBar({ xp = 0, ownProfile = false }: { xp?: number; ownProfile?: boolean }) {
+export function XpBar({ xp = 0, ownProfile = false, role }: { xp?: number; ownProfile?: boolean; role?: string | null }) {
+  // OWNER-nek nincs szintje/XP-sávja, csak OWNER jelzése.
+  if (role === 'owner') return null;
   const p = xpProgress(xp);
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
