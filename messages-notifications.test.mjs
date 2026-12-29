@@ -19,7 +19,7 @@ test('profil: nincs csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben
   assert.ok(!profile.includes('notifications-outline'));
   assert.ok(!profile.includes('LIVE indítás'));
   assert.ok(profile.includes("router.push('/private-messages')"));
-  assert.ok(create.includes('LIVE indítása'));
+  assert.ok(create.includes("t('startLive')"));
 });
 test('Üzenetek képernyő: Üzenetek/Értesítések fülek',()=>{
   assert.ok(messages.includes('NotificationsPanel'));
