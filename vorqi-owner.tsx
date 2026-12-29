@@ -26,6 +26,8 @@ import { syncVeyraBridge, sendBridgeMessage, fetchBridgeMessages, mergeBridgeMes
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 // @ts-ignore — vegyes gyűjtés óránként, napi naplóval
 import { VORQI_MIXED_COLLECT_KEY, VORQI_MIXED_LIMITS, defaultMixedState, sanitizeMixedState, isMixedDue, recordMixedRun, mixedDailyLogText } from './lib/vorqiMixedCollect';
+// @ts-ignore — VORQI vezérlőkapu: sík/eszköz allowlist, titokszűrés, jóváhagyás nem hamisítható
+import { gateProposals, VORQI_GATE_STATUS_TEXT } from './lib/vorqiController';
 import { OwnerBadge } from '@/components/OwnerBadge';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
@@ -162,7 +164,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       let current: any[] = proposals;
       try { const pr = await AsyncStorage.getItem(PKEY); if (pr) current = pruneHandledDuplicates(JSON.parse(pr)).proposals; } catch {}
       const r = await collectOpenWebKnowledge({ existingProposals: current, maxPerGoal: VORQI_MIXED_LIMITS.maxPerGoal, maxTotal: VORQI_MIXED_LIMITS.maxPerRun } as any);
-      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...current]);
+      const gatedMixed = gateProposals(r.proposals); if (gatedMixed.proposals.length) await saveProposals([...gatedMixed.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...current]);
       const next = recordMixedRun(state, r);
       setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next));
       setLearnMsg('Vegyes gyűjtés kész (Wi-Fi + mobilnet): ' + mixedDailyLogText(next) + ' Csak javaslat, karanténnal; beépítés csak jóváhagyásod + Veyra ellenőrzése után.');
@@ -181,13 +183,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   }, [isOwner]);
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
-      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
+      const gated = gateProposals(r.proposals); if (gated.proposals.length) await saveProposals([...gated.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
       const skippedCount = (r.skipped || []).length;
       setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
     } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } };
   const collectOpenWeb = async () => { setLearnMsg('Szabad internetes tudásgyűjtés célokhoz kötve… (kézi indítás, max 8 javaslat)');
     try { const r = await collectOpenWebKnowledge({ existingProposals: proposals } as any);
-      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
+      const gated = gateProposals(r.proposals); if (gated.proposals.length) await saveProposals([...gated.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
       const skippedCount = (r.skipped || []).length;
       const quarantined = r.proposals.filter((x: any) => x.status === 'quarantined').length;
       setLearnMsg(`Kész: ${r.proposals.length} szabad webes javaslat fájl érkezett (${quarantined} karanténban), ${skippedCount} már kezelt forrás kihagyva. Szabad web nem ellenőrzött: tudásbázisba csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
@@ -397,6 +399,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {showSettings ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
     <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Vegyes gyűjtés: óránként Wi-Fi-n és mobilneten is (körönként max 2, naponta max 24 javaslat), napi összesített naplóval; app bezárva Android megállíthatja, következő nyitáskor pótolja. Kézi indítás max 8 javaslat, forrásonként korlátozott méret. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
+    <Text style={{ color:C.muted, marginBottom: 10 }}>{VORQI_GATE_STATUS_TEXT}</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
     {btn('Szabad internetes tudásgyűjtés célokhoz (kézi, max 8)', false, collectOpenWeb)}
     {btn(mixed.enabled ? 'Vegyes gyűjtés óránként (Wi-Fi + mobilnet): BE' : 'Vegyes gyűjtés óránként (Wi-Fi + mobilnet): KI', mixed.enabled, async () => { const next = { ...sanitizeMixedState(mixed), enabled: !mixed.enabled }; setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next)); })}
