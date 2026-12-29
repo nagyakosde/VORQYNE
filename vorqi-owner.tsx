@@ -24,6 +24,8 @@ import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage
 import { syncVeyraBridge, sendBridgeMessage, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
+// @ts-ignore — vegyes gyűjtés óránként, napi naplóval
+import { VORQI_MIXED_COLLECT_KEY, VORQI_MIXED_LIMITS, defaultMixedState, sanitizeMixedState, isMixedDue, recordMixedRun, mixedDailyLogText } from './lib/vorqiMixedCollect';
 import { OwnerBadge } from '@/components/OwnerBadge';
 const KEY = '@vorqyne/vorqi-shadow-config';
 const PKEY = '@vorqyne/vorqi-proposals';
@@ -50,6 +52,8 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const chatScrollRef = useRef<any>(null);
   useEffect(() => { const t = setTimeout(() => chatScrollRef.current?.scrollToEnd({ animated: true }), 80); return () => clearTimeout(t); }, [chat.length]);
   const [learnMsg, setLearnMsg] = useState('');
+  const [mixed, setMixed] = useState<any>(() => defaultMixedState());
+  const mixedRunning = useRef(false);
   const [memory, setMemory] = useState<any>(() => createVorqiMemory());
   const [memoryText, setMemoryText] = useState('');
   const [memoryMsg, setMemoryMsg] = useState('');
@@ -115,6 +119,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     try { const dl = await AsyncStorage.getItem(DKEY); if (dl) setDutyLog(JSON.parse(dl)); } catch {}
     try { const vm = await AsyncStorage.getItem(VMKEY); if (vm) setVeyraMessages(sanitizeVeyraMessages(JSON.parse(vm))); } catch {}
     try { const sh = await AsyncStorage.getItem(VORQI_SHARED_KNOWLEDGE_KEY); setSharedEnabled(sh !== 'off'); } catch {}
+    try { const mx = await AsyncStorage.getItem(VORQI_MIXED_COLLECT_KEY); if (mx) setMixed(sanitizeMixedState(JSON.parse(mx))); } catch {}
     try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const c = JSON.parse(raw); setMode(c.mode === 'shadow' ? 'shadow' : 'off'); setStrictness(c.strictness || 'lenient'); } } catch {}
     try { const r = await fetch('https://api.github.com/repos/nagyakosde/VORQYNE/commits/feature/android-eas-updates'); const j = await r.json(); setGh('GitHub: ' + String(j.sha || '').slice(0, 7) + ' · elérhető'); } catch { setGh('GitHub: nem elérhető'); }
   })(); }, []);
@@ -147,6 +152,33 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     const next = sent.ok ? r.messages.map((m: any) => m.id === (r.entry as any).id ? { ...m, bridgeId: sent.id, status: 'hídba elküldve · Veyra ellenőrzésére vár' } : m) : r.messages;
     setVeyraMessages(next); await AsyncStorage.setItem(VMKEY, JSON.stringify(next));
     setVeyraMsgInfo(sent.ok ? 'Üzenet elküldve Veyrának hídon. Válasza rendszeres ellenőrzés után itt jelenik meg, nem azonnal.' : 'Híd küldés nem sikerült: ' + sent.error + ' Üzenet helyben naplózva marad.'); };
+  const runMixedCollect = async (force = false) => {
+    if (mixedRunning.current) return;
+    let state = mixed;
+    try { const mx = await AsyncStorage.getItem(VORQI_MIXED_COLLECT_KEY); if (mx) state = sanitizeMixedState(JSON.parse(mx)); } catch {}
+    if (!force && !isMixedDue(state)) return;
+    mixedRunning.current = true;
+    try {
+      let current: any[] = proposals;
+      try { const pr = await AsyncStorage.getItem(PKEY); if (pr) current = pruneHandledDuplicates(JSON.parse(pr)).proposals; } catch {}
+      const r = await collectOpenWebKnowledge({ existingProposals: current, maxPerGoal: VORQI_MIXED_LIMITS.maxPerGoal, maxTotal: VORQI_MIXED_LIMITS.maxPerRun } as any);
+      if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...current]);
+      const next = recordMixedRun(state, r);
+      setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next));
+      setLearnMsg('Vegyes gyűjtés kész (Wi-Fi + mobilnet): ' + mixedDailyLogText(next) + ' Csak javaslat, karanténnal; beépítés csak jóváhagyásod + Veyra ellenőrzése után.');
+    } catch (e: any) {
+      const next = recordMixedRun(state, { proposals: [], skipped: [], errors: [String(e?.message || e)] });
+      setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next)).catch(() => {});
+      setLearnMsg('Vegyes gyűjtés hiba: ' + String(e?.message || e));
+    } finally { mixedRunning.current = false; }
+  };
+  // Óránkénti vegyes gyűjtés app nyitva/előtérben; bezárt appot Android megállíthatja, nyitáskor pótol.
+  useEffect(() => { if (isOwner !== true) return undefined;
+    runMixedCollect(false);
+    const timer = setInterval(() => { runMixedCollect(false); }, 60000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOwner]);
   const collectSelfLearn = async () => { setLearnMsg('Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
       if (r.proposals.length) await saveProposals([...r.proposals.map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
@@ -364,9 +396,12 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>) : null}
     {showSettings ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
-    <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Csak kézi indítás, max 8 javaslat, forrásonként korlátozott méret mobiladat-kímélésért. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
+    <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Vegyes gyűjtés: óránként Wi-Fi-n és mobilneten is (körönként max 2, naponta max 24 javaslat), napi összesített naplóval; app bezárva Android megállíthatja, következő nyitáskor pótolja. Kézi indítás max 8 javaslat, forrásonként korlátozott méret. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
     {btn('Szabad internetes tudásgyűjtés célokhoz (kézi, max 8)', false, collectOpenWeb)}
+    {btn(mixed.enabled ? 'Vegyes gyűjtés óránként (Wi-Fi + mobilnet): BE' : 'Vegyes gyűjtés óránként (Wi-Fi + mobilnet): KI', mixed.enabled, async () => { const next = { ...sanitizeMixedState(mixed), enabled: !mixed.enabled }; setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next)); })}
+    {btn('Vegyes gyűjtés most (egy kör)', false, () => runMixedCollect(true))}
+    <Text style={{ color: '#EFD59A', marginBottom: 10 }}>{mixedDailyLogText(mixed)}</Text>
     {learnMsg ? <Text style={{ color: '#EFD59A', marginBottom: 10 }}>{learnMsg}</Text> : null}
     {(() => {
       const isApproved = (x: any) => String(x.status || '').includes('approved');
