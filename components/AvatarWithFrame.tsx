@@ -3,8 +3,7 @@ import {View,Text,Image} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Image as ExpoImage} from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {frameBasic,frameMid,frameAdv} from './WheelArtwork';
-import {frameArtwork} from './FrameArtwork';
+import {frameArtworkFor} from './frame8';
 import {supabase} from '../supabase';
 import {productLogo} from './ProductLogo';
 import {isOwnerAccount} from '../lib/avatarIdentity';
@@ -12,8 +11,7 @@ import {isOwnerAccount} from '../lib/avatarIdentity';
 const cache=new Map<string,string>();
 const ownerCache=new Map<string,boolean>();
 export function frameSource(frameId?:string|null){
- if(!frameId)return null;
- return frameId.startsWith('prem')?frameArtwork:frameId.startsWith('adv')?frameAdv:frameId.startsWith('mid')?frameMid:frameBasic;
+ return frameArtworkFor(frameId);
 }
 export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean}){
  const [resolved,setResolved]=useState<string>(frameId||(userId?cache.get(userId)||'':''));
