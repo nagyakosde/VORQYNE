@@ -182,3 +182,16 @@ test('kereső átirányítás ellenőrzött címre követve, lite tartalék, nin
   const evil = await collect({ fetchFn: async () => ({ ok: false, status: 302, headers: { get: () => 'https://127.0.0.1/admin' }, text: async () => '' }), goals: [goals[0]] });
   assert.equal(evil.proposals.length, 0); assert.ok(evil.errors.length >= 1);
 });
+
+test('kereső robotellenőrzés (202) esetén tartalék forrásból javaslat, nem 0', async () => {
+  const { collectOpenWebKnowledge: collect, VORQI_LEARNING_GOALS: goals } = await import('./lib/vorqiSelfLearn.js');
+  const fetchFn = async (url) => {
+    if (url.includes('duckduckgo')) return { ok: true, status: 202, headers: { get: () => 'text/html' }, text: async () => '<html>anomaly robot check</html>' };
+    return { ok: true, status: 200, url, headers: { get: () => 'text/html' }, text: async () => 'community moderation appeal transparency policy report moderator '.repeat(10) };
+  };
+  const r = await collect({ fetchFn, goals: [goals[0]], maxPerGoal: 1, maxTotal: 2, sleepFn: async () => {} });
+  assert.equal(r.errors.length, 0);
+  assert.equal(r.proposals.length, 1);
+  assert.equal(r.proposals[0].sourceUrl, 'https://santaclaraprinciples.org/');
+  assert.ok(r.skipped.some(x => x.reason.includes('robotellenőrzés')));
+});
