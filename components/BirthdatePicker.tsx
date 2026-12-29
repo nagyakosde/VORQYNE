@@ -7,8 +7,8 @@ function Column({label,values,value,onChange,format}:any){
  const ref=useRef<FlatList>(null);
  useEffect(()=>{const i=values.indexOf(value);if(i>=0)ref.current?.scrollToOffset({offset:i*ITEM,animated:false});},[]);
  return <View style={{flex:1}}><Text style={{color:C.muted,fontSize:11,fontWeight:'900',textAlign:'center',marginBottom:6}}>{label}</Text>
- <View style={{height:ITEM*3,borderRadius:16,borderWidth:1,borderColor:'#65458C',backgroundColor:C.input,overflow:'hidden'}}>
- <View pointerEvents="none" style={{position:'absolute',top:ITEM,left:6,right:6,height:ITEM,borderRadius:12,backgroundColor:'#7C3AED33',borderWidth:1,borderColor:'#A855F7'}}/>
+ <View style={{height:ITEM*3,borderRadius:16,borderWidth:1,borderColor:'#456B8C',backgroundColor:C.input,overflow:'hidden'}}>
+ <View pointerEvents="none" style={{position:'absolute',top:ITEM,left:6,right:6,height:ITEM,borderRadius:12,backgroundColor:'#3879B233',borderWidth:1,borderColor:'#3879B2'}}/>
  <FlatList ref={ref} data={values} keyExtractor={(v:any)=>String(v)} showsVerticalScrollIndicator={false} snapToInterval={ITEM} decelerationRate="fast"
   contentContainerStyle={{paddingVertical:ITEM}} getItemLayout={(_:any,i:number)=>({length:ITEM,offset:ITEM*i,index:i})}
   onMomentumScrollEnd={(e:any)=>{const i=Math.max(0,Math.min(values.length-1,Math.round(e.nativeEvent.contentOffset.y/ITEM)));onChange(values[i]);}}

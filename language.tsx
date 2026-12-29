@@ -18,7 +18,7 @@ export default function Language(){
  <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:16}}>Nyelv</Text>
  {EUROPEAN_LANGUAGES.map(l=><TouchableOpacity key={l.code} onPress={()=>choose(l.code)} style={{flexDirection:'row',alignItems:'center',paddingVertical:14,borderBottomWidth:1,borderBottomColor:C.line}}>
  <Text style={{color:C.white,flex:1,fontWeight:'700'}}>{l.name}</Text>
- {selected===l.code&&<Ionicons name="checkmark-circle" size={24} color="#E879F9"/>}
+ {selected===l.code&&<Ionicons name="checkmark-circle" size={24} color="#3879B2"/>}
  </TouchableOpacity>)}
  </PullRefreshScrollView></SafeAreaView>;
 }

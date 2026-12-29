@@ -15,7 +15,7 @@ import { saveSocialRegistrationPending } from '@/lib/socialRegistration';
 import BirthdatePicker from '@/components/BirthdatePicker';
 import { reservedProfileNameError } from '@/lib/profileName';
 
-const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#65458C', backgroundColor:C.input, paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
+const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#456B8C', backgroundColor:C.input, paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
 export default function Register() {
   const [username,setUsername]=useState('');
@@ -114,16 +114,16 @@ export default function Register() {
       <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginBottom:11}}>{kaiStatusLabel()}</Text>
       <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Jelszó megerősítése" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <TouchableOpacity onPress={()=>setAcceptedTerms(value=>!value)} activeOpacity={0.85} style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12,paddingVertical:7}}>
-        <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C77DFF':'#76658D',backgroundColor:acceptedTerms?'#7139C7':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
+        <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#3879B2':'#76658D',backgroundColor:acceptedTerms?'#3E84C2':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
           {acceptedTerms&&<Ionicons name="checkmark" size={16} color="white"/>}
         </View>
         <View style={{flex:1}}>
           <Text style={{color:C.muted,fontSize:11,lineHeight:17}}>Elfogadom a következő dokumentumokat:</Text>
           <TouchableOpacity onPress={()=>router.push('/terms')} accessibilityRole="link" style={{paddingVertical:5,alignSelf:'flex-start'}}>
-            <Text style={{color:'#D79BFF',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Felhasználási feltételek megtekintése</Text>
+            <Text style={{color:'#B3CFE7',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Felhasználási feltételek megtekintése</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={()=>router.push('/privacy')} accessibilityRole="link" style={{paddingVertical:5,alignSelf:'flex-start'}}>
-            <Text style={{color:'#D79BFF',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Adatvédelmi tájékoztató megtekintése</Text>
+            <Text style={{color:'#B3CFE7',fontSize:12,fontWeight:'700',textDecorationLine:'underline'}}>Adatvédelmi tájékoztató megtekintése</Text>
           </TouchableOpacity>
         </View>
       </TouchableOpacity>
@@ -132,7 +132,7 @@ export default function Register() {
     </GlassCard>
     <Text style={{color:C.muted,textAlign:'center',marginTop:16,marginBottom:8}}>Vagy regisztrálj közösségi fiókkal</Text>
     <View style={{flexDirection:'row',gap:8}}>
-      {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#65458C',backgroundColor:'#100D1C',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity:socialLoading?0.55:1}}>
+      {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#456B8C',backgroundColor:'#100D1C',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity:socialLoading?0.55:1}}>
         {socialLoading?<ActivityIndicator size="small" color={C.purple}/>:<Ionicons name={item.icon as any} size={17} color={C.white}/>}
         <Text style={{color:C.white,fontSize:10,fontWeight:'900'}}>{item.label}</Text>
       </TouchableOpacity>)}

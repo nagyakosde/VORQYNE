@@ -283,10 +283,10 @@ function VorqiFloatingIconInner() {
             borderRadius: 999,
             backgroundColor: 'rgba(8,6,20,0.92)',
             borderWidth: 1,
-            borderColor: 'rgba(251,249,255,0.65)',
+            borderColor: 'rgba(250,252,254,0.65)',
           }}
         >
-          <Text style={{ color: '#FBF9FF', fontWeight: '800', fontSize: 13 }}>Koppints, vagy húzz arrébb</Text>
+          <Text style={{ color: '#FAFCFE', fontWeight: '800', fontSize: 13 }}>Koppints, vagy húzz arrébb</Text>
         </View>
       ) : null}
       <TouchableOpacity
@@ -303,7 +303,7 @@ function VorqiFloatingIconInner() {
         <View
           style={{
             borderRadius: 999,
-            shadowColor: '#FF55B8',
+            shadowColor: '#CA9721',
             shadowOpacity: 0.55,
             shadowRadius: 12,
             elevation: 8,
@@ -313,12 +313,12 @@ function VorqiFloatingIconInner() {
         </View>
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
           {[0, 1, 2].map((i) => (
-            <View key={i} style={{ width: 4, height: 4, borderRadius: 99, backgroundColor: '#FBF9FF' }} />
+            <View key={i} style={{ width: 4, height: 4, borderRadius: 99, backgroundColor: '#FAFCFE' }} />
           ))}
         </View>
         <Text
           style={{
-            color: '#FBF9FF',
+            color: '#FAFCFE',
             fontWeight: '900',
             fontSize: 11,
             letterSpacing: 1,
@@ -349,12 +349,12 @@ function VorqiFloatingIconInner() {
           borderRadius: 999,
           backgroundColor: 'rgba(8,6,20,0.92)',
           borderWidth: 1.5,
-          borderColor: '#FBF9FF',
+          borderColor: '#FAFCFE',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Text style={{ color: '#FBF9FF', fontWeight: '900', fontSize: 11, lineHeight: 13 }}>✕</Text>
+        <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 11, lineHeight: 13 }}>✕</Text>
       </TouchableOpacity>
     </Animated.View>
   );

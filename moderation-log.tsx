@@ -79,7 +79,7 @@ export default function ModerationLog() {
           <Text style={{color:C.white,fontSize:24,fontWeight:'900'}}>{selectedPerson?`${selectedPerson.name} naplója`:'Naplózások'}</Text>
           <Text style={{color:C.muted,fontSize:12,marginTop:3}}>{selectedPerson?`${selectedPerson.role} · névre szóló napló · másodpercre pontos`:'OWNER · minden jogosult névre szóló naplója · másodpercre pontos'}</Text>
         </View>
-        {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#7C3AED',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
+        {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#3879B2',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
       </View>
 
       {role==='owner'&&<>{entries.length>=1000&&<Text style={{color:'#FFD166',marginBottom:10,lineHeight:19}}>A backend legfeljebb 1000 bejegyzést adott vissza, a lista/export csonkolt lehet. Szűkíts dátum szerint.</Text>}
@@ -88,27 +88,27 @@ export default function ModerationLog() {
           <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:C.white,borderRadius:14,padding:13}}/>
           <TextInput value={to} onChangeText={setTo} placeholder="Dátumig: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:C.white,borderRadius:14,padding:13}}/>
         </View>
-        <TouchableOpacity onPress={load} style={{backgroundColor:'#241A42',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:C.white,fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
+        <TouchableOpacity onPress={load} style={{backgroundColor:'#1B2F41',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:C.white,fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
       </>}
 
-      {loading?<ActivityIndicator color="#E82DBB" size="large"/>:role!=='owner'?
+      {loading?<ActivityIndicator color="#CA9721" size="large"/>:role!=='owner'?
         <View style={{backgroundColor:'#151126',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:C.white,fontWeight:'900',fontSize:16,marginTop:10}}>Naplózások csak OWNER fiókból tekinthetők meg</Text></View>:
         !selectedPerson?
         visiblePersons.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs naplóbejegyzés a megadott szűrésre.</Text>:
         visiblePersons.map(p=><TouchableOpacity key={p.actorId} onPress={()=>{setSelectedActor(p.actorId);setQuery('');}} accessibilityRole="button" accessibilityLabel={`${p.name} naplójának megnyitása`} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12,flexDirection:'row',alignItems:'center',gap:13}}>
-          <View style={{width:52,height:52,borderRadius:16,backgroundColor:'#2A0E3D',alignItems:'center',justifyContent:'center'}}><Ionicons name="document-text-outline" size={27} color="#FF8AD9"/></View>
+          <View style={{width:52,height:52,borderRadius:16,backgroundColor:'#162735',alignItems:'center',justifyContent:'center'}}><Ionicons name="document-text-outline" size={27} color="#EFD59A"/></View>
           <View style={{flex:1}}>
             <Text style={{color:C.white,fontSize:17,fontWeight:'900'}}>{p.name} naplója</Text>
             <Text style={{color:C.muted,fontSize:12,marginTop:4}}>{p.role} · {p.count} bejegyzés</Text>
             <Text style={{color:'#776C8F',fontSize:11,marginTop:3}}>Utolsó tevékenység: {formatAuditTime(p.lastAt)}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={22} color="#E7C7F5"/>
+          <Ionicons name="chevron-forward" size={22} color="#CDDFEF"/>
         </TouchableOpacity>):
         visibleEntries.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs bejegyzés a megadott szűrésre.</Text>:
         visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12}}>
-          <Text style={{color:'#FF7AD9',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
+          <Text style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
           <Text style={{color:C.white,fontSize:17,fontWeight:'900',marginTop:5}}>{ACTION_LABELS[e.action]||e.action}</Text>
-          <Text style={{color:'#D8CFE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
+          <Text style={{color:'#CFDCE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
           <Text selectable style={{color:'#776C8F',fontSize:10,marginTop:9}}>Naplóazonosító: {e.id}</Text>
         </View>)}
     </PullRefreshScrollView>

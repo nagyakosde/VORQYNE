@@ -16,7 +16,7 @@ export default function Complaints(){
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
  <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:16}}>Panaszok · OWNER</Text>
- {loading?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Betöltés…</Text></GlassCard>:isOwner===false?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></GlassCard>:errorText?<GlassCard style={{padding:18}}><Text style={{color:'#FF8BB5'}}>Nem sikerült betölteni: {errorText}</Text></GlassCard>:rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Nincs panaszbejelentés.</Text></GlassCard>:
+ {loading?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Betöltés…</Text></GlassCard>:isOwner===false?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Ez az oldal csak OWNER jogosultsággal érhető el.</Text></GlassCard>:errorText?<GlassCard style={{padding:18}}><Text style={{color:'#EFD69B'}}>Nem sikerült betölteni: {errorText}</Text></GlassCard>:rows.length===0?<GlassCard style={{padding:18}}><Text style={{color:C.muted}}>Nincs panaszbejelentés.</Text></GlassCard>:
  rows.map(r=><GlassCard key={r.id} style={{padding:16,marginBottom:10}}>
   <Text style={{color:C.white,fontWeight:'900'}}>{r.category}</Text>
   <Text style={{color:C.muted,marginTop:6}}>Típus: {r.content_type} · Tartalom: {r.content_id}</Text>

@@ -110,7 +110,7 @@ export function PremiumIcon({ name, size = 30, active = false, tone = 'pink' }: 
       style={{
         width: size,
         height: size,
-        shadowColor: active ? stops[1] : '#8B3DFF',
+        shadowColor: active ? stops[1] : '#3879B2',
         shadowOpacity: active ? 0.75 : 0.45,
         shadowRadius: 7,
         shadowOffset: { width: 0, height: 0 },

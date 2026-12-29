@@ -29,8 +29,8 @@ export default function WelcomeNeonBackdrop() {
     >
       <Defs>
         <RadialGradient id="pinkAtmosphere" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox">
-          <Stop offset="0" stopColor="#C817B7" stopOpacity="0.22" />
-          <Stop offset="0.55" stopColor="#7415A7" stopOpacity="0.08" />
+          <Stop offset="0" stopColor="#C0901F" stopOpacity="0.22" />
+          <Stop offset="0.55" stopColor="#2D618F" stopOpacity="0.08" />
           <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
         </RadialGradient>
         <RadialGradient id="blueAtmosphere" cx="1" cy="1" r="1" gradientUnits="objectBoundingBox">
@@ -39,14 +39,14 @@ export default function WelcomeNeonBackdrop() {
           <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
         </RadialGradient>
         <LinearGradient id="pinkStroke" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#FB31D7" />
-          <Stop offset="0.5" stopColor="#D71BCE" />
-          <Stop offset="1" stopColor="#8B43FF" />
+          <Stop offset="0" stopColor="#CA9721" />
+          <Stop offset="0.5" stopColor="#CA9721" />
+          <Stop offset="1" stopColor="#3879B2" />
         </LinearGradient>
         <LinearGradient id="blueStroke" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#27D7FF" />
           <Stop offset="0.55" stopColor="#2477FF" />
-          <Stop offset="1" stopColor="#7E4BFF" />
+          <Stop offset="1" stopColor="#3879B2" />
         </LinearGradient>
       </Defs>
 

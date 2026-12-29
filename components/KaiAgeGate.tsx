@@ -68,13 +68,13 @@ export default function KaiAgeGateStep({
       declare={{ permissions: VORQYNE_PERMISSION_DECLARATIONS, supportEmail: 'nagyakos.de@gmail.com' }}
       appearance={{
         variables: {
-          colorPrimary: '#7139C7',
+          colorPrimary: '#3E84C2',
           colorOnPrimary: '#FFFFFF',
           colorText: '#FFFFFF',
-          colorTextMuted: '#B9A8D9',
+          colorTextMuted: '#A8C2D9',
           colorSurface: '#100D1C',
           colorSurfaceMuted: '#090D1B',
-          colorBorder: '#65458C',
+          colorBorder: '#456B8C',
           colorDanger: '#FB7185',
           radius: 14,
         },

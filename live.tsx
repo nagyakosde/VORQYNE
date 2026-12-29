@@ -59,17 +59,17 @@ export default function Live() {
         <BrandMark size={44}/>
         <View style={{alignItems:'flex-start'}}>
           <Wordmark compact/>
-          <Text style={{color:'#CDBCE9',fontSize:9,fontWeight:'800',letterSpacing:2.4,marginTop:2}}>LIVE KÖZÖSSÉG</Text>
+          <Text style={{color:'#BCD4E9',fontSize:9,fontWeight:'800',letterSpacing:2.4,marginTop:2}}>LIVE KÖZÖSSÉG</Text>
         </View>
       </View>
       <Text style={{color:C.muted,fontSize:13,lineHeight:19,marginBottom:8}}>Élő közvetítések és a közösség aktuális rangsora.</Text>
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
-        {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color:tab === item ? 'white' : C.white, fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
+        {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#31608A' : 'transparent' }}><Text style={{ color:tab === item ? 'white' : C.white, fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
       </View>
-      <GlassCard style={{ backgroundColor: C.panel2, borderColor: '#A855F7' }}>
+      <GlassCard style={{ backgroundColor: C.panel2, borderColor: '#3879B2' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ionicons name="trophy" size={22} color="#F6C85F"/><Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>LIVE TOP</Text></View>
         <Text style={{ color: C.muted, marginTop: 7, lineHeight: 19 }}>A rangsort a nézettség, a nézői aktivitás és az ajándékok együtt határozzák meg.</Text>
-        <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#8B35F2', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#3879B2', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
       </GlassCard>
       {loading ? <ActivityIndicator color={C.purple} style={{ marginTop: 28 }}/> : rows.length === 0 ?
         <GlassCard><Text style={{ color: C.white, fontWeight: '800' }}>Még nincs aktív élő közvetítés</Text><Text style={{ color: C.muted, marginTop: 6 }}>Amint elindulnak az első LIVE adások, itt jelenik meg a rangsor.</Text></GlassCard> :
@@ -77,7 +77,7 @@ export default function Live() {
           <TouchableOpacity activeOpacity={0.85} onPress={() => router.push({ pathname: '/live-viewer', params: { sessionId: item.live_session_id } })}>
             <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: index === 0 ? '#C69B46' : C.line }}>
               <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: index < 3 ? '#553A22' : '#242238', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: index < 3 ? '#F6C85F' : C.white, fontWeight: '900' }}>{index + 1}</Text></View>
-              <AvatarWithFrame size={44} uri={item.avatar_url} name={item.display_name||item.username} userId={item.host_id}/><View style={{ flex: 1 }}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.white, fontWeight: '900' }}>{item.display_name || formatProfileHandle(item)}</Text><VerifiedBadge role={item.role} height={17}/><OwnerBadge role={item.role} height={17}/></View><Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.title} · {item.category}</Text><Text style={{ color: '#C6A7FF', fontSize: 10, marginTop: 5 }}>Nézők {format(item.current_viewers)} · Ajándék {format(item.gift_coins_total)} COIN</Text></View>
+              <AvatarWithFrame size={44} uri={item.avatar_url} name={item.display_name||item.username} userId={item.host_id}/><View style={{ flex: 1 }}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.white, fontWeight: '900' }}>{item.display_name || formatProfileHandle(item)}</Text><VerifiedBadge role={item.role} height={17}/><OwnerBadge role={item.role} height={17}/></View><Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.title} · {item.category}</Text><Text style={{ color: '#BCD5EA', fontSize: 10, marginTop: 5 }}>Nézők {format(item.current_viewers)} · Ajándék {format(item.gift_coins_total)} COIN</Text></View>
               <View style={{ alignItems: 'center' }}><View style={{ backgroundColor: '#E11D48', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 9 }}>LIVE</Text></View><Text style={{ color: C.white, fontSize: 12, fontWeight: '900', marginTop: 7 }}>{tab === 'Top' ? format(item.top_score) + ' P' : format(item.current_viewers)}</Text></View>
               {isOwner && <OwnerModerationButton compact targetUserId={item.host_id} targetName={item.display_name || item.username || undefined} mode="live" sessionId={item.live_session_id} onDone={() => setRows(current => current.filter(x => x.live_session_id !== item.live_session_id))} />}
             </GlassCard>

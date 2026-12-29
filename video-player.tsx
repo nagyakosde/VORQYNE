@@ -27,11 +27,11 @@ export default function VideoPlayerScreen() {
   if (!url) {
     return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar barStyle="light-content"/>
-      <LinearGradient colors={['#211633','#101426','#070A14']} style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}>
+      <LinearGradient colors={['#162533','#101426','#070A14']} style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}>
         <BrandMark size={76}/>
         <Text style={{color:C.white,fontSize:21,fontWeight:'900',marginTop:20}}>A videó nem található</Text>
         <Text style={{color:C.muted,fontSize:12,lineHeight:19,textAlign:'center',marginTop:8}}>A megnyitott videóhoz nem érkezett érvényes médiahivatkozás.</Text>
-        <TouchableOpacity onPress={goBack} activeOpacity={.85} style={{marginTop:22,paddingHorizontal:24,paddingVertical:13,borderRadius:15,backgroundColor:'#7139C7',borderWidth:1,borderColor:'#D8B4FE88'}}>
+        <TouchableOpacity onPress={goBack} activeOpacity={.85} style={{marginTop:22,paddingHorizontal:24,paddingVertical:13,borderRadius:15,backgroundColor:'#3E84C2',borderWidth:1,borderColor:'#C5DAED88'}}>
           <Text style={{color:'white',fontWeight:'900',fontSize:11,letterSpacing:.7}}>VISSZA A VORQYNE-BA</Text>
         </TouchableOpacity>
       </LinearGradient>
@@ -45,21 +45,21 @@ export default function VideoPlayerScreen() {
       <LinearGradient pointerEvents="none" colors={['#050711D9','#05071100']} style={{position:'absolute',top:0,left:0,right:0,height:136}}/>
       <LinearGradient pointerEvents="none" colors={['#05071100','#050711E8']} style={{position:'absolute',bottom:0,left:0,right:0,height:190}}/>
       <View style={{position:'absolute',top:12,left:16,right:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-        <TouchableOpacity onPress={goBack} activeOpacity={.82} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#101426CC',borderWidth:1,borderColor:'#C084FC88',alignItems:'center',justifyContent:'center'}}>
+        <TouchableOpacity onPress={goBack} activeOpacity={.82} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#101426CC',borderWidth:1,borderColor:'#9FC2E188',alignItems:'center',justifyContent:'center'}}>
           <Ionicons name="chevron-back" size={23} color="white"/>
         </TouchableOpacity>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <BrandMark size={27}/>
-          <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:'#A855F7',textShadowRadius:10}}>VORQYNE</Text>
+          <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:'#3879B2',textShadowRadius:10}}>VORQYNE</Text>
         </View>
-        <TouchableOpacity onPress={share} activeOpacity={.82} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#101426CC',borderWidth:1,borderColor:'#C084FC88',alignItems:'center',justifyContent:'center'}}>
+        <TouchableOpacity onPress={share} activeOpacity={.82} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#101426CC',borderWidth:1,borderColor:'#9FC2E188',alignItems:'center',justifyContent:'center'}}>
           <Ionicons name="share-social-outline" size={20} color="white"/>
         </TouchableOpacity>
       </View>
       <View pointerEvents="none" style={{position:'absolute',left:19,right:19,bottom:23}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7,marginBottom:8}}>
           <View style={{width:6,height:6,borderRadius:3,backgroundColor:C.cyan}}/>
-          <Text style={{color:'#D8B4FE',fontSize:9,fontWeight:'900',letterSpacing:2}}>VORQYNE / VIDEO</Text>
+          <Text style={{color:'#C5DAED',fontSize:9,fontWeight:'900',letterSpacing:2}}>VORQYNE / VIDEO</Text>
         </View>
         {!!caption&&<Text numberOfLines={3} style={{color:'white',fontSize:14,fontWeight:'700',lineHeight:20,textShadowColor:'#000000',textShadowRadius:7}}>{caption}</Text>}
       </View>

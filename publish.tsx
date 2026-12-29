@@ -95,12 +95,12 @@ export default function PublishScreen() {
         <TextInput value={caption} onChangeText={setCaption} multiline maxLength={2200} placeholder="Miről szól a bejegyzésed?" placeholderTextColor={C.muted} textAlignVertical="top" style={{ minHeight: 112, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, color: C.white, fontSize: 15 }} />
         <Text style={{ color: C.muted, textAlign: 'right', fontSize: 11, marginTop: 5 }}>{caption.length}/2200</Text>
         <Text style={{ color: C.white, fontWeight: '800', marginTop: 18, marginBottom: 10 }}>Láthatóság</Text>
-        {visibilityOptions.map(option => <TouchableOpacity key={option.key} onPress={() => setVisibility(option.key)} activeOpacity={0.8} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 15, borderWidth: 1, borderColor: visibility === option.key ? C.purple : C.line, backgroundColor: visibility === option.key ? '#6D28D922' : C.panel, marginBottom: 9 }}>
+        {visibilityOptions.map(option => <TouchableOpacity key={option.key} onPress={() => setVisibility(option.key)} activeOpacity={0.8} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 15, borderWidth: 1, borderColor: visibility === option.key ? C.purple : C.line, backgroundColor: visibility === option.key ? '#3F85C222' : C.panel, marginBottom: 9 }}>
           <Ionicons name={option.icon} size={22} color={visibility === option.key ? C.purple : C.muted}/>
           <View style={{ flex: 1, marginLeft: 12 }}><Text style={{ color: C.white, fontWeight: '800' }}>{option.label}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>{option.hint}</Text></View>
           <Ionicons name={visibility === option.key ? 'radio-button-on' : 'radio-button-off'} size={21} color={visibility === option.key ? C.purple : C.muted}/>
         </TouchableOpacity>)}
-        <TouchableOpacity onPress={publish} disabled={publishing || !assetUri} activeOpacity={0.85} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: publishing || !assetUri ? '#51436B' : '#7C3AED', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
+        <TouchableOpacity onPress={publish} disabled={publishing || !assetUri} activeOpacity={0.85} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: publishing || !assetUri ? '#51436B' : '#3879B2', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
           {publishing ? <ActivityIndicator color="white"/> : <Ionicons name="cloud-upload" size={20} color="white"/>}
           <Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>{publishing ? 'Feltöltés és közzététel…' : 'KÖZZÉTÉTEL'}</Text>
         </TouchableOpacity>

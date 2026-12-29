@@ -107,7 +107,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
   }
   const chip = (active: boolean) => ({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    backgroundColor: active ? '#7C3AED' : C.panel2, borderWidth: 1, borderColor: active ? '#C084FC' : '#3B2D5C',
+    backgroundColor: active ? '#3879B2' : C.panel2, borderWidth: 1, borderColor: active ? '#9FC2E1' : '#2D465C',
   });
   return <>
     <TouchableOpacity onPress={() => setOpen(true)} accessibilityRole="button"
@@ -149,7 +149,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
           <View style={{ gap: 8 }}>
             {MODERATION_REASONS.map(r => (
               <TouchableOpacity key={r} onPress={() => { setReason(r); setCustomReason(''); }}
-                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#3B1D6E' : '#171233', borderWidth: 1, borderColor: reason === r && !customReason ? '#A855F7' : '#2B2150' }}>
+                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#21486A' : '#171233', borderWidth: 1, borderColor: reason === r && !customReason ? '#3879B2' : '#2B2150' }}>
                 <Text style={{ color: 'white', fontWeight: '700' }}>{r}</Text>
               </TouchableOpacity>
             ))}
@@ -157,7 +157,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
           <TextInput value={customReason} onChangeText={setCustomReason} placeholder="Egyéni ok (opcionális)" placeholderTextColor="#8B84A8"
             style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14 }} />
           <TouchableOpacity disabled={busy} onPress={submitBan}
-            style={{ marginTop: 18, padding: 15, borderRadius: 15, backgroundColor: busy ? '#4B3A6B' : '#DC2626', alignItems: 'center' }}>
+            style={{ marginTop: 18, padding: 15, borderRadius: 15, backgroundColor: busy ? '#3A546B' : '#DC2626', alignItems: 'center' }}>
             <Text style={{ color:'white', fontWeight: '900' }}>{busy ? 'Tiltás folyamatban…' : permanent ? 'Végleges tiltás mindenhol' : 'Ideiglenes tiltás mindenhol'}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setOpen(false)} style={{ marginTop: 10, padding: 13, alignItems: 'center' }}>
@@ -197,7 +197,7 @@ export function BanGuard() {
       {ban.reason ? `\nOk: ${ban.reason}` : ''}
     </Text>
     <TouchableOpacity onPress={async () => { await supabase.auth.signOut(); setBan(null); }}
-      style={{ marginTop: 22, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 999, backgroundColor: '#7C3AED' }}>
+      style={{ marginTop: 22, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 999, backgroundColor: '#3879B2' }}>
       <Text style={{ color: 'white', fontWeight: '900' }}>Kijelentkezés</Text>
     </TouchableOpacity>
   </View>;

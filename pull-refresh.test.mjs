@@ -20,7 +20,7 @@ test('lehúzás OTA-t is ellenőriz, letölt és alkalmaz, hibaüzenet nélkül'
 });
 
 test('prémium neon frissítésjelző keret nélkül, natív RefreshControl nélkül', () => {
-  assert.match(pull, /#FF2EAA/);
+  assert.match(pull, /#CA9721/);
   assert.match(pull, /backgroundColor:C.panel2/);
   assert.doesNotMatch(pull, /borderWidth/);
   // Regresszió: natív RefreshControl (SwipeRefreshLayout) S23-on teljes
@@ -85,12 +85,12 @@ test('nagy kör alakú neon jelző lebeg felül középen, kis húzásra is azon
   assert.match(pull, /const PULL_TRIGGER_PX = 64;/);
   // Nagy kör (64×64, teljesen kerek), neon fényudvarral, keret nélkül.
   assert.match(pull, /width: 64, height: 64, borderRadius: 32/);
-  assert.match(pull, /rgba\(255,46,170,0\.28\)/);
+  assert.match(pull, /rgba\(202,151,33,0\.28\)/);
   assert.doesNotMatch(pull, /borderWidth/);
   // Húzáskor nyíl fordul át a küszöb felé, frissítéskor forgó ív (spinner).
   assert.match(pull, /arrowRotate/);
   assert.match(pull, /pullProgress \* 180/);
-  assert.match(pull, /<ActivityIndicator size="large" color="#FF2EAA" \/>/);
+  assert.match(pull, /<ActivityIndicator size="large" color="#CA9721" \/>/);
   // Egyértelmű szöveg mindhárom állapotban.
   assert.match(pull, /'Húzd tovább'/);
   assert.match(pull, /'Engedd el'/);

@@ -33,7 +33,7 @@ function RemoteLiveVideo({error}:{error:string|null}){
   const [waitingTooLong,setWaitingTooLong] = useState(false);
   useEffect(()=>{const timer=setTimeout(()=>setWaitingTooLong(true),15000);return()=>clearTimeout(timer);},[]);
   return <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#080B16'}}>
-    {remote ? <View style={{flex:1,flexDirection:'row',flexWrap:'wrap'}}>{remoteTracks.map(t=><View key={t.participant.identity+t.source} style={{width:remoteTracks.length===1?'100%':'50%',height:remoteTracks.length<=2?'100%':remoteTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View> : <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800',textAlign:'center'}}>{error ? 'A videókapcsolat nem indítható el' : waitingTooLong ? 'A közvetítő kameraképe még nem érkezett meg' : 'Kapcsolódás az élő videóhoz…'}</Text>{!!error&&<Text style={{color:'#E8C9FF',fontSize:11,textAlign:'center',marginTop:8}}>{error}</Text>}{waitingTooLong&&!error&&<Text style={{color:'#BBAED0',fontSize:11,textAlign:'center',marginTop:8}}>Ellenőrizd, hogy a közvetítő LIVE-ja fut-e, és a kamerája be van-e kapcsolva.</Text>}</View>}
+    {remote ? <View style={{flex:1,flexDirection:'row',flexWrap:'wrap'}}>{remoteTracks.map(t=><View key={t.participant.identity+t.source} style={{width:remoteTracks.length===1?'100%':'50%',height:remoteTracks.length<=2?'100%':remoteTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View> : <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28}}><Ionicons name="radio" size={54} color={C.live}/><Text style={{color:'white',marginTop:12,fontWeight:'800',textAlign:'center'}}>{error ? 'A videókapcsolat nem indítható el' : waitingTooLong ? 'A közvetítő kameraképe még nem érkezett meg' : 'Kapcsolódás az élő videóhoz…'}</Text>{!!error&&<Text style={{color:'#D6E5F2',fontSize:11,textAlign:'center',marginTop:8}}>{error}</Text>}{waitingTooLong&&!error&&<Text style={{color:'#BBAED0',fontSize:11,textAlign:'center',marginTop:8}}>Ellenőrizd, hogy a közvetítő LIVE-ja fut-e, és a kamerája be van-e kapcsolva.</Text>}</View>}
   </View>;
 }
 
@@ -332,7 +332,7 @@ export default function LiveViewer() {
   const selectedGiftReadyToSend = !!selectedGift &&
     (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey) || selectedGiftPreloadFailed);
 
-  if (session && session.status !== 'live') return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center',padding:28}}><BrandMark size={76}/>{session.status==='paused'&&<><Text style={{fontSize:64,marginTop:10}}>☕</Text><Text style={{color:'#CDBCE9',marginTop:8}}>♨️ ♨️ ♨️</Text></>}<Text style={{color:'white',fontWeight:'900',fontSize:20,marginTop:16,textAlign:'center'}}>{session.status==='paused'?'Az adás szünetel technikai okok miatt':'Az adás véget ért'}</Text><TouchableOpacity onPress={()=>router.replace('/live')} style={{marginTop:22,paddingHorizontal:22,paddingVertical:13,borderRadius:999,backgroundColor:'#7C3AED'}}><Text style={{color:'white',fontWeight:'900'}}>Vissza a LIVE közösséghez</Text></TouchableOpacity></SafeAreaView>;
+  if (session && session.status !== 'live') return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center',padding:28}}><BrandMark size={76}/>{session.status==='paused'&&<><Text style={{fontSize:64,marginTop:10}}>☕</Text><Text style={{color:'#BCD4E9',marginTop:8}}>♨️ ♨️ ♨️</Text></>}<Text style={{color:'white',fontWeight:'900',fontSize:20,marginTop:16,textAlign:'center'}}>{session.status==='paused'?'Az adás szünetel technikai okok miatt':'Az adás véget ért'}</Text><TouchableOpacity onPress={()=>router.replace('/live')} style={{marginTop:22,paddingHorizontal:22,paddingVertical:13,borderRadius:999,backgroundColor:'#3879B2'}}><Text style={{color:'white',fontWeight:'900'}}>Vissza a LIVE közösséghez</Text></TouchableOpacity></SafeAreaView>;
   if (leaving) return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={C.purple} size='large'/><Text style={{color:'white',fontWeight:'800',marginTop:14}}>Kilépés a LIVE-ból…</Text></SafeAreaView>;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
@@ -340,7 +340,7 @@ export default function LiveViewer() {
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onTouchEnd={handleVideoTap}>
       {liveKitConnection ? <LiveKitRoom serverUrl={liveKitConnection.serverUrl} token={liveKitConnection.token} connect={true} audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}><RemoteLiveVideo error={liveKitError} /></LiveKitRoom> :
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
-          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#CDBCE9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
+          {loading ? <ActivityIndicator color={C.purple} size="large" /> : <><BrandMark size={76}/><View style={{marginTop:14}}><Wordmark compact/></View><Text style={{color:'#BCD4E9',fontSize:10,fontWeight:'800',letterSpacing:2.5,marginTop:5}}>LIVE</Text><Text style={{ color: C.muted, textAlign: 'center', marginTop: 11 }}>{liveKitError || 'Az élő videó streamje itt jelenik meg, amikor a közvetítő csatlakozik.'}</Text></>}
         </View>}
       </View>
       {['tap-like', ...(selectedGift ? [selectedGift.name.toLowerCase()] : [])].filter((giftName,index,all)=>all.indexOf(giftName)===index).map(giftName => (
@@ -397,20 +397,20 @@ export default function LiveViewer() {
           <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#FF315A' }}/><Text style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>LIVE</Text></View>
           <View style={{width:1,height:14,backgroundColor:'#FFFFFF35'}}/>
           <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="eye-outline" size={14} color="white"/><Text style={{ color: 'white', fontSize: 11 }}>{session?.current_viewers ?? 0}</Text></View>
-          <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#D8A7FF"/><Text style={{ color: '#E9D5FF', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
+          <View style={{flexDirection:'row',alignItems:'center',gap:4}}><Ionicons name="sparkles" size={14} color="#BCD5EA"/><Text style={{ color: '#DFEBF5', fontSize: 11,fontWeight:'900' }}>{(session?.likes_total ?? 0).toLocaleString('hu-HU')}</Text></View>
         </View>
       </View>
-      {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
+      {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A3C5E266',borderRadius:24,padding:5,paddingRight:6}}>
         <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <AvatarWithFrame size={38} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session.host_id}/>
-          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text><VerifiedBadge role={hostProfile?.role} height={15}/><OwnerBadge role={hostProfile?.role} height={15}/></View></View>
+          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text numberOfLines={1} style={{color:'#BCD4E9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text><VerifiedBadge role={hostProfile?.role} height={15}/><OwnerBadge role={hostProfile?.role} height={15}/></View></View>
         </TouchableOpacity>
-        {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
+        {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#CA9721',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
       </View>}
       {chatVisible && <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{ color: 'white', fontSize: 11 }}>{item.body}</Text></View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{ color: '#D4E3F1', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{ color: 'white', fontSize: 11 }}>{item.body}</Text></View>
           </View>} />
       </View>}
       <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 17 }}>
@@ -419,7 +419,7 @@ export default function LiveViewer() {
         <TouchableOpacity accessibilityLabel="Ajándék küldése" onPress={openGifts} style={{alignItems:'center'}}><Ionicons name="gift" size={30} color={C.purple}/><Text style={{ color: 'white', fontSize: 9 }}>Ajándék</Text></TouchableOpacity>
         <TouchableOpacity accessibilityLabel="LIVE lehetőségek" onPress={() => setOptionsOpen(value=>!value)} style={{alignItems:'center'}}><Ionicons name="ellipsis-horizontal-circle-outline" size={29} color="white"/><Text style={{ color: 'white', fontSize: 9 }}>Több</Text></TouchableOpacity>
       </View>
-      {optionsOpen && <View style={{position:'absolute',right:58,bottom:100+insets.bottom,width:218,backgroundColor:'#0B0D1BF2',borderWidth:1,borderColor:'#A78BFA88',borderRadius:22,padding:10,gap:4}}>
+      {optionsOpen && <View style={{position:'absolute',right:58,bottom:100+insets.bottom,width:218,backgroundColor:'#0B0D1BF2',borderWidth:1,borderColor:'#A3C5E288',borderRadius:22,padding:10,gap:4}}>
         <Text style={{color:'white',fontWeight:'900',fontSize:13,padding:6}}>LIVE lehetőségek</Text>
         {[
           ['share-social-outline','Megosztás',async()=>{setOptionsOpen(false);await Share.share({message:'Csatlakozz ehhez a VORQYNE LIVE közvetítéshez!'});}],
@@ -428,35 +428,35 @@ export default function LiveViewer() {
           ['gift-outline','LIVE ajándékok',()=>{setOptionsOpen(false);router.push('/gifts');}],
           ['people-outline','Vendégek',()=>{setOptionsOpen(false);router.push('/live-guests');}],
           ['flag-outline','Jelentés',()=>{setOptionsOpen(false);Alert.alert('Jelentés','Köszönjük, a jelentést rögzítettük ellenőrzésre.');}],
-        ].map(([icon,label,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:8,paddingVertical:9,borderRadius:13,backgroundColor:'#FFFFFF0D'}}><Ionicons name={icon} size={19} color="#D8B4FE"/><Text style={{color:'white',fontSize:12,fontWeight:'800'}}>{label}</Text></TouchableOpacity>)}
+        ].map(([icon,label,action]:any)=><TouchableOpacity key={label} onPress={action} style={{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:8,paddingVertical:9,borderRadius:13,backgroundColor:'#FFFFFF0D'}}><Ionicons name={icon} size={19} color="#C5DAED"/><Text style={{color:'white',fontSize:12,fontWeight:'800'}}>{label}</Text></TouchableOpacity>)}
         {isOwner && session?.host_id && session.host_id !== myId && <OwnerModerationButton targetUserId={session.host_id} targetName={hostProfile?.display_name || hostProfile?.username || undefined} mode="live" sessionId={session.id} label="OWNER · LIVE leállítása / tiltása" onDone={() => setOptionsOpen(false)} />}
       </View>}
       <View style={{ position: 'absolute', left: 12, right: 76, bottom: 22 + insets.bottom, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TouchableOpacity onPress={showComposer} activeOpacity={0.85} style={{ flex: 1, height: 43, borderRadius: 22, backgroundColor: '#111827B8', borderWidth: 1, borderColor: '#FFFFFF33', justifyContent: 'center', paddingHorizontal: 15 }}>
           <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>Írj egy kommentet…</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={openGifts} style={{ width: 43, height: 43, borderRadius: 22, backgroundColor: '#5B21B6CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="gift-outline" size={21} color="white"/></TouchableOpacity>
+        <TouchableOpacity onPress={openGifts} style={{ width: 43, height: 43, borderRadius: 22, backgroundColor: '#346FA3CC', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="gift-outline" size={21} color="white"/></TouchableOpacity>
       </View>
       {inputOpen && <Animated.View style={{ position: 'absolute', top: 58, left: 12, right: 12, transform: [{ translateY: slide }], backgroundColor: '#111827E8', borderWidth: 1, borderColor: '#FFFFFF30', borderRadius: 18, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TextInput autoFocus value={draft} onChangeText={setDraft} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A6A1B3" multiline maxLength={300} returnKeyType="send" onSubmitEditing={send} style={{ flex: 1, color: 'white', maxHeight: 72, minHeight: 38, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14 }} />
-        <TouchableOpacity onPress={send} disabled={sending || !draft.trim()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#7139C7', alignItems: 'center', justifyContent: 'center' }}>{sending ? <ActivityIndicator color="white"/> : <Ionicons name="send" size={18} color="white"/>}</TouchableOpacity>
+        <TouchableOpacity onPress={send} disabled={sending || !draft.trim()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#3E84C2', alignItems: 'center', justifyContent: 'center' }}>{sending ? <ActivityIndicator color="white"/> : <Ionicons name="send" size={18} color="white"/>}</TouchableOpacity>
         <TouchableOpacity onPress={hideComposer} style={{ padding: 5 }}><Ionicons name="close" size={20} color="#C4B5FD"/></TouchableOpacity>
       </Animated.View>}
       {giftOpen && <LinearGradient
-        colors={['#21133B', '#111827F5', '#090B16']}
+        colors={['#172837', '#111827F5', '#090B16']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom, height: '54%', minHeight: 390, maxHeight: 470, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#B78CFF88', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom, height: '54%', minHeight: 390, maxHeight: 470, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#A8C7E388', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
       >
-        <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#8B5CF622' }} />
+        <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#3879B222' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, letterSpacing: 0.8 }}>AJÁNDÉK KÜLDÉSE</Text>
-            <Text style={{ color: '#C9B6F4', fontSize: 10, marginTop: 3 }}>Küldj LIVE ajándékot az élőzőnek COIN-ért</Text>
+            <Text style={{ color: '#BFD6EB', fontSize: 10, marginTop: 3 }}>Küldj LIVE ajándékot az élőzőnek COIN-ért</Text>
           </View>
-          <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A78BFA66', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8, flexDirection:'row', alignItems:'center', gap:5 }}>
+          <View style={{ backgroundColor: '#080B16AA', borderWidth: 1, borderColor: '#A3C5E266', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 7, marginRight: 8, flexDirection:'row', alignItems:'center', gap:5 }}>
             <CoinMark size={15}/>
-            <Text style={{ color: '#E8D9FF', fontSize: 10, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
+            <Text style={{ color: '#E2EDF6', fontSize: 10, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text>
           </View>
           <TouchableOpacity onPress={() => setGiftOpen(false)} style={{ width: 33, height: 33, borderRadius: 17, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={21} color="white"/></TouchableOpacity>
         </View>
@@ -464,9 +464,9 @@ export default function LiveViewer() {
           <View style={{position:'absolute',right:-28,top:-42,width:130,height:130,borderRadius:65,backgroundColor:giftAccent(selectedGift.id,selectedGift.name)+'33'}}/>
           <GiftArtwork id={selectedGift.id} name={selectedGift.name} size={82} assetUrl={selectedGift.asset_url} rarity={selectedGift.rarity}/>
           <View style={{flex:1}}>
-            <Text style={{color:'#F0C9FF',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>KIEMELT LIVE AJÁNDÉK</Text>
+            <Text style={{color:'#D6E5F2',fontSize:9,fontWeight:'900',letterSpacing:1.6}}>KIEMELT LIVE AJÁNDÉK</Text>
             <Text style={{color:'white',fontWeight:'900',fontSize:22,marginTop:3}}>{selectedGift.name}</Text>
-            <Text style={{color:'#CDBCE9',fontSize:11,marginTop:3}}>{hostProfile?.display_name ? hostProfile.display_name+' kapja meg' : 'Az élőző kapja meg'} · {selectedGift.coin_cost.toLocaleString('hu-HU')} COIN</Text>
+            <Text style={{color:'#BCD4E9',fontSize:11,marginTop:3}}>{hostProfile?.display_name ? hostProfile.display_name+' kapja meg' : 'Az élőző kapja meg'} · {selectedGift.coin_cost.toLocaleString('hu-HU')} COIN</Text>
           </View>
           <AvatarWithFrame size={42} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session?.host_id}/>
         </View>}
@@ -503,17 +503,17 @@ export default function LiveViewer() {
           }}
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <Text style={{ color: '#C9B6F4', fontSize: 10, fontWeight: '900', letterSpacing: 0.8 }}>AJÁNDÉK-KOMBÓ</Text>
+          <Text style={{ color: '#BFD6EB', fontSize: 10, fontWeight: '900', letterSpacing: 0.8 }}>AJÁNDÉK-KOMBÓ</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {[1, 3, 5].map(quantity => <TouchableOpacity key={quantity} onPress={() => setGiftQuantity(quantity)} style={{ minWidth: 39, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: giftQuantity === quantity ? '#8B35E8' : '#FFFFFF0C', borderWidth: 1, borderColor: giftQuantity === quantity ? '#E9D5FF' : '#FFFFFF26', alignItems: 'center' }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>×{quantity}</Text></TouchableOpacity>)}
+            {[1, 3, 5].map(quantity => <TouchableOpacity key={quantity} onPress={() => setGiftQuantity(quantity)} style={{ minWidth: 39, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: giftQuantity === quantity ? '#3879B2' : '#FFFFFF0C', borderWidth: 1, borderColor: giftQuantity === quantity ? '#DFEBF5' : '#FFFFFF26', alignItems: 'center' }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>×{quantity}</Text></TouchableOpacity>)}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-          <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 0.9, borderRadius: 13, borderWidth: 1, borderColor: '#A78BFA88', backgroundColor: '#FFFFFF08', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
-            <Ionicons name="wallet-outline" size={15} color="#D8B4FE"/>
-            <Text style={{ color: '#D8B4FE', fontWeight: '900', fontSize: 10 }}>COIN</Text>
+          <TouchableOpacity onPress={() => router.push('/wallet')} style={{ flex: 0.9, borderRadius: 13, borderWidth: 1, borderColor: '#A3C5E288', backgroundColor: '#FFFFFF08', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
+            <Ionicons name="wallet-outline" size={15} color="#C5DAED"/>
+            <Text style={{ color: '#C5DAED', fontWeight: '900', fontSize: 10 }}>COIN</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#8B35E8' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#D8B4FE' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+          <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#3879B2' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#C5DAED' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
             <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (!selectedGiftReadyToSend ? 'Animáció betöltése…' : 'Küldés az élőzőnek · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>

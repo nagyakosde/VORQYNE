@@ -51,18 +51,18 @@ export default function Wallet() {
         <TouchableOpacity onPress={() => router.push('/gifts')}><Ionicons name="gift-outline" size={23} color={C.purple}/></TouchableOpacity>
       </View>
       <H title="COIN-pénztárca" sub="Egyenleg, elköltött COIN-ok és pénzügyi bizonylatok." />
-      <GlassCard style={{ backgroundColor: '#21152F', borderColor: '#8B5CF6' }}>
-        <Text style={{ color: '#D8B4FE', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
+      <GlassCard style={{ backgroundColor: '#15232F', borderColor: '#3879B2' }}>
+        <Text style={{ color: '#C5DAED', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
         <View style={{ flexDirection:'row', alignItems:'center', gap:10, marginTop:5 }}><CoinMark size={30}/><Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text></View>
         <Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:10}}>Ez a COIN a LIVE-ajándékok külön rendszere. A VORQYNE COIN extra ettől elkülönül: keretekre, szerencsekerékre és játékokra való, nincs pénzbeli értéke, készpénzre nem váltható.</Text>
-        <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#7139C7', borderRadius: 12, alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#3E84C2', borderRadius: 12, alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/payouts')} style={{ marginTop: 10, padding: 11, borderWidth:1, borderColor:'#38BDF8', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: '#7DD3FC', fontWeight: '900' }}>Egyenleg kiutalása</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color:C.white, fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>
       {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : !signedIn ? <GlassCard><Text style={{ color: C.muted, lineHeight: 19 }}>A személyes COIN-egyenleg és tranzakciók megtekintéséhez jelentkezz be.</Text><Text onPress={() => router.replace('/')} style={{ color: '#C4B5FD', fontWeight: '900', marginTop: 10 }}>Bejelentkezés</Text></GlassCard> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
         <FlatList scrollEnabled={false} data={coins} keyExtractor={item => item.id} renderItem={({item}) =>
           <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
-            <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: item.delta < 0 ? '#4B1D36' : '#173C37', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.delta < 0 ? 'arrow-up' : 'arrow-down'} size={18} color={item.delta < 0 ? '#FB7185' : '#5EEAD4'}/></View>
+            <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: item.delta < 0 ? '#4B3D1D' : '#173C37', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.delta < 0 ? 'arrow-up' : 'arrow-down'} size={18} color={item.delta < 0 ? '#FB7185' : '#5EEAD4'}/></View>
             <View style={{ flex: 1 }}><Text style={{ color:C.white, fontWeight: '800', fontSize: 12 }}>{typeLabel(item.transaction_type)}</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>{item.description || 'COIN-mozgás'} · {date(item.created_at)}</Text></View>
             <Text style={{ color: item.delta < 0 ? '#FDA4AF' : '#5EEAD4', fontWeight: '900' }}>{item.delta > 0 ? '+' : ''}{item.delta.toLocaleString('hu-HU')}</Text>
           </GlassCard>} />}

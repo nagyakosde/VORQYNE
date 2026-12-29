@@ -18,9 +18,9 @@ export default function Terms(){
   </View>
   <PullRefreshScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
    <Text style={title}>Felhasználási feltételek</Text>
-   <Text style={{color:'#B88CFF',fontSize:11,fontWeight:'700',marginBottom:14}}>VORQYNE · ELŐZETES TERVEZET · 2026. december 13.</Text>
-   <View style={{padding:13,borderRadius:13,backgroundColor:'#21172F',borderWidth:1,borderColor:'#7043A0',marginBottom:10}}>
-    <Text style={{color:'#E8D8FF',fontSize:12,lineHeight:19}}>Fontos: ez a dokumentum a fejlesztés alatt álló szolgáltatás előzetes tervezete. A VORQYNE nyilvános elindítása, fizetős funkciók vagy felhasználói regisztráció élesítése előtt a tényleges működéshez és a német/EU joghoz kell igazítani, majd jogi szakemberrel ellenőriztetni.</Text>
+   <Text style={{color:'#A8C7E3',fontSize:11,fontWeight:'700',marginBottom:14}}>VORQYNE · ELŐZETES TERVEZET · 2026. december 13.</Text>
+   <View style={{padding:13,borderRadius:13,backgroundColor:'#17242F',borderWidth:1,borderColor:'#4375A0',marginBottom:10}}>
+    <Text style={{color:'#E1ECF6',fontSize:12,lineHeight:19}}>Fontos: ez a dokumentum a fejlesztés alatt álló szolgáltatás előzetes tervezete. A VORQYNE nyilvános elindítása, fizetős funkciók vagy felhasználói regisztráció élesítése előtt a tényleges működéshez és a német/EU joghoz kell igazítani, majd jogi szakemberrel ellenőriztetni.</Text>
    </View>
    <Paragraph>Hatálybalépés: a végleges közzététel napja. A jelenlegi tervezet önmagában nem jelenti azt, hogy minden felsorolt funkció már működik.</Paragraph>
    <Section heading="1. A szolgáltató és a szolgáltatás">A VORQYNE szolgáltatás üzemeltetője a jelenlegi fejlesztési szakaszban magánszemélyként eljáró Nagy Ákos. Kapcsolattartás: vorqyne@gmail.com. Postai cím: Landrückenstraße 42, 36148 Kalbach, Hessen, Németország. A VORQYNE közösségi szolgáltatás, amely profilok, videók és fényképek megosztását, hozzászólásokat, üzenetküldést és – amennyiben elérhetővé válik – élő közvetítéseket tesz lehetővé.</Section>

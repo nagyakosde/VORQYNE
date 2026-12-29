@@ -170,9 +170,9 @@ export default function VideoEdit() {
         </View>
       ) : (
         <PullRefreshScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#3A1530', borderWidth: 1, borderColor: '#F02BAF66', marginBottom: 16 }}>
+          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#382E17', borderWidth: 1, borderColor: '#CA972166', marginBottom: 16 }}>
             <Text style={{ color: 'white', fontWeight: '900' }}>Backend aktiválás szükséges</Text>
-            <Text style={{ color: '#E7DEF5', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
+            <Text style={{ color: '#DEEAF5', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
           </View>}
           {!!poster && <TouchableOpacity onPress={chooseThumbnail} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Borítókép cseréje" style={{ alignSelf: 'center', width: 180, height: 240, borderRadius: 20, overflow: 'hidden', marginBottom: 12, backgroundColor: C.panel }}>
             <Image source={poster as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
@@ -184,15 +184,15 @@ export default function VideoEdit() {
           <Text style={{ color: C.white, fontWeight: '800', marginBottom: 8 }}>Cím / leírás</Text>
           <TextInput value={caption} onChangeText={setCaption} multiline maxLength={2200} placeholder="Videó címe vagy leírása" placeholderTextColor={C.muted} textAlignVertical="top" style={{ minHeight: 96, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, color: C.white, fontSize: 15 }} />
           <Text style={{ color: C.white, fontWeight: '800', marginTop: 18, marginBottom: 10 }}>Láthatóság</Text>
-          {visibilityOptions.map(option => <TouchableOpacity key={option.key} onPress={() => setVisibility(option.key)} activeOpacity={0.8} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 15, borderWidth: 1, borderColor: visibility === option.key ? C.purple : C.line, backgroundColor: visibility === option.key ? '#6D28D922' : C.panel, marginBottom: 9 }}>
+          {visibilityOptions.map(option => <TouchableOpacity key={option.key} onPress={() => setVisibility(option.key)} activeOpacity={0.8} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 15, borderWidth: 1, borderColor: visibility === option.key ? C.purple : C.line, backgroundColor: visibility === option.key ? '#3F85C222' : C.panel, marginBottom: 9 }}>
             <Ionicons name={option.icon} size={22} color={visibility === option.key ? C.purple : C.muted} />
             <View style={{ flex: 1, marginLeft: 12 }}><Text style={{ color: C.white, fontWeight: '800' }}>{option.label}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>{option.hint}</Text></View>
             <Ionicons name={visibility === option.key ? 'radio-button-on' : 'radio-button-off'} size={21} color={visibility === option.key ? C.purple : C.muted} />
           </TouchableOpacity>)}
-          <TouchableOpacity onPress={save} disabled={saving || !backendReady} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: saving || !backendReady ? '#51436B' : '#7C3AED', alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity onPress={save} disabled={saving || !backendReady} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: saving || !backendReady ? '#51436B' : '#3879B2', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>{saving ? 'Mentés…' : 'MÓDOSÍTÁS MENTÉSE'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={confirmDelete} disabled={saving || !backendReady} style={{ marginTop: 12, height: 50, borderRadius: 17, backgroundColor: '#3A1020', borderWidth: 1, borderColor: '#F43F5E66', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity onPress={confirmDelete} disabled={saving || !backendReady} style={{ marginTop: 12, height: 50, borderRadius: 17, backgroundColor: '#352B15', borderWidth: 1, borderColor: '#F43F5E66', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
             <Ionicons name="trash-outline" size={19} color="#FB7185" /><Text style={{ color: '#FB7185', fontWeight: '900' }}>Videó törlése</Text>
           </TouchableOpacity>
           {movieIndex !== null && <Text style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 14 }}>{author || 'Owner'} feltöltése</Text>}

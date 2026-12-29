@@ -28,7 +28,7 @@ export default function CreatorCenter(){
   <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
   <H title="Alkotói központ" sub="Ajándékok, közösségi támogatás és elszámolás."/>
   {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:<>
-   <GlassCard style={{backgroundColor:'#21143A',borderColor:C.purple}}>
+   <GlassCard style={{backgroundColor:'#172837',borderColor:C.purple}}>
     <Text style={{color:C.muted,fontSize:11,fontWeight:'800'}}>JELENLEGI COIN-EGYENLEG</Text>
     <View style={{flexDirection:'row',alignItems:'center',gap:9,marginTop:8}}><CoinMark size={34}/><Text style={{color:C.white,fontSize:29,fontWeight:'900'}}>{balance.toLocaleString('hu-HU')}</Text></View>
     <Text style={{color:C.muted,fontSize:11,marginTop:7}}>Fogadott ajándékok jóváírt COIN-értéke: {earned.toLocaleString('hu-HU')} COIN</Text>

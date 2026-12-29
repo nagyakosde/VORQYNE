@@ -50,25 +50,25 @@ export default function PrivateMessages(){
   if(err)setError(err.message);else{setBody('');void load();}}
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <LinearGradient colors={[C.bg2,C.bg]} style={{flex:1}}><KeyboardSafeView>
-   <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:16,borderBottomWidth:1,borderBottomColor:'#A855F733'}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:16,borderBottomWidth:1,borderBottomColor:'#3879B233'}}>
     <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity>
     <View style={{flex:1}}>
      <Text style={{color:C.white,fontSize:20,fontWeight:'900'}}>{t('messages')}</Text>
      <Text style={{color:C.muted,fontSize:12}}>Csak ti látjátok egymás üzeneteit</Text>
     </View>
-    <Ionicons name="chatbubble-ellipses" size={24} color="#E879F9"/>
+    <Ionicons name="chatbubble-ellipses" size={24} color="#3879B2"/>
    </View>
-   <View style={{flexDirection:'row',marginHorizontal:16,marginTop:12,borderWidth:1,borderColor:'#A855F755',borderRadius:999,padding:4,backgroundColor:C.input}}>
+   <View style={{flexDirection:'row',marginHorizontal:16,marginTop:12,borderWidth:1,borderColor:'#3879B255',borderRadius:999,padding:4,backgroundColor:C.input}}>
     {(['messages','notifications'] as const).map(key=>(
      <TouchableOpacity key={key} onPress={()=>setTab(key)} accessibilityRole="button" accessibilityState={{selected:tab===key}} style={{flex:1,borderRadius:999,overflow:'hidden'}}>
       {tab===key
-       ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:0}} style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:14}}>{t(key)}</Text></LinearGradient>
+       ?<LinearGradient colors={['#CA9721','#3879B2']} start={{x:0,y:0}} end={{x:1,y:0}} style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:14}}>{t(key)}</Text></LinearGradient>
        :<View style={{paddingVertical:9,alignItems:'center'}}><Text style={{color:C.muted,fontWeight:'900',fontSize:14}}>{t(key)}</Text></View>}
      </TouchableOpacity>))}
    </View>
    {tab==='notifications'?<View style={{flex:1}}><NotificationsPanel embedded/></View>:<>
    <View style={{paddingHorizontal:16,paddingTop:12}}>
-    <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:C.white,backgroundColor:C.input,borderWidth:1,borderColor:'#A855F755',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
+    <TextInput value={username} onChangeText={setUsername} placeholder="@felhasználónév, akinek írsz" placeholderTextColor={C.muted} autoCapitalize="none" style={{color:C.white,backgroundColor:C.input,borderWidth:1,borderColor:'#3879B255',borderRadius:18,paddingHorizontal:16,paddingVertical:12}}/>
    </View>
    <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:16,gap:10,paddingBottom:24}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {rows.length===0&&<Text style={{color:C.muted,textAlign:'center',marginTop:40}}>Még nincs üzeneted. Írj valakinek!</Text>}
@@ -78,20 +78,20 @@ export default function PrivateMessages(){
       <View style={{maxWidth:'76%'}}>
        {!mine&&<View style={{flexDirection:'row',alignItems:'center',gap:5,marginBottom:3,marginLeft:4}}><Text style={{color:C.muted,fontSize:11,fontWeight:'800'}}>{other?.display_name||formatProfileHandle(other)}</Text><VerifiedBadge role={other?.role} height={15}/><OwnerBadge role={other?.role} height={15}/></View>}
        {mine
-        ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
+        ?<LinearGradient colors={['#CA9721','#3879B2']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:'white',fontSize:15,lineHeight:20}}>{r.body}</Text>
          </LinearGradient>
-        :<View style={{backgroundColor:C.panel2,borderWidth:1,borderColor:'#A855F744',borderRadius:20,borderBottomLeftRadius:6,paddingHorizontal:15,paddingVertical:11}}>
+        :<View style={{backgroundColor:C.panel2,borderWidth:1,borderColor:'#3879B244',borderRadius:20,borderBottomLeftRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:C.white,fontSize:15,lineHeight:20}}>{r.body}</Text>
          </View>}
        <Text style={{color:'#7E7398',fontSize:10,marginTop:3,textAlign:mine?'right':'left'}}>{new Date(r.created_at).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}</Text>
       </View>
      </View>;})}
    </PullRefreshScrollView>
-   <View style={{flexDirection:'row',alignItems:'center',gap:10,padding:14,paddingBottom:34,borderTopWidth:1,borderTopColor:'#A855F733'}}>
-    <TextInput value={body} onChangeText={setBody} placeholder="Üzenet…" placeholderTextColor={C.muted} multiline style={{flex:1,color:C.white,backgroundColor:C.input,borderWidth:1,borderColor:'#A855F755',borderRadius:22,paddingHorizontal:16,paddingVertical:12,maxHeight:100}}/>
+   <View style={{flexDirection:'row',alignItems:'center',gap:10,padding:14,paddingBottom:34,borderTopWidth:1,borderTopColor:'#3879B233'}}>
+    <TextInput value={body} onChangeText={setBody} placeholder="Üzenet…" placeholderTextColor={C.muted} multiline style={{flex:1,color:C.white,backgroundColor:C.input,borderWidth:1,borderColor:'#3879B255',borderRadius:22,paddingHorizontal:16,paddingVertical:12,maxHeight:100}}/>
     <TouchableOpacity onPress={send} style={{width:48,height:48,borderRadius:24,overflow:'hidden'}}>
-     <LinearGradient colors={['#FF4BC4','#713DFF']} style={{flex:1,alignItems:'center',justifyContent:'center'}}>
+     <LinearGradient colors={['#CA9721','#3879B2']} style={{flex:1,alignItems:'center',justifyContent:'center'}}>
       <Ionicons name="send" size={21} color="white"/>
      </LinearGradient>
     </TouchableOpacity>

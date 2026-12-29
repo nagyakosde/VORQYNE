@@ -48,7 +48,7 @@ export function VideoActionRail(props: VideoActionRailProps) {
           <AvatarWithFrame size={48} uri={avatarUri} name={authorName} userId={authorId} verified={verified} />
         </TouchableOpacity>
         {showFollow && onToggleFollow && (
-          <TouchableOpacity onPress={onToggleFollow} accessibilityRole="button" accessibilityLabel={following ? 'Követed' : 'Követés'} style={{ marginTop: -11, width: 20, height: 20, borderRadius: 10, backgroundColor: '#F02BAF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'white' }}>
+          <TouchableOpacity onPress={onToggleFollow} accessibilityRole="button" accessibilityLabel={following ? 'Követed' : 'Követés'} style={{ marginTop: -11, width: 20, height: 20, borderRadius: 10, backgroundColor: '#CA9721', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'white' }}>
             <Ionicons name={following ? 'checkmark' : 'add'} size={13} color="white" />
           </TouchableOpacity>
         )}

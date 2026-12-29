@@ -7,7 +7,7 @@ export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
   vorqyne: {
     bg: '#070B24', bg2: '#0B1233', panel: '#121A38', panel2: '#1A2447',
     line: '#33406E', purple: '#A8D8EA', violet: '#2A3560', cyan: '#7DEBFF',
-    pink: '#E3B95C', white: '#FBF9FF', text: '#FBF9FF', muted: '#B9C2DC',
+    pink: '#E3B95C', white: '#FAFCFE', text: '#FAFCFE', muted: '#B9C2DC',
     live: '#E3B95C', gold: '#E3B95C', green: '#43E6B0', yellow: '#FFC857',
     red: '#FF6B88', onAccent: '#1A1405', glass: '#121A38E6', input: '#0B1233',
     nav: '#0A1028', nav2: '#1A2447',

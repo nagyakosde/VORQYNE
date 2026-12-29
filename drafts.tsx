@@ -15,7 +15,7 @@ export default function Drafts() {
       </View>
       <H title="Mentett tartalmak" sub="A félbehagyott alkotásaid egy helyen." />
       <GlassCard style={{ alignItems: 'center', paddingVertical: 30 }}>
-        <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: '#352252', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: '#223C52', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="folder-open-outline" size={36} color={C.purple} />
         </View>
         <Text style={{ color: C.white, fontSize: 19, fontWeight: '900', marginTop: 16 }}>Még nincsenek piszkozataid</Text>

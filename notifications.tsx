@@ -24,17 +24,17 @@ const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{l
 // dark glass disc, thin neon glow, glossy gradient glyph, no frame.
 const badgeFor = (type:string):{icon:string;colors:[string,string]} =>
   type==='follow'?{icon:'person',colors:['#38BDF8','#2563EB']}:
-  type==='like'?{icon:'heart',colors:['#FF6B9A','#E11D8F']}:
-  type==='gift'?{icon:'gift',colors:['#C084FC','#EC4899']}:
-  type==='comment'?{icon:'chatbubble-ellipses',colors:['#22D3EE','#8B5CF6']}:
-  {icon:'sparkles',colors:['#A78BFA','#EC4899']};
+  type==='like'?{icon:'heart',colors:['#CA9721','#CA9721']}:
+  type==='gift'?{icon:'gift',colors:['#9FC2E1','#CA9721']}:
+  type==='comment'?{icon:'chatbubble-ellipses',colors:['#22D3EE','#3879B2']}:
+  {icon:'sparkles',colors:['#A3C5E2','#CA9721']};
 
 function TypeBadge({type}:{type:string}){
  const b=badgeFor(type);
- return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(10,6,24,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#EC4899',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
+ return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(10,6,24,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#CA9721',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
   <LinearGradient colors={b.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:21,height:21,borderRadius:11,alignItems:'center',justifyContent:'center'}}>
    <Ionicons name={b.icon as any} size={12} color="#FFFFFF"/>
-   {type==='follow'?<View style={{position:'absolute',right:1,bottom:1,width:9,height:9,borderRadius:5,backgroundColor:'#FF4FA3',alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={7} color="#FFFFFF"/></View>:null}
+   {type==='follow'?<View style={{position:'absolute',right:1,bottom:1,width:9,height:9,borderRadius:5,backgroundColor:'#CA9721',alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={7} color="#FFFFFF"/></View>:null}
   </LinearGradient>
  </View>;
 }
@@ -51,7 +51,7 @@ function relativeTime(iso:string){
  return new Date(iso).toLocaleDateString('hu-HU');
 }
 
-const getGlass=()=>({backgroundColor:C.glass,borderRadius:24,shadowColor:'#7C3AED',shadowOpacity:.35,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:6} as const);
+const getGlass=()=>({backgroundColor:C.glass,borderRadius:24,shadowColor:'#3879B2',shadowOpacity:.35,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:6} as const);
 
 export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
  const {mode:themeMode}=useAppTheme();
@@ -119,24 +119,24 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    {[['like','Kedvelik a videómat'],['comment','Hozzászólnak'],['share','Megosztják'],['live','Kijelölt személy LIVE-ot indít']].map(([k,label])=><View key={k} style={{flexDirection:'row',alignItems:'center',paddingVertical:7}}><Text style={{color:C.white,flex:1}}>{label}</Text><Switch value={!!prefs[k]} onValueChange={v=>togglePref(k,v)}/></View>)}
    <TextInput value={watchNames} onChangeText={async v=>{setWatchNames(v);await AsyncStorage.setItem('@vorqyne/notify-live-names',v);}} placeholder="@név, @név2 — LIVE értesítéshez" placeholderTextColor={C.muted} style={{color:C.white,backgroundColor:C.input,borderRadius:14,padding:12,marginTop:8}}/></View>
    </>:<>
-   <Text style={{color:'#D8A7FF',fontSize:12,fontWeight:'900',letterSpacing:3}}>VORQYNE / COMMUNITY</Text>
+   <Text style={{color:'#BCD5EA',fontSize:12,fontWeight:'900',letterSpacing:3}}>VORQYNE / COMMUNITY</Text>
    <Text style={{color:C.white,fontSize:40,fontWeight:'900',marginTop:6}}>Neked szól</Text>
    <Text style={{color:C.muted,fontSize:15,marginTop:5}}>{unread?unread+' olvasatlan értesítés':'Minden értesítésed naprakész.'}</Text>
    <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:14,marginBottom:16}}>
-    <View style={{width:9,height:9,borderRadius:5,backgroundColor:'#FF4FA3'}}/>
-    <LinearGradient colors={['#FF4FA3','#8B5CF6','rgba(56,189,248,0)']} start={{x:0,y:0}} end={{x:1,y:0}} style={{flex:1,height:2,borderRadius:1}}/>
+    <View style={{width:9,height:9,borderRadius:5,backgroundColor:'#CA9721'}}/>
+    <LinearGradient colors={['#CA9721','#3879B2','rgba(56,189,248,0)']} start={{x:0,y:0}} end={{x:1,y:0}} style={{flex:1,height:2,borderRadius:1}}/>
    </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-18,marginBottom:16}} contentContainerStyle={{paddingHorizontal:18,gap:8,alignItems:'center'}}>
     {filters.map(f=>f.key===active?
-     <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" accessibilityState={{selected:true}}><LinearGradient colors={['#FF4FA3','#8B5CF6']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10}}><Text style={{color:'white',fontWeight:'900',fontSize:13}}>{f.label}</Text></LinearGradient></TouchableOpacity>:
+     <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" accessibilityState={{selected:true}}><LinearGradient colors={['#CA9721','#3879B2']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10}}><Text style={{color:'white',fontWeight:'900',fontSize:13}}>{f.label}</Text></LinearGradient></TouchableOpacity>:
      <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10,backgroundColor:C.glass}}><Text style={{color:C.muted,fontWeight:'800',fontSize:13}}>{f.label}</Text></TouchableOpacity>)}
-    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel="Értesítés beállításai" style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:C.glass}}><Ionicons name="settings" size={15} color="#FF6B9A"/><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>Beállítás</Text></TouchableOpacity>
+    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel="Értesítés beállításai" style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:C.glass}}><Ionicons name="settings" size={15} color="#CA9721"/><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>Beállítás</Text></TouchableOpacity>
    </ScrollView>
    {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:visible.length===0?
     <View style={{alignItems:'center',paddingTop:44,paddingHorizontal:24}}>
-     <View style={{width:96,height:96,borderRadius:48,backgroundColor:'rgba(139,92,246,.16)',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.55,shadowRadius:24,shadowOffset:{width:0,height:0},elevation:8}}>
-      <Ionicons name="notifications-outline" size={46} color="#D8A7FF"/>
-      <View style={{position:'absolute',bottom:20,width:9,height:9,borderRadius:5,backgroundColor:'#FF4FA3'}}/>
+     <View style={{width:96,height:96,borderRadius:48,backgroundColor:'rgba(56,121,178,.16)',alignItems:'center',justifyContent:'center',shadowColor:'#3879B2',shadowOpacity:.55,shadowRadius:24,shadowOffset:{width:0,height:0},elevation:8}}>
+      <Ionicons name="notifications-outline" size={46} color="#BCD5EA"/>
+      <View style={{position:'absolute',bottom:20,width:9,height:9,borderRadius:5,backgroundColor:'#CA9721'}}/>
      </View>
      <Text style={{color:C.white,fontSize:19,fontWeight:'900',marginTop:20,textAlign:'center'}}>Még nincs értesítés</Text>
      <Text style={{color:C.muted,fontSize:13,lineHeight:19,marginTop:7,textAlign:'center'}}>Ha valaki követ, kedvel, hozzászól vagy ajándékot küld, itt fogod látni.</Text>
@@ -144,7 +144,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
     visible.map(item=><TouchableOpacity key={item.id} activeOpacity={.85} onPress={()=>void markOne(item)} style={{marginBottom:12}}>
      <View style={{...getGlass(),flexDirection:'row',alignItems:'center',gap:14,padding:16,backgroundColor:item.read_at?C.glass:C.panel2}}>
       <View>
-       <LinearGradient colors={['#FF4FA3','#8B5CF6','#38BDF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:60,height:60,borderRadius:30,padding:2,alignItems:'center',justifyContent:'center'}}>
+       <LinearGradient colors={['#CA9721','#3879B2','#38BDF8']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:60,height:60,borderRadius:30,padding:2,alignItems:'center',justifyContent:'center'}}>
         <AvatarWithFrame size={56} uri={item.actorAvatar} name={item.actorName} userId={item.actor_id}/>
        </LinearGradient>
        <TypeBadge type={item.notification_type}/>
@@ -156,7 +156,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
        </View>
        <Text style={{color:C.muted,fontSize:14,marginTop:4,lineHeight:19}}>{item.message||'Új esemény történt a fiókodban.'}</Text>
       </View>
-      {!item.read_at?<View style={{width:11,height:11,borderRadius:6,backgroundColor:'#FF4FA3',shadowColor:'#FF4FA3',shadowOpacity:.9,shadowRadius:6,shadowOffset:{width:0,height:0},elevation:4}}/>:null}
+      {!item.read_at?<View style={{width:11,height:11,borderRadius:6,backgroundColor:'#CA9721',shadowColor:'#CA9721',shadowOpacity:.9,shadowRadius:6,shadowOffset:{width:0,height:0},elevation:4}}/>:null}
      </View>
     </TouchableOpacity>)
    }

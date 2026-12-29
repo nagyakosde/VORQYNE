@@ -81,8 +81,8 @@ function SocialButton({
         flexDirection: 'row', gap: 8,
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: 'rgba(12,10,28,0.82)',
-        borderWidth: 1, borderColor: 'rgba(168,148,224,0.55)',
-        shadowColor: '#8B5CF6', shadowOpacity: 0.22,
+        borderWidth: 1, borderColor: 'rgba(150,188,222,0.55)',
+        shadowColor: '#3879B2', shadowOpacity: 0.22,
         shadowRadius: 10, shadowOffset: { width: 0, height: 0 },
         elevation: 4, opacity: loading ? 0.62 : 1,
       }}
@@ -250,7 +250,7 @@ export default function Welcome() {
                 marginBottom: 10,
               }}
             >
-              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#E52BD5' }} />
+              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#CA9721' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
@@ -264,14 +264,14 @@ export default function Welcome() {
               style={{
                 width: '100%', height: 48,
                 borderRadius: 24, overflow: 'hidden',
-                borderWidth: 1, borderColor: 'rgba(255,190,245,0.75)',
-                shadowColor: '#F02BC1', shadowOpacity: 0.55,
+                borderWidth: 1, borderColor: 'rgba(246,232,199,0.75)',
+                shadowColor: '#CA9721', shadowOpacity: 0.55,
                 shadowRadius: 16, shadowOffset: { width: 0, height: 0 },
                 elevation: 8,
               }}
             >
               <LinearGradient
-                colors={['#F02BC1', '#C026D3', '#7B3CF2']}
+                colors={['#CA9721', '#3C81BD', '#3879B2']}
                 start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                 style={{
                   flex: 1, alignItems: 'center', justifyContent: 'center',
@@ -292,15 +292,15 @@ export default function Welcome() {
               style={{
                 width: '100%', height: 48,
                 borderRadius: 24, marginTop: 9,
-                borderWidth: 1, borderColor: 'rgba(180,160,230,0.55)',
+                borderWidth: 1, borderColor: 'rgba(164,197,226,0.55)',
                 backgroundColor: 'rgba(18,14,38,0.78)',
                 alignItems: 'center', justifyContent: 'center',
-                shadowColor: '#8861D7', shadowOpacity: 0.2,
+                shadowColor: '#699FCF', shadowOpacity: 0.2,
                 shadowRadius: 12, shadowOffset: { width: 0, height: 0 },
                 elevation: 4,
               }}
             >
-              <Text style={{ color: '#F9F6FF', fontWeight: '800', fontSize: 16 }}>
+              <Text style={{ color: '#F8FBFD', fontWeight: '800', fontSize: 16 }}>
                 Fiók létrehozása
               </Text>
             </TouchableOpacity>
@@ -311,11 +311,11 @@ export default function Welcome() {
                 gap: 14, marginTop: 9, marginBottom: 8,
               }}
             >
-              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(140,120,180,0.45)' }} />
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(120,152,180,0.45)' }} />
               <Text style={{ color: '#C1B8D0', fontSize: 13 }}>
                 vagy folytatás
               </Text>
-              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(140,120,180,0.45)' }} />
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(120,152,180,0.45)' }} />
             </View>
 
             <View

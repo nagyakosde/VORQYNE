@@ -170,14 +170,14 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setChat(next); setMsg(''); await AsyncStorage.setItem('@vorqyne/vorqi-owner-chat', JSON.stringify(next)); };
   if (isOwner !== true) return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><Text style={{ color:C.muted, padding: 20, paddingTop: topPad }}>Ez az oldal csak OWNER jogosultsággal érhető el. Nem OWNER felhasználó nem láthatja és nem érheti el.</Text></SafeAreaView>;
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
-    <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
+    <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#192D3E' : '#120A2E' }}>
       <Text style={{ color:C.white, fontWeight: '800' }}>{label}</Text></TouchableOpacity>);
   const smallBtn = (label: string, onPress: () => void) => (
-    <TouchableOpacity key={label} onPress={onPress} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, marginBottom: 8, backgroundColor: '#1B1038', borderWidth: 1, borderColor: '#3B2A5E' }}>
-      <Text style={{ color: '#C9BEE0', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
+    <TouchableOpacity key={label} onPress={onPress} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, marginBottom: 8, backgroundColor: '#152533', borderWidth: 1, borderColor: '#2A465E' }}>
+      <Text style={{ color: '#BED0E0', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
   return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#8B5CF6', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
+      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#3879B2', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />
       </Animated.View>
       <View style={{ flex: 1 }}>
@@ -187,7 +187,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● Figyel</Text>
     </View>) : (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#8B5CF6', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
+      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#3879B2', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 26, fontWeight: '900' }}>VORQI</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color:C.muted, marginTop: 3 }}>Háttér mód · csak neked látható</Text>
@@ -195,59 +195,59 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● {mode === 'shadow' ? 'Figyel' : 'Ki'}</Text>
     </View>)}
     {!isFotel ? (<View>
-    <View style={{ borderRadius: 22, backgroundColor: '#0B0618', padding: 14, borderWidth: 1, borderColor: '#3B2A6D' }}>
+    <View style={{ borderRadius: 22, backgroundColor: '#090F15', padding: 14, borderWidth: 1, borderColor: '#2A4E6D' }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 17 }}>OWNER csevegés</Text><Text style={{ color:C.muted }}>egy ablak</Text></View>
     <View style={{ height: 360, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 4 }}>
       <ScrollView ref={chatScrollRef} nestedScrollEnabled showsVerticalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }}>
         {chat.length > visibleChatCount ? btn(`Korábbi üzenetek betöltése (${chat.length - visibleChatCount} régebbi)`, false, () => setVisibleChatCount((n) => n + 20)) : null}
         {chat.length === 0 ? <View style={{padding:12,borderRadius:16,backgroundColor:'#17103A',alignSelf:'flex-start',maxWidth:'88%'}}><Text style={{color:'#38BDF8',fontWeight:'900'}}>VORQI</Text><Text style={{color:C.white,marginTop:4}}>Szia Ákos! Kérdezz magyarul, vagy válassz parancsot.</Text></View> : null}
-        {chat.slice(-visibleChatCount).map((c:any,i:number,arr:any[])=>(<View key={`${c.at || ''}-${i}`} style={{padding:12,borderRadius:16,marginBottom:8,maxWidth:'88%',alignSelf:c.from==='Ákos'?'flex-end':'flex-start',backgroundColor:c.from==='Ákos'?'#C2187A':(i===arr.length-1?'#063B2E':'#17103A'),borderWidth:1,borderColor:c.from==='Ákos'?'#EC4899':(i===arr.length-1?'#2EE66B':'#38BDF8')}}><Text style={{color:c.from==='Ákos'?'white':(i===arr.length-1?'#2EE66B':'#38BDF8'),fontWeight:'900'}}>{c.from}{c.from==='VORQI'&&i===arr.length-1?' · most válaszolt':''}</Text><Text style={{color:C.white,marginTop:4}}>{c.text}</Text></View>))}
+        {chat.slice(-visibleChatCount).map((c:any,i:number,arr:any[])=>(<View key={`${c.at || ''}-${i}`} style={{padding:12,borderRadius:16,marginBottom:8,maxWidth:'88%',alignSelf:c.from==='Ákos'?'flex-end':'flex-start',backgroundColor:c.from==='Ákos'?'#BB8C1F':(i===arr.length-1?'#063B2E':'#17103A'),borderWidth:1,borderColor:c.from==='Ákos'?'#CA9721':(i===arr.length-1?'#2EE66B':'#38BDF8')}}><Text style={{color:c.from==='Ákos'?'white':(i===arr.length-1?'#2EE66B':'#38BDF8'),fontWeight:'900'}}>{c.from}{c.from==='VORQI'&&i===arr.length-1?' · most válaszolt':''}</Text><Text style={{color:C.white,marginTop:4}}>{c.text}</Text></View>))}
       </ScrollView>
     </View>
     <Text style={{ color:C.muted, marginBottom: 8 }}>Parancsra kattintva válasz azonnal itt jelenik meg, automatikusan ide görgetek.</Text>
     <Text style={{ color:C.muted, fontWeight: '900', marginBottom: 8 }}>Parancsok</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-      {VORQI_OWNER_COMMANDS.map((c: any) => (<TouchableOpacity key={c.label} onPress={() => sendOwnerMsg(c.label)} accessibilityRole="button" accessibilityLabel={c.label} style={{ paddingVertical: 9, paddingHorizontal: 13, borderRadius: 999, backgroundColor: '#24104D', borderWidth: 1, borderColor: '#4C2A85' }}><Text style={{ color:C.white, fontWeight: '800' }}>{c.label}</Text></TouchableOpacity>))}
+      {VORQI_OWNER_COMMANDS.map((c: any) => (<TouchableOpacity key={c.label} onPress={() => sendOwnerMsg(c.label)} accessibilityRole="button" accessibilityLabel={c.label} style={{ paddingVertical: 9, paddingHorizontal: 13, borderRadius: 999, backgroundColor: '#1B3042', borderWidth: 1, borderColor: '#2A5B85' }}><Text style={{ color:C.white, fontWeight: '800' }}>{c.label}</Text></TouchableOpacity>))}
     </View>
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-      <TextInput value={msg} onChangeText={setMsg} placeholder="Írj VORQI-nak magyarul…" placeholderTextColor="#8E819E" multiline style={{ flex: 1, color:C.white, backgroundColor:C.bg, borderRadius: 20, borderWidth: 1, borderColor: '#EC4899', padding: 13, minHeight: 52 }} />
-      <TouchableOpacity onPress={() => sendOwnerMsg()} accessibilityRole="button" accessibilityLabel="Küldés VORQI-nak" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#EC4899', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color:C.white, fontSize: 22, fontWeight: '900' }}>➤</Text></TouchableOpacity>
+      <TextInput value={msg} onChangeText={setMsg} placeholder="Írj VORQI-nak magyarul…" placeholderTextColor="#8E819E" multiline style={{ flex: 1, color:C.white, backgroundColor:C.bg, borderRadius: 20, borderWidth: 1, borderColor: '#CA9721', padding: 13, minHeight: 52 }} />
+      <TouchableOpacity onPress={() => sendOwnerMsg()} accessibilityRole="button" accessibilityLabel="Küldés VORQI-nak" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#CA9721', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color:C.white, fontSize: 22, fontWeight: '900' }}>➤</Text></TouchableOpacity>
     </View>
     </View>
     </View>) : null}
     {isFotel ? (() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
-    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking } as any); return (<View style={{ padding: 14, borderRadius: 18, marginBottom: 12, backgroundColor:C.panel2, borderWidth: 1, borderColor: '#3B2A6D' }}>
-      <Text style={{ color: '#FF8AD9', fontWeight: '900', fontSize: 16 }}>{activity.bubble}</Text>
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking } as any); return (<View style={{ padding: 14, borderRadius: 18, marginBottom: 12, backgroundColor:C.panel2, borderWidth: 1, borderColor: '#2A4E6D' }}>
+      <Text style={{ color: '#EFD59A', fontWeight: '900', fontSize: 16 }}>{activity.bubble}</Text>
       <Text style={{ color:C.muted, marginTop: 5 }}>{presence.lastCheckLabel} · válasz kb. 8 percenként · felhasználóknak láthatatlan</Text>
     </View>); })()}
-    <View style={{ borderRadius: 22, backgroundColor: '#0B0618', padding: 14, borderWidth: 1, borderColor: '#3B2A6D', marginBottom: 12 }}>
+    <View style={{ borderRadius: 22, backgroundColor: '#090F15', padding: 14, borderWidth: 1, borderColor: '#2A4E6D', marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 17 }}>Ákos–Veyra csevegés</Text><Text style={{ color:C.muted }}>egy ablak</Text></View>
       <View style={{ height: 360, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 10 }}>
         <ScrollView ref={veyraChatScrollRef} nestedScrollEnabled showsVerticalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }}>
           {veyraMessages.length === 0 ? <View style={{ padding: 12, borderRadius: 16, backgroundColor: '#17103A', alignSelf: 'flex-start', maxWidth: '88%' }}><Text style={{ color: '#38BDF8', fontWeight: '900' }}>Veyra</Text><Text style={{ color:C.white, marginTop: 4 }}>Szia Ákos! Itt válaszolok, írj nyugodtan.</Text></View> : null}
-          {veyraMessages.slice(-20).map((m: any, i: number, arr: any[]) => (<View key={m.id} style={{ padding: 12, borderRadius: 16, marginBottom: 8, maxWidth: '88%', alignSelf: m.from === 'Veyra' ? 'flex-start' : 'flex-end', backgroundColor: m.from === 'Veyra' ? (i === arr.length - 1 ? '#063B2E' : '#17103A') : '#C2187A', borderWidth: 1, borderColor: m.from === 'Veyra' ? (i === arr.length - 1 ? '#2EE66B' : '#38BDF8') : '#EC4899' }}>
+          {veyraMessages.slice(-20).map((m: any, i: number, arr: any[]) => (<View key={m.id} style={{ padding: 12, borderRadius: 16, marginBottom: 8, maxWidth: '88%', alignSelf: m.from === 'Veyra' ? 'flex-start' : 'flex-end', backgroundColor: m.from === 'Veyra' ? (i === arr.length - 1 ? '#063B2E' : '#17103A') : '#BB8C1F', borderWidth: 1, borderColor: m.from === 'Veyra' ? (i === arr.length - 1 ? '#2EE66B' : '#38BDF8') : '#CA9721' }}>
             <Text style={{ color: m.from === 'Veyra' ? (i === arr.length - 1 ? '#2EE66B' : '#38BDF8') : 'white', fontWeight: '900' }}>{m.from}{m.from === 'Veyra' && i === arr.length - 1 ? ' · most válaszolt' : ''}</Text>
             <Text style={{ color:C.white, marginTop: 4 }}>{m.text}</Text>
-            <Text style={{ color: '#D8CCE8', marginTop: 4, fontSize: 12 }}>{String(m.at).slice(0, 16).replace('T', ' ')} · {m.status}</Text></View>))}
+            <Text style={{ color: '#CCDBE8', marginTop: 4, fontSize: 12 }}>{String(m.at).slice(0, 16).replace('T', ' ')} · {m.status}</Text></View>))}
         </ScrollView>
       </View>
       <Text style={{ color:C.muted, fontWeight: '900', marginBottom: 8 }}>Parancsok</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-        {([['Állapot', () => setShowMonitor(true)], ['Jóváhagyás', () => setShowApproval(true)], ['Monitor', () => setShowMonitor(true)], ['Híd', () => setShowBridge(true)]] as const).map(([label, action]) => (<TouchableOpacity key={label} onPress={action} accessibilityRole="button" accessibilityLabel={label} style={{ paddingVertical: 9, paddingHorizontal: 13, borderRadius: 999, backgroundColor: '#24104D', borderWidth: 1, borderColor: '#4C2A85' }}><Text style={{ color:C.white, fontWeight: '800' }}>{label}</Text></TouchableOpacity>))}
+        {([['Állapot', () => setShowMonitor(true)], ['Jóváhagyás', () => setShowApproval(true)], ['Monitor', () => setShowMonitor(true)], ['Híd', () => setShowBridge(true)]] as const).map(([label, action]) => (<TouchableOpacity key={label} onPress={action} accessibilityRole="button" accessibilityLabel={label} style={{ paddingVertical: 9, paddingHorizontal: 13, borderRadius: 999, backgroundColor: '#1B3042', borderWidth: 1, borderColor: '#2A5B85' }}><Text style={{ color:C.white, fontWeight: '800' }}>{label}</Text></TouchableOpacity>))}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-        <TextInput value={veyraMsgText} onChangeText={setVeyraMsgText} placeholder="Írj Veyrának…" placeholderTextColor="#8E819E" multiline style={{ flex: 1, color:C.white, backgroundColor:C.bg, borderRadius: 20, borderWidth: 1, borderColor: '#EC4899', padding: 13, minHeight: 52 }} />
-        <TouchableOpacity onPress={sendVeyraMessage} accessibilityRole="button" accessibilityLabel="Üzenet küldése Veyrának hídon" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#EC4899', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color:C.white, fontSize: 22, fontWeight: '900' }}>➤</Text></TouchableOpacity>
+        <TextInput value={veyraMsgText} onChangeText={setVeyraMsgText} placeholder="Írj Veyrának…" placeholderTextColor="#8E819E" multiline style={{ flex: 1, color:C.white, backgroundColor:C.bg, borderRadius: 20, borderWidth: 1, borderColor: '#CA9721', padding: 13, minHeight: 52 }} />
+        <TouchableOpacity onPress={sendVeyraMessage} accessibilityRole="button" accessibilityLabel="Üzenet küldése Veyrának hídon" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#CA9721', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color:C.white, fontSize: 22, fontWeight: '900' }}>➤</Text></TouchableOpacity>
       </View>
-      {veyraMsgInfo ? <Text style={{ color: '#FF8AD9', marginTop: 8 }}>{veyraMsgInfo}</Text> : null}
+      {veyraMsgInfo ? <Text style={{ color: '#EFD59A', marginTop: 8 }}>{veyraMsgInfo}</Text> : null}
     </View>
     {btn(`Monitor ${showMonitor ? '▲' : '▼'}`, showMonitor, () => setShowMonitor(!showMonitor))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Állapot · napló · események</Text>
     {showMonitor ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 8, marginBottom: 8 }}>Áttekintés · Veyra figyelő · csak OWNER</Text>
-    <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{watch.limit}</Text>
+    <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{watch.limit}</Text>
     <Text style={{ color:C.muted }}>VORQI állapot: {watch.vorqiState?.operatingLabel} · bizonytalanság: {watch.vorqiState?.uncertainty}</Text>
     <Text style={{ color:C.muted, marginTop: 4 }}>Memória/cél: {watch.memory.entries} bejegyzés ({watch.memory.publicEntries} nyilvános) · aktív cél {watch.memory.goals.filter((g: any) => g.enabled).length}/{watch.memory.goals.length}</Text>
     <Text style={{ color:C.muted, marginTop: 4 }}>Javaslatok: {watch.proposals.pending} kezelésre vár · {watch.proposals.approved} jóváhagyott · {watch.proposals.rejected} elutasított · {watch.proposals.quarantined} karantén</Text>
@@ -258,7 +258,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {watch.lastEvents.length ? watch.lastEvents.map((e: any, i: number) => <Text key={i} style={{ color:C.muted, marginBottom: 4 }}>• {String(e.at).slice(0, 16).replace('T', ' ')} · {e.kind}: {e.text}</Text>) : <Text style={{ color:C.muted }}>Még nincs esemény.</Text>}
     {btn('Veyra ügyeleti előellenőrzés indítása', false, runVeyraDuty)}
     <Text style={{ color:C.muted, marginBottom: 6 }}>{VEYRA_DUTY_LIMIT}</Text>
-    {dutyMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{dutyMsg}</Text> : null}
+    {dutyMsg ? <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{dutyMsg}</Text> : null}
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 8, marginBottom: 6 }}>Veyra ügyeleti napló ({dutyLog.length})</Text>
     {dutyLog.slice(-5).reverse().map((e: any, i: number) => <Text key={i} style={{ color:C.muted, marginBottom: 4 }}>• {String(e.at).slice(0, 16).replace('T', ' ')} · {e.action}: {e.title} ({e.reason})</Text>)}
     </View>) : null}
@@ -267,7 +267,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {showApproval ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Jóváhagyás Veyra fotelből · csak OWNER</Text>
     <Text style={{ color:C.muted, marginBottom: 8 }}>Itt adhatsz jóváhagyást, nem kell a Muse chatből. Minden döntés naplózva; kritikus kód/tiltás/pénz/jogi továbbra is csak a te döntésed, beépítés Veyra ellenőrzés + zöld teszt után.</Text>
-    {proposals.map((x: any, i: number) => x.status === 'pending_owner_and_veyra' ? (<View key={i} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
+    {proposals.map((x: any, i: number) => x.status === 'pending_owner_and_veyra' ? (<View key={i} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#090F15' }}>
       <Text style={{ color:C.white, fontWeight: '800' }}>{x.title}</Text>
       <Text style={{ color:C.muted, marginTop: 3 }}>{x.veyraDutyStatus || 'Veyra előellenőrzés még nincs'} · {x.goalLabel || 'cél nincs kötve'}</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
@@ -278,21 +278,21 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>) : null}
     {showMonitor ? (() => { const monitor = buildVeyraMonitor({ watch, dutyLog, messages: veyraMessages } as any); return (<View style={{ padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: '#020208' }}>
       <Text style={{ color:C.white, fontWeight: '900', marginBottom: 6 }}>🖥️ Veyra gépe/monitora</Text>
-      <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_MONITOR_LIMIT}</Text>
+      <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{VEYRA_MONITOR_LIMIT}</Text>
       {monitor.lines.map((line: string, i: number) => <Text key={i} style={{ color: '#2EE66B', fontFamily: 'monospace', marginBottom: 3 }}>{line}</Text>)}
     </View>); })() : null}
     {btn(`⇄ Híd ${showBridge ? '▲' : '▼'}`, showBridge, () => setShowBridge(!showBridge))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Üzenet és válasz állapota</Text>
     {showBridge ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Veyra híd · Supabase · csak OWNER</Text>
-    <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_BRIDGE_LIMIT}</Text>
+    <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{VEYRA_BRIDGE_LIMIT}</Text>
     <Text style={{ color:C.muted, marginBottom: 8 }}>Normál használatban semmit nem kell megnyomnod: üzeneted automatikusan hídba megy, Veyra válasza fotel nyitva 15 másodpercenként automatikusan frissül.</Text>
     </View>) : null}
     {btn(`⚙ Diagnosztika ${showDiagnostics ? '▲' : '▼'}`, showDiagnostics, () => setShowDiagnostics(!showDiagnostics))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Normál használatban nem kell</Text>
     {showDiagnostics ? (<View>
     {btn('Diagnosztika: híd szinkron ellenőrzése', false, () => syncBridge(watch))}
-    {bridgeMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{bridgeMsg}</Text> : null}
+    {bridgeMsg ? <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{bridgeMsg}</Text> : null}
     {btn('Diagnosztika: figyelő jelentés megosztása', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
     </View>) : null}
     </View>); })() : null}
@@ -300,7 +300,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {btn(`⚙ Beállítások ${showSettings ? '▲' : '▼'}`, showSettings, () => setShowSettings(!showSettings))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Háttér mód · szigorúság · önfejlesztés · javaslatok</Text>
     {showSettings ? (<View>
-    <Text style={{ color: '#FF8AD9', fontWeight: '900', marginBottom: 8 }}>1 · Háttér mód és szigorúság</Text>
+    <Text style={{ color: '#EFD59A', fontWeight: '900', marginBottom: 8 }}>1 · Háttér mód és szigorúság</Text>
     <Text style={{ color:C.muted, marginBottom: 4 }}>{gh}</Text>
     <Text style={{ color:C.muted, marginBottom: 14 }}>{sb} · írás/élesítés csak Ákos + Veyra + teszt után, titok kliensben nincs</Text>
     {btn('Ki (alap)', mode === 'off', () => save('off', strictness))}
@@ -321,10 +321,10 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 12, marginBottom: 6 }}>Önreflexió most</Text>
     <Text style={{ color:C.muted, marginBottom: 8 }}>{refl.text}</Text>
     {btn('Önreflexió rögzítése naplóba', false, async () => { const r = addReflection(continuity, model); setContinuity(r.continuity); await AsyncStorage.setItem(CKEY, JSON.stringify(r.continuity)); setReflectionMsg(r.error || 'Önreflexió naplóba rögzítve.'); })}
-    {reflectionMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{reflectionMsg}</Text> : null}
+    {reflectionMsg ? <Text style={{ color: '#EFD59A', marginBottom: 8 }}>{reflectionMsg}</Text> : null}
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 8, marginBottom: 6 }}>Önreflexió napló ({(continuity?.reflectionJournal || []).length})</Text>
-    {(continuity?.reflectionJournal || []).slice(-5).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
-      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{String(e.at).slice(0, 16).replace('T', ' ')}</Text>
+    {(continuity?.reflectionJournal || []).slice(-5).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#090F15' }}>
+      <Text style={{ color: '#EFD59A', fontWeight: '800' }}>{String(e.at).slice(0, 16).replace('T', ' ')}</Text>
       <Text style={{ color:C.white, marginTop: 4 }}>{e.text}</Text></View>))}
     </View>); })()}
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 18, marginBottom: 8 }}>Felhasználói VORQI közös tudás</Text>
@@ -352,22 +352,22 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     <Text style={{ color:C.muted, marginBottom: 10 }}>Emlékek megtekintése és módosítása · titok nem kerülhet bele</Text>
     {showMemorySection ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 14, marginBottom: 8 }}>Memória ({(memory.entries || []).length})</Text>
-    {(memory.entries || []).slice(-10).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#0B0618' }}>
-      <Text style={{ color: '#FF8AD9', fontWeight: '800' }}>{e.kind}{e.public ? ' · nyilvános' : ' · csak OWNER'}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
+    {(memory.entries || []).slice(-10).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#090F15' }}>
+      <Text style={{ color: '#EFD59A', fontWeight: '800' }}>{e.kind}{e.public ? ' · nyilvános' : ' · csak OWNER'}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
       <Text style={{ color:C.white, marginTop: 4 }}>{e.text}</Text>
       {btn('Memóriabejegyzés törlése', false, async () => { await saveMemory(removeMemoryEntry(memory, e.id)); setMemoryMsg('Bejegyzés törölve.'); })}
     </View>))}
     <TextInput value={memoryText} onChangeText={setMemoryText} placeholder="Új memóriabejegyzés VORQI-nak…" placeholderTextColor="#8E819E" multiline style={{ color:C.white, backgroundColor:C.panel2, borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 52 }} />
     {btn(memoryPublic ? 'Új bejegyzés: nyilvános (felhasználói VORQI használhatja)' : 'Új bejegyzés: csak OWNER', memoryPublic, () => setMemoryPublic(!memoryPublic))}
     {btn('Memóriába mentés', false, addMemory)}
-    {memoryMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{memoryMsg}</Text> : null}
+    {memoryMsg ? <Text style={{ color: '#EFD59A', marginBottom: 10 }}>{memoryMsg}</Text> : null}
     </View>) : null}
     {showSettings ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
     <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Csak kézi indítás, max 8 javaslat, forrásonként korlátozott méret mobiladat-kímélésért. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     {btn('Tudásgyűjtés indítása ellenőrzött forrásokból', false, collectSelfLearn)}
     {btn('Szabad internetes tudásgyűjtés célokhoz (kézi, max 8)', false, collectOpenWeb)}
-    {learnMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 10 }}>{learnMsg}</Text> : null}
+    {learnMsg ? <Text style={{ color: '#EFD59A', marginBottom: 10 }}>{learnMsg}</Text> : null}
     {(() => {
       const isApproved = (x: any) => String(x.status || '').includes('approved');
       const isRejected = (x: any) => String(x.status || '').includes('rejected') || x.status === 'quarantined';
@@ -449,7 +449,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       </View>);
     })()}
     </View>) : null}
-    <View style={{ marginTop: 16 }}><Text style={{ color: '#FF8AD9' }}>Amíg VORQI nem küldi a kódot és te nem továbbítod Veyrának, VORQI nem építheti be. Végleges tiltásról és kódélesítésről soha nem dönt egyedül.</Text></View>
+    <View style={{ marginTop: 16 }}><Text style={{ color: '#EFD59A' }}>Amíg VORQI nem küldi a kódot és te nem továbbítod Veyrának, VORQI nem építheti be. Végleges tiltásról és kódélesítésről soha nem dönt egyedül.</Text></View>
     </View>) : null}
   </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }

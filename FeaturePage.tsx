@@ -10,8 +10,8 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 
 const destinations = [
  {title:'Felfedezés',detail:'Új alkotók és témák',icon:'compass-outline',route:'/explore',accent:'#52DDF3'},
- {title:'Tartalom létrehozása',detail:'Videó, fotó és LIVE',icon:'add-circle-outline',route:'/create',accent:'#D879F9'},
- {title:'Alkotói profil',detail:'Saját tartalmaid és eszközeid',icon:'person-circle-outline',route:'/profile',accent:'#A78BFA'},
+ {title:'Tartalom létrehozása',detail:'Videó, fotó és LIVE',icon:'add-circle-outline',route:'/create',accent:'#3879B2'},
+ {title:'Alkotói profil',detail:'Saját tartalmaid és eszközeid',icon:'person-circle-outline',route:'/profile',accent:'#A3C5E2'},
  {title:'Beállítások',detail:'Fiók és adatvédelem',icon:'settings-outline',route:'/settings',accent:'#52DDF3'},
 ];
 
@@ -45,18 +45,18 @@ export function FeaturePage({title,subtitle='VORQYNE prémium funkció',icon='sp
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <Screen>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8,marginBottom:20}}>
-    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/home')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#476580',alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={23} color={C.white}/></TouchableOpacity>
     <View style={{flexDirection:'row',alignItems:'center',gap:8}}><BrandMark size={27}/><Text style={{color:C.white,fontSize:12,fontWeight:'900',letterSpacing:2}}>VORQYNE</Text></View>
-    <TouchableOpacity onPress={()=>router.push('/settings')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#614780',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.push('/settings')} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:C.panel2,borderWidth:1,borderColor:'#476580',alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={20} color={C.muted}/></TouchableOpacity>
    </View>
-   <LinearGradient colors={['#40205E','#211936','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:'#A855F799',padding:22,marginBottom:20,overflow:'hidden'}}>
-    <LinearGradient pointerEvents="none" colors={['#D8B4FE20','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:150}}/>
-    <View style={{width:76,height:76,borderRadius:25,backgroundColor:'#9D4EDD33',borderWidth:1,borderColor:'#D8B4FE99',alignItems:'center',justifyContent:'center',shadowColor:'#A855F7',shadowOpacity:.4,shadowRadius:18,elevation:5}}>
-     <Ionicons name={info.icon as any} size={36} color="#D8B4FE"/>
+   <LinearGradient colors={['#20415E','#192836','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:28,borderWidth:1,borderColor:'#3879B299',padding:22,marginBottom:20,overflow:'hidden'}}>
+    <LinearGradient pointerEvents="none" colors={['#C5DAED20','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:150}}/>
+    <View style={{width:76,height:76,borderRadius:25,backgroundColor:'#5F99CC33',borderWidth:1,borderColor:'#C5DAED99',alignItems:'center',justifyContent:'center',shadowColor:'#3879B2',shadowOpacity:.4,shadowRadius:18,elevation:5}}>
+     <Ionicons name={info.icon as any} size={36} color="#C5DAED"/>
     </View>
     <Text style={{color:C.purple,fontSize:9,fontWeight:'900',letterSpacing:2.5,marginTop:19}}>{info.eyebrow}</Text>
     <Text style={{color:C.white,fontSize:28,fontWeight:'900',letterSpacing:-.8,marginTop:7}}>{title}</Text>
-    <Text style={{color:'#D2C6E8',fontSize:13,marginTop:8,lineHeight:20}}>{info.description}</Text>
+    <Text style={{color:'#C6D8E8',fontSize:13,marginTop:8,lineHeight:20}}>{info.description}</Text>
     <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:19,paddingTop:14,borderTopWidth:1,borderTopColor:'#FFFFFF20'}}>
      <View style={{width:7,height:7,borderRadius:4,backgroundColor:C.cyan}}/>
      <Text style={{color:C.cyan,fontSize:9,fontWeight:'900',letterSpacing:1.8}}>VORQYNE PREMIUM EXPERIENCE</Text>

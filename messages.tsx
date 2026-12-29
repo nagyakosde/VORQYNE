@@ -25,16 +25,16 @@ export default function MessagesScreen() {
               <Text style={{ color: C.white, fontSize: 25, fontWeight: '900', letterSpacing: -0.7, marginTop: 2 }}>{t('messages')}</Text>
             </View>
           </View>
-          <TouchableOpacity onPress={() => router.push('/message-requests')} accessibilityRole="button" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor:C.panel2, borderWidth: 1, borderColor: '#74519B', alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity onPress={() => router.push('/message-requests')} accessibilityRole="button" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor:C.panel2, borderWidth: 1, borderColor: '#51789B', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="mail-unread-outline" size={20} color={C.cyan} />
           </TouchableOpacity>
         </View>
 
-        <LinearGradient colors={['#3A2059', '#1A1830', '#101426']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#A855F777', padding: 18, overflow: 'hidden', marginBottom: 18 }}>
-          <View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, right: -65, top: -75, backgroundColor: '#A855F722' }} />
+        <LinearGradient colors={['#203E59', '#1A1830', '#101426']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#3879B277', padding: 18, overflow: 'hidden', marginBottom: 18 }}>
+          <View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, right: -65, top: -75, backgroundColor: '#3879B222' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.cyan }} />
-            <Text style={{ color: '#D8B4FE', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>PRIVATE CONNECTIONS</Text>
+            <Text style={{ color: '#C5DAED', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>PRIVATE CONNECTIONS</Text>
           </View>
           <Text style={{ color: C.white, fontSize: 21, fontWeight: '900', marginTop: 12, lineHeight: 27 }}>Beszélgess azokkal, akik inspirálnak.</Text>
           <Text style={{ color: '#C8BEDA', fontSize: 12, lineHeight: 19, marginTop: 7 }}>A privát üzenetek és a beszélgetéskérelmek külön, átlátható helyen kapnak helyet.</Text>
@@ -54,16 +54,16 @@ export default function MessagesScreen() {
           <Text style={{ color: C.white, fontSize: 17, fontWeight: '900' }}>Legutóbbi beszélgetések</Text>
           <Text style={{ color: C.muted, fontSize: 10 }}>PRIVÁT</Text>
         </View>
-        <GlassCard style={{ padding: 22, alignItems: 'center', borderColor: '#594276' }}>
-          <LinearGradient colors={['#9D4EDD', '#5B36A6', '#1F9EB7']} style={{ width: 76, height: 76, borderRadius: 25, alignItems: 'center', justifyContent: 'center', padding: 1 }}>
+        <GlassCard style={{ padding: 22, alignItems: 'center', borderColor: '#425E76' }}>
+          <LinearGradient colors={['#5F99CC', '#3672A6', '#1F9EB7']} style={{ width: 76, height: 76, borderRadius: 25, alignItems: 'center', justifyContent: 'center', padding: 1 }}>
             <View style={{ flex: 1, width: '100%', borderRadius: 24, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="chatbubble-ellipses-outline" size={34} color="#D8B4FE" />
+              <Ionicons name="chatbubble-ellipses-outline" size={34} color="#C5DAED" />
             </View>
           </LinearGradient>
           <Text style={{ color: C.white, fontSize: 16, fontWeight: '900', marginTop: 16 }}>Még nincs beszélgetésed</Text>
           <Text style={{ color: C.muted, fontSize: 12, lineHeight: 19, textAlign: 'center', marginTop: 7 }}>Ha elindul egy privát beszélgetés, itt jelenik meg. Nem mutatunk kitalált üzeneteket vagy tesztprofilokat.</Text>
           <TouchableOpacity onPress={() => router.push('/explore')} activeOpacity={0.86} style={{ marginTop: 18, borderRadius: 14, overflow: 'hidden' }}>
-            <LinearGradient colors={['#B45BFA', '#7438D7']} style={{ paddingHorizontal: 18, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <LinearGradient colors={['#3879B2', '#498CC6']} style={{ paddingHorizontal: 18, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <Ionicons name="compass-outline" size={17} color="white" />
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 12 }}>Alkotók felfedezése</Text>
             </LinearGradient>

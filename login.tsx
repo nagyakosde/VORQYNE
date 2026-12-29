@@ -78,14 +78,14 @@ export default function Login() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#05030D' }}>
       <StatusBar hidden />
-      <LinearGradient colors={['#10051D', '#070611', '#030710']} style={{ flex: 1 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#F02ABF', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#F02ABF', shadowOpacity: 0.8, shadowRadius: 20 }} />
+      <LinearGradient colors={['#0A1118', '#070611', '#030710']} style={{ flex: 1 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#CA9721', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#CA9721', shadowOpacity: 0.8, shadowRadius: 20 }} />
         <View pointerEvents="none" style={{ position: 'absolute', bottom: -90, right: -160, width: 510, height: 220, borderBottomWidth: 3, borderBottomColor: '#246DFF', borderBottomLeftRadius: 280, borderBottomRightRadius: 280, transform: [{ rotate: '-20deg' }], shadowColor: '#246DFF', shadowOpacity: 0.7, shadowRadius: 20 }} />
 
         <KeyboardSafeView><ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
           <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/')} accessibilityRole="button" style={{ height: 42, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
             <Ionicons name="chevron-back" size={22} color="white" />
-            <Text style={{ color: '#E6DDF2', fontWeight: '700', fontSize: 12 }}>Vissza</Text>
+            <Text style={{ color: '#DDE8F2', fontWeight: '700', fontSize: 12 }}>Vissza</Text>
           </TouchableOpacity>
 
           <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 27 }}>
@@ -95,52 +95,52 @@ export default function Login() {
             </View>
           </View>
 
-          <Text style={{ color: '#FBF8FF', fontSize: 29, fontWeight: '900', textAlign: 'center', marginBottom: 22 }}>
+          <Text style={{ color: '#FAFCFD', fontSize: 29, fontWeight: '900', textAlign: 'center', marginBottom: 22 }}>
             Bejelentkezés
           </Text>
 
-          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#B78BDD', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
-            <Ionicons name="person-outline" size={22} color="#F6EFFB" />
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
+            <Ionicons name="person-outline" size={22} color="#F0F5FA" />
             <TextInput value={email} onChangeText={setEmail} placeholder="E-mail vagy felhasználónév" placeholderTextColor="#B6A9C6" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
           </View>
 
-          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#B78BDD', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
-            <Ionicons name="lock-closed-outline" size={22} color="#F6EFFB" />
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
+            <Ionicons name="lock-closed-outline" size={22} color="#F0F5FA" />
             <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor="#B6A9C6" secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="done" onSubmitEditing={signIn} style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
             <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'} hitSlop={8}>
-              <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#F6EFFB" />
+              <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#F0F5FA" />
             </TouchableOpacity>
           </View>
 
-          {[['Adatok megjegyzése',remember,setRemember],['Adatok megjegyzése és automatikus belépés',autoLogin,setAutoLogin]].map(([label,value,setter]:any)=><TouchableOpacity key={label} onPress={()=>setter(!value)} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8}}><Ionicons name={value?'checkbox':'square-outline'} size={24} color="#E879F9"/><Text style={{color:'white',fontWeight:'700'}}>{label}</Text></TouchableOpacity>)}
+          {[['Adatok megjegyzése',remember,setRemember],['Adatok megjegyzése és automatikus belépés',autoLogin,setAutoLogin]].map(([label,value,setter]:any)=><TouchableOpacity key={label} onPress={()=>setter(!value)} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8}}><Ionicons name={value?'checkbox':'square-outline'} size={24} color="#3879B2"/><Text style={{color:'white',fontWeight:'700'}}>{label}</Text></TouchableOpacity>)}
           <TouchableOpacity onPress={() => router.push('/forgot-password')} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
-            <Text style={{ color: '#E78CF7', fontSize: 13, fontWeight: '700' }}>Elfelejtetted a jelszavad?</Text>
+            <Text style={{ color: '#A2C4E1', fontSize: 13, fontWeight: '700' }}>Elfelejtetted a jelszavad?</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#EA2DBE', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
-            <LinearGradient colors={['#F64AB9', '#D326D2', '#723BFA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFB3EC', borderRadius: 30 }}>
+          <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#CA9721', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
+            <LinearGradient colors={['#CA9721', '#D39F26', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F4E4BE', borderRadius: 30 }}>
               {loading ? <ActivityIndicator color="white" /> : <Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>BEJELENTKEZÉS</Text>}
             </LinearGradient>
           </TouchableOpacity>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 26, marginBottom: 15 }}>
             <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
-            <Text style={{ color: '#D6C9E1', fontSize: 12, marginHorizontal: 12 }}>vagy folytatás</Text>
+            <Text style={{ color: '#C9D6E1', fontSize: 12, marginHorizontal: 12 }}>vagy folytatás</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
           </View>
 
           <View style={{ gap: 10 }}>
             {socialProviders.map(item => (
-              <TouchableOpacity key={item.provider} onPress={() => void socialSignIn(item.provider)} disabled={socialLoading} accessibilityRole="button" style={{ minHeight: 53, borderRadius: 28, borderWidth: 1, borderColor: '#A88ABF', backgroundColor: '#171426A8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13, opacity: socialLoading ? 0.55 : 1 }}>
-                {socialLoading ? <ActivityIndicator size="small" color="#D879F8" /> : <Ionicons name={item.icon as any} size={22} color={item.provider === 'google' ? '#EA4335' : 'white'} />}
+              <TouchableOpacity key={item.provider} onPress={() => void socialSignIn(item.provider)} disabled={socialLoading} accessibilityRole="button" style={{ minHeight: 53, borderRadius: 28, borderWidth: 1, borderColor: '#8AA6BF', backgroundColor: '#171426A8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13, opacity: socialLoading ? 0.55 : 1 }}>
+                {socialLoading ? <ActivityIndicator size="small" color="#3879B2" /> : <Ionicons name={item.icon as any} size={22} color={item.provider === 'google' ? '#EA4335' : 'white'} />}
                 <Text style={{ color: 'white', fontSize: 14, fontWeight: '800' }}>{item.label}-fiókkal</Text>
               </TouchableOpacity>
             ))}
           </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 26, paddingBottom: 8 }}>
-            <Text style={{ color: '#E7DDED', fontSize: 13 }}>Nincs fiókod? </Text>
-            <Text onPress={() => router.push('/register')} style={{ color: '#F34CC8', fontSize: 13, fontWeight: '900' }}>Regisztráció</Text>
+            <Text style={{ color: '#DDE6ED', fontSize: 13 }}>Nincs fiókod? </Text>
+            <Text onPress={() => router.push('/register')} style={{ color: '#CA9721', fontSize: 13, fontWeight: '900' }}>Regisztráció</Text>
           </View>
         </ScrollView></KeyboardSafeView>
       </LinearGradient>
