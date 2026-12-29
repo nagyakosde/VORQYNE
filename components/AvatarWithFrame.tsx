@@ -34,7 +34,7 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
  const effectiveUri=owner?null:uri;
  // Keretváltáskor minden felmountolt avatar (feed, profil, komment)
  // azonnal az új keretet mutatja, régi cache nem maradhat egyik felületen sem.
- useEffect(()=>subscribeFrameChanges((changedUserId,value)=>{
+ useEffect(()=>subscribeFrameChanges((changedUserId:string,value:string)=>{
   if(changedUserId===userId)setResolved(value);
  }),[userId]);
  useEffect(()=>{
