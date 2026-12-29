@@ -357,14 +357,14 @@ export function PremiumIcon({ name, size = 30, active = false, tone = 'pink' }: 
 
 // Drop-in csere az Ionicons helyett: minden régi ikonnév saját prémium
 // geometriát kap, grafit-arany-jégkék gradienssel.
-export function PremiumIonicon({ name, size = 24, color, style }: { name: string; size?: number; color?: string; style?: ViewStyle }) {
+export function PremiumIonicon({ name, size = 24, color, style, onPress }: { name: string; size?: number; color?: string; style?: ViewStyle; onPress?: () => void }) {
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, '');
   const gradId = `px${rawId}`;
   const key = normalize(String(name || 'sparkles'));
   const stops: [string, string, string] = color === '#FFFFFF' || color === 'white'
     ? ['#FFFFFF', '#F0D9A0', '#D9A83C'] : ['#F0D9A0', '#C9A24B', '#4FB3D9'];
   return (
-    <View pointerEvents="none" style={[{ width: size, height: size }, style]}>
+    <View pointerEvents={onPress ? 'auto' : 'none'} onTouchEnd={onPress} style={[{ width: size, height: size }, style]}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
         <Defs>
           <LinearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
