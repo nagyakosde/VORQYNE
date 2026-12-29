@@ -5,6 +5,7 @@ import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
+import { XpBar } from '@/components/XpBar';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
@@ -62,6 +63,7 @@ export default function Profile() {
   const [following, setFollowing] = useState(cached?.following ?? '0');
   const [likes, setLikes] = useState(cached?.likes ?? '0');
   const [frameId,setFrameId]=useState('');
+  const [myXp,setMyXp]=useState(0);
   useFocusEffect(useCallback(()=>{AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>setFrameId(v||''));},[]));
   const [unreadNotifications, setUnreadNotifications] = useState(cached?.unreadNotifications ?? 0);
   const [activeTab, setActiveTab] = useState<'uploads'|'private'|'reposts'|'saved'|'liked'>('uploads');
@@ -143,6 +145,7 @@ export default function Profile() {
         if (profileError) throw profileError;
         if (postsError) throw postsError;
 
+        try{const {data:lvl}=await supabase.from('user_levels').select('xp').eq('user_id',user.id).maybeSingle(); if(alive) setMyXp(Number(lvl?.xp)||0);}catch{}
         const resolvedPosts = ((posts ?? []) as Post[]).filter(post => !String(post.external_key || '').startsWith('movie-'));
         const ownerState = await loadOwnerVideoStates(supabase, user.id);
         if (alive) setOwnerVideoStates(ownerState.videos);
@@ -286,6 +289,7 @@ export default function Profile() {
             ))}
           </View>
 
+          {!!userId && <XpBar xp={myXp} ownProfile />}
           <View style={{flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14}}>
             <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:16,overflow:'hidden',shadowColor:'#3D83C1',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
               <LinearGradient colors={['#3A414D','#23272F','#12161D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>

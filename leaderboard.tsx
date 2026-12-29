@@ -5,7 +5,7 @@ import React, { useCallback, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
@@ -20,7 +20,8 @@ const TABS = ['Ranglista', 'Küldetések', 'Szintek'] as const;
 
 export default function Leaderboard() {
   useAppTheme();
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Ranglista');
+  const params = useLocalSearchParams<{tab?:string}>();
+  const [tab, setTab] = useState<(typeof TABS)[number]>(params.tab==='Küldetések'?'Küldetések':params.tab==='Szintek'?'Szintek':'Ranglista');
   const [rows, setRows] = useState<Row[]>([]);
   const [role, setRole] = useState('member');
   const [myXp, setMyXp] = useState(0);

@@ -24,3 +24,13 @@ test('LV1-100 szintrendszer: csoportok, ajándék metrikák, OWNER szerkesztő',
   assert.match(lib, /min:0/);
   for (const f of ['home.tsx','profile.tsx','comments.tsx','live.tsx','live-viewer.tsx','profile-menu.tsx','notifications.tsx']) assert.match(read(f), /<LevelBadge/, f);
 });
+test('XP-sáv csak profilban, Küldetések csak saját profilon', () => {
+  const bar = read('components/XpBar.tsx');
+  assert.match(bar, /ownProfile &&/);
+  assert.match(bar, /Küldetések ›/);
+  assert.match(bar, /SZINTEM/); assert.match(bar, /SZINTJE/);
+  assert.match(read('lib/levelSystem.ts'), /xpProgress/);
+  assert.match(read('profile.tsx'), /<XpBar xp=\{myXp\} ownProfile \/>/);
+  assert.match(read('creator-profile.tsx'), /<XpBar xp=\{creatorXp\} ownProfile=\{isOwnProfile\} \/>/);
+  for (const f of ['home.tsx','comments.tsx','live.tsx','notifications.tsx']) assert.doesNotMatch(read(f), /XpBar/, f);
+});

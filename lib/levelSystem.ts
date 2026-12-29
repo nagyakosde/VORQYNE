@@ -39,3 +39,11 @@ export type LevelSettings={liveGateLevel:number;liveGateFollowers:number;liveGat
 export const DEFAULT_SETTINGS:LevelSettings={liveGateLevel:11,liveGateFollowers:50,liveGateAccountDays:3,dailyXpCap:1500,xpMultiplier:1,requirements:{},missions:DEFAULT_MISSIONS};
 export const requirementFor=(lv:number,s:LevelSettings):LevelRequirement=>({...defaultRequirement(lv),...(s.requirements[lv]||{})});
 export const LEVEL_SETTINGS_KEY='@vorqyne/level-settings-v1';
+// XP-sáv haladás (csak profilban): szinten belüli XP, százalék, hátralévő.
+export function xpProgress(totalXp:number){
+ const xp=Math.max(0,Math.floor(Number(totalXp)||0));
+ const level=levelForXp(xp);
+ if(level>=100) return {level:100,nextLevel:100,totalXp:xp,currentXp:xp-xpForLevel(100),neededXp:0,remainingXp:0,percent:100};
+ const start=xpForLevel(level), end=xpForLevel(level+1), needed=Math.max(1,end-start), current=Math.min(needed,Math.max(0,xp-start));
+ return {level,nextLevel:level+1,totalXp:xp,currentXp:current,neededXp:needed,remainingXp:Math.max(0,end-xp),percent:Math.round(current/needed*100)};
+}

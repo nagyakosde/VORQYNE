@@ -12,6 +12,7 @@ import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
+import { XpBar } from '@/components/XpBar';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { OwnerModerationButton, ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 
@@ -28,6 +29,7 @@ export default function CreatorProfile() {
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [creatorXp, setCreatorXp] = useState(0);
   const { isOwner } = useIsOwner();
   const isOwnProfile = !!viewerId && !!userId && viewerId === userId;
   const isOwnerProfile = !!profile && isOwnerAccount(profile.role, profile.username);
@@ -50,6 +52,7 @@ export default function CreatorProfile() {
       ]);
       if (!alive) return;
       if (p.data) setProfile(p.data as Profile);
+      try{const {data:lvl}=await supabase.from('user_levels').select('xp').eq('user_id',userId).maybeSingle(); if(alive) setCreatorXp(Number(lvl?.xp)||0);}catch{}
       setPosts(((content.data ?? []) as any[]).filter(post => !String(post.external_key || '').startsWith('movie-')) as Post[]);
       const ownerState = await loadOwnerVideoStates(supabase, viewer);
       if (alive) setOwnerVideoStates(ownerState.videos);
@@ -87,6 +90,7 @@ export default function CreatorProfile() {
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,marginTop:4}}><Text style={{ color: C.muted }}>{formatProfileHandle(profile)}</Text><VerifiedBadge role={profile.role} height={19}/><LevelBadge level={0} compact/><OwnerBadge role={profile.role} height={19}/></View>
         {!!profile.bio && <Text style={{ color: C.white, marginTop: 12 }}>{profile.bio}</Text>}
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{videoCount} videó</Text></View>
+        <View style={{marginHorizontal:-16,marginBottom:14}}><XpBar xp={creatorXp} ownProfile={isOwnProfile} /></View>
         {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#223C52', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :
           <TouchableOpacity onPress={toggleFollow} disabled={!viewerId} style={{ padding: 13, borderRadius: 14, backgroundColor: following ? C.panel2 : '#407EB5', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>{!viewerId ? 'Jelentkezz be a követéshez' : following ? 'Követés leállítása' : 'Követés'}</Text></TouchableOpacity>}
         {isOwner && !isOwnProfile && !!userId && <OwnerModerationButton targetUserId={userId} targetName={profile.display_name} mode="user" />}
