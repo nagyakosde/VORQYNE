@@ -59,6 +59,7 @@ export default function ProfileMenu() {
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
     { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', route: '/notifications', coin: false, color: '#F1F6FB' },
     { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#BFE0EE' },
+    { icon: 'trophy-outline', label: 'Ranglista és szintem', detail: 'LV1–100 · küldetések, jelvények, ranglista', route: '/leaderboard', coin: false, color: '#EFD59A' },
   ];
 
   return (
@@ -115,3 +116,4 @@ export default function ProfileMenu() {
     </SafeAreaView>
   );
 }
+

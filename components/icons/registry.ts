@@ -52,6 +52,7 @@ import { TrophyIcon } from './TrophyIcon';
 import { VideocamIcon } from './VideocamIcon';
 import { VolumeIcon } from './VolumeIcon';
 import { VerifiedCheckIcon } from './VerifiedCheckIcon';
+import { LevelBadgeIcon } from './LevelBadgeIcon';
 import { VolumeMuteIcon } from './VolumeMuteIcon';
 import { WalletIcon } from './WalletIcon';
 import { FallbackIcon } from './FallbackIcon';
@@ -91,6 +92,8 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'close': CloseIcon,
   'checkmark': CheckmarkIcon,
   'verified-check': VerifiedCheckIcon,
+  'level-badge': LevelBadgeIcon,
+  'leaderboard': TrophyIcon,
   'checkbox': CheckmarkIcon,
   'lock': LockIcon,
   'lock-closed': LockIcon,
