@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
-import {SafeAreaView,Text,TouchableOpacity,ActivityIndicator} from 'react-native';
+import {SafeAreaView,Text,TouchableOpacity,ActivityIndicator,View} from 'react-native';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';import {Screen,H,GlassCard} from '@/components/PremiumUI';import {supabase} from './supabase';
 export default function People(){const [rows,setRows]=useState<any[]>([]);const [loading,setLoading]=useState(true);
