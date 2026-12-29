@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
@@ -76,7 +76,7 @@ export default function Login() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#05030D' }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#05080B' }}>
       <StatusBar hidden />
       <LinearGradient colors={['#0A1118', '#070611', '#030710']} style={{ flex: 1 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#CA9721', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#CA9721', shadowOpacity: 0.8, shadowRadius: 20 }} />
@@ -99,12 +99,12 @@ export default function Login() {
             Bejelentkezés
           </Text>
 
-          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#141E26C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
             <Ionicons name="person-outline" size={22} color="#F0F5FA" />
             <TextInput value={email} onChangeText={setEmail} placeholder="E-mail vagy felhasználónév" placeholderTextColor="#B6A9C6" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
           </View>
 
-          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#171426C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
+          <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#8DB7DB', backgroundColor: '#141E26C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
             <Ionicons name="lock-closed-outline" size={22} color="#F0F5FA" />
             <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor="#B6A9C6" secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="done" onSubmitEditing={signIn} style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
             <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'} hitSlop={8}>
@@ -131,7 +131,7 @@ export default function Login() {
 
           <View style={{ gap: 10 }}>
             {socialProviders.map(item => (
-              <TouchableOpacity key={item.provider} onPress={() => void socialSignIn(item.provider)} disabled={socialLoading} accessibilityRole="button" style={{ minHeight: 53, borderRadius: 28, borderWidth: 1, borderColor: '#8AA6BF', backgroundColor: '#171426A8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13, opacity: socialLoading ? 0.55 : 1 }}>
+              <TouchableOpacity key={item.provider} onPress={() => void socialSignIn(item.provider)} disabled={socialLoading} accessibilityRole="button" style={{ minHeight: 53, borderRadius: 28, borderWidth: 1, borderColor: '#8AA6BF', backgroundColor: '#141E26A8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13, opacity: socialLoading ? 0.55 : 1 }}>
                 {socialLoading ? <ActivityIndicator size="small" color="#3879B2" /> : <Ionicons name={item.icon as any} size={22} color={item.provider === 'google' ? '#EA4335' : 'white'} />}
                 <Text style={{ color: 'white', fontSize: 14, fontWeight: '800' }}>{item.label}-fiókkal</Text>
               </TouchableOpacity>

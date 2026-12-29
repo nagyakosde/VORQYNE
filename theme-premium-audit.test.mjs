@@ -15,11 +15,11 @@ test('no hard-coded pink/purple UI colours outside artwork',()=>{
       if(f==='frames.tsx'&&i<30)return; // keret artwork-adat
       for(const m of line.matchAll(/#([0-9a-fA-F]{6})\b/g)){
         const [h,s]=hueSat(parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16));
-        if(h>=255&&h<=345&&s>0.28&&m[1].toUpperCase()!=='030008')bad.push(`${f}:${i+1} #${m[1]}`);
+        if(h>=248&&h<=345&&s>0.28&&m[1].toUpperCase()!=='030008')bad.push(`${f}:${i+1} #${m[1]}`);
       }
       for(const m of line.matchAll(/rgba\((\d+),\s*(\d+),\s*(\d+),/g)){
         const [h,s]=hueSat(+m[1],+m[2],+m[3]);
-        if(h>=255&&h<=345&&s>0.28)bad.push(`${f}:${i+1} rgba(${m[1]},${m[2]},${m[3]})`);
+        if(h>=248&&h<=345&&s>0.28)bad.push(`${f}:${i+1} rgba(${m[1]},${m[2]},${m[3]})`);
       }
     });
   }

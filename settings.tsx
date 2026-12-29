@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Switch,Alert,ActivityIndicator,DeviceEventEmitter} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard,H} from '@/components/PremiumUI';

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard, Field, GlowButton, Chip } from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';

@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {SafeAreaView,View,Text,TouchableOpacity,ActivityIndicator,Alert} from 'react-native';
 import {router} from 'expo-router';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {C} from '@/lib/theme';
 import {Screen,H,GlassCard} from '@/components/PremiumUI';
 import {supabase} from './supabase';

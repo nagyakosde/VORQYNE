@@ -6,7 +6,7 @@ import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';

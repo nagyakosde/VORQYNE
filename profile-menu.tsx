@@ -7,7 +7,7 @@ import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { BrandMark, CoinMark } from './Brand';
 import { supabase } from './supabase';
@@ -78,7 +78,7 @@ export default function ProfileMenu() {
           <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
         </View>
 
-        <LinearGradient colors={['#192D3E','#120A2E','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
+        <LinearGradient colors={['#192D3E','#101D28','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
           {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'transparent',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
           <View style={{flex:1}}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:17,fontWeight:'900'}}>{displayName}</Text>
@@ -90,7 +90,7 @@ export default function ProfileMenu() {
           </View>
         </LinearGradient>
 
-        <LinearGradient colors={['#162735', '#120A2E', '#071B3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#CA9721', shadowOpacity: 0.22, shadowRadius: 16 }}>
+        <LinearGradient colors={['#162735', '#101D28', '#071B3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#CA9721', shadowOpacity: 0.22, shadowRadius: 16 }}>
           {items.map(item => (
             <TouchableOpacity
               key={item.label}
@@ -98,9 +98,9 @@ export default function ProfileMenu() {
               activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={item.label}
-              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: item.coin ? '#162735' : '#0A081566', marginBottom: 8 }}
+              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: item.coin ? '#162735' : '#080F1566', marginBottom: 8 }}
             >
-              <LinearGradient colors={item.coin ? ['#CA9721','#663BEB'] : ['#214667','#123B7A']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
+              <LinearGradient colors={item.coin ? ['#CA9721','#2E4A67'] : ['#214667','#123B7A']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: 'white', fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
                 <Text numberOfLines={1} style={{ color: '#AFA3BD', fontSize: 11, marginTop: 3 }}>{item.detail}</Text>

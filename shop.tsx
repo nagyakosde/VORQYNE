@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import VorqyneDialog from '@/components/VorqyneDialog';

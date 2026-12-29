@@ -3,7 +3,7 @@ import React,{useEffect,useState} from 'react';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity,Image,Alert,ActivityIndicator} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {router} from 'expo-router';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {C} from '@/lib/theme';
 import AvatarWithFrame from '@/components/AvatarWithFrame';

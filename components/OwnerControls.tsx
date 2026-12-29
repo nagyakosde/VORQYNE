@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { supabase } from '../supabase';
 import { MODERATION_REASONS, banHours, isBanActive, type BanUnit } from '../lib/ownerControls';
@@ -149,7 +149,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
           <View style={{ gap: 8 }}>
             {MODERATION_REASONS.map(r => (
               <TouchableOpacity key={r} onPress={() => { setReason(r); setCustomReason(''); }}
-                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#21486A' : '#171233', borderWidth: 1, borderColor: reason === r && !customReason ? '#3879B2' : '#2B2150' }}>
+                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#21486A' : '#142331', borderWidth: 1, borderColor: reason === r && !customReason ? '#3879B2' : '#213A50' }}>
                 <Text style={{ color: 'white', fontWeight: '700' }}>{r}</Text>
               </TouchableOpacity>
             ))}

@@ -31,12 +31,12 @@ export default function WelcomeNeonBackdrop() {
         <RadialGradient id="pinkAtmosphere" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox">
           <Stop offset="0" stopColor="#C0901F" stopOpacity="0.22" />
           <Stop offset="0.55" stopColor="#2D618F" stopOpacity="0.08" />
-          <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
+          <Stop offset="1" stopColor="#04080B" stopOpacity="0" />
         </RadialGradient>
         <RadialGradient id="blueAtmosphere" cx="1" cy="1" r="1" gradientUnits="objectBoundingBox">
           <Stop offset="0" stopColor="#126BDF" stopOpacity="0.2" />
           <Stop offset="0.58" stopColor="#123A91" stopOpacity="0.07" />
-          <Stop offset="1" stopColor="#05030C" stopOpacity="0" />
+          <Stop offset="1" stopColor="#04080B" stopOpacity="0" />
         </RadialGradient>
         <LinearGradient id="pinkStroke" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#CA9721" />
@@ -50,7 +50,7 @@ export default function WelcomeNeonBackdrop() {
         </LinearGradient>
       </Defs>
 
-      <Rect x="0" y="0" width="390" height="844" fill="#05030C" />
+      <Rect x="0" y="0" width="390" height="844" fill="#04080B" />
       <Ellipse cx="3" cy="90" rx="165" ry="245" fill="url(#pinkAtmosphere)" />
       <Ellipse cx="390" cy="748" rx="190" ry="245" fill="url(#blueAtmosphere)" />
 

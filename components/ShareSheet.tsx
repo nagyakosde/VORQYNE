@@ -2,7 +2,7 @@ import {C} from '@/lib/theme';
 import React from 'react';
 import {Modal,View,Text,TouchableOpacity,Pressable,ScrollView,Image} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {OwnerBadge} from './OwnerBadge';
 import { VerifiedBadge } from './VerifiedBadge';
 export type ShareAction={label:string;icon:string;color:string;onPress:()=>void};

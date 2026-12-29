@@ -1,7 +1,7 @@
 import React from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard, StatusLine, SectionTitle } from '@/components/PremiumUI';

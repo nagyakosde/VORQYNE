@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, View, Text, FlatList, ActivityIndicator, TouchableOpacity, Linking, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { Screen, H, GlassCard } from '@/components/PremiumUI';
 import { supabase } from './supabase';
@@ -59,7 +59,7 @@ export default function Wallet() {
         <TouchableOpacity onPress={() => router.push('/payouts')} style={{ marginTop: 10, padding: 11, borderWidth:1, borderColor:'#38BDF8', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: '#7DD3FC', fontWeight: '900' }}>Egyenleg kiutalása</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color:C.white, fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>
-      {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : !signedIn ? <GlassCard><Text style={{ color: C.muted, lineHeight: 19 }}>A személyes COIN-egyenleg és tranzakciók megtekintéséhez jelentkezz be.</Text><Text onPress={() => router.replace('/')} style={{ color: '#C4B5FD', fontWeight: '900', marginTop: 10 }}>Bejelentkezés</Text></GlassCard> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
+      {loading ? <ActivityIndicator color={C.purple} style={{ margin: 20 }}/> : !signedIn ? <GlassCard><Text style={{ color: C.muted, lineHeight: 19 }}>A személyes COIN-egyenleg és tranzakciók megtekintéséhez jelentkezz be.</Text><Text onPress={() => router.replace('/')} style={{ color: '#C5DAED', fontWeight: '900', marginTop: 10 }}>Bejelentkezés</Text></GlassCard> : coins.length === 0 ? <GlassCard><Text style={{ color: C.muted }}>Még nincs COIN-tranzakciód.</Text></GlassCard> :
         <FlatList scrollEnabled={false} data={coins} keyExtractor={item => item.id} renderItem={({item}) =>
           <GlassCard style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
             <View style={{ width: 35, height: 35, borderRadius: 12, backgroundColor: item.delta < 0 ? '#4B3D1D' : '#173C37', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.delta < 0 ? 'arrow-up' : 'arrow-down'} size={18} color={item.delta < 0 ? '#FB7185' : '#5EEAD4'}/></View>
@@ -76,8 +76,8 @@ export default function Wallet() {
             </View>
             <Text style={{ color: C.muted, fontSize: 11, marginTop: 5 }}>{item.description || 'COIN-vásárlás'} · {item.provider}</Text>
             <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>{date(item.created_at)}</Text>
-            <Text style={{ color: '#C4B5FD', fontSize: 10, marginTop: 5 }}>Bizonylat azonosító: {item.id}</Text>
-            {item.receipt_url ? <Text onPress={() => Linking.openURL(item.receipt_url!).catch(() => Alert.alert('Bizonylat', 'A bizonylat most nem nyitható meg.'))} style={{ color: '#C4B5FD', fontWeight: '800', marginTop: 7 }}>Bizonylat megnyitása</Text> : null}
+            <Text style={{ color: '#C5DAED', fontSize: 10, marginTop: 5 }}>Bizonylat azonosító: {item.id}</Text>
+            {item.receipt_url ? <Text onPress={() => Linking.openURL(item.receipt_url!).catch(() => Alert.alert('Bizonylat', 'A bizonylat most nem nyitható meg.'))} style={{ color: '#C5DAED', fontWeight: '800', marginTop: 7 }}>Bizonylat megnyitása</Text> : null}
           </GlassCard>} />}
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 12 }}>A pénzes vásárlások adatait a fizetési szolgáltató szerveroldali visszaigazolása rögzíti. A mobilalkalmazás önmagában nem állíthat be sikeres fizetést.</Text>
     </Screen>

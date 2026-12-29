@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Linking,SafeAreaView,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {router} from 'expo-router';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {C} from '@/lib/theme';
 import {BrandMark,Wordmark} from '@/components/Brand';
 import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';

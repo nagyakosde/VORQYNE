@@ -4,7 +4,7 @@ import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router,useLocalSearchParams} from 'expo-router';
 import {C} from '@/lib/theme';

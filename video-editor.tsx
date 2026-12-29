@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, Image, Alert, ActivityIndicator, StatusBar } from 'react-native';
 import { router } from 'expo-router';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
@@ -79,7 +79,7 @@ export default function MediaStudio() {
       <View style={{flex:1,minHeight:230,borderRadius:24,borderWidth:1,borderColor:'#5680A4',backgroundColor:C.panel,overflow:'hidden',alignItems:'center',justifyContent:'center'}}>
         {asset ? (asset.type==='image'
           ? <Image source={{uri:asset.uri}} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
-          : <><VideoView player={player} contentFit="contain" nativeControls={false} style={{width:'100%',height:'100%'}}/><TouchableOpacity onPress={togglePlayback} style={{position:'absolute',alignSelf:'center',width:58,height:58,borderRadius:29,backgroundColor:'#17112BCC',borderWidth:1,borderColor:'#C5DAED',alignItems:'center',justifyContent:'center'}}><Ionicons name={playing?'pause':'play'} size={27} color="white"/></TouchableOpacity><View style={{position:'absolute',top:12,left:12,paddingHorizontal:10,paddingVertical:6,borderRadius:12,backgroundColor:'#17112BCC'}}><Text style={{color:'#DFEBF5',fontSize:9,fontWeight:'900',letterSpacing:1}}>ELŐNÉZET</Text></View></>)
+          : <><VideoView player={player} contentFit="contain" nativeControls={false} style={{width:'100%',height:'100%'}}/><TouchableOpacity onPress={togglePlayback} style={{position:'absolute',alignSelf:'center',width:58,height:58,borderRadius:29,backgroundColor:'#111F2BCC',borderWidth:1,borderColor:'#C5DAED',alignItems:'center',justifyContent:'center'}}><Ionicons name={playing?'pause':'play'} size={27} color="white"/></TouchableOpacity><View style={{position:'absolute',top:12,left:12,paddingHorizontal:10,paddingVertical:6,borderRadius:12,backgroundColor:'#111F2BCC'}}><Text style={{color:'#DFEBF5',fontSize:9,fontWeight:'900',letterSpacing:1}}>ELŐNÉZET</Text></View></>)
           : <><LinearGradient colors={['#1A3750','#111426']} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><View style={{width:86,height:86,borderRadius:28,backgroundColor:'#3879B233',borderWidth:1,borderColor:'#C5DAED88',alignItems:'center',justifyContent:'center'}}><Ionicons name="film-outline" size={40} color="#C5DAED"/></View><Text style={{color:C.white,fontSize:16,fontWeight:'900',marginTop:16}}>A vászon készen áll</Text><Text style={{color:C.muted,fontSize:11,marginTop:6}}>A kiválasztott média itt jelenik meg.</Text></>}
       </View>
       {asset?.type==='video'&&<View style={{marginTop:10,padding:12,borderRadius:16,backgroundColor:C.panel2,borderWidth:1,borderColor:'#54799A'}}>
@@ -95,8 +95,8 @@ export default function MediaStudio() {
         </View>
       </View>}
       <View style={{flexDirection:'row',gap:10,marginTop:15}}>
-        <TouchableOpacity onPress={()=>choose('video')} disabled={busy} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:'#19142B',borderWidth:1,borderColor:'#5B91C0',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7}}><Ionicons name="videocam-outline" size={19} color={C.cyan}/><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>Videó választása</Text></TouchableOpacity>
-        <TouchableOpacity onPress={()=>choose('image')} disabled={busy} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:'#19142B',borderWidth:1,borderColor:'#5B91C0',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7}}><Ionicons name="image-outline" size={19} color={C.purple}/><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>Fotó választása</Text></TouchableOpacity>
+        <TouchableOpacity onPress={()=>choose('video')} disabled={busy} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:'#14202B',borderWidth:1,borderColor:'#5B91C0',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7}}><Ionicons name="videocam-outline" size={19} color={C.cyan}/><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>Videó választása</Text></TouchableOpacity>
+        <TouchableOpacity onPress={()=>choose('image')} disabled={busy} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:'#14202B',borderWidth:1,borderColor:'#5B91C0',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7}}><Ionicons name="image-outline" size={19} color={C.purple}/><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>Fotó választása</Text></TouchableOpacity>
       </View>
       {busy&&<ActivityIndicator color={C.purple} style={{marginTop:12}}/>}
       <TouchableOpacity onPress={continueToPublish} disabled={!asset||busy} style={{marginTop:12,borderRadius:17,overflow:'hidden',opacity: asset && !busy ? 1 : 0.45}}>

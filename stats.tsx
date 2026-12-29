@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
@@ -71,7 +71,7 @@ export default function StatsScreen() {
         <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', marginTop: 7 }}>Teljesítmény áttekintése</Text>
         <Text style={{ color: '#B9B2C9', fontSize: 12, marginTop: 6 }}>A közzétett tartalmaidhoz és LIVE-adásaidhoz kapcsolódó összesített adatok.</Text>
       </LinearGradient>
-      {loading ? <ActivityIndicator color={C.purple} size="large" style={{ marginTop: 35 }}/> : !signedIn ? <View style={{ padding: 20, borderRadius: 18, backgroundColor: '#171326', borderWidth: 1, borderColor: '#5592C8' }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 16 }}>Bejelentkezés szükséges</Text><Text style={{ color: '#A8B0C4', marginTop: 7, lineHeight: 19 }}>A személyes alkotói statisztikák megtekintéséhez jelentkezz be a VORQYNE-fiókodba. A demó mód nem tartalmaz személyes adatokat.</Text><TouchableOpacity onPress={() => router.replace('/')} style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#3E84C2', alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>Bejelentkezés</Text></TouchableOpacity></View> : <>
+      {loading ? <ActivityIndicator color={C.purple} size="large" style={{ marginTop: 35 }}/> : !signedIn ? <View style={{ padding: 20, borderRadius: 18, backgroundColor: '#131D26', borderWidth: 1, borderColor: '#5592C8' }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 16 }}>Bejelentkezés szükséges</Text><Text style={{ color: '#A8B0C4', marginTop: 7, lineHeight: 19 }}>A személyes alkotói statisztikák megtekintéséhez jelentkezz be a VORQYNE-fiókodba. A demó mód nem tartalmaz személyes adatokat.</Text><TouchableOpacity onPress={() => router.replace('/')} style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#3E84C2', alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>Bejelentkezés</Text></TouchableOpacity></View> : <>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
           <Metric icon="videocam-outline" label="Közzétett videók" value={stats.posts} tint="#A8C7E3"/>
           <Metric icon="heart-outline" label="Kedvelések" value={stats.likes} tint="#FB7185"/>
@@ -80,8 +80,8 @@ export default function StatsScreen() {
         </View>
         <Text style={{ color: '#8F98AD', fontSize: 11, lineHeight: 17, marginTop: 4 }}>Az adatok a VORQYNE-ban jelenleg elérhető közzétett tartalmakból és LIVE-rekordokból készülnek. A megtekintési idő és az elérés külön mérési rendszer bekötése után jeleníthető meg.</Text>
       </>}
-      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginTop: 18, padding: 16, borderRadius: 17, backgroundColor: '#171326', borderWidth: 1, borderColor: '#5592C8', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Ionicons name="wallet" size={23} color="#C4B5FD"/><View style={{ flex: 1 }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN-tranzakciók és bizonylatok</Text><Text style={{ color: '#A8B0C4', fontSize: 11, marginTop: 3 }}>Elköltött és kapott COIN-ok, vásárlási előzmények</Text></View><Ionicons name="chevron-forward" size={19} color="#A3C5E2"/>
+      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ marginTop: 18, padding: 16, borderRadius: 17, backgroundColor: '#131D26', borderWidth: 1, borderColor: '#5592C8', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Ionicons name="wallet" size={23} color="#C5DAED"/><View style={{ flex: 1 }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN-tranzakciók és bizonylatok</Text><Text style={{ color: '#A8B0C4', fontSize: 11, marginTop: 3 }}>Elköltött és kapott COIN-ok, vásárlási előzmények</Text></View><Ionicons name="chevron-forward" size={19} color="#A3C5E2"/>
       </TouchableOpacity>
     </PullRefreshScrollView>
   </SafeAreaView>;

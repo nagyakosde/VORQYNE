@@ -2,7 +2,7 @@ import {C} from '@/lib/theme';
 import React from 'react';
 import {Modal,View,Text,TouchableOpacity,Pressable} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 export type DialogOption={label:string;icon?:string;onPress:()=>void;destructive?:boolean};
 export default function VorqyneDialog({visible,title,message,options,onClose}:{visible:boolean;title:string;message?:string;options:DialogOption[];onClose:()=>void}){
  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

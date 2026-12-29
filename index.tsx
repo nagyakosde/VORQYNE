@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
@@ -142,7 +142,7 @@ export default function Welcome() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#04020E' }}>
+    <View style={{ flex: 1, backgroundColor: '#05080B' }}>
       <StatusBar style="light" />
       {/* Full-bleed picture plate to the very top of the page, behind the
           logo and titles; aspect ratio locked to the artwork (1080x1400),
@@ -161,7 +161,7 @@ export default function Welcome() {
           style={{ width: '100%', height: '100%' }}
         />
         <LinearGradient
-          colors={['rgba(4,2,14,0)', '#04020E']}
+          colors={['rgba(3,8,16,0)', '#05080B']}
           style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110 }}
         />
       </View>
@@ -293,7 +293,7 @@ export default function Welcome() {
                 width: '100%', height: 48,
                 borderRadius: 24, marginTop: 9,
                 borderWidth: 1, borderColor: 'rgba(164,197,226,0.55)',
-                backgroundColor: 'rgba(18,14,38,0.78)',
+                backgroundColor: 'rgba(14,24,42,0.78)',
                 alignItems: 'center', justifyContent: 'center',
                 shadowColor: '#699FCF', shadowOpacity: 0.2,
                 shadowRadius: 12, shadowOffset: { width: 0, height: 0 },

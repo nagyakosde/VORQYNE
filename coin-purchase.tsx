@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/lib/theme';
@@ -66,7 +66,7 @@ export default function CoinPurchase() {
         </LinearGradient>
       </TouchableOpacity>
       <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 11, textAlign: 'center' }}>A megjelenített árak a látványterv szerinti tervezett csomagárak. Valódi fizetés csak a fizetési szolgáltató bekötése után indítható.</Text>
-      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ alignItems: 'center', padding: 14 }}><Text style={{ color: '#C4B5FD', fontWeight: '800' }}>Tranzakciós előzmények megtekintése</Text></TouchableOpacity>
+      <TouchableOpacity onPress={() => router.push('/wallet')} style={{ alignItems: 'center', padding: 14 }}><Text style={{ color: '#C5DAED', fontWeight: '800' }}>Tranzakciós előzmények megtekintése</Text></TouchableOpacity>
     </Screen>
   </SafeAreaView>;
 }

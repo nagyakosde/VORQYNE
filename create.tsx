@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, View, Text, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
 import { LinearGradient } from 'expo-linear-gradient';

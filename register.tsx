@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, SafeAreaView, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { Screen, H, GlowButton, GlassCard } from '@/components/PremiumUI';
@@ -132,7 +132,7 @@ export default function Register() {
     </GlassCard>
     <Text style={{color:C.muted,textAlign:'center',marginTop:16,marginBottom:8}}>Vagy regisztrálj közösségi fiókkal</Text>
     <View style={{flexDirection:'row',gap:8}}>
-      {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#456B8C',backgroundColor:'#100D1C',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity:socialLoading?0.55:1}}>
+      {([{provider:'google',label:'Google',icon:'logo-google'},{provider:'apple',label:'Apple',icon:'logo-apple'},{provider:'facebook',label:'Facebook',icon:'logo-facebook'}] as const).map(item=><TouchableOpacity key={item.provider} onPress={()=>void socialSignIn(item.provider)} disabled={socialLoading} style={{flex:1,minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#456B8C',backgroundColor:'#0D151C',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,opacity:socialLoading?0.55:1}}>
         {socialLoading?<ActivityIndicator size="small" color={C.purple}/>:<Ionicons name={item.icon as any} size={17} color={C.white}/>}
         <Text style={{color:C.white,fontSize:10,fontWeight:'900'}}>{item.label}</Text>
       </TouchableOpacity>)}

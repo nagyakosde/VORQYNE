@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { SafeAreaView, View, Text, FlatList, TouchableOpacity, ActivityIndicator, BackHandler } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { Screen, GlassCard } from '@/components/PremiumUI';
 import { BrandMark, Wordmark } from '@/components/Brand';

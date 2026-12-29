@@ -72,7 +72,7 @@ export default function KaiAgeGateStep({
           colorOnPrimary: '#FFFFFF',
           colorText: '#FFFFFF',
           colorTextMuted: '#A8C2D9',
-          colorSurface: '#100D1C',
+          colorSurface: '#0D151C',
           colorSurfaceMuted: '#090D1B',
           colorBorder: '#456B8C',
           colorDanger: '#FB7185',

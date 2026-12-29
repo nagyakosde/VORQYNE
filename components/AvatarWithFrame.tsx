@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {View,Text,Image} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {Image as ExpoImage} from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {frameArtworkFor} from './frame8';

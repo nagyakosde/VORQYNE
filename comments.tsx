@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';

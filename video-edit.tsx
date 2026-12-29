@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
@@ -176,7 +176,7 @@ export default function VideoEdit() {
           </View>}
           {!!poster && <TouchableOpacity onPress={chooseThumbnail} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Borítókép cseréje" style={{ alignSelf: 'center', width: 180, height: 240, borderRadius: 20, overflow: 'hidden', marginBottom: 12, backgroundColor: C.panel }}>
             <Image source={poster as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: '#030008CC', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: '#020406CC', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
               <Ionicons name="image-outline" size={18} color="white" /><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Borítókép cseréje</Text>
             </View>
           </TouchableOpacity>}

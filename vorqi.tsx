@@ -375,7 +375,7 @@ export default function VorqiScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-        colors={['#0B0620', '#050610', '#0A0F2A']}
+        colors={['#0B141B', '#050610', '#0A0F2A']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
       <KeyboardSafeView>

@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import {C} from '@/lib/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, SafeAreaView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './supabase';
@@ -83,19 +83,19 @@ export default function ModerationLog() {
       </View>
 
       {role==='owner'&&<>{entries.length>=1000&&<Text style={{color:'#FFD166',marginBottom:10,lineHeight:19}}>A backend legfeljebb 1000 bejegyzést adott vissza, a lista/export csonkolt lehet. Szűkíts dátum szerint.</Text>}
-        <TextInput value={query} onChangeText={setQuery} placeholder={selectedPerson?'Keresés művelet, ok vagy tartalom alapján':'Keresés név vagy jogosultság alapján'} placeholderTextColor="#8E82A3" style={{backgroundColor:'#151126',color:C.white,borderRadius:14,padding:14,marginBottom:10}}/>
+        <TextInput value={query} onChangeText={setQuery} placeholder={selectedPerson?'Keresés művelet, ok vagy tartalom alapján':'Keresés név vagy jogosultság alapján'} placeholderTextColor="#8E82A3" style={{backgroundColor:'#111C26',color:C.white,borderRadius:14,padding:14,marginBottom:10}}/>
         <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
-          <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:C.white,borderRadius:14,padding:13}}/>
-          <TextInput value={to} onChangeText={setTo} placeholder="Dátumig: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#151126',color:C.white,borderRadius:14,padding:13}}/>
+          <TextInput value={from} onChangeText={setFrom} placeholder="Dátumtól: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#111C26',color:C.white,borderRadius:14,padding:13}}/>
+          <TextInput value={to} onChangeText={setTo} placeholder="Dátumig: ÉÉÉÉ-HH-NN" placeholderTextColor="#8E82A3" style={{flex:1,backgroundColor:'#111C26',color:C.white,borderRadius:14,padding:13}}/>
         </View>
         <TouchableOpacity onPress={load} style={{backgroundColor:'#1B2F41',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:C.white,fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
       </>}
 
       {loading?<ActivityIndicator color="#CA9721" size="large"/>:role!=='owner'?
-        <View style={{backgroundColor:'#151126',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:C.white,fontWeight:'900',fontSize:16,marginTop:10}}>Naplózások csak OWNER fiókból tekinthetők meg</Text></View>:
+        <View style={{backgroundColor:'#111C26',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:C.white,fontWeight:'900',fontSize:16,marginTop:10}}>Naplózások csak OWNER fiókból tekinthetők meg</Text></View>:
         !selectedPerson?
         visiblePersons.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs naplóbejegyzés a megadott szűrésre.</Text>:
-        visiblePersons.map(p=><TouchableOpacity key={p.actorId} onPress={()=>{setSelectedActor(p.actorId);setQuery('');}} accessibilityRole="button" accessibilityLabel={`${p.name} naplójának megnyitása`} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12,flexDirection:'row',alignItems:'center',gap:13}}>
+        visiblePersons.map(p=><TouchableOpacity key={p.actorId} onPress={()=>{setSelectedActor(p.actorId);setQuery('');}} accessibilityRole="button" accessibilityLabel={`${p.name} naplójának megnyitása`} style={{backgroundColor:'#0F1A23',borderRadius:18,padding:16,marginBottom:12,flexDirection:'row',alignItems:'center',gap:13}}>
           <View style={{width:52,height:52,borderRadius:16,backgroundColor:'#162735',alignItems:'center',justifyContent:'center'}}><Ionicons name="document-text-outline" size={27} color="#EFD59A"/></View>
           <View style={{flex:1}}>
             <Text style={{color:C.white,fontSize:17,fontWeight:'900'}}>{p.name} naplója</Text>
@@ -105,7 +105,7 @@ export default function ModerationLog() {
           <Ionicons name="chevron-forward" size={22} color="#CDDFEF"/>
         </TouchableOpacity>):
         visibleEntries.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs bejegyzés a megadott szűrésre.</Text>:
-        visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#120E24',borderRadius:18,padding:16,marginBottom:12}}>
+        visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#0F1A23',borderRadius:18,padding:16,marginBottom:12}}>
           <Text style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
           <Text style={{color:C.white,fontSize:17,fontWeight:'900',marginTop:5}}>{ACTION_LABELS[e.action]||e.action}</Text>
           <Text style={{color:'#CFDCE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>

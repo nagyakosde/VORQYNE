@@ -3,7 +3,7 @@ import {C} from '@/lib/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, ScrollView, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
@@ -89,13 +89,13 @@ export default function LiveGrid() {
               {rows.map((live: any, index: number) => (
                 <TouchableOpacity key={live.id} onPress={() => router.push({ pathname: '/live-viewer', params: { sessionId: live.id } })} activeOpacity={0.92} accessibilityRole="button" accessibilityLabel={`${live.display_name || live.username || 'Alkotó'} élő adása`} style={{ width: '48.5%', height: 235, borderRadius: 26, overflow: 'hidden', backgroundColor:C.panel2, shadowColor: '#D8A52F', shadowOpacity: 0.3, shadowRadius: 15, elevation: 6 }}>
                   <Image source={loginFilmstripFrameSources[index % loginFilmstripFrameSources.length] as any} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} />
-                  <LinearGradient colors={['transparent', '#030008F2']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }} />
+                  <LinearGradient colors={['transparent', '#020406F2']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }} />
                   <View style={{ position: 'absolute', top: 11, left: 11, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                     <LinearGradient colors={['#CA9721', '#CA9721']} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}>
                       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: 'white' }} />
                       <Text style={{ color:C.white, fontSize: 11, fontWeight: '900' }}>LIVE</Text>
                     </LinearGradient>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#03000899', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#02040699', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999 }}>
                       <Ionicons name="eye-outline" size={14} color="white" />
                       <Text style={{ color:C.white, fontSize: 11, fontWeight: '800' }}>{Number(live.current_viewers) || 0}</Text>
                     </View>

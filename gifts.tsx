@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, TextInput, Modal, Alert, Image, KeyboardAvoidingView } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useIsOwner } from '@/components/OwnerControls';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { C } from '@/lib/theme';
@@ -210,7 +210,7 @@ export default function Gifts() {
 
     <Modal visible={!!editGift} transparent animationType="slide" onRequestClose={() => setEditGift(null)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
+        <View style={{ backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
           <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Árazás módosítása · {editGift?.name}</Text>
           <Text style={{ color: C.muted, marginTop: 6 }}>Az új ár minden felhasználónál érvényes lesz.</Text>
           <TextInput value={editPrice} onChangeText={v => setEditPrice(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad"
@@ -227,7 +227,7 @@ export default function Gifts() {
     </Modal>
     <Modal visible={!!renameGift} transparent animationType="slide" onRequestClose={() => setRenameGift(null)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
+        <View style={{ backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
           <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Ajándék nevének átírása</Text>
           <Text style={{ color: C.muted, marginTop: 6 }}>Régi név: {renameGift?.name}. Az új név minden felhasználónál érvényes lesz, a módosítás naplózódik.</Text>
           <TextInput value={renameName} onChangeText={setRenameName} accessibilityLabel="Ajándék új neve" placeholder="Új név" placeholderTextColor="#8B84A8"
@@ -245,7 +245,7 @@ export default function Gifts() {
     </Modal>
     <Modal visible={uploadOpen} transparent animationType="slide" onRequestClose={() => setUploadOpen(false)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
-        <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0D0A1F', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+        <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Ajándék feltöltése</Text>
           <Text style={{ color: C.muted, marginTop: 6, lineHeight: 19 }}>Átlátszó hátterű képet válassz. A név és az ár csak a kép alatt szerepel, a képen nem. Normál ajándék LIVE küldéskor automatikus belépő és eltűnő animációt kap.</Text>
@@ -260,7 +260,7 @@ export default function Gifts() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             {[['basic','Normál'],['premium','Prémium'],['epic','Epikus'],['legendary','Legendás']].map(([key,label]) => (
               <TouchableOpacity key={key} onPress={() => setNewCategory(key)}
-                style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: newCategory === key ? '#3879B2' : '#1B1633', borderWidth: 1, borderColor: newCategory === key ? '#9FC2E1' : '#2D465C' }}>
+                style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: newCategory === key ? '#3879B2' : '#162533', borderWidth: 1, borderColor: newCategory === key ? '#9FC2E1' : '#2D465C' }}>
                 <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text>
               </TouchableOpacity>
             ))}

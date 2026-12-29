@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, ActivityIndicator, Alert, FlatList, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';

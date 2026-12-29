@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { PremiumIcon } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';

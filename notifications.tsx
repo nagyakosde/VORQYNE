@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Alert, Switch, TextInput, Image, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { useFocusEffect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -31,7 +31,7 @@ const badgeFor = (type:string):{icon:string;colors:[string,string]} =>
 
 function TypeBadge({type}:{type:string}){
  const b=badgeFor(type);
- return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(10,6,24,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#CA9721',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
+ return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(8,16,30,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#CA9721',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
   <LinearGradient colors={b.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:21,height:21,borderRadius:11,alignItems:'center',justifyContent:'center'}}>
    <Ionicons name={b.icon as any} size={12} color="#FFFFFF"/>
    {type==='follow'?<View style={{position:'absolute',right:1,bottom:1,width:9,height:9,borderRadius:5,backgroundColor:'#CA9721',alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={7} color="#FFFFFF"/></View>:null}

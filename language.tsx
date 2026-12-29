@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React,{useEffect,useState} from 'react';
 import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,DeviceEventEmitter} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {EUROPEAN_LANGUAGES,deviceLanguage} from '@/lib/i18n';

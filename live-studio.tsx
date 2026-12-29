@@ -5,7 +5,7 @@ import { VerifiedBadge } from '@/components/VerifiedBadge';
 import {SafeAreaView,View,Text,ScrollView,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {LiveKitRoom,VideoTrack,useTracks,useLocalParticipant,AudioSession} from '@livekit/react-native';
 import {Track} from 'livekit-client';
@@ -183,12 +183,12 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
  const clock=String(Math.floor(duration/60)).padStart(2,'0')+':'+String(duration%60).padStart(2,'0');
  const cameraTrack=tracks.find(t=>t.participant.isLocal);
  const gridTracks=tracks.slice(0,7);
- return <View style={{flex:1,backgroundColor:'#05030C'}}>
+ return <View style={{flex:1,backgroundColor:'#04080B'}}>
   {gridTracks.length?<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,flexDirection:'row',flexWrap:'wrap'}}>{gridTracks.map(t=><View key={t.participant.identity+t.source} style={{width:gridTracks.length===1?'100%':'50%',height:gridTracks.length<=2?'100%':gridTracks.length<=4?'50%':'33.333%',borderWidth:1,borderColor:'#FFFFFF33'}}><VideoTrack trackRef={t} style={{width:'100%',height:'100%'}}/></View>)}</View>:
    <LinearGradient colors={['#152533','#090B1A','#050711']} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}>
     <Ionicons name="videocam-off" size={54} color="#A8C7E3"/><Text style={{color:'white',fontWeight:'900',marginTop:12}}>Kamera előnézet</Text><Text style={{color:'#BBAED0',fontSize:11,marginTop:5}}>Ellenőrizd a kameraengedélyeket.</Text>
    </LinearGradient>}
-  <LinearGradient pointerEvents="none" colors={['#05030CD9','#05030C00','#05030C00','#05030CEB']} locations={[0,.25,.58,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
+  <LinearGradient pointerEvents="none" colors={['#04080BD9','#04080B00','#04080B00','#04080BEB']} locations={[0,.25,.58,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
   <View style={{position:'absolute',top:Platform.OS==='ios'?12:18,left:14,right:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#0D171FD9',borderWidth:1,borderColor:'#CA972188',borderRadius:18,paddingHorizontal:12,paddingVertical:8}}>
     <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#CA9721'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#DFEBF5',fontSize:11,fontWeight:'800'}}>{clock}</Text>
@@ -269,7 +269,7 @@ export default function LiveStudio(){
   catch(error){Alert.alert('Leállítási hiba',error instanceof Error?error.message:'Nem sikerült lezárni.');}
   finally{setLoading(false);}
  }
- if(connection)return <SafeAreaView style={{flex:1,backgroundColor:'#05030C'}}><LiveKitRoom serverUrl={connection.serverUrl} token={connection.token} connect={true} audio={true} video={true} options={{adaptiveStream:true,dynacast:true}} onDisconnected={()=>{}}><CameraPreview session={connection} onStop={stop}/></LiveKitRoom></SafeAreaView>;
+ if(connection)return <SafeAreaView style={{flex:1,backgroundColor:'#04080B'}}><LiveKitRoom serverUrl={connection.serverUrl} token={connection.token} connect={true} audio={true} video={true} options={{adaptiveStream:true,dynacast:true}} onDisconnected={()=>{}}><CameraPreview session={connection} onStop={stop}/></LiveKitRoom></SafeAreaView>;
  const categories=['Közösség','Gaming','Zene','Beszélgetés','Oktatás','Sport','Q&A'];
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
   <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/live')} style={{height:46,flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'800'}}>Vissza</Text></TouchableOpacity>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView, View, Text, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { Screen, GlassCard } from '@/components/PremiumUI';
 export default function LiveModeration(){

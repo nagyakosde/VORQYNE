@@ -2,7 +2,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React from 'react';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { C } from '@/lib/theme';
 import { GlassCard } from '@/components/PremiumUI';

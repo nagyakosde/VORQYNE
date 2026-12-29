@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { BrandMark } from '@/components/Brand';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
@@ -142,7 +142,7 @@ export default function Explore() {
 
         <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Fedezd fel, élő adások megnyitása" style={{ height: 208, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
           <Image source={exploreHeroArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '84%', height: '100%' }} />
-          <LinearGradient colors={['#030008', '#030008E8', '#03000855', 'transparent']} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient colors={['#020406', '#020406E8', '#02040655', 'transparent']} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
           <View style={{ flex: 1, padding: 14, justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ backgroundColor: '#CA9721', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 11, fontWeight: '900' }}>● LIVE</Text></View>
@@ -188,7 +188,7 @@ export default function Explore() {
               <View style={{ position: 'absolute', right: 12, top: 14 }}>
                 <VorqiAvatarView state="listening" size={150} />
               </View>
-              <LinearGradient colors={['transparent', '#0B0620CC']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 92 }} />
+              <LinearGradient colors={['transparent', '#0B141BCC']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 92 }} />
               <View style={{ position: 'absolute', left: 14, top: 12, backgroundColor: '#CA9721', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 4 }}>
                 <Text style={{ color: 'white', fontSize: 12, fontWeight: '900', letterSpacing: 1 }}>AI</Text>
               </View>
@@ -242,13 +242,13 @@ export default function Explore() {
           <>
             <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ height: 128, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#3879B2', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreShopArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '80%', height: '100%' }} />
-              <LinearGradient colors={['#030008', '#030008D9', '#03000844', 'transparent']} locations={[0, 0.36, 0.64, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+              <LinearGradient colors={['#020406', '#020406D9', '#02040644', 'transparent']} locations={[0, 0.36, 0.64, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', left: 14, bottom: 13 }}>
                 <Text style={{ color: '#CA9721', fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>VORQYNE</Text>
                 <Text style={{ color:'white', fontSize: 19, fontWeight: '900', marginTop: 2 }}>VORQYNE Webshop</Text>
                 <Text style={{ color:C.muted, fontSize: 12, marginTop: 2 }}>Új merch drop érkezett</Text>
               </View>
-              <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: '#03000899', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999 }}>
+              <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: '#02040699', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999 }}>
                 <Text style={{ color:'white', fontSize: 11, fontWeight: '700' }}>Új kollekció</Text>
               </View>
             </TouchableOpacity>
@@ -261,7 +261,7 @@ export default function Explore() {
               <TouchableOpacity onPress={() => router.push('/frames')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Nyereményjáték" style={{ flex: 1, height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor:C.panel2, shadowColor: '#F59E0B', shadowOpacity: 0.3, shadowRadius: 14, elevation: 6 }}>
                 <Image source={exploreWheelArtwork as any} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: 112 }} />
                 <LinearGradient colors={['transparent', '#080F15']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                <View style={{ position: 'absolute', top: 9, left: 9, backgroundColor: '#030008B3', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 10.5, fontWeight: '700' }}>🎁 Nyeremények</Text></View>
+                <View style={{ position: 'absolute', top: 9, left: 9, backgroundColor: '#020406B3', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 10.5, fontWeight: '700' }}>🎁 Nyeremények</Text></View>
                 <View style={{ position: 'absolute', left: 11, right: 34, bottom: 10 }}>
                   <Text numberOfLines={1} style={{ color:'white', fontSize: 14, fontWeight: '900' }} adjustsFontSizeToFit minimumFontScale={0.82}>Nyereményjáték</Text>
                   <Text numberOfLines={1} style={{ color:C.muted, fontSize: 11, marginTop: 2 }}>Nyerj prémium jutalmakat</Text>
@@ -282,7 +282,7 @@ export default function Explore() {
 
             <TouchableOpacity onPress={() => router.push('/hashtag' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="Hashtagek" style={{ height: 138, borderRadius: 16, overflow: 'hidden', marginBottom: 4, backgroundColor:C.panel2, shadowColor: '#2563EB', shadowOpacity: 0.32, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreHashtagArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '82%', height: '100%' }} />
-              <LinearGradient colors={['#030008', '#030008D9', '#03000844', 'transparent']} locations={[0, 0.38, 0.66, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+              <LinearGradient colors={['#020406', '#020406D9', '#02040644', 'transparent']} locations={[0, 0.38, 0.66, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', left: 14, bottom: 12, right: 52 }}>
                 <Text style={{ color:C.white, fontSize: 20, fontWeight: '900' }}><Text style={{ color: '#CA9721' }}>#</Text> Hashtagek</Text>
                 <Text style={{ color:C.muted, fontSize: 12, marginTop: 2 }}>Találd meg a közösséged</Text>

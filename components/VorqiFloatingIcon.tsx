@@ -281,7 +281,7 @@ function VorqiFloatingIconInner() {
             paddingHorizontal: 14,
             paddingVertical: 10,
             borderRadius: 999,
-            backgroundColor: 'rgba(8,6,20,0.92)',
+            backgroundColor: 'rgba(6,12,24,0.92)',
             borderWidth: 1,
             borderColor: 'rgba(250,252,254,0.65)',
           }}
@@ -347,7 +347,7 @@ function VorqiFloatingIconInner() {
           width: 22,
           height: 22,
           borderRadius: 999,
-          backgroundColor: 'rgba(8,6,20,0.92)',
+          backgroundColor: 'rgba(6,12,24,0.92)',
           borderWidth: 1.5,
           borderColor: '#FAFCFE',
           alignItems: 'center',

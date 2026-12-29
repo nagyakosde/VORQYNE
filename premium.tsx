@@ -1,6 +1,6 @@
 import React from 'react';
 import {SafeAreaView,ScrollView,View,Text,TouchableOpacity} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import {router} from 'expo-router';
 import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';

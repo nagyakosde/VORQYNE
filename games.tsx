@@ -3,7 +3,7 @@ import {useAppTheme} from '@/lib/appTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions, Animated, Easing, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { createVideoPlayer } from 'expo-video';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -103,7 +103,7 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
   const title = winner === 'draw' ? 'DÖNTETLEN' : 'PÁRBAJ VÉGE';
   const name = winner === 'me' ? (me.name || 'Te') : winner === 'opp' ? (opponent.name || 'Ellenfél') : `${me.name || 'Te'} · ${opponent.name || 'Ellenfél'}`;
   return (
-    <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.92)', alignItems: 'center', justifyContent: 'center', zIndex: 50, paddingHorizontal: 24, paddingBottom: 90 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,8,18,0.92)', alignItems: 'center', justifyContent: 'center', zIndex: 50, paddingHorizontal: 24, paddingBottom: 90 }}>
       {/* Animált kép réteg a LIVE ajándékok mintájára: csak a háttér mozog,
           a profilkép+keret, név, pontszám és gombok helye szabad/élő adat. */}
       <ExpoImage source={gemstormWinnerArtwork as any} contentFit="cover" autoplay pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
@@ -536,10 +536,10 @@ export default function GamesScreen() {
           {!!status && <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#E4EEF6', fontSize: 11, fontWeight: '700', marginTop: 3 }}>{status}</Text>}
           <LinearGradient colors={['#CA9721', '#3879B2', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={{ marginTop: 5, padding: 3, borderRadius: 20, shadowColor: '#3879B2', shadowOpacity: 0.9, shadowRadius: 24, elevation: 12 }}>
-            <View style={{ width: boardW, height: boardW, borderRadius: 17, backgroundColor: 'rgba(5,2,24,0.92)', flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' }}>
+            <View style={{ width: boardW, height: boardW, borderRadius: 17, backgroundColor: 'rgba(4,10,24,0.92)', flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' }}>
               {board.map((value, index) => <GemCell key={index} value={value} size={cell} selected={selected === index} onPress={() => tapGem(index)} />)}
               {phase !== 'playing' && (
-                <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(5,2,24,0.72)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, zIndex: 5 }}>
+                <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(4,10,24,0.72)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, zIndex: 5 }}>
                   <Text style={{ fontSize: 34 }}>⚔</Text>
                   <Text style={{ color: 'white', fontSize: 19, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>
                     {phase === 'waiting' ? 'Ellenfél keresése…' : '2 játékos párbaja'}
@@ -566,7 +566,7 @@ export default function GamesScreen() {
           </LinearGradient>
           <View style={{ width: '100%', flexDirection: 'row', gap: 8, marginTop: 7 }}>
             {[{ label: '◎ SZABÁLY', value: 'Több pont nyer', color: '#EFD59A' }, { label: '⇄ LÉPÉS', value: `${movesLeft}/2 · ${round}. forduló`, color: '#7DD3FC' }, { label: '🎁 JUTALOM', value: '10 VORQYNE COIN', color: '#EFD59A' }].map(card => (
-              <View key={card.label} style={{ flex: 1, backgroundColor: 'rgba(16,8,42,0.92)', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 6 }}>
+              <View key={card.label} style={{ flex: 1, backgroundColor: 'rgba(10,20,42,0.92)', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 6 }}>
                 <Text style={{ color: card.color, fontSize: 11, fontWeight: '900' }}>{card.label}</Text>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: 'white', fontSize: 13, fontWeight: '900', marginTop: 1 }}>{card.value}</Text>
               </View>
@@ -598,7 +598,7 @@ export default function GamesScreen() {
         </View>
         {endOpen && winner && <WinnerCelebration winner={winner} myScore={myScore} oppScore={oppScore} me={me} opponent={opponent} recognized={meRecognized} onAgain={start} onClose={() => setEndOpen(false)} />}
         {shopOpen && (
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.88)', justifyContent: 'flex-end', zIndex: 40 }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,8,18,0.88)', justifyContent: 'flex-end', zIndex: 40 }}>
             <View style={{ maxHeight: '82%', backgroundColor: C.panel, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 112 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>🛒 BOOSTER BOLT</Text>

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, TextInput, ScrollView, ViewStyle } from '
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C, G } from '@/lib/theme';
 
 export function GlowButton({title,onPress,icon,secondary=false,disabled=false}:{title:string,onPress:()=>void,icon?:any,secondary?:boolean,disabled?:boolean}) {
