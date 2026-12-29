@@ -105,17 +105,17 @@ export default function Comments() {
   return <View style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end' }}>
     <Stack.Screen options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }}/>
     <Pressable onPress={() => router.back()} style={{ flex: 1 }}/>
-    <View style={{ height: postId ? '72%' : '42%', backgroundColor: '#0B0F1C', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#6D4A9D', overflow: 'hidden' }}>
+    <View style={{ height: postId ? '72%' : '42%', backgroundColor: C.panel, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#6D4A9D', overflow: 'hidden' }}>
       <View style={{ alignSelf: 'center', width: 42, height: 4, borderRadius: 4, backgroundColor: '#667085', marginTop: 9, marginBottom: 8 }}/>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderColor: '#FFFFFF18' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
         <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 18, fontWeight: '900' }}>Kommentek</Text><Text style={{ color: '#A8B0C4' }}>{items.length}</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 18, fontWeight: '900' }}>Kommentek</Text><Text style={{ color: C.muted }}>{items.length}</Text></View>
           {!!videoAuthor && <TouchableOpacity onPress={() => videoAuthor.id && videoAuthor.id !== myId ? router.push({ pathname: '/creator-profile', params: { userId: videoAuthor.id } } as any) : router.push('/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 5 }}>
             <AvatarWithFrame size={24} uri={videoAuthor.avatar} name={videoAuthor.name} userId={videoAuthor.id} verified={videoAuthor.verified} />
             <Text numberOfLines={1} style={{ color:C.muted, fontSize: 12, fontWeight: '800' }}>{videoAuthor.name}</Text><VerifiedBadge role={videoAuthor.verified?'owner':null} height={16}/><OwnerBadge role={videoAuthor.verified?'owner':null} height={16}/><Text numberOfLines={1} style={{ color:C.muted, fontSize: 12, fontWeight: '800', flex: 1 }}>· {videoAuthor.title}</Text>
           </TouchableOpacity>}
         </View>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 5 }}><Ionicons name="close" size={25} color="white"/></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()} style={{ padding: 5 }}><Ionicons name="close" size={25} color={C.white}/></TouchableOpacity>
       </View>
       {!postId ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 25 }}>
         <Ionicons name="chatbubble-ellipses-outline" size={38} color={C.purple}/>
@@ -124,11 +124,11 @@ export default function Comments() {
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
           <FlatList keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets data={[...items.filter(x=>!x.parent_id),...items.filter(x=>x.parent_id)].sort((a,b)=>{const root=(x:Comment)=>x.parent_id||x.id;const ra=items.find(x=>x.id===root(a));const rb=items.find(x=>x.id===root(b));return String(ra?.created_at||a.created_at).localeCompare(String(rb?.created_at||b.created_at))||String(a.created_at).localeCompare(String(b.created_at));})} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: '#FFFFFF12', flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><OwnerBadge role={item.author_role} height={15}/></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: C.line, flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><OwnerBadge role={item.author_role} height={15}/></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
         {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><View style={{marginLeft:6,flex:1,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={replyTo.author_role} height={15}/><OwnerBadge role={replyTo.author_role} height={15}/></View><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         <KeyboardAvoidingView behavior="padding">
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: '#FFFFFF18', gap: 8 }}>
-            <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: '#171D2C', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
+            <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
             <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
           </View>
         </KeyboardAvoidingView>

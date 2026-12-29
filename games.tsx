@@ -1,4 +1,5 @@
 import {C} from '@/lib/theme';
+import {useAppTheme} from '@/lib/appTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, Platform, StatusBar, useWindowDimensions, Animated, Easing, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -152,6 +153,7 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
 const STARS = Array.from({ length: 70 }, (_, i) => ({ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, s: 1 + (i % 3), o: 0.25 + (i % 5) * 0.14 }));
 
 export default function GamesScreen() {
+ useAppTheme();
   const params = useLocalSearchParams<{ game?: string }>();
   const selectedGame = params.game === 'gemstorm' ? 'gemstorm' : null;
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -447,7 +449,7 @@ export default function GamesScreen() {
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: '#05040D' }}>
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar barStyle="light-content" />
       <View style={{ flex: 1 }}>
         <Image source={gemstormScreenArtwork as any} resizeMode="cover" accessibilityLabel="VORQYNE GEMSTORM kozmikus háttér" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: windowWidth, height: windowHeight }} />
@@ -495,7 +497,7 @@ export default function GamesScreen() {
             <View style={{ alignItems: 'center', width: 140, paddingTop: 8 }}>
               <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#7C3AED'] : ['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                 style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
-                <View style={{ flex: 1, borderRadius: 32, backgroundColor: '#0A0524', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ flex: 1, borderRadius: 32, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
                   {boosterMotion
                     ? <Text style={{ color: '#FFD166', fontSize: 8.5, fontWeight: '800' }}>⏸ SZÜNETEL</Text>
@@ -597,7 +599,7 @@ export default function GamesScreen() {
         {endOpen && winner && <WinnerCelebration winner={winner} myScore={myScore} oppScore={oppScore} me={me} opponent={opponent} recognized={meRecognized} onAgain={start} onClose={() => setEndOpen(false)} />}
         {shopOpen && (
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.88)', justifyContent: 'flex-end', zIndex: 40 }}>
-            <View style={{ maxHeight: '82%', backgroundColor: '#0D0624', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 112 }}>
+            <View style={{ maxHeight: '82%', backgroundColor: C.panel, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 112 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: 'white', fontSize: 21, fontWeight: '900' }}>🛒 BOOSTER BOLT</Text>
                 <TouchableOpacity onPress={() => setShopOpen(false)} accessibilityLabel="Bolt bezárása" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>

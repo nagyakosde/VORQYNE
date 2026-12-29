@@ -8,7 +8,7 @@ export default function VorqyneDialog({visible,title,message,options,onClose}:{v
  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
   <Pressable onPress={onClose} style={{flex:1,backgroundColor:'#000000B8',alignItems:'center',justifyContent:'center',padding:24}}>
    <Pressable onPress={()=>{}} style={{width:'100%',maxWidth:380,borderRadius:26,overflow:'hidden',borderWidth:1,borderColor:'#A855F766'}}>
-    <LinearGradient colors={['#1B0F33','#0B0718','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:22}}>
+    <LinearGradient colors={[C.panel2,C.panel,C.bg2]} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:22}}>
      <Text style={{color:'#FF7AD9',fontSize:9,fontWeight:'900',letterSpacing:3,marginBottom:8}}>VORQYNE</Text>
      <Text style={{color:C.white,fontSize:21,fontWeight:'900'}}>{title}</Text>
      {!!message&&<Text style={{color:C.muted,fontSize:14,lineHeight:20,marginTop:8}}>{message}</Text>}

@@ -49,9 +49,9 @@ export default function PrivateMessages(){
   const {error:err}=await supabase.from('direct_messages').insert({sender_id:auth.user.id,recipient_id:profile.id,body:body.trim(),post_id:params.postId||null});
   if(err)setError(err.message);else{setBody('');void load();}}
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-  <LinearGradient colors={['#1B0F33','#05040D']} style={{flex:1}}><KeyboardSafeView>
+  <LinearGradient colors={[C.bg2,C.bg]} style={{flex:1}}><KeyboardSafeView>
    <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:16,borderBottomWidth:1,borderBottomColor:'#A855F733'}}>
-    <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color="white"/></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity>
     <View style={{flex:1}}>
      <Text style={{color:C.white,fontSize:20,fontWeight:'900'}}>{t('messages')}</Text>
      <Text style={{color:C.muted,fontSize:12}}>Csak ti látjátok egymás üzeneteit</Text>
@@ -79,7 +79,7 @@ export default function PrivateMessages(){
        {!mine&&<View style={{flexDirection:'row',alignItems:'center',gap:5,marginBottom:3,marginLeft:4}}><Text style={{color:C.muted,fontSize:11,fontWeight:'800'}}>{other?.display_name||formatProfileHandle(other)}</Text><VerifiedBadge role={other?.role} height={15}/><OwnerBadge role={other?.role} height={15}/></View>}
        {mine
         ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
-          <Text style={{color:C.white,fontSize:15,lineHeight:20}}>{r.body}</Text>
+          <Text style={{color:'white',fontSize:15,lineHeight:20}}>{r.body}</Text>
          </LinearGradient>
         :<View style={{backgroundColor:C.panel2,borderWidth:1,borderColor:'#A855F744',borderRadius:20,borderBottomLeftRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:C.white,fontSize:15,lineHeight:20}}>{r.body}</Text>

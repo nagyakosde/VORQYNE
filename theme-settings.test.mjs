@@ -63,3 +63,24 @@ test('téma beállítás: videófelületen a szöveg fehér marad minden témáb
   }
   assert.doesNotMatch(read('components/VideoActionRail.tsx'), /color: ?C\.white/);
 });
+
+test('téma minden fő felületen egyformán vált, videószöveg fehér marad', () => {
+  const read = (f) => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+  // feed: videó feletti fülek/szerző fehér, üres állapot témázott
+  assert.match(read('home.tsx'), /color:tab===item\?'white'/);
+  assert.match(read('home.tsx'), /useAppTheme\(\)/);
+  // profil fejléc és fülek témázott, videócím fehér a sötét átmeneten
+  assert.match(read('profile.tsx'), /colors=\{\[C\.panel2,C\.bg2,C\.panel\]\}/);
+  assert.match(read('profile.tsx'), /color:'white',fontWeight:'700',fontSize:10/);
+  // üzenetek + értesítések: nincs fix sötét háttér, backdrop csak VORQYNE módban
+  assert.match(read('private-messages.tsx'), /colors=\{\[C\.bg2,C\.bg\]\}/);
+  assert.match(read('notifications.tsx'), /themeMode==='vorqyne'/);
+  assert.match(read('notifications.tsx'), /getGlass/);
+  // komment lap, LIVE, bolt, játék, VORQI panelek témázottak
+  assert.match(read('comments.tsx'), /backgroundColor: C\.panel/);
+  assert.match(read('live.tsx'), /backgroundColor: C\.panel2/);
+  assert.match(read('live-studio.tsx'), /useAppTheme\(\)/);
+  assert.match(read('games.tsx'), /useAppTheme\(\)/);
+  assert.doesNotMatch(read('vorqi.tsx'), /rgba\(23,21,43/);
+  assert.match(read('components/VorqyneDialog.tsx'), /colors=\{\[C\.panel2,C\.panel,C\.bg2\]\}/);
+});

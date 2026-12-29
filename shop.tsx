@@ -597,7 +597,7 @@ export default function Shop() {
                           <Image source={image.source} style={{position: 'absolute', top: 0, left: 0, width: galleryWidth, height: galleryWidth, opacity: 0.38}} resizeMode="cover" />
                           <Image source={image.source} style={{width: galleryWidth, height: galleryWidth}} resizeMode="contain" />
                           <View style={{position: 'absolute', left: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.62)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5}}>
-                            <Text style={{color:C.white, fontSize: 11, fontWeight: '900'}}>{image.label}</Text>
+                            <Text style={{color:'white', fontSize: 11, fontWeight: '900'}}>{image.label}</Text>
                           </View>
                         </LinearGradient>
                       </TouchableOpacity>
@@ -637,7 +637,7 @@ export default function Shop() {
                           {!!color.swatch && (
                             <View style={{width: 14, height: 14, borderRadius: 7, backgroundColor: color.swatch === 'transparent' ? '#171717' : color.swatch}} />
                           )}
-                          <Text style={{color:C.white, fontWeight: '900'}}>{color.label}</Text>
+                          <Text style={{color:colorId === color.id ? 'white' : C.white, fontWeight: '900'}}>{color.label}</Text>
                         </View>
                       </TouchableOpacity>
                     ))}

@@ -64,9 +64,9 @@ export default function Live() {
       </View>
       <Text style={{color:C.muted,fontSize:13,lineHeight:19,marginBottom:8}}>Élő közvetítések és a közösség aktuális rangsora.</Text>
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
-        {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color:C.white, fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
+        {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#54318A' : 'transparent' }}><Text style={{ color:tab === item ? 'white' : C.white, fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
       </View>
-      <GlassCard style={{ backgroundColor: '#24123C', borderColor: '#A855F7' }}>
+      <GlassCard style={{ backgroundColor: C.panel2, borderColor: '#A855F7' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ionicons name="trophy" size={22} color="#F6C85F"/><Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>LIVE TOP</Text></View>
         <Text style={{ color: C.muted, marginTop: 7, lineHeight: 19 }}>A rangsort a nézettség, a nézői aktivitás és az ajándékok együtt határozzák meg.</Text>
         <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#8B35F2', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
