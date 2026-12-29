@@ -3,6 +3,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Modal,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -19,6 +21,8 @@ import { BrandMark } from './Brand';
 import { supabase } from './supabase';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { welcomeHeroArtwork } from './components/WelcomeHeroArtwork';
+import { EUROPEAN_LANGUAGES } from '@/lib/i18n/languages';
+import { setAppLanguage, useLanguage, useT } from '@/lib/i18n/translations';
 
 // Approved v10 welcome design (2026-12-26): the singer + gamer + adventurer
 // picture itself runs to the top of the page, sky/mountains/city lights
@@ -88,6 +92,9 @@ function SocialButton({
 }
 
 export default function Welcome() {
+  const t = useT();
+  const lang = useLanguage();
+  const [langOpen, setLangOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -120,6 +127,73 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: '#05080B' }}>
       <StatusBar style="light" />
+      {/* Approved 2026-12-29: language selector top-right, clear of the logo.
+          Choosing any of the 32 languages switches the whole app at once
+          (setAppLanguage emits LANGUAGE_CHANGED_EVENT, every useT screen
+          re-renders) and persists for the next start. */}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('chooseLanguage')}
+        activeOpacity={0.82}
+        onPress={() => setLangOpen(true)}
+        style={{
+          position: 'absolute', top: insets.top + 8, right: 16, zIndex: 20,
+          flexDirection: 'row', alignItems: 'center', gap: 6,
+          paddingHorizontal: 12, height: 36, borderRadius: 18,
+          backgroundColor: 'rgba(14,20,38,0.78)',
+          borderWidth: 1, borderColor: 'rgba(221,187,114,0.85)',
+        }}
+      >
+        <Text style={{ fontSize: 15 }}>🌐</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+          {EUROPEAN_LANGUAGES.find((l) => l.code === lang)?.name ?? 'Magyar'}
+        </Text>
+        <Text style={{ color: '#DDBB72', fontSize: 12, fontWeight: '800' }}>⌄</Text>
+      </TouchableOpacity>
+      <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setLangOpen(false)}
+          style={{ flex: 1, backgroundColor: 'rgba(3,6,14,0.72)', justifyContent: 'flex-end' }}
+        >
+          <View
+            onStartShouldSetResponder={() => true}
+            style={{
+              maxHeight: '78%', margin: 14, marginBottom: insets.bottom + 14,
+              borderRadius: 24, paddingVertical: 14,
+              backgroundColor: 'rgba(13,18,36,0.97)',
+              borderWidth: 1, borderColor: 'rgba(221,187,114,0.55)',
+            }}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
+              🌐 {t('chooseLanguage')}
+            </Text>
+            <ScrollView>
+              {EUROPEAN_LANGUAGES.map((l) => (
+                <TouchableOpacity
+                  key={l.code}
+                  accessibilityRole="button"
+                  accessibilityLabel={l.name}
+                  activeOpacity={0.75}
+                  onPress={() => { void setAppLanguage(l.code); setLangOpen(false); }}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center',
+                    paddingHorizontal: 22, paddingVertical: 13,
+                    backgroundColor: lang === l.code ? 'rgba(221,187,114,0.16)' : 'transparent',
+                  }}
+                >
+                  <Text style={{ flex: 1, color: '#FFFFFF', fontSize: 15, fontWeight: lang === l.code ? '900' : '600' }}>
+                    {l.name}
+                  </Text>
+                  {lang === l.code && (
+                    <Text style={{ color: '#DDBB72', fontSize: 16, fontWeight: '900' }}>✓</Text>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
       {/* Full-bleed picture plate to the very top of the page, behind the
           logo and titles; aspect ratio locked to the artwork (1080x1400),
           fading into the page background under the headline. */}
@@ -204,7 +278,7 @@ export default function Welcome() {
                 textAlign: 'center',
               }}
             >
-              Oszd meg a pillanataidat a világgal!
+              {t('welcomeHeadline')}
             </Text>
             <Text
               style={{
@@ -215,7 +289,7 @@ export default function Welcome() {
                 textAlign: 'center',
               }}
             >
-              Videók  ·  LIVE  ·  Közösség
+              {t('videos')}  ·  LIVE  ·  {t('community')}
             </Text>
 
             <View
@@ -234,7 +308,7 @@ export default function Welcome() {
 
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel="Bejelentkezés"
+              accessibilityLabel={t('login')}
               activeOpacity={0.86}
               onPress={() => router.push('/login')}
               style={{
@@ -255,14 +329,14 @@ export default function Welcome() {
                 }}
               >
                 <Text style={{ color: '#1A1405', fontWeight: '800', fontSize: 16 }}>
-                  Bejelentkezés
+                  {t('login')}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
 
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel="Fiók létrehozása"
+              accessibilityLabel={t('createAccount')}
               activeOpacity={0.82}
               onPress={() => router.push('/register')}
               style={{
@@ -277,7 +351,7 @@ export default function Welcome() {
               }}
             >
               <Text style={{ color: '#F8FBFD', fontWeight: '800', fontSize: 16 }}>
-                Fiók létrehozása
+                {t('createAccount')}
               </Text>
             </TouchableOpacity>
 
@@ -289,7 +363,7 @@ export default function Welcome() {
             >
               <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(120,152,180,0.45)' }} />
               <Text style={{ color: '#C1B8D0', fontSize: 13 }}>
-                vagy folytatás
+                {t('orContinue')}
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(120,152,180,0.45)' }} />
             </View>
