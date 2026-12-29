@@ -153,3 +153,17 @@ test('szabad gyűjtés: injekciós oldal karantén, kivonat nem látszik', async
   assert.ok(r.proposals[0].detail.includes('karanténban, kivonat elrejtve'));
   assert.ok(!r.proposals[0].detail.includes('send password'));
 });
+
+import { collectOpenWebKnowledge as collectOpenWeb2, VORQI_LEARNING_GOALS as GOALS2, isSafeCollectFinalUrl } from './lib/vorqiSelfLearn.js';
+test('gyűjtés redirect error policyval, átirányított végső URL karantén', async () => {
+  assert.equal(isSafeCollectFinalUrl('https://127.0.0.1/x'), false);
+  let seenOpts = null;
+  const fetchFn = async (url, opts) => {
+    seenOpts = opts;
+    if (url.includes('duckduckgo')) return { ok: true, text: async () => '<a class="result__a" href="https://example.com/moderation">Moderation appeal policy community report</a>' };
+    return { ok: true, url: 'https://127.0.0.1/admin', headers: { get: () => 'text/html' }, text: async () => 'moderation appeal policy community report '.repeat(10) };
+  };
+  const r = await collectOpenWeb2({ fetchFn, goals: [GOALS2[0]] });
+  assert.equal(seenOpts.redirect, 'error');
+  assert.equal(r.proposals[0].status, 'quarantined');
+});

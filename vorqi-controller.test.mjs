@@ -104,3 +104,48 @@ test('dedupe: 3 azonos eredmény után blocked', () => {
   s = applyGateDedupe(s, res); assert.equal(s.blocked, true);
   s = applyGateDedupe(s, { plane: 'background', status: 'idle' }); assert.equal(s.blocked, false);
 });
+
+import { hasDangerousKey, normalizeForSecretCheck, safeGateFetchOptions, isSafeFinalUrl, VORQI_FETCH_POLICY } from './lib/vorqiController.js';
+
+test('gateProposals külön accepted/quarantinedItems, allowed jelöléssel', () => {
+  const r = gateProposals([
+    { title: 'Jó', kind: 'knowledge', sourceUrl: 'https://docs.expo.dev/x', detail: 'kivonat', status: 'pending_owner_and_veyra' },
+    { title: 'Rossz', kind: 'knowledge', sourceUrl: 'http://example.com/z', detail: 'kivonat', status: 'pending_owner_and_veyra' },
+  ]);
+  assert.equal(r.accepted.length, 1); assert.equal(r.accepted[0].allowed, true);
+  assert.equal(r.quarantinedItems.length, 1); assert.equal(r.quarantinedItems[0].allowed, false);
+  assert.equal(r.quarantinedItems[0].status, 'quarantined');
+  assert.equal(r.quarantined, 1); assert.equal(r.gate, 'vorqi-controller-v2');
+});
+
+test('titokszűrés normalizálással: URL/Unicode/Base64/Hex trükk blokk', () => {
+  const q = (query) => validateVorqiOutput({ action: { tool: 'search_approved_kb', args: { query } } }, USER).ok;
+  assert.equal(q('api%5Fkey%3A%20abc'), false);
+  assert.equal(q('api\u200b_key: abc'), false);
+  assert.equal(q('a p i _ k e y : abc'), false);
+  assert.equal(q(Buffer.from('api_key: titkos123').toString('base64')), false);
+  assert.equal(q(Buffer.from('password: titkos123').toString('hex')), false);
+  assert.equal(q('&#97;pi_key: abc'), false);
+  assert.equal(q('boxer ár és méret'), true);
+  assert.match(normalizeForSecretCheck('jelszó'), /jelszo/);
+});
+
+test('veszélyes kulcs minden szinten blokk, hasOwnProperty védelem', () => {
+  assert.equal(hasDangerousKey(JSON.parse('{"a":{"__proto__":{"x":1}}}')), true);
+  assert.equal(hasDangerousKey({ a: [{ constructor: 1 }] }), true);
+  assert.equal(validateVorqiOutput(JSON.parse('{"action":{"tool":"search_approved_kb","args":{"query":"x","__proto__":{}}}}'), USER).ok, false);
+  assert.equal(validateVorqiOutput({ action: { tool: 'search_approved_kb', args: { query: 'x', toString: 'y' } } }, USER).ok, false);
+});
+
+test('URL és fetch policy: port/punycode tilos, redirect error', () => {
+  assert.equal(isSafeGateUrl('https://example.com:8443/x'), false);
+  assert.equal(isSafeGateUrl('https://example.com:443/x'), true);
+  assert.equal(isSafeGateUrl('https://xn--exmple-cua.com/x'), false);
+  assert.equal(isSafeGateUrl('https://example.com./x'), false);
+  assert.equal(VORQI_FETCH_POLICY.redirect, 'error');
+  assert.deepEqual(safeGateFetchOptions({ redirect: 'follow', headers: { a: 'b' } }),
+    { headers: { a: 'b' }, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  assert.equal(isSafeFinalUrl('https://127.0.0.1/admin'), false);
+  assert.equal(isSafeFinalUrl('https://docs.expo.dev/x'), true);
+  assert.equal(isSafeFinalUrl(''), true);
+});
