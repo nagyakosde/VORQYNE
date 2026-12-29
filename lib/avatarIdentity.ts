@@ -1,8 +1,9 @@
-// Ákos kérése: csak az owner (@nagyakos) fiók avatarja a szárnyas V logó
+// Ákos kérése: csak az owner fiók avatarja a szárnyas V logó
 // mindenhol; minden más felhasználónál a saját feltöltött profilkép látszik.
 // A feltöltött fotó ettől még megmarad az adatbázisban, nem töröljük.
 export function isOwnerAccount(role?: string | null, username?: string | null): boolean {
-  return role === 'owner' || String(username || '').replace(/^@/, '').toLowerCase() === 'nagyakos';
+  void username;
+  return role === 'owner';
 }
 
 export function displayAvatarUri(profile?: {

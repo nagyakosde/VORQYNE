@@ -1,13 +1,13 @@
-// A beépített VORQYNE Movie videók Ákos (@nagyakos, owner) feltöltéseiként
-// jelennek meg minden felületen. Valódi felhasználói postok szerzőjét ez a
-// katalógus nem módosítja: azok továbbra is a posts.user_id tulajdonosáéi.
-export const OWNER_VIDEO_AUTHOR = '@nagyakos';
+// A beépített VORQYNE Movie videók az owner feltöltéseiként jelennek meg.
+// Szerzőnév mindig az owner profiles.username mezőjéből jön (formatProfileHandle),
+// hardkódolt név nincs. Valódi postok szerzőjét ez nem módosítja.
+import { formatProfileHandle } from './profileName';
 
 export const ownerVideos = [
-  { id: 'movie-0', index: 0, title: 'CREATE · CONNECT · INSPIRE', author: OWNER_VIDEO_AUTHOR },
-  { id: 'movie-1', index: 1, title: 'VORQYNE · Éjszakai város', author: OWNER_VIDEO_AUTHOR },
-  { id: 'movie-2', index: 2, title: 'VORQYNE · LIVE ének', author: OWNER_VIDEO_AUTHOR },
-  { id: 'movie-3', index: 3, title: 'Nem számít, honnan jössz', author: OWNER_VIDEO_AUTHOR },
+  { id: 'movie-0', index: 0, title: 'CREATE · CONNECT · INSPIRE' },
+  { id: 'movie-1', index: 1, title: 'VORQYNE · Éjszakai város' },
+  { id: 'movie-2', index: 2, title: 'VORQYNE · LIVE ének' },
+  { id: 'movie-3', index: 3, title: 'Nem számít, honnan jössz' },
 ] as const;
 
 export type OwnerProfile = {
@@ -33,7 +33,7 @@ export function searchOwnerVideos(query: string) {
   const term = normalizeSearch(query.trim().replace(/^@/, ''));
   if (term.length < 2) return [];
   return ownerVideos.filter(video =>
-    normalizeSearch(video.title + ' ' + video.author + ' nagyakos vorqyne').includes(term),
+    normalizeSearch(video.title + ' vorqyne').includes(term),
   );
 }
 
@@ -49,13 +49,7 @@ export async function loadOwnerProfile(client: any): Promise<OwnerProfile | null
       .limit(1)
       .maybeSingle();
     if (byRole?.data?.id) return byRole.data as OwnerProfile;
-    const byUsername = await client
-      .from('profiles')
-      .select('id,username,display_name,avatar_url,role')
-      .ilike('username', 'nagyakos')
-      .limit(1)
-      .maybeSingle();
-    return (byUsername?.data as OwnerProfile) ?? null;
+    return null;
   } catch {
     return null;
   }
@@ -63,6 +57,7 @@ export async function loadOwnerProfile(client: any): Promise<OwnerProfile | null
 
 export type OwnerVideoVisibility = 'public' | 'followers' | 'private';
 export type OwnerVideoState = (typeof ownerVideos)[number] & {
+  author: string;
   postId: string | null;
   visibility: OwnerVideoVisibility;
   status: 'published' | 'removed' | 'draft';
@@ -76,7 +71,7 @@ export function searchEffectiveOwnerVideos(query: string, videos: OwnerVideoStat
   const term = normalizeSearch(query.trim().replace(/^@/, ''));
   if (term.length < 2) return [];
   return videos.filter(video => video.canView &&
-    normalizeSearch(video.title + ' ' + video.author + ' nagyakos vorqyne').includes(term),
+    normalizeSearch(video.title + ' ' + video.author + ' vorqyne').includes(term),
   );
 }
 
@@ -90,6 +85,7 @@ export async function loadOwnerVideoStates(
   const owner = await loadOwnerProfile(client);
   const defaults = (backendReady: boolean): OwnerVideoState[] => ownerVideos.map(video => ({
     ...video,
+    author: formatProfileHandle(owner),
     postId: null,
     visibility: 'public',
     status: 'published',
@@ -125,6 +121,7 @@ export async function loadOwnerVideoStates(
       const isOwnerViewer = viewerId === owner.id;
       return {
         ...video,
+        author: formatProfileHandle(owner),
         title: row.caption || video.title,
         postId: row.id,
         visibility,

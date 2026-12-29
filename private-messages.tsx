@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import {SafeAreaView,View,Text,TextInput,TouchableOpacity} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -33,7 +34,7 @@ export default function PrivateMessages(){
  async function send(){const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;
   const name=username.replace('@','').trim().toLowerCase();
   if(!name||!body.trim())return;
-  const {data:profile}=await supabase.from('profiles').select('id').eq('username',name).maybeSingle();
+  const {data:profile}=await supabase.from('profiles').select('id').ilike('username',name).maybeSingle();
   if(!profile){setError('Nem található ilyen felhasználó.');return;}
   if(isMinor(await loadAgeBand())){
    const [{data:f1},{data:f2}]=await Promise.all([
@@ -71,7 +72,7 @@ export default function PrivateMessages(){
      return <View key={r.id} style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:8}}>
       {!mine&&<AvatarWithFrame size={32} uri={other?.avatar_url} name={other?.display_name||other?.username} userId={other?.id}/>}
       <View style={{maxWidth:'76%'}}>
-       {!mine&&<Text style={{color:'#AFA6C4',fontSize:11,fontWeight:'800',marginBottom:3,marginLeft:4}}>{other?.display_name||('@'+(other?.username??'vorqyne-tag'))}</Text>}
+       {!mine&&<Text style={{color:'#AFA6C4',fontSize:11,fontWeight:'800',marginBottom:3,marginLeft:4}}>{other?.display_name||formatProfileHandle(other)}</Text>}
        {mine
         ?<LinearGradient colors={['#E326C8','#713DFF']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:20,borderBottomRightRadius:6,paddingHorizontal:15,paddingVertical:11}}>
           <Text style={{color:'white',fontSize:15,lineHeight:20}}>{r.body}</Text>

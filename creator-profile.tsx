@@ -6,7 +6,8 @@ import { C } from '@/lib/theme';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri, isOwnerAccount } from '@/lib/avatarIdentity';
-import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
+import { formatProfileHandle } from '@/lib/profileName';
 import { vorqynePosters } from '@/components/VorqynePosters';
 import { OwnerModerationButton, ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
 
@@ -78,7 +79,7 @@ export default function CreatorProfile() {
     {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }} /> : !profile ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.muted }}>A profil nem található.</Text></View> :
       <FlatList data={gridItems} numColumns={2} keyExtractor={item => item.id} contentContainerStyle={{ padding: 14 }} ListHeaderComponent={<View style={{ padding: 16, backgroundColor: C.panel, borderRadius: 20, marginBottom: 16 }}>
         <View style={{alignItems:'center',marginBottom:10}}><AvatarWithFrame size={84} uri={displayAvatarUri(profile)} name={profile.display_name} userId={profile.id}/></View><Text style={{ color: C.white, fontSize: 23, fontWeight: '900', textAlign:'center' }}>{profile.display_name}</Text>
-        <Text style={{ color: C.muted, marginTop: 4, textAlign:'center' }}>{isOwnerProfile ? OWNER_VIDEO_AUTHOR : '@' + (profile.username || 'alkoto')}</Text>
+        <Text style={{ color: C.muted, marginTop: 4, textAlign:'center' }}>{formatProfileHandle(profile)}</Text>
         {!!profile.bio && <Text style={{ color: C.white, marginTop: 12 }}>{profile.bio}</Text>}
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 18 }}><Text style={{ color: C.white }}>{followerCount} követő</Text><Text style={{ color: C.white }}>{followingCount} követés</Text><Text style={{ color: C.white }}>{videoCount} videó</Text></View>
         {isOwnProfile ? <TouchableOpacity onPress={() => router.replace('/profile')} style={{ padding: 13, borderRadius: 14, backgroundColor: '#352252', alignItems: 'center' }}><Text style={{ color: C.white, fontWeight: '900' }}>Saját profil megnyitása</Text></TouchableOpacity> :

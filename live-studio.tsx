@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import {SafeAreaView,View,Text,ScrollView,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -97,7 +98,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    if(rows.length){
     const ids=[...new Set(rows.map(row=>row.user_id))];
     const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);
-    const names=new Map((profiles??[]).map(p=>[p.id,p.username||p.display_name||'VORQYNE-tag']));
+    const names=new Map((profiles??[]).map(p=>[p.id,formatProfileHandle(p)]));
     if(active)setMessages(rows.reverse().map(row=>({...row,username:names.get(row.user_id)??'VORQYNE-tag'})));
    }
   };
@@ -106,7 +107,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_chat_messages',filter:'live_session_id=eq.'+session.sessionId},async payload=>{
     const row=payload.new as ChatItem;
     const {data:profile}=await supabase.from('profiles').select('username,display_name').eq('id',row.user_id).maybeSingle();
-    if(active)setMessages(current=>[...current.slice(-3),{...row,username:profile?.username||profile?.display_name||'VORQYNE-tag'}]);
+    if(active)setMessages(current=>[...current.slice(-3),{...row,username:formatProfileHandle(profile)}]);
    }).subscribe();
   const statsChannel=supabase.channel('studio-stats-'+session.sessionId)
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_sessions',filter:'id=eq.'+session.sessionId},payload=>{

@@ -11,7 +11,8 @@ import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
-import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates } from '@/lib/ownerVideos';
+import { formatProfileHandle } from '@/lib/profileName';
 import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 // Profilvideók saját lejátszófelülete (Ákos kérése, 2026-12-26):
@@ -64,14 +65,13 @@ export default function ProfileVideo() {
         const ownerState = await loadOwnerVideoStates(supabase, uid);
         const targetId = params.userId || uid || ownerState.owner?.id || null;
         const isOwnerTarget = !!targetId && targetId === ownerState.owner?.id;
-        let author = OWNER_VIDEO_AUTHOR;
+        let author = formatProfileHandle(ownerState.owner);
         let avatar: string | null = ownerState.owner?.avatar_url ?? null;
         let verified = isOwnerTarget;
         if (targetId && !isOwnerTarget) {
           const { data: profile } = await supabase.from('profiles')
             .select('username,display_name,avatar_url,role').eq('id', targetId).maybeSingle();
-          author = profile?.role === 'owner' ? OWNER_VIDEO_AUTHOR
-            : profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó';
+          author = formatProfileHandle(profile);
           avatar = (profile as any)?.avatar_url ?? null;
           verified = (profile as any)?.role === 'owner';
         }
@@ -79,7 +79,7 @@ export default function ProfileVideo() {
         if (isOwnerTarget) {
           ownerState.videos.filter(v => v.canView).forEach(v => list.push({
             key: v.id, postId: v.postId, movieIndex: v.index, title: v.title,
-            author: OWNER_VIDEO_AUTHOR, authorId: ownerState.owner?.id ?? null,
+            author: v.author, authorId: ownerState.owner?.id ?? null,
             avatar, verified: true, canEdit: v.canEdit, mediaUrl: null,
             mediaType: 'video', thumbnailUrl: v.thumbnailUrl,
           }));
@@ -109,7 +109,7 @@ export default function ProfileVideo() {
             list.unshift({
               key: (p as any).id, postId: (p as any).id, movieIndex: mi,
               title: (p as any).caption || 'VORQYNE-videó',
-              author: mi !== null ? OWNER_VIDEO_AUTHOR : author,
+              author: mi !== null ? formatProfileHandle(ownerState.owner) : author,
               authorId: (p as any).user_id, avatar, verified: mi !== null || verified,
               canEdit: !!uid && (p as any).user_id === uid,
               mediaUrl: mi !== null ? null : (p as any).media_url,

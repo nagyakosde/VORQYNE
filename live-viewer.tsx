@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -400,7 +401,7 @@ export default function LiveViewer() {
       {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
         <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <AvatarWithFrame size={38} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session.host_id}/>
-          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>@{hostProfile?.username||'vorqyne'}</Text></View>
+          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text></View>
         </TouchableOpacity>
         {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
       </View>}

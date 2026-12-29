@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,7 +60,7 @@ export default function Videos() {
           const profile: any = profileMap.get(row.user_id);
           return {
             id: row.id, kind: 'post', title: row.caption || 'VORQYNE-videó',
-            author: profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó',
+            author: formatProfileHandle(profile),
             userId: row.user_id, avatar: profile?.avatar_url || null,
             image: row.thumbnail_url ? { uri: row.thumbnail_url } : vorqynePosters[index % vorqynePosters.length], likes: likeCounts.get(row.id) ?? 0, canEdit: row.user_id === uid,
           };

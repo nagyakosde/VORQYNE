@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,7 +37,7 @@ export default function ProfileMenu() {
       setCoinBalance(wallet ? Number(wallet.balance) : 0);
       setUnlimitedCoins(Boolean((wallet as any)?.unlimited));
       setUnreadNotifications(unreadCount ?? 0);
-      if (profile) { setDisplayName(profile.display_name || 'VORQYNE'); setUsername('@' + String(profile.username || user.user_metadata?.username || 'felhasználó').replace(/^@/,'')); setRole(profile.role || 'member'); setAvatarUrl(profile.avatar_url || null); }
+      if (profile) { setDisplayName(profile.display_name || 'VORQYNE'); setUsername(formatProfileHandle(profile)); setRole(profile.role || 'member'); setAvatarUrl(profile.avatar_url || null); }
     })();
     return () => { alive = false; };
   }, []));

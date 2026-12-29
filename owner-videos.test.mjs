@@ -6,8 +6,9 @@ const read = path => readFileSync(new URL('./' + path, import.meta.url), 'utf8')
 const catalog = read('lib/ownerVideos.ts');
 const posters = read('components/VorqynePosters.ts');
 
-test('négy beépített Movie egységesen @nagyakos feltöltése', () => {
-  assert.match(catalog, /OWNER_VIDEO_AUTHOR = '@nagyakos'/);
+test('négy beépített Movie owner feltöltése, szerző profilból', () => {
+  assert.match(catalog, /author: formatProfileHandle\(owner\)/);
+  assert.doesNotMatch(catalog, /nagyakos/);
   for (const title of [
     'CREATE · CONNECT · INSPIRE',
     'VORQYNE · Éjszakai város',
@@ -47,19 +48,19 @@ test('feed, videók, felfedezés, profilok és komment ugyanazt a szerzőt haszn
   assert.doesNotMatch(profile, /posterTitles/);
 
   assert.match(creator, /visibleOwnerVideos\.length/);
-  assert.match(creator, /OWNER_VIDEO_AUTHOR/);
+  assert.match(creator, /formatProfileHandle\(profile\)/);
 
   assert.match(comments, /ownerVideoById\(postId\)/);
-  assert.match(comments, /name: OWNER_VIDEO_AUTHOR/);
+  assert.match(comments, /name: formatProfileHandle\(state\.owner\)/);
   assert.match(stats, /ownerVideoCount/);
 });
 
 test('valódi post szerzője nem íródik át ownerre', () => {
   const videos = read('videos.tsx');
   const comments = read('comments.tsx');
-  assert.match(videos, /author: profile\?\.username \? '@' \+ profile\.username/);
+  assert.match(videos, /author: formatProfileHandle\(profile\)/);
   assert.match(videos, /userId: row\.user_id/);
-  assert.match(comments, /profile\.role === 'owner' \? OWNER_VIDEO_AUTHOR/);
+  assert.match(comments, /name: formatProfileHandle\(profile\)/);
 });
 
 test('owner valódi módosítási joga backend posts soron, más videója védett', () => {

@@ -16,7 +16,8 @@ import { VorqiAvatarView } from '@/components/VorqiAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
-import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, searchEffectiveOwnerVideos, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates, searchEffectiveOwnerVideos, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
+import { formatProfileHandle } from '@/lib/profileName';
 import { vorqynePosters } from '@/components/VorqynePosters';
 
 const filters = [
@@ -67,12 +68,11 @@ export default function Explore() {
       const owner = ownerState.owner;
       if (error) throw error;
       setOwnerProfile(owner);
-      const found = ((data ?? []) as Profile[]).map(profile =>
-        profile.role === 'owner' ? { ...profile, username: 'nagyakos' } : profile,
-      );
+      const found = (data ?? []) as Profile[];
       const normalized = term.toLowerCase().replace(/^@/, '');
-      if (owner && ('nagyakos'.includes(normalized) || normalized.includes('nagyakos')) && !found.some(profile => profile.id === owner.id)) {
-        found.unshift({ id: owner.id, username: 'nagyakos', display_name: owner.display_name || 'Nagy Ákos', avatar_url: owner.avatar_url, role: owner.role });
+      const ownerHandle = String(owner?.username || '').toLowerCase();
+      if (owner && ownerHandle && (ownerHandle.includes(normalized) || normalized.includes(ownerHandle)) && !found.some(profile => profile.id === owner.id)) {
+        found.unshift({ id: owner.id, username: owner.username, display_name: owner.display_name || formatProfileHandle(owner), avatar_url: owner.avatar_url, role: owner.role });
       }
       setResults(found);
       setVideoResults(searchEffectiveOwnerVideos(term, ownerState.videos));
@@ -213,7 +213,7 @@ export default function Explore() {
                   <AvatarWithFrame size={44} uri={(profile as any).avatar_url} name={profile.display_name} userId={profile.id}/>
                   <View style={{ marginLeft: 12, flex: 1 }}>
                     <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{profile.display_name}</Text>
-                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginTop: 3 }}>@{profile.username || 'alkoto'}</Text>
+                    <Text style={{ color: '#B9ACCA', fontSize: 11, marginTop: 3 }}>{formatProfileHandle(profile)}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color="#E65CCB" />
                 </TouchableOpacity>
@@ -226,7 +226,7 @@ export default function Explore() {
                 <View style={{ marginLeft: 12, flex: 1 }}>
                   <Text numberOfLines={2} style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{video.title}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                    <AvatarWithFrame size={22} uri={ownerProfile?.avatar_url} name={OWNER_VIDEO_AUTHOR} userId={ownerProfile?.id} verified />
+                    <AvatarWithFrame size={22} uri={ownerProfile?.avatar_url} name={video.author} userId={ownerProfile?.id} verified />
                     <Text style={{ color: '#B9ACCA', fontSize: 11, marginLeft: 6 }}>{video.author}</Text>
                   </View>
                 </View>

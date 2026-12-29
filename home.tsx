@@ -17,7 +17,8 @@ import {useT} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
-import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
+import { formatProfileHandle } from '@/lib/profileName';
 import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string; external_key?: string | null };
@@ -132,7 +133,7 @@ export default function Home() {
 
         const { data: profile } = await supabase.from('profiles').select('username,display_name,avatar_url,role')
           .eq('id', selected.user_id).maybeSingle();
-        if (active) setAuthorName(profile?.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
+        if (active) setAuthorName(formatProfileHandle(profile)); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
 
         if (uid) {
           const [{ data: existingLike }, { data: relation }, { count }, { data: existingBookmark }] = await Promise.all([
@@ -205,7 +206,7 @@ export default function Home() {
           supabase.from('profiles').select('username,display_name,avatar_url,role').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
-        setAuthorName(profile?.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile?.username ? '@' + profile.username : profile?.display_name || '@VORQYNE alkotó'); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
+        setAuthorName(formatProfileHandle(profile)); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner');
         setLikeCount(count ?? 0);
         if (currentUserId && currentUserId !== nextPost.user_id) {
           const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
@@ -319,7 +320,7 @@ export default function Home() {
       </View>
       <VideoActionRail
         avatarUri={post?authorAvatar:ownerProfile?.avatar_url}
-        authorName={post?(postMovieIndex!==null?OWNER_VIDEO_AUTHOR:authorName):OWNER_VIDEO_AUTHOR}
+        authorName={post?(postMovieIndex!==null?(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)):authorName):(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}
         authorId={post?.user_id||ownerProfile?.id}
         verified={post?authorVerified:true}
         liked={liked} likeCount={likeCount} saved={saved}
@@ -338,7 +339,7 @@ export default function Home() {
       />
 
       {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? OWNER_VIDEO_AUTHOR : authorName) : OWNER_VIDEO_AUTHOR}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}
@@ -347,7 +348,7 @@ export default function Home() {
     <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
       {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#8B35F2',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
-      {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+OWNER_VIDEO_AUTHOR+'\n\nVORQYNE'})},
+      {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))+'\n\nVORQYNE'})},
       {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
       {label:'Bejelentés',icon:'warning',color:'#A51D4D',onPress:()=>router.push('/report')},
     ]}/>

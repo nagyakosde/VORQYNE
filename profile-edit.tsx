@@ -31,7 +31,7 @@ export default function ProfileEdit(){
    <GlassCard>
     <View style={{alignItems:'center',paddingVertical:8}}>
      <TouchableOpacity onPress={chooseAvatar} activeOpacity={0.85}>
-      {/* Ugyanaz a megjelenítés, mint az adatlapon: owner (@nagyakos)
+      {/* Ugyanaz a megjelenítés, mint az adatlapon: owner
           esetén szárnyas V logó kerettel, másoknál a saját profilkép.
           A feltöltött fotó megmarad az adatbázisban, mentéskor nem
           írjuk felül. Újonnan kiválasztott kép előnézete látszik. */}

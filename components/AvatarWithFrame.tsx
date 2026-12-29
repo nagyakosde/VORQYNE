@@ -17,7 +17,7 @@ export function frameSource(frameId?:string|null){
 export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean}){
  const [resolved,setResolved]=useState<string>(frameId||(userId?cache.get(userId)||'':''));
  const [owner,setOwner]=useState<boolean>(!!(userId&&ownerCache.get(userId)));
- // Csak az owner (@nagyakos) avatarja a szárnyas V logó; másoknál a
+ // Csak az owner avatarja a szárnyas V logó; másoknál a
  // saját feltöltött profilkép látszik minden felületen.
  useEffect(()=>{
   if(!userId)return;

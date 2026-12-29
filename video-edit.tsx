@@ -28,6 +28,7 @@ export default function VideoEdit() {
   const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
   const [backendReady, setBackendReady] = useState(true);
   const [allowed, setAllowed] = useState(false);
+  const [author, setAuthor] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -48,6 +49,7 @@ export default function VideoEdit() {
           setCaption(video.title);
           setVisibility(video.visibility);
           setThumbnailUrl(video.thumbnailUrl);
+          setAuthor(video.author);
           return;
         }
         if (!params.postId) return;
@@ -193,7 +195,7 @@ export default function VideoEdit() {
           <TouchableOpacity onPress={confirmDelete} disabled={saving || !backendReady} style={{ marginTop: 12, height: 50, borderRadius: 17, backgroundColor: '#3A1020', borderWidth: 1, borderColor: '#F43F5E66', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
             <Ionicons name="trash-outline" size={19} color="#FB7185" /><Text style={{ color: '#FB7185', fontWeight: '900' }}>Videó törlése</Text>
           </TouchableOpacity>
-          {movieIndex !== null && <Text style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 14 }}>{ownerVideoByIndex(movieIndex).author} feltöltése</Text>}
+          {movieIndex !== null && <Text style={{ color: C.muted, fontSize: 11, textAlign: 'center', marginTop: 14 }}>{author || 'Owner'} feltöltése</Text>}
         </PullRefreshScrollView>
       )}
     </KeyboardAvoidingView>

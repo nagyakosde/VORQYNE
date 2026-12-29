@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { formatProfileHandle } from '@/lib/profileName';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -146,12 +147,11 @@ export default function Profile() {
         }
         if (!alive) return;
         const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'VORQYNE-felhasználó';
-        const resolvedUsername = profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'felhasználó';
         const joined = (rows:any) => ((rows ?? []) as any[]).map(r=>Array.isArray(r.posts)?r.posts[0]:r.posts).filter(Boolean) as Post[];
         const snapshot: ProfileSnapshot = {
           userId: user.id,
           displayName: profile?.display_name || fallbackName,
-          username: '@' + String(resolvedUsername).replace(/^@/, ''),
+          username: formatProfileHandle(profile),
           bio: profile?.bio || user.user_metadata?.bio || 'Oszd meg a történeteidet a VORQYNE közösségével.',
           avatarUrl: profile?.avatar_url || null,
           role: profile?.role || 'member',
@@ -211,7 +211,7 @@ export default function Profile() {
     }
   }
 
-  const showPosters = role === 'owner' || username === '@nagyakos';
+  const showPosters = role === 'owner';
   const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : activeTab === 'private' ? myPosts.filter(post => post.visibility === 'private') : myPosts;
   const visibleOwnerVideos = showPosters ? ownerVideoStates.filter(video => video.status === 'published' && (activeTab === 'uploads' || (activeTab === 'private' && video.visibility === 'private'))) : [];
   const gridWidth = Math.min(width, 520);

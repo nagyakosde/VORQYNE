@@ -7,7 +7,8 @@ import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import VorqyneDialog from '@/components/VorqyneDialog';
-import { OWNER_VIDEO_AUTHOR, loadOwnerVideoStates, ownerVideoById } from '@/lib/ownerVideos';
+import { loadOwnerVideoStates, ownerVideoById } from '@/lib/ownerVideos';
+import { formatProfileHandle } from '@/lib/profileName';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string };
 export default function Comments() {
@@ -60,26 +61,26 @@ export default function Comments() {
       const { data: auth } = await supabase.auth.getUser();
       const state = await loadOwnerVideoStates(supabase, auth.user?.id ?? null);
       const effective = state.videos[movie.index];
-      setVideoAuthor({ id: state.owner?.id, name: OWNER_VIDEO_AUTHOR, title: effective.canView ? effective.title : 'Nem elérhető videó', avatar: state.owner?.avatar_url, verified: true });
+      setVideoAuthor({ id: state.owner?.id, name: formatProfileHandle(state.owner), title: effective.canView ? effective.title : 'Nem elérhető videó', avatar: state.owner?.avatar_url, verified: true });
     } else {
       const { data: post } = await supabase.from('posts').select('user_id,caption').eq('id', postId).maybeSingle();
       if (post?.user_id) {
         const { data: profile } = await supabase.from('profiles').select('id,username,display_name,avatar_url,role').eq('id', post.user_id).maybeSingle();
-        if (profile) setVideoAuthor({ id: profile.id, name: profile.role === 'owner' ? OWNER_VIDEO_AUTHOR : profile.username ? '@' + profile.username : profile.display_name || '@VORQYNE alkotó', title: post.caption || 'VORQYNE-videó', avatar: profile.avatar_url, verified: profile.role === 'owner' });
+        if (profile) setVideoAuthor({ id: profile.id, name: formatProfileHandle(profile), title: post.caption || 'VORQYNE-videó', avatar: profile.avatar_url, verified: profile.role === 'owner' });
       }
     }
     if (postId.startsWith('movie-')) { const raw=await AsyncStorage.getItem('@vorqyne/comments-'+postId); const rows:Comment[]=raw?JSON.parse(raw):[];
       const ids=[...new Set(rows.map(r=>r.user_id))];
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
-        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=pr?.username?'@'+pr.username:(pr?.display_name||'VORQYNE-tag');}); }
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr);}); }
       setItems(rows); setLoading(false); return; }
     const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id,parent_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
     else { const rows=(data ?? []) as Comment[]; const ids=[...new Set(rows.map(r=>r.user_id))];
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
-        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=pr?.username?'@'+pr.username:(pr?.display_name||'VORQYNE-tag');}); }
+        rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr);}); }
       setItems(rows); }
     setLoading(false);
   }

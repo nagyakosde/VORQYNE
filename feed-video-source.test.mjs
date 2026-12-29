@@ -83,9 +83,9 @@ test('home.tsx: bizonyított replace+play minta, nincs őrzött replace/statusCh
   assert.match(home, /onPanResponderTerminationRequest: \(\) => false/);
 });
 
-test('feed: szerző @nagyakos, play jel csak felhasználói megállásnál, nincs ajándék', () => {
-  assert.match(home, /profile\?\.role === 'owner' \? OWNER_VIDEO_AUTHOR/);
-  assert.match(home, /postMovieIndex!==null \? OWNER_VIDEO_AUTHOR : authorName/);
+test('feed: szerző profilnévből, play jel csak felhasználói megállásnál, nincs ajándék', () => {
+  assert.match(home, /setAuthorName\(formatProfileHandle\(profile\)\)/);
+  assert.match(home, /postMovieIndex!==null \? \(ownerVideoStates\[movieIndex\]\?\.author/);
   assert.match(home, /\{userPaused&&<View pointerEvents="none"/);
   assert.doesNotMatch(home, /gift/i);
   assert.match(home, /<VideoActionRail/);

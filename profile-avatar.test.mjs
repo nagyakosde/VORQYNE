@@ -10,11 +10,11 @@ const menu = read('profile-menu.tsx');
 const creator = read('creator-profile.tsx');
 const avatar = read('components/AvatarWithFrame.tsx');
 
-// Ákos kérése: csak az owner (@nagyakos) fiók avatarja a szárnyas V logó
+// Ákos kérése: csak az owner fiók avatarja a szárnyas V logó
 // az adatlapon és a szerkesztésben is; másoknál a saját profilkép látszik.
-test('owner felismerés: role vagy @nagyakos felhasználónév', () => {
+test('owner felismerés: csak role alapján', () => {
   assert.match(helper, /role === 'owner'/);
-  assert.match(helper, /=== 'nagyakos'/);
+  assert.doesNotMatch(helper, /nagyakos/);
   assert.match(helper, /if \(!profile \|\| isOwnerAccount\(profile\.role, profile\.username\)\) return null;/);
   assert.match(helper, /return profile\.avatar_url \|\| null;/);
 });
