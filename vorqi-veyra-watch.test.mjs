@@ -55,10 +55,15 @@ test('tevékenység-buborék állapot szerint', () => {
   assert.ok(veyraActivity({}).bubble.includes('Figyelek'));
 });
 test('monitor naplófelület, nem hamis élő gép', () => {
-  const m = buildVeyraMonitor({ watch: buildVeyraWatch({}), dutyLog: [], messages: [{ at: '2026-12-28T21:00:00Z', text: 'Szia Veyra' }] });
+  const m = buildVeyraMonitor({ watch: buildVeyraWatch({}), dutyLog: [], messages: [
+    { at: '2026-12-28T21:00:00Z', from: 'Ákos', text: 'Szia Veyra' },
+    { at: '2026-12-28T21:01:00Z', from: 'Veyra', text: 'Szia Ákos, látom' }] });
   assert.equal(m.isLiveMachine, false); assert.equal(m.visibleTo, 'owner_only');
   assert.ok(VEYRA_MONITOR_LIMIT.includes('nem hamis élő kép'));
-  assert.ok(m.lines.some(l => l.includes('Szia Veyra')));
+  assert.ok(m.lines.some(l => l.includes('Ákos–Veyra üzenetek')));
+  assert.ok(m.lines.some(l => l.includes('Ákos: Szia Veyra')));
+  assert.ok(m.lines.some(l => l.includes('Veyra: Szia Ákos, látom')));
+  assert.ok(!m.lines.some(l => l.includes('Ákos: Szia Ákos, látom')));
 });
 test('jóváhagyás fotelből naplózva, Ákos dönt', () => {
   const list = [{ title: 'Tudás', status: 'pending_owner_and_veyra' }];

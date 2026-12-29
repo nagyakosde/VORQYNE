@@ -56,6 +56,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const [dutyMsg, setDutyMsg] = useState('');
   const [veyraMessages, setVeyraMessages] = useState<any[]>([]);
   const [showMonitor, setShowMonitor] = useState(false);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [fotelTab, setFotelTab] = useState<'overview' | 'message' | 'approval' | 'monitor'>('overview');
   const [chairWorking, setChairWorking] = useState(false);
   const [bridgeMsg, setBridgeMsg] = useState('');
@@ -230,7 +231,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {fotelTab === 'message' ? (<View>
       <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Üzenet Veyrának · csak OWNER</Text>
       <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>Üzeneted Supabase hídba megy Veyrának. Veyra rendszeres ellenőrzéskor válaszol, válasza itt jelenik meg (fotel nyitva 15 mp-enként frissül). Nem azonnali chat, ellenőrzési időköz van.</Text>
-      {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: m.from === 'Veyra' ? '#0A2E1F' : '#0B0618' }}>
+      {veyraMessages.slice(-10).map((m: any) => (<View key={m.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, maxWidth: '88%', alignSelf: m.from === 'Veyra' ? 'flex-start' : 'flex-end', backgroundColor: m.from === 'Veyra' ? '#0A2E1F' : '#3B0A4D', borderWidth: 1, borderColor: m.from === 'Veyra' ? '#2EE66B' : '#FF8AD9' }}>
         <Text style={{ color: m.from === 'Veyra' ? '#2EE66B' : '#FF8AD9', fontWeight: '800' }}>{m.from} · {String(m.at).slice(0, 16).replace('T', ' ')}</Text>
         <Text style={{ color: 'white', marginTop: 4 }}>{m.text}</Text>
         <Text style={{ color: '#8E819E', marginTop: 4 }}>{m.status}</Text></View>))}
@@ -258,9 +259,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>); })() : null}
     <Text style={{ color: 'white', fontWeight: '900', marginTop: 14, marginBottom: 6 }}>Veyra híd · Supabase · csak OWNER</Text>
     <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{VEYRA_BRIDGE_LIMIT}</Text>
-    {btn('Veyra híd szinkron kísérlet (üzenet/jóváhagyás/állapot)', false, () => syncBridge(watch))}
+    <Text style={{ color: '#B9AEC8', marginBottom: 8 }}>Normál használatban semmit nem kell megnyomnod: üzeneted automatikusan hídba megy, Veyra válasza fotel nyitva 15 másodpercenként automatikusan frissül.</Text>
+    {btn(showDiagnostics ? 'Diagnosztika bezárása' : 'Diagnosztika (normál használatban nem kell)', showDiagnostics, () => setShowDiagnostics(!showDiagnostics))}
+    {showDiagnostics ? (<View>
+    {btn('Diagnosztika: híd szinkron ellenőrzése', false, () => syncBridge(watch))}
     {bridgeMsg ? <Text style={{ color: '#FF8AD9', marginBottom: 8 }}>{bridgeMsg}</Text> : null}
-    {btn('Veyra figyelő jelentés küldése', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
+    {btn('Diagnosztika: figyelő jelentés megosztása', false, () => Share.share({ title: 'Veyra figyelő jelentés', message: veyraWatchSummary(watch) }))}
+    </View>) : null}
     </View>) : null}
     </View>); })() : null}
     {!isFotel ? (<View>

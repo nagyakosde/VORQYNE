@@ -17,7 +17,11 @@ test('külön útvonal fotel nézettel, OWNER ellenőrzéssel', () => {
   assert.match(owner, /Nem OWNER felhasználó nem láthatja és nem érheti el/);
 });
 test('fotel átlátható szakaszok, mozgó Veyra, buborék, jóváhagyás, monitor, híd', () => {
-  for (const x of ['Áttekintés','Üzenet','Jóváhagyás','Monitor · Híd','Animated.View','activity.bubble','Jóváhagyom fotelből','Veyra gépe/monitora','Veyra híd szinkron']) assert.ok(owner.includes(x), x);
+  for (const x of ['Áttekintés','Üzenet','Jóváhagyás','Monitor · Híd','Animated.View','activity.bubble','Jóváhagyom fotelből','Veyra gépe/monitora','Diagnosztika (normál használatban nem kell)','Diagnosztika: híd szinkron ellenőrzése','Diagnosztika: figyelő jelentés megosztása','15 másodpercenként automatikusan frissül']) assert.ok(owner.includes(x), x);
+  assert.ok(!owner.includes('Veyra híd szinkron kísérlet'));
+  assert.ok(!owner.includes('Veyra figyelő jelentés küldése'));
+  assert.match(owner, /m\.from === 'Veyra' \? 'flex-start' : 'flex-end'/);
+  assert.match(owner, /m\.from === 'Veyra' \? '#0A2E1F' : '#3B0A4D'/);
   assert.match(owner, /KeyboardAvoidingView behavior=\{Platform.OS === 'ios' \? 'padding' : 'height'\}/);
   assert.match(owner, /useSafeAreaInsets/);
 });
