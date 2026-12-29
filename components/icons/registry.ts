@@ -55,6 +55,12 @@ import { VerifiedCheckIcon } from './VerifiedCheckIcon';
 import { LevelBadgeIcon } from './LevelBadgeIcon';
 import { VolumeMuteIcon } from './VolumeMuteIcon';
 import { WalletIcon } from './WalletIcon';
+import { LevelUjoncIcon } from './LevelUjoncIcon';
+import { LevelFelfedezoIcon } from './LevelFelfedezoIcon';
+import { LevelAlkotoIcon } from './LevelAlkotoIcon';
+import { LevelSztarIcon } from './LevelSztarIcon';
+import { LevelLegendaIcon } from './LevelLegendaIcon';
+import { LevelVorqyneIkonIcon } from './LevelVorqyneIkonIcon';
 import { FallbackIcon } from './FallbackIcon';
 
 // Központi ikon-registry: név -> külön modulban élő ikonkomponens.
@@ -93,6 +99,12 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'checkmark': CheckmarkIcon,
   'verified-check': VerifiedCheckIcon,
   'level-badge': LevelBadgeIcon,
+  'level-ujonc': LevelUjoncIcon,
+  'level-felfedezo': LevelFelfedezoIcon,
+  'level-alkoto': LevelAlkotoIcon,
+  'level-sztar': LevelSztarIcon,
+  'level-legenda': LevelLegendaIcon,
+  'level-vorqyne-ikon': LevelVorqyneIkonIcon,
   'leaderboard': TrophyIcon,
   'checkbox': CheckmarkIcon,
   'lock': LockIcon,

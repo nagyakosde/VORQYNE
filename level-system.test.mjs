@@ -14,7 +14,7 @@ test('LV1-100 szintrendszer: csoportok, ajándék metrikák, OWNER szerkesztő',
   assert.match(screen, /liveGateLevel/);
   assert.match(screen, /LevelBadge/);
   const badge = read('components/LevelBadge.tsx');
-  assert.match(badge, /name="level-badge"/);
+  assert.match(badge, /GROUP_ICON/);
   assert.match(read('components/icons/registry.ts'), /'level-badge': LevelBadgeIcon/);
   assert.match(read('profile-menu.tsx'), /\/leaderboard/);
   const sql = read('supabase/migrations/202612290001_level_system_DRAFT.sql');
@@ -40,4 +40,24 @@ test('XP-sáv buborék hatás, arany vonalkeret nélkül', () => {
   assert.doesNotMatch(bar, /borderColor: '#B98A3E'/);
   assert.match(bar, /rgba\(190,230,255/);
   assert.match(bar, /rgba\(255,255,255,0\.55\)/);
+});
+
+test('prémium szintjelvények csoportonként, rétegelt modulokban, korona nélkül', () => {
+  const tiers = [
+    ['LevelUjoncIcon','level-ujonc'],['LevelFelfedezoIcon','level-felfedezo'],
+    ['LevelAlkotoIcon','level-alkoto'],['LevelSztarIcon','level-sztar'],
+    ['LevelLegendaIcon','level-legenda'],['LevelVorqyneIkonIcon','level-vorqyne-ikon'],
+  ];
+  const registry = read('components/icons/registry.ts');
+  const badge = read('components/LevelBadge.tsx');
+  for (const [comp, name] of tiers) {
+    const src = read('components/icons/' + comp + '.tsx');
+    assert.match(src, new RegExp('export function ' + comp));
+    assert.match(src, /data:image\/webp;base64,/);
+    assert.doesNotMatch(src, /from '\.\/[A-Z][A-Za-z]+Icon'/);
+    assert.ok(registry.includes("from './" + comp + "'"), comp + ' registry import');
+    assert.ok(registry.includes("'" + name + "': " + comp), name + ' registry név');
+    assert.ok(badge.includes("'" + name + "'"), name + ' a LevelBadge-ben');
+  }
+  assert.doesNotMatch(badge, /name="level-badge"/);
 });
