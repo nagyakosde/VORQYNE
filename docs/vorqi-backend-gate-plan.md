@@ -43,3 +43,13 @@ kizárólag szerver engedhet, aláírt munkamenettel.
 3. Ákos jóváhagyása után élesítés, S23-ellenőrzéssel.
 
 Állapot 2026-12-29: kliens v2 kész és OTA-val megy; backend nincs aktiválva.
+
+## Shadow aktiválás (Ákos jóváhagyta 2026-12-29 18:41 CET)
+Migráció: `supabase/migrations/202612290002_vorqi_backend_shadow.sql`
+- 4 külön tábla (shared_kb / owner_memory / quarantine / proposals)
+  + vorqi_approvals + append-only vorqi_audit_log + vorqi_backend_state
+  (shadow_mode=true), mindegyiken RLS, anon/authenticated írás megvonva.
+- Írás csak OWNER-ellenőrző szerverfüggvényeken át; élesítés shadowban
+  blokkolva és naplózva; kettős jóváhagyás rekordokkal (owner+veyra+teszt).
+- Aktiválás: Supabase Dashboard → SQL Editor → migráció futtatása, majd
+  bizonyító lekérdezések a fájl végén. Futtatásig backend NINCS aktiválva.
