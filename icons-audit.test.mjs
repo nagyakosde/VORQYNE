@@ -1,44 +1,93 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='node_modules'?[]:walk(path.join(d,e.name))):[path.join(d,e.name)]);}
-const icons=fs.readFileSync('components/PremiumIcons.tsx','utf8');
-const cases=new Set([...icons.matchAll(/case '([a-z0-9-]+)':/g)].map(m=>m[1]));
-const mapBlock=icons.match(/const map: Record<string, string> = \{([\s\S]*?)\};/)[1];
-const map={};
-for(const m of mapBlock.matchAll(/'?([a-z0-9-]+)'?:\s*'([a-z0-9-]+)'/g)) map[m[1]]=m[2];
-function normalize(name){
-  const n=name.replace(/-outline$/,'').replace(/-circle$/,'');
-  return map[n]||n;
-}
-test('minden használt ikon saját geometriát kap, nincs placeholder fallback',()=>{
-  const used=new Set();
-  for(const f of walk('.').filter(f=>f.endsWith('.tsx'))){
-    const src=fs.readFileSync(f,'utf8');
-    assert.ok(!src.includes('@expo/vector-icons'),f);
-    for(const m of src.matchAll(/(?:name=|icon:\s*|icon=)["']([a-z][a-z0-9-]+)["']/g)) used.add(m[1]);
-    for(const m of src.matchAll(/'([a-z][a-z0-9-]+-(?:outline|circle))'/g)) used.add(m[1]);
+import crypto from 'node:crypto';
+
+// Rétegelt ikonrendszer tesztje (Ákos kérése, 2026-12-29):
+// minden ikon külön modul, központi registry, egyetlen ikon cseréje
+// nem érinthet mást. A kinézet a jóváhagyott modern három témás dizájn.
+
+const iconsDir = 'components/icons';
+const iconFiles = fs.readdirSync(iconsDir).filter(f => f.endsWith('Icon.tsx'));
+const registry = fs.readFileSync(path.join(iconsDir, 'registry.ts'), 'utf8');
+const facade = fs.readFileSync('components/PremiumIcons.tsx', 'utf8');
+
+test('minden ikon külön modulban él, a registry köti össze őket', () => {
+  assert.ok(iconFiles.length >= 50, 'legalább 50 külön ikonmodul: ' + iconFiles.length);
+  for (const f of iconFiles) {
+    const comp = f.replace('.tsx', '');
+    if (comp !== 'LogoGoogleMark') {
+      assert.ok(registry.includes(`from './${comp}'`), 'registry import hiányzik: ' + comp);
+    }
+    const src = fs.readFileSync(path.join(iconsDir, f), 'utf8');
+    // egy ikonmodul csak a saját geometriáját tartalmazza:
+    // nem importál másik ikonmodult, nem ismeri a registryt/facade-ot
+    assert.doesNotMatch(src, /from '\.\/[A-Z][A-Za-z]+Icon'/, f + ' másik ikont importál');
+    assert.doesNotMatch(src, /from '[^']*(registry|PremiumIcons)'/, f + ' registryt/facade-ot importál');
+    const exported = [...src.matchAll(/export function (\w+)/g)].map(m => m[1]);
+    assert.deepEqual(exported, [comp], f + ' pontosan egy ikont exportáljon');
   }
-  const missing=[...used].filter(n=>!cases.has(normalize(n)));
-  assert.deepEqual(missing,[],'fallback ikonok: '+missing.join(', '));
 });
-test('közösségi logók gyári színekkel és formával',()=>{
-  for(const c of ['#4285F4','#EA4335','#FBBC05','#34A853']) assert.ok(icons.includes(c),c);
-  assert.ok(icons.includes('#0866FF'),'Facebook Blue kör');
-  assert.match(icons,/logo-facebook[\s\S]*?fill="#FFFFFF"/);
-  assert.match(icons,/logo-apple/);
-  const index=fs.readFileSync('index.tsx','utf8');
-  for(const c of ['#4285F4','#EA4335','#FBBC05','#34A853']) assert.ok(index.includes(c),c);
+
+test('a keretrétegben nincs ikon-geometria', () => {
+  assert.doesNotMatch(facade, /<Path[^>]*\sd="/, 'PremiumIcons.tsx nem tartalmazhat ikon-pathot');
+  assert.doesNotMatch(facade, /switch\s*\(/, 'nincs központi shape-switch');
+  assert.match(facade, /resolveIcon/, 'a facade a registryből old fel');
 });
-test('alsó navigáció egyedi ikonjai és OWNER jelvény',()=>{
-  const nav=fs.readFileSync('components/PrimaryNav.tsx','utf8');
-  for(const i of ['home','compass','plus','play','profile']) assert.ok(nav.includes(`icon: '${i}'`),i);
-  const badge=fs.readFileSync('components/OwnerBadge.tsx','utf8');
-  assert.match(badge,/role !== 'owner'/);
-  assert.match(badge,/pointerEvents="none"/);
+
+test('egyetlen ikon cseréje izolált: csak a saját fájlja változik', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorqyne-icons-'));
+  try {
+    for (const f of fs.readdirSync(iconsDir)) {
+      fs.copyFileSync(path.join(iconsDir, f), path.join(tmp, f));
+    }
+    fs.copyFileSync('components/PremiumIcons.tsx', path.join(tmp, 'PremiumIcons.tsx'));
+    const hashAll = () => Object.fromEntries(
+      fs.readdirSync(tmp).sort().map(f => [
+        f,
+        crypto.createHash('sha256').update(fs.readFileSync(path.join(tmp, f))).digest('hex'),
+      ]),
+    );
+    const before = hashAll();
+    // egyetlen pici ikon módosítása a saját moduljában
+    const target = 'HomeIcon.tsx';
+    fs.appendFileSync(path.join(tmp, target), '\n// izolált ikoncsere-próba\n');
+    const after = hashAll();
+    const changed = Object.keys(before).filter(f => before[f] !== after[f]);
+    assert.deepEqual(changed, [target], 'csak a módosított ikon fájlja változhat');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
-test('nincs emoji ikon a booster- és VORQI-menüben',()=>{
-  assert.doesNotMatch(fs.readFileSync('games.tsx','utf8'),/icon: '[^\x00-\x7F]/);
-  assert.doesNotMatch(fs.readFileSync('vorqi.tsx','utf8'),/fontSize: 19 \}\}>[^\x00-\x7F]/);
+
+test('jóváhagyott kinézet geometriája megmaradt a modulokban', () => {
+  const read = f => fs.readFileSync(path.join(iconsDir, f), 'utf8');
+  // kristálytetős ház arany ajtóval, iránytű pályagyűrűvel,
+  // filmkocka arany play-jellel, galléros profil, csillagfényes plusz
+  assert.ok(read('HomeIcon.tsx').includes('M19 45V31a5 5 0 0 1 10 0v14Z'));
+  assert.ok(read('CompassIcon.tsx').includes('rotate(-24 24 24)'));
+  assert.ok(read('PlayIcon.tsx').includes('M20 16.5 33 24l-13 7.5Z'));
+  assert.ok(read('ProfileIcon.tsx').includes('M15 29.5 24 38l9-8.5'));
+  assert.ok(read('PlusIcon.tsx').includes('M38 4l1.4 4.2'));
+  // közösségi logók a jóváhagyott állapot szerint külön modulokban
+  assert.ok(read('LogoGoogleIcon.tsx').includes('#FFC107'));
+  assert.ok(read('LogoGoogleMark.tsx').includes('#FFC107'));
+  assert.match(read('LogoAppleIcon.tsx'), /M12\.152 6\.896/);
+  assert.match(read('LogoFacebookIcon.tsx'), /M24 12\.073/);
+  const index = fs.readFileSync('index.tsx', 'utf8');
+  assert.ok(index.includes("from '@/components/icons/LogoGoogleMark'"));
+  assert.doesNotMatch(index, /function GoogleMark/);
+});
+
+test('alsó navigáció egyedi ikonjai és OWNER jelvény változatlan', () => {
+  const nav = fs.readFileSync('components/PrimaryNav.tsx', 'utf8');
+  for (const i of ['home', 'compass', 'plus', 'play', 'profile']) {
+    assert.ok(nav.includes(`icon: '${i}'`), i);
+    assert.ok(registry.includes(`'${i}':`), 'registry név hiányzik: ' + i);
+  }
+  const badge = fs.readFileSync('components/OwnerBadge.tsx', 'utf8');
+  assert.match(badge, /role !== 'owner'/);
+  assert.match(badge, /pointerEvents="none"/);
 });

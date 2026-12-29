@@ -11,9 +11,9 @@ import {
 import * as Linking from 'expo-linking';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
+import { GoogleMark } from '@/components/icons/LogoGoogleMark';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import { C } from '@/lib/theme';
 import { BrandMark } from './Brand';
 import { supabase } from './supabase';
@@ -33,30 +33,6 @@ const providers = [
   { provider: 'apple', label: 'Apple' },
   { provider: 'facebook', label: 'Facebook' },
 ] as const;
-
-function GoogleMark() {
-  // Official Google "G" mark geometry and colours.
-  return (
-    <Svg width={22} height={22} viewBox="0 0 48 48">
-      <Path
-        fill="#FBBC05"
-        d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
-      />
-      <Path
-        fill="#EA4335"
-        d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
-      />
-      <Path
-        fill="#34A853"
-        d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
-      />
-      <Path
-        fill="#4285F4"
-        d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12 0-1.386.237-2.72.671-3.961l-6.665-5.688C4.62 16.203 4 19.996 4 24c0 11.045 8.955 20 20 20 11.045 0 20-8.955 20-20 0-1.341-.138-2.65-.389-3.917z"
-      />
-    </Svg>
-  );
-}
 
 function SocialButton({
   provider,
@@ -92,7 +68,15 @@ function SocialButton({
       ) : provider === 'google' ? (
         <GoogleMark />
       ) : provider === 'facebook' ? (
-        <Ionicons name="logo-facebook" size={24} color="#FFFFFF" />
+        <View
+          style={{
+            width: 24, height: 24, borderRadius: 12,
+            backgroundColor: '#1877F2',
+            alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Ionicons name="logo-facebook" size={17} color="#FFFFFF" />
+        </View>
       ) : (
         <Ionicons name="logo-apple" size={24} color="#FFFFFF" />
       )}

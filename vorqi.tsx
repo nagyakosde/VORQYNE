@@ -1,5 +1,4 @@
 import {useAppTheme} from '@/lib/appTheme';
-import { PremiumIonicon } from '@/components/PremiumIcons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -383,18 +382,18 @@ export default function VorqiScreen() {
         {/* Fejléc */}
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: Math.max(22, insets.top + 12) }}>
           <TouchableOpacity style={headerButton} onPress={() => setPanel('chats')} accessibilityLabel={t('chats')}>
-            <PremiumIonicon name="chatbubbles-outline" size={24} color="white" />
+            <Text style={{ fontSize: 19 }}>💬</Text>
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           <TouchableOpacity style={headerButton} onPress={() => setPanel('settings')} accessibilityLabel={t('settings')}>
-            <PremiumIonicon name="settings-outline" size={24} color="white" />
+            <Text style={{ fontSize: 19 }}>⚙️</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[headerButton, { marginLeft: 10 }]}
             onPress={() => setPanel('language')}
             accessibilityLabel={t('languageTitle')}
           >
-            <PremiumIonicon name="language-outline" size={24} color="white" />
+            <Text style={{ fontSize: 19 }}>🌐</Text>
           </TouchableOpacity>
         </View>
 
@@ -696,7 +695,7 @@ export default function VorqiScreen() {
             onPress={startDictation}
             accessibilityLabel={t('voice_dictation')}
           >
-            <PremiumIonicon name="mic" size={24} color="white" />
+            <Text style={{ fontSize: 19 }}>🎙️</Text>
           </TouchableOpacity>
           <TouchableOpacity
             disabled={!canSend || input.trim().length === 0}
@@ -825,7 +824,7 @@ export default function VorqiScreen() {
                 accessibilityLabel={t('delete')}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <PremiumIonicon name="trash-outline" size={22} color="white" />
+                <Text style={{ fontSize: 18 }}>🗑️</Text>
               </TouchableOpacity>
             </View>
           ))

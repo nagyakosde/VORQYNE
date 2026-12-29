@@ -115,10 +115,13 @@ test('első képsor gombdizájn: grafit elsődleges, pezsgőarany színátmenet,
   assert.doesNotMatch(read('login.tsx'), /PrimaryNav/);
   assert.doesNotMatch(read('index.tsx'), /PrimaryNav/);
   // valódi közösségi logók, nem földgömb-helyettesítő
-  const icons = read('components/PremiumIcons.tsx');
-  assert.match(icons, /logo-google/); assert.match(icons, /#FFC107/);
-  assert.match(icons, /logo-apple/); assert.match(icons, /logo-facebook/);
-  assert.doesNotMatch(icons, /'logo-(google|apple|facebook)': 'globe'/);
+  // rétegelt szerkezet: név a registryben, geometria külön modulban
+  const registry = read('components/icons/registry.ts');
+  assert.match(registry, /'logo-google': LogoGoogleIcon/);
+  assert.match(registry, /'logo-apple': LogoAppleIcon/);
+  assert.match(registry, /'logo-facebook': LogoFacebookIcon/);
+  assert.match(read('components/icons/LogoGoogleIcon.tsx'), /#FFC107/);
+  assert.doesNotMatch(registry, /'logo-(google|apple|facebook)': GlobeIcon/);
   // modern aranyozott OWNER jelvény képként
   assert.match(read('components/ownerBadgeImage.ts'), /modernebb arany koronás/);
   // alapértelmezett északi fény a közös képernyőn is

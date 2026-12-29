@@ -6,6 +6,11 @@ function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDi
 test('minden ikon egyedi prémium, nincs generikus Ionicons',()=>{
   const bad=walk('.').filter(f=>f.endsWith('.tsx')).filter(f=>fs.readFileSync(f,'utf8').includes('@expo/vector-icons'));
   assert.deepEqual(bad,[]);
-  const icons=fs.readFileSync('components/PremiumIcons.tsx','utf8');
-  for(const marker of ['kristálytetős ház','pályagyűrűvel','filmkocka','galléros','csillagfény']) assert.ok(icons.includes(marker),marker);
+  // rétegelt szerkezet: az egyedi ikonok külön modulokban élnek
+  const modules=walk('components/icons').filter(f=>f.endsWith('Icon.tsx'));
+  assert.ok(modules.length>=50,'külön ikonmodulok: '+modules.length);
+  const all=modules.map(f=>fs.readFileSync(f,'utf8')).join('\n');
+  for(const marker of ['M19 45V31','rotate(-24 24 24)','M20 16.5 33 24','M15 29.5 24 38','M38 4l1.4 4.2']) assert.ok(all.includes(marker),marker);
+  const registry=fs.readFileSync('components/icons/registry.ts','utf8');
+  assert.match(registry,/iconRegistry/);
 });
