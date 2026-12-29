@@ -28,5 +28,5 @@ test('fotel átlátható szakaszok, mozgó Veyra, buborék, jóváhagyás, monit
 test('fotel nincs VORQI háttér panelben, panel szakaszokra bontva', () => {
   assert.match(owner, /\{isFotel \? \(\(\) => \{ const watchModel/);
   assert.match(owner, /1 · Háttér mód és szigorúság/);
-  assert.match(owner, /2 · Önmodell, memória, önfejlesztés és javaslatok/);
+  assert.match(owner, /Beállítások/);
 });
