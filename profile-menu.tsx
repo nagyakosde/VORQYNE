@@ -100,7 +100,7 @@ export default function ProfileMenu() {
               accessibilityLabel={item.label}
               style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: C.panel2, marginBottom: 8 }}
             >
-              <LinearGradient colors={item.coin ? ['#F2DCA8','#DDBB72','#B98A3E'] : [['#3A414D','#23272F'],['#F2DCA8','#B98A3E'],['#DCEEF6','#A8CBDD'],['#EFE3D2','#D8C3A5'],['#E7EAEE','#B9C0C9']][itemIndex % 5]} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
+              <LinearGradient colors={item.coin ? ['#F2DCA8','#DDBB72','#B98A3E'] : ([['#3A414D','#23272F'],['#F2DCA8','#B98A3E'],['#DCEEF6','#A8CBDD'],['#EFE3D2','#D8C3A5'],['#E7EAEE','#B9C0C9']] as const)[itemIndex % 5]} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
                 <Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.detail}</Text>
