@@ -51,6 +51,7 @@ import { TrashIcon } from './TrashIcon';
 import { TrophyIcon } from './TrophyIcon';
 import { VideocamIcon } from './VideocamIcon';
 import { VolumeIcon } from './VolumeIcon';
+import { VerifiedCheckIcon } from './VerifiedCheckIcon';
 import { VolumeMuteIcon } from './VolumeMuteIcon';
 import { WalletIcon } from './WalletIcon';
 import { FallbackIcon } from './FallbackIcon';
@@ -89,6 +90,7 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'arrow-down': ArrowDownIcon,
   'close': CloseIcon,
   'checkmark': CheckmarkIcon,
+  'verified-check': VerifiedCheckIcon,
   'checkbox': CheckmarkIcon,
   'lock': LockIcon,
   'lock-closed': LockIcon,

@@ -1,10 +1,12 @@
 import React from 'react';
-import { Image, View } from 'react-native';
-import { productLogo } from './ProductLogo';
+import { View } from 'react-native';
+import { PremiumIonicon } from './PremiumIcons';
 import { isVerifiedProfile } from '../lib/profileName';
 
-// Ellenőrzött fiók jelvény: eredeti szárnyas V logó változtatás nélkül,
-// keret és háttér nélkül, képként (nem szövegként), nem kattintható.
+// Ellenőrzött fiók jelvény: kicsi kék korong fehér pipával, vékony
+// pezsgőarany gyűrűvel (Ákos jóváhagyása, 2026-12-29). A geometria
+// külön rétegelt ikonmodulban él (components/icons/VerifiedCheckIcon.tsx),
+// ezért egyetlen ikon módosításával cserélhető. Nem kattintható.
 // Csak verified/is_verified mező vagy OWNER szerepkör esetén látszik.
 export function VerifiedBadge({ verified, role, profile, height = 18 }: {
   verified?: boolean | null;
@@ -16,7 +18,7 @@ export function VerifiedBadge({ verified, role, profile, height = 18 }: {
   if (!show) return null;
   return (
     <View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible>
-      <Image source={productLogo} resizeMode="contain" style={{ width: Math.round(height * 1.31), height }} />
+      <PremiumIonicon name="verified-check" size={height} />
     </View>
   );
 }

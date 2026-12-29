@@ -91,3 +91,15 @@ test('alsó navigáció egyedi ikonjai és OWNER jelvény változatlan', () => {
   assert.match(badge, /role !== 'owner'/);
   assert.match(badge, /pointerEvents="none"/);
 });
+
+test('hitelesített jelvény kicsi kék pipa külön ikonmodulból', () => {
+  const icon = fs.readFileSync(path.join(iconsDir, 'VerifiedCheckIcon.tsx'), 'utf8');
+  assert.ok(icon.includes('#1B7FE0'), 'kék korong');
+  assert.ok(icon.includes('#E3B95C'), 'pezsgőarany gyűrű');
+  assert.ok(icon.includes('M15.5 24.5l6 6L33 18'), 'fehér pipa geometria');
+  assert.ok(registry.includes("'verified-check': VerifiedCheckIcon"));
+  const badge = fs.readFileSync('components/VerifiedBadge.tsx', 'utf8');
+  assert.match(badge, /name="verified-check"/);
+  assert.doesNotMatch(badge, /productLogo/, 'jelvényen nincs szárnyas V logó');
+  assert.match(badge, /pointerEvents="none"/);
+});
