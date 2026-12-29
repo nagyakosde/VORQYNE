@@ -94,11 +94,33 @@ test('prémium gombvilág mindhárom módban: grafit-arany-jégkék, rózsaszín
   assert.doesNotMatch(icons, /#F02BAF|#FF7AD9/);
   const nav = read('components/PrimaryNav.tsx');
   assert.doesNotMatch(nav, /#E82DBB|#FF38C2/);
-  assert.match(nav, /#B8860B/);
+  assert.match(nav, /#C9A24B/);
   const aurora = read('components/AuroraBackdrop.tsx');
   assert.match(aurora, /mode !== 'vorqyne'/);
   assert.match(aurora, /notificationsBackdrop/);
   for (const f of ['profile.tsx', 'profile-menu.tsx', 'settings.tsx']) {
     assert.match(read(f), /<AuroraBackdrop \/>/, f);
   }
+});
+
+test('első képsor gombdizájn: grafit elsődleges, pezsgőarany színátmenet, nincs kék-arany', () => {
+  const theme = read('theme.ts');
+  assert.match(theme, /purple: \['#3A414D', '#23272F', '#12161D'\]/);
+  assert.match(theme, /pink: \['#F2DCA8', '#DDBB72', '#B98A3E'\]/);
+  assert.doesNotMatch(theme, /#2E7CF6|#536DFF/);
+  for (const f of ['profile.tsx','login.tsx','index.tsx','videos.tsx','explore.tsx','shop.tsx','vorqi.tsx','PremiumUI.tsx']) {
+    assert.doesNotMatch(read(f), /#3879B2|#2563EB/, f);
+  }
+  // belépésnél nincs alsó menü/navigáció
+  assert.doesNotMatch(read('login.tsx'), /PrimaryNav/);
+  assert.doesNotMatch(read('index.tsx'), /PrimaryNav/);
+  // valódi közösségi logók, nem földgömb-helyettesítő
+  const icons = read('components/PremiumIcons.tsx');
+  assert.match(icons, /logo-google/); assert.match(icons, /#FFC107/);
+  assert.match(icons, /logo-apple/); assert.match(icons, /logo-facebook/);
+  assert.doesNotMatch(icons, /'logo-(google|apple|facebook)': 'globe'/);
+  // modern aranyozott OWNER jelvény képként
+  assert.match(read('components/ownerBadgeImage.ts'), /modernebb arany koronás/);
+  // alapértelmezett északi fény a közös képernyőn is
+  assert.match(read('PremiumUI.tsx'), /<AuroraBackdrop \/>/);
 });

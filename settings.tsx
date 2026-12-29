@@ -45,8 +45,8 @@ export default function Settings(){
  async function declareAge(){try{const r=await declareBirthdate(birthdate);setAgeBand(r.band);setBirthdate('');Alert.alert('Korcsoport mentve',r.serverStored?'A korcsoportod szerveroldalon rögzítve. A születési dátumodat nem tároljuk.':'A korcsoport ezen az eszközön mentve; szerveroldali rögzítés a következő adatbázis-frissítés után élesedik.');}catch(e){Alert.alert('Korcsoport',e instanceof Error?e.message:'Hiba történt.');}}
  useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
  async function updateWellbeing(patch:Partial<WellbeingSettings>){const next={...wellbeing,...patch};setWellbeing(next);try{await saveWellbeing(next);}catch{Alert.alert('Mentési hiba','A beállítást nem sikerült elmenteni.');}}
- const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#3879B2':'#1A2D3D'}}><Text style={{color:'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
- const Toggle=({label,description,value,onChange,disabled}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void,disabled?:boolean})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11,opacity:disabled?0.45:1}}><View style={{flex:1}}><Text style={{color:disabled?'#9A9AA5':C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} disabled={!!disabled} trackColor={{false:'#344A5E',true:disabled?'#6E6E7A':'#3879B2'}} thumbColor={disabled?'#C9C9D1':'#FFFFFF'}/></View>;
+ const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#23272F':'#1A2D3D'}}><Text style={{color:'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
+ const Toggle=({label,description,value,onChange,disabled}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void,disabled?:boolean})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11,opacity:disabled?0.45:1}}><View style={{flex:1}}><Text style={{color:disabled?'#9A9AA5':C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} disabled={!!disabled} trackColor={{false:'#344A5E',true:disabled?'#6E6E7A':'#C9A24B'}} thumbColor={disabled?'#C9C9D1':'#FFFFFF'}/></View>;
  useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setIsOwner(profile?.role==='owner');});},[]);
  useEffect(()=>{
   let alive=true;
@@ -88,7 +88,7 @@ export default function Settings(){
  const Link=({icon,label,route,description}:{icon:any,label:string,route:string,description?:string})=>
   <TouchableOpacity onPress={()=>router.push(route as any)} activeOpacity={.78}
    style={{flexDirection:'row',alignItems:'center',paddingVertical:15,borderBottomWidth:1,borderBottomColor:C.line}}>
-   <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#3879B222',alignItems:'center',justifyContent:'center'}}>
+   <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#C9A24B22',alignItems:'center',justifyContent:'center'}}>
     <Ionicons name={icon} size={20} color={C.purple}/>
    </View>
    <View style={{marginLeft:12,flex:1}}>
@@ -128,7 +128,7 @@ export default function Settings(){
       return <TouchableOpacity key={o.mode} accessibilityRole="radio" accessibilityState={{selected}} accessibilityLabel={o.label}
         onPress={()=>{setThemeMode(o.mode).catch(()=>Alert.alert('Mentési hiba','A téma beállítást nem sikerült elmenteni.'));}}
         activeOpacity={.82}
-        style={{flexDirection:'row',alignItems:'center',padding:14,borderRadius:22,marginBottom:10,backgroundColor:selected?'rgba(202,151,33,0.14)':C.panel2,shadowColor:'#3879B2',shadowOpacity:selected?.22:.08,shadowRadius:14,shadowOffset:{width:0,height:5},elevation:selected?5:2}}>
+        style={{flexDirection:'row',alignItems:'center',padding:14,borderRadius:22,marginBottom:10,backgroundColor:selected?'rgba(202,151,33,0.14)':C.panel2,shadowColor:'#000000',shadowOpacity:selected?.22:.08,shadowRadius:14,shadowOffset:{width:0,height:5},elevation:selected?5:2}}>
         <View style={{width:42,height:42,borderRadius:21,backgroundColor:o.swatch,alignItems:'center',justifyContent:'center',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,elevation:3}}>
           <Text style={{color:o.swatchText,fontWeight:'900',fontSize:15}}>{o.mode==='vorqyne'?'V':o.mode==='light'?'☀':'☾'}</Text>
         </View>
@@ -147,14 +147,14 @@ export default function Settings(){
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>MEGJELENÉS ÉS HASZNÁLAT</Text>
 
     <View style={{flexDirection:'row',alignItems:'center',paddingVertical:14}}>
-     <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#3879B222',alignItems:'center',justifyContent:'center'}}>
+     <View style={{width:39,height:39,borderRadius:13,backgroundColor:'#C9A24B22',alignItems:'center',justifyContent:'center'}}>
       <Ionicons name="sparkles-outline" size={20} color={C.purple}/>
      </View>
      <View style={{marginLeft:12,flex:1}}>
       <Text style={{color:C.white,fontWeight:'800',fontSize:13}}>Csökkentett animáció</Text>
       <Text style={{color:C.muted,fontSize:10,marginTop:3}}>Mentett beállítás ezen az eszközön</Text>
      </View>
-     {loadingPreference||savingPreference?<ActivityIndicator color={C.purple}/>:<Switch value={reduceMotion} onValueChange={toggleReduceMotion} trackColor={{false:'#344A5E',true:'#3879B2'}} thumbColor="#FFFFFF"/>}
+     {loadingPreference||savingPreference?<ActivityIndicator color={C.purple}/>:<Switch value={reduceMotion} onValueChange={toggleReduceMotion} trackColor={{false:'#344A5E',true:'#C9A24B'}} thumbColor="#FFFFFF"/>}
     </View>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
@@ -193,7 +193,7 @@ export default function Settings(){
     <Chips options={[{label:'Nincs limit',value:0},{label:'10 €',value:10},{label:'25 €',value:25},{label:'50 €',value:50},{label:'100 €',value:100}]} value={wellbeing.monthlySpendingLimitEur} onPick={v=>updateWellbeing({monthlySpendingLimitEur:v})}/>
     <Text style={{color:C.white,fontWeight:'800',fontSize:13,marginTop:16}}>Korcsoport és korhatárok</Text>
     <Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:4}}>Általános használat 16 éves kortól. LIVE indítás, LIVE-ajándék és COIN-vásárlás csak 18 éves kortól. Jelenlegi korcsoportod: {ageBand==='18_plus'?'18+':ageBand==='16_17'?'16–17':'még nincs megadva'}. Csak a korcsoportot tároljuk, a születési dátumot nem.{isMinor(ageBand)?' 16–17 évesen a profilod alapból privát, privát üzenet csak kölcsönös követéssel küldhető, célzott reklámot és személyre szabott ajánlást nem kapsz.':''}</Text>
-    <View style={{marginTop:10}}><BirthdatePicker value={birthdate} onChange={setBirthdate}/><TouchableOpacity onPress={declareAge} style={{height:46,borderRadius:14,backgroundColor:'#3879B2',marginTop:10,alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:12}}>MENTÉS</Text></TouchableOpacity></View>
+    <View style={{marginTop:10}}><BirthdatePicker value={birthdate} onChange={setBirthdate}/><TouchableOpacity onPress={declareAge} style={{height:46,borderRadius:14,backgroundColor:'#23272F',marginTop:10,alignItems:'center',justifyContent:'center'}}><Text style={{color:'white',fontWeight:'900',fontSize:12}}>MENTÉS</Text></TouchableOpacity></View>
     <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginTop:10}}>A beállítások jelenleg ezen az eszközön tárolódnak. Fiókhoz kötött, szerveroldali érvényesítés előkészítve, jóváhagyás után kapcsolható be.</Text>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>

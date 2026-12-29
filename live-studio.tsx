@@ -211,7 +211,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
     <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#D6E5F2',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{color:'white',fontSize:11}}>{item.body}</Text></View>
    </View>)}
   </View>
-  {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#78A3C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#3879B2',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
+  {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#78A3C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#000000',shadowOpacity:.22,shadowRadius:18,elevation:12}}>
    <StudioAction icon={micOn?'mic':'mic-off'} label={micOn?'Mikrofon':'Néma'} onPress={toggleMic} active={!micOn} disabled={busy}/>
    <StudioAction icon={cameraOn?'videocam':'videocam-off'} label={cameraOn?'Kamera':'Kikapcsolva'} onPress={toggleCamera} active={!cameraOn} disabled={busy}/>
    <StudioAction icon="camera-reverse-outline" label="Kameraváltás" onPress={switchCamera} disabled={busy||!cameraOn}/>
@@ -222,7 +222,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    <StudioAction icon="gift-outline" label="Ajándékok" onPress={()=>router.push('/gifts')}/>
    <StudioAction icon="stop-circle-outline" label="Befejezés" onPress={confirmStop} danger/>
   </ScrollView>}
-  <TouchableOpacity onPress={()=>setControlsOpen(value=>!value)} accessibilityRole="button" accessibilityLabel={controlsOpen?'Vezérlők bezárása':'Vezérlők megnyitása'} style={{position:'absolute',right:controlsOpen?150:0,top:'47%',width:controlsOpen?28:42,height:66,borderTopLeftRadius:20,borderBottomLeftRadius:20,backgroundColor:'#142432F2',borderWidth:1,borderRightWidth:0,borderColor:'#95BCDE',alignItems:'center',justifyContent:'center',shadowColor:'#3879B2',shadowOpacity:.3,shadowRadius:12,elevation:9}}>
+  <TouchableOpacity onPress={()=>setControlsOpen(value=>!value)} accessibilityRole="button" accessibilityLabel={controlsOpen?'Vezérlők bezárása':'Vezérlők megnyitása'} style={{position:'absolute',right:controlsOpen?150:0,top:'47%',width:controlsOpen?28:42,height:66,borderTopLeftRadius:20,borderBottomLeftRadius:20,backgroundColor:'#142432F2',borderWidth:1,borderRightWidth:0,borderColor:'#95BCDE',alignItems:'center',justifyContent:'center',shadowColor:'#000000',shadowOpacity:.3,shadowRadius:12,elevation:9}}>
    <Ionicons name={controlsOpen?'chevron-forward':'chevron-back'} size={21} color="#E1ECF6"/>
    <Ionicons name="options-outline" size={13} color="#B5D0E8" style={{marginTop:3}}/>
   </TouchableOpacity>
@@ -279,18 +279,18 @@ export default function LiveStudio(){
    <Text style={{color:C.muted,fontSize:13,lineHeight:20,marginTop:7}}>Állítsd be a közvetítést, majd lépj élő adásba.</Text>
   </View>
   <LinearGradient colors={['#1D3448','#17142C','#0C1020']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,borderWidth:1,borderColor:'#E2B44A',padding:17,marginBottom:14,overflow:'hidden'}}>
-   <View style={{position:'absolute',right:-25,top:-36,width:150,height:150,borderRadius:75,backgroundColor:'#3879B222'}}/>
+   <View style={{position:'absolute',right:-25,top:-36,width:150,height:150,borderRadius:75,backgroundColor:'#C9A24B22'}}/>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
     <View style={{backgroundColor:'#CA972126',borderColor:'#CA972188',borderWidth:1,borderRadius:20,paddingHorizontal:10,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:6}}>
      <View style={{width:6,height:6,borderRadius:3,backgroundColor:C.live}}/><Text style={{color:'#F0D8A0',fontSize:9,fontWeight:'900',letterSpacing:1}}>LIVE STÚDIÓ</Text>
     </View><Ionicons name="radio" size={22} color="#C9DDEE"/>
    </View>
    <View style={{flexDirection:'row',alignItems:'center',gap:13,paddingVertical:18}}>
-    <LinearGradient colors={['#CA9721','#3879B2']} style={{width:68,height:68,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#F4E2B9'}}><Ionicons name="videocam" size={31} color="white"/></LinearGradient>
+    <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} style={{width:68,height:68,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#F4E2B9'}}><Ionicons name="videocam" size={31} color="white"/></LinearGradient>
     <View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:16}}>Kamera és mikrofon</Text><Text style={{color:C.muted,fontSize:11,marginTop:5,lineHeight:17}}>A LiveKit a közvetítés indításakor kapcsolja be az eszközöket. Az élő felületen vezérelheted őket.</Text></View>
    </View>
    <View style={{flexDirection:'row',gap:8}}>
-    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#52E5F2','#3879B2','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
+    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#52E5F2','#C9A24B','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
    </View>
   </LinearGradient>
   <GlassCard>
@@ -302,7 +302,7 @@ export default function LiveStudio(){
     {categories.map(item=><TouchableOpacity key={item} onPress={()=>setCategory(item)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,marginRight:7,marginBottom:8,backgroundColor:category===item?'#356EA0':C.panel2,borderWidth:1,borderColor:category===item?'#F0DAA5':'#344A5E'}}><Text style={{color:category===item?'white':C.muted,fontSize:10,fontWeight:'800'}}>{item}</Text></TouchableOpacity>)}
    </View>
    <TouchableOpacity onPress={start} disabled={loading||!title.trim()} activeOpacity={.86} style={{height:56,borderRadius:18,overflow:'hidden',opacity:(loading||!title.trim())?.55:1,marginTop:7}}>
-    <LinearGradient colors={['#CA9721','#4689C4','#3879B2']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading ? <ActivityIndicator color="white"/> : <><Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text></>}</LinearGradient>
+    <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>{loading ? <ActivityIndicator color="white"/> : <><Ionicons name="radio" size={20} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.6}}>ÉLŐ ADÁS INDÍTÁSA</Text></>}</LinearGradient>
    </TouchableOpacity>
   </GlassCard>
   <View style={{flexDirection:'row',alignItems:'flex-start',gap:10,padding:14,borderRadius:17,backgroundColor:C.panel,borderWidth:1,borderColor:'#34314F',marginBottom:20}}>

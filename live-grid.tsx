@@ -79,7 +79,7 @@ export default function LiveGrid() {
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 17, marginTop: 11 }}>Még nincs aktív élő közvetítés</Text>
               <Text style={{ color: '#B9ACCA', fontSize: 13, marginTop: 6, textAlign: 'center', lineHeight: 19 }}>Amint elindul egy LIVE, itt jelenik meg rácsos nézetben.</Text>
               <TouchableOpacity onPress={() => router.push('/live-studio' as any)} accessibilityRole="button" style={{ marginTop: 16 }}>
-                <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12, borderRadius: 999 }}>
+                <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12, borderRadius: 999 }}>
                   <Text style={{ color:C.white, fontWeight: '900', fontSize: 14 }}>LIVE indítása</Text>
                 </LinearGradient>
               </TouchableOpacity>

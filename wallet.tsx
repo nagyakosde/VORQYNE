@@ -51,11 +51,11 @@ export default function Wallet() {
         <TouchableOpacity onPress={() => router.push('/gifts')}><Ionicons name="gift-outline" size={23} color={C.purple}/></TouchableOpacity>
       </View>
       <H title="COIN-pénztárca" sub="Egyenleg, elköltött COIN-ok és pénzügyi bizonylatok." />
-      <GlassCard style={{ backgroundColor: '#15232F', borderColor: '#3879B2' }}>
+      <GlassCard style={{ backgroundColor: '#15232F', borderColor: '#C9A24B' }}>
         <Text style={{ color: '#C5DAED', fontSize: 11, fontWeight: '800' }}>ELÉRHETŐ EGYENLEG</Text>
         <View style={{ flexDirection:'row', alignItems:'center', gap:10, marginTop:5 }}><CoinMark size={30}/><Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>{signedIn ? `${balance.toLocaleString('hu-HU')} COIN` : '— COIN'}</Text></View>
         <Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:10}}>Ez a COIN a LIVE-ajándékok külön rendszere. A VORQYNE COIN extra ettől elkülönül: keretekre, szerencsekerékre és játékokra való, nincs pénzbeli értéke, készpénzre nem váltható.</Text>
-        <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#3E84C2', borderRadius: 12, alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginTop: 12, padding: 11, backgroundColor: '#23272F', borderRadius: 12, alignItems: 'center' }}><Text style={{ color:C.white, fontWeight: '900' }}>COIN feltöltése</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/payouts')} style={{ marginTop: 10, padding: 11, borderWidth:1, borderColor:'#38BDF8', borderRadius: 12, alignItems: 'center' }}><Text style={{ color: '#7DD3FC', fontWeight: '900' }}>Egyenleg kiutalása</Text></TouchableOpacity>
       </GlassCard>
       <Text style={{ color:C.white, fontSize: 16, fontWeight: '900', marginTop: 18, marginBottom: 9 }}>COIN tranzakciók</Text>

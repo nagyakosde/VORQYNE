@@ -114,7 +114,7 @@ export default function Register() {
       <Text style={{color:C.muted,fontSize:10,lineHeight:15,marginBottom:11}}>{kaiStatusLabel()}</Text>
       <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Jelszó megerősítése" placeholderTextColor={C.muted} secureTextEntry autoCapitalize="none" style={inputStyle}/>
       <TouchableOpacity onPress={()=>setAcceptedTerms(value=>!value)} activeOpacity={0.85} style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12,paddingVertical:7}}>
-        <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#3879B2':'#76658D',backgroundColor:acceptedTerms?'#3E84C2':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
+        <View style={{width:22,height:22,borderRadius:6,borderWidth:1.5,borderColor:acceptedTerms?'#C9A24B':'#76658D',backgroundColor:acceptedTerms?'#3E84C2':'#0B0D18',alignItems:'center',justifyContent:'center'}}>
           {acceptedTerms&&<Ionicons name="checkmark" size={16} color="white"/>}
         </View>
         <View style={{flex:1}}>

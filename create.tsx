@@ -95,7 +95,7 @@ export default function Create() {
           <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy}
             accessibilityRole="button" accessibilityLabel={item.title}
             style={{ width: '48.2%', minHeight: 145, marginBottom: 11, padding: 15, borderRadius: 21, backgroundColor: '#111528', borderWidth: 1, borderColor: '#51416F', justifyContent: 'space-between' }}>
-            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#CA972122' : '#3879B222', borderWidth: 1, borderColor: index === 0 ? '#CA972177' : '#3879B266', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#CA972122' : '#C9A24B22', borderWidth: 1, borderColor: index === 0 ? '#CA972177' : '#C9A24B66', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={item.icon as any} size={23} color={index === 0 ? '#EED394' : '#A8C7E3'} />
             </View>
             <View>

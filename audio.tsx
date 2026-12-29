@@ -33,8 +33,8 @@ export default function AudioLibrary() {
         </View>
       </View>
       <H title="Találd meg a hangod." sub="Eredeti hangok, zenei inspirációk és alkotói hangélmények egy letisztult térben."/>
-      <LinearGradient colors={['#20415E','#192836','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:27,borderWidth:1,borderColor:'#3879B299',padding:19,marginBottom:20,overflow:'hidden'}}>
-        <View style={{position:'absolute',right:-45,top:-55,width:180,height:180,borderRadius:90,backgroundColor:'#3879B222'}}/>
+      <LinearGradient colors={['#20415E','#192836','#101526']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:27,borderWidth:1,borderColor:'#C9A24B99',padding:19,marginBottom:20,overflow:'hidden'}}>
+        <View style={{position:'absolute',right:-45,top:-55,width:180,height:180,borderRadius:90,backgroundColor:'#C9A24B22'}}/>
         <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
           <View style={{width:8,height:8,borderRadius:4,backgroundColor:C.cyan}}/>
           <Text style={{color:'#C5DAED',fontSize:9,fontWeight:'900',letterSpacing:2}}>SOUND DISCOVERY</Text>
@@ -58,7 +58,7 @@ export default function AudioLibrary() {
       </View>
       <GlassCard style={{padding:16}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
-          <View style={{width:40,height:40,borderRadius:13,backgroundColor:'#3879B222',alignItems:'center',justifyContent:'center'}}>
+          <View style={{width:40,height:40,borderRadius:13,backgroundColor:'#C9A24B22',alignItems:'center',justifyContent:'center'}}>
             <Ionicons name="musical-notes-outline" size={21} color={C.purple}/>
           </View>
           <View style={{flex:1}}>

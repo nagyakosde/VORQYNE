@@ -54,9 +54,9 @@ export default function CameraScreen() {
         <Text style={{color:C.muted,fontSize:14,lineHeight:21,marginTop:7}}>Készíts legfeljebb 3 perces videót, vagy válassz egy korábban rögzített felvételt.</Text>
       </View>
       <LinearGradient colors={['#1A3750','#17152D','#0D1222']} style={{flex:1,minHeight:260,borderRadius:28,borderWidth:1,borderColor:'#6CA2D177',alignItems:'center',justifyContent:'center',padding:24,overflow:'hidden'}}>
-        <View style={{position:'absolute',top:-70,right:-50,width:220,height:220,borderRadius:110,backgroundColor:'#3879B222'}}/>
-        <View style={{width:110,height:110,borderRadius:36,borderWidth:1,borderColor:'#C5DAED88',backgroundColor:'#3879B222',alignItems:'center',justifyContent:'center'}}>
-          <LinearGradient colors={['#3879B2','#3879B2','#52E5F2']} style={{width:82,height:82,borderRadius:28,alignItems:'center',justifyContent:'center'}}>
+        <View style={{position:'absolute',top:-70,right:-50,width:220,height:220,borderRadius:110,backgroundColor:'#C9A24B22'}}/>
+        <View style={{width:110,height:110,borderRadius:36,borderWidth:1,borderColor:'#C5DAED88',backgroundColor:'#C9A24B22',alignItems:'center',justifyContent:'center'}}>
+          <LinearGradient colors={['#3A414D','#23272F','#12161D']} style={{width:82,height:82,borderRadius:28,alignItems:'center',justifyContent:'center'}}>
             <Ionicons name="videocam" size={42} color="white"/>
           </LinearGradient>
         </View>
@@ -68,7 +68,7 @@ export default function CameraScreen() {
         </View>
       </LinearGradient>
       <TouchableOpacity onPress={record} disabled={busy} activeOpacity={.86} style={{height:58,borderRadius:18,overflow:'hidden',marginTop:18,opacity:busy ? 0.65 : 1}}>
-        <LinearGradient colors={['#E2B64F','#3879B2']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10}}>
+        <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10}}>
           {busy?<ActivityIndicator color="white"/>:<Ionicons name="radio-button-on" size={22} color="white"/>}
           <Text style={{color:'white',fontWeight:'900',letterSpacing:.7}}>VIDEÓ RÖGZÍTÉSE</Text>
         </LinearGradient>

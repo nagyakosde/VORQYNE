@@ -351,7 +351,7 @@ export default function VorqiScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/home' as never))}
             style={{ marginTop: 24, borderRadius: 999, overflow: 'hidden' }}
           >
-            <LinearGradient colors={['#CA9721', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 26, paddingVertical: 13 }}>
+            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 26, paddingVertical: 13 }}>
               <Text style={{ color:C.white, fontWeight: '900' }}>Vissza</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -478,7 +478,7 @@ export default function VorqiScreen() {
                     else apply(await vorqi.downloadModel());
                   }}
                 >
-                  <LinearGradient colors={['#CA9721', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
+                  <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
                     <Text style={{ color:C.white, fontWeight: '900' }}>
                       {modelState === 'error' ? 'Újrapróbálom' : t('modelDownloadButton')}
                     </Text>
@@ -517,7 +517,7 @@ export default function VorqiScreen() {
             message.role === 'user' ? (
               <LinearGradient
                 key={i}
-                colors={['#CA9721', '#3879B2']}
+                colors={['#F2DCA8', '#DDBB72', '#B98A3E']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
@@ -784,7 +784,7 @@ export default function VorqiScreen() {
           onPress={async () => { setPanel('none'); setInput(''); setLocalMessages([]); apply(await vorqi.newChat()); }}
           style={{ borderRadius: 999, overflow: 'hidden', alignSelf: 'flex-start', marginBottom: 14 }}
         >
-          <LinearGradient colors={['#CA9721', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 11 }}>
+          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 11 }}>
             <Text style={{ color:C.white, fontWeight: '900' }}>{t('newChat')}</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -870,7 +870,7 @@ export default function VorqiScreen() {
               style={{
                 width: 58, height: 34, borderRadius: 999, padding: 3,
                 justifyContent: 'center',
-                backgroundColor: floatingOn ? '#3879B2' : 'rgba(52,74,94,0.65)',
+                backgroundColor: floatingOn ? '#C9A24B' : 'rgba(52,74,94,0.65)',
               }}
             >
               <View style={{
@@ -905,7 +905,7 @@ export default function VorqiScreen() {
               style={{
                 width: 58, height: 34, borderRadius: 999, padding: 3,
                 justifyContent: 'center', opacity: strongLocked ? 0.45 : 1,
-                backgroundColor: strongLocked ? 'rgba(120,120,135,0.55)' : strongOn ? '#3879B2' : 'rgba(52,74,94,0.65)',
+                backgroundColor: strongLocked ? 'rgba(120,120,135,0.55)' : strongOn ? '#C9A24B' : 'rgba(52,74,94,0.65)',
               }}
             >
               <View style={{
@@ -966,7 +966,7 @@ export default function VorqiScreen() {
                   style={{
                     flex: 1, borderRadius: 999, paddingVertical: 10,
                     alignItems: 'center',
-                    backgroundColor: selected ? '#3879B2' : 'transparent',
+                    backgroundColor: selected ? '#23272F' : 'transparent',
                   }}
                 >
                   <Text style={{
@@ -987,7 +987,7 @@ export default function VorqiScreen() {
             style={{ borderRadius: 999, overflow: 'hidden', marginTop: 18 }}
           >
             <LinearGradient
-              colors={['#CA9721', '#3879B2']}
+              colors={['#F2DCA8', '#DDBB72', '#B98A3E']}
               start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
               style={{ paddingVertical: 13, alignItems: 'center' }}
             >
@@ -1006,7 +1006,7 @@ export default function VorqiScreen() {
           {updateState === 'available' ? <Text style={{ color: '#CA9721', fontWeight: '900', fontSize: 13.5, marginTop: 8 }}>✨ Új verzió elérhető!</Text> : null}
           {updateMessage ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>{updateMessage}</Text> : null}
           <TouchableOpacity disabled={updateState === 'checking' || updateState === 'downloading'} onPress={() => updateState === 'available' ? applyUpdate() : checkForUpdate(true)} style={{ borderRadius: 999, overflow: 'hidden', marginTop: 14, opacity: updateState === 'checking' || updateState === 'downloading' ? 0.6 : 1 }}>
-            <LinearGradient colors={['#CA9721', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 13, alignItems: 'center' }}>
+            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 13, alignItems: 'center' }}>
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 14.5 }}>{updateState === 'available' ? 'Frissítés most' : updateState === 'checking' ? 'Keresés…' : updateState === 'downloading' ? 'Letöltés…' : 'Frissítés keresése'}</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -1187,7 +1187,7 @@ export default function VorqiScreen() {
               onPress={onConfirm}
               style={{
                 flex: 1, paddingVertical: 13, borderRadius: 999, alignItems: 'center',
-                backgroundColor: destructive ? '#E11D48' : '#3879B2',
+                backgroundColor: destructive ? '#E11D48' : '#23272F',
               }}
             >
               <Text style={{ color: 'white', fontWeight: '900' }}>

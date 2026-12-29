@@ -189,7 +189,7 @@ export default function VideoEdit() {
             <View style={{ flex: 1, marginLeft: 12 }}><Text style={{ color: C.white, fontWeight: '800' }}>{option.label}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>{option.hint}</Text></View>
             <Ionicons name={visibility === option.key ? 'radio-button-on' : 'radio-button-off'} size={21} color={visibility === option.key ? C.purple : C.muted} />
           </TouchableOpacity>)}
-          <TouchableOpacity onPress={save} disabled={saving || !backendReady} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: saving || !backendReady ? '#51436B' : '#3879B2', alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity onPress={save} disabled={saving || !backendReady} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: saving || !backendReady ? '#51436B' : '#23272F', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>{saving ? 'Mentés…' : 'MÓDOSÍTÁS MENTÉSE'}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={confirmDelete} disabled={saving || !backendReady} style={{ marginTop: 12, height: 50, borderRadius: 17, backgroundColor: '#352B15', borderWidth: 1, borderColor: '#F43F5E66', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>

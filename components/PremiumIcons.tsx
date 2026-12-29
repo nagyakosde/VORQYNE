@@ -21,12 +21,12 @@ type Props = {
 
 const toneStops: Record<NonNullable<Props['tone']>, [string, string, string]> = {
   pink: ['#F0D9A0', '#D9A83C', '#8A6D2F'],
-  cyan: ['#BDEFFF', '#4FB3D9', '#2E7CF6'],
+  cyan: ['#EAF6FB', '#BFE0EE', '#8FB8CC'],
   purple: ['#DFF4FC', '#7FB8CC', '#3A414D'],
   white: ['#FFFFFF', '#FAF7F0', '#E3B95C'],
 };
-const glassStops: [string, string, string] = ['#F0D9A0', '#C9A24B', '#4FB3D9'];
-const GOLD = '#E3B95C', ICE = '#7DEBFF', GRAPHITE = '#3A414D', PEARL = '#FAF7F0';
+const glassStops: [string, string, string] = ['#F0D9A0', '#C9A24B', '#8A6D2F'];
+const GOLD = '#E3B95C', ICE = '#BFE0EE', GRAPHITE = '#3A414D', PEARL = '#FAF7F0';
 
 function shape(name: string, fill: string, detail: string) {
   switch (name) {
@@ -65,6 +65,17 @@ function shape(name: string, fill: string, detail: string) {
         <Path d="M21 10h6v11h11v6H27v11h-6V27H10v-6h11Z" fill={fill} />
         <Path d="M38 4l1.4 4.2L43.6 9.6l-4.2 1.4L38 15.2l-1.4-4.2-4.2-1.4 4.2-1.4Z" fill={GOLD} />
       </>);
+    case 'logo-google': // hivatalos négy színű Google G
+      return (<>
+        <Path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+        <Path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+        <Path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+        <Path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12 0-1.386.237-2.72.671-3.961l-6.665-5.688C4.62 16.203 4 19.996 4 24c0 11.045 8.955 20 20 20 11.045 0 20-8.955 20-20 0-1.341-.138-2.65-.389-3.917z" />
+      </>);
+    case 'logo-apple': // valódi Apple almaforma, harapással és levéllel
+      return <Path transform="scale(2)" fill={detail} d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.702" />;
+    case 'logo-facebook': // valódi Facebook f, kék körben fehér jelként is
+      return <Path transform="scale(2)" fill={detail} d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />;
     case 'heart':
       return (<>
         <Path d="M24 42C10 32 4.5 24 4.5 16 4.5 9.4 9.3 4.8 15.2 4.8c3.9 0 7.3 2.4 8.8 6 1.5-3.6 4.9-6 8.8-6 5.9 0 10.7 4.6 10.7 11.2C43.5 24 38 32 24 42Z" fill={fill} />
@@ -327,7 +338,7 @@ function normalize(name: string): string {
     'arrow-up-right-box': 'share', 'arrow-forward-circle': 'chevron-forward',
     'checkmark-done': 'checkmark', 'add-circle': 'plus', film: 'play',
     'play-circle': 'play', images: 'image', 'volume-high': 'volume',
-    'logo-google': 'globe', 'logo-apple': 'globe', 'logo-facebook': 'globe',
+    
   };
   return map[n] || n;
 }
@@ -337,7 +348,7 @@ export function PremiumIcon({ name, size = 30, active = false, tone = 'pink' }: 
   const gradId = `pi${rawId}`, haloId = `ph${rawId}`;
   const stops = active || tone === 'white' || name === 'heart' ? toneStops[tone] : glassStops;
   return (
-    <View pointerEvents="none" style={{ width: size, height: size, shadowColor: active ? stops[1] : '#3879B2', shadowOpacity: active ? 0.75 : 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 0 } }}>
+    <View pointerEvents="none" style={{ width: size, height: size, shadowColor: active ? stops[1] : '#C9A24B', shadowOpacity: active ? 0.75 : 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 0 } }}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
         <Defs>
           <LinearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
@@ -362,7 +373,7 @@ export function PremiumIonicon({ name, size = 24, color, style, onPress }: { nam
   const gradId = `px${rawId}`;
   const key = normalize(String(name || 'sparkles'));
   const stops: [string, string, string] = color === '#FFFFFF' || color === 'white'
-    ? ['#FFFFFF', '#F0D9A0', '#D9A83C'] : ['#F0D9A0', '#C9A24B', '#4FB3D9'];
+    ? ['#FFFFFF', '#F0D9A0', '#D9A83C'] : ['#F0D9A0', '#C9A24B', '#8A6D2F'];
   return (
     <View pointerEvents={onPress ? 'auto' : 'none'} onTouchEnd={onPress} style={[{ width: size, height: size }, style]}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
@@ -371,7 +382,7 @@ export function PremiumIonicon({ name, size = 24, color, style, onPress }: { nam
             <Stop offset="0" stopColor={stops[0]} /><Stop offset="0.55" stopColor={stops[1]} /><Stop offset="1" stopColor={stops[2]} />
           </LinearGradient>
         </Defs>
-        {shape(key, `url(#${gradId})`, '#FFFFFF')}
+        {shape(key, `url(#${gradId})`, color === '#FFFFFF' || color === 'white' ? '#FFFFFF' : '#23272F')}
       </Svg>
     </View>
   );

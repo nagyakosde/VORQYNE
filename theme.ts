@@ -5,12 +5,12 @@ export const THEME_CHANGED_EVENT = 'vorqyne-theme-changed';
 
 export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
   vorqyne: {
-    bg: '#070B24', bg2: '#0B1233', panel: '#121A38', panel2: '#1A2447',
-    line: '#33406E', purple: '#A8D8EA', violet: '#2A3560', cyan: '#7DEBFF',
+    bg: '#070B24', bg2: '#0B1233', panel: '#161B26', panel2: '#23272F',
+    line: '#3A414D', purple: '#E3B95C', violet: '#23272F', cyan: '#BFE0EE',
     pink: '#E3B95C', white: '#FAFCFE', text: '#FAFCFE', muted: '#B9C2DC',
     live: '#E3B95C', gold: '#E3B95C', green: '#43E6B0', yellow: '#FFC857',
-    red: '#FF6B88', onAccent: '#1A1405', glass: '#121A38E6', input: '#0B1233',
-    nav: '#0A1028', nav2: '#1A2447',
+    red: '#FF6B88', onAccent: '#1A1405', glass: '#161B26E6', input: '#12161D',
+    nav: '#12161D', nav2: '#23272F',
   },
   light: {
     bg: '#FFFFFF', bg2: '#FAF7F0', panel: '#FFFFFF', panel2: '#F5EFE2',
@@ -22,7 +22,7 @@ export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
   },
   dark: {
     bg: '#000000', bg2: '#070707', panel: '#121212', panel2: '#1B1B1B',
-    line: '#2E2E2E', purple: '#A8D8EA', violet: '#3A414D', cyan: '#7DEBFF',
+    line: '#2E2E2E', purple: '#E3B95C', violet: '#3A414D', cyan: '#BFE0EE',
     pink: '#E3B95C', white: '#FFFFFF', text: '#FFFFFF', muted: '#B8B8B8',
     live: '#E3B95C', gold: '#E3B95C', green: '#43E6B0', yellow: '#FFC857',
     red: '#FF6B88', onAccent: '#FFFFFF', glass: '#121212F2', input: '#0A0A0A',
@@ -50,8 +50,11 @@ export function applyThemeMode(mode: ThemeMode): ThemeMode {
 
 // Prémium gombvilág mindhárom módban (Ákos jóváhagyása 2026-12-29):
 // grafit + gyöngyfehér + pezsgőarany + jégkék, rózsaszín/lila nélkül.
+// Első mai képsor (Ákos jóváhagyása): elsődleges gomb grafit fazettás,
+// kiemelt/LIVE pezsgőarany látható színátmenettel, kevés jégkék.
+// Kék-arany és rózsaszín-lila dominancia nincs.
 export const G = {
-  purple: ['#7DEBFF', '#2E7CF6'] as const,
-  pink: ['#E9CD8A', '#B8860B'] as const,
-  cyan: ['#7DEBFF', '#536DFF'] as const
+  purple: ['#3A414D', '#23272F', '#12161D'] as const,
+  pink: ['#F2DCA8', '#DDBB72', '#B98A3E'] as const,
+  cyan: ['#EAF6FB', '#BFE0EE', '#8FB8CC'] as const
 };

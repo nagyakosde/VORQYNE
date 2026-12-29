@@ -82,7 +82,7 @@ function SocialButton({
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: 'rgba(12,10,28,0.82)',
         borderWidth: 1, borderColor: 'rgba(150,188,222,0.55)',
-        shadowColor: '#3879B2', shadowOpacity: 0.22,
+        shadowColor: '#000000', shadowOpacity: 0.22,
         shadowRadius: 10, shadowOffset: { width: 0, height: 0 },
         elevation: 4, opacity: loading ? 0.62 : 1,
       }}
@@ -271,14 +271,14 @@ export default function Welcome() {
               }}
             >
               <LinearGradient
-                colors={['#CA9721', '#3C81BD', '#3879B2']}
+                colors={['#F2DCA8', '#DDBB72', '#B98A3E']}
                 start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                 style={{
                   flex: 1, alignItems: 'center', justifyContent: 'center',
                   borderRadius: 24,
                 }}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>
+                <Text style={{ color: '#1A1405', fontWeight: '800', fontSize: 16 }}>
                   Bejelentkezés
                 </Text>
               </LinearGradient>

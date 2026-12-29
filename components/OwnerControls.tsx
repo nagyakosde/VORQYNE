@@ -107,7 +107,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
   }
   const chip = (active: boolean) => ({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    backgroundColor: active ? '#3879B2' : C.panel2, borderWidth: 1, borderColor: active ? '#9FC2E1' : '#2D465C',
+    backgroundColor: active ? '#23272F' : C.panel2, borderWidth: 1, borderColor: active ? '#9FC2E1' : '#2D465C',
   });
   return <>
     <TouchableOpacity onPress={() => setOpen(true)} accessibilityRole="button"
@@ -149,7 +149,7 @@ export function OwnerModerationButton({ targetUserId, targetName, mode, sessionI
           <View style={{ gap: 8 }}>
             {MODERATION_REASONS.map(r => (
               <TouchableOpacity key={r} onPress={() => { setReason(r); setCustomReason(''); }}
-                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#21486A' : '#142331', borderWidth: 1, borderColor: reason === r && !customReason ? '#3879B2' : '#213A50' }}>
+                style={{ padding: 12, borderRadius: 13, backgroundColor: reason === r && !customReason ? '#21486A' : '#142331', borderWidth: 1, borderColor: reason === r && !customReason ? '#C9A24B' : '#213A50' }}>
                 <Text style={{ color: 'white', fontWeight: '700' }}>{r}</Text>
               </TouchableOpacity>
             ))}
@@ -197,7 +197,7 @@ export function BanGuard() {
       {ban.reason ? `\nOk: ${ban.reason}` : ''}
     </Text>
     <TouchableOpacity onPress={async () => { await supabase.auth.signOut(); setBan(null); }}
-      style={{ marginTop: 22, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 999, backgroundColor: '#3879B2' }}>
+      style={{ marginTop: 22, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 999, backgroundColor: '#23272F' }}>
       <Text style={{ color: 'white', fontWeight: '900' }}>Kijelentkezés</Text>
     </TouchableOpacity>
   </View>;

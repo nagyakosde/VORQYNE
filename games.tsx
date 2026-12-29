@@ -139,7 +139,7 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
         )}
         {winner === 'draw' && <Text style={{ color: '#EFD59A', fontWeight: '800', marginTop: 12 }}>Egyenlő pont · nincs coinmozgás</Text>}
         <TouchableOpacity onPress={onAgain} activeOpacity={0.88} accessibilityLabel="Új párbaj indítása" style={{ marginTop: 22, borderRadius: 18, overflow: 'hidden', shadowColor: '#22D3EE', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
-          <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 34, paddingVertical: 14 }}>
+          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 34, paddingVertical: 14 }}>
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 16 }}>⚔ Új párbaj</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -461,7 +461,7 @@ export default function GamesScreen() {
             <View style={{ alignItems: 'center', marginTop: -2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <BrandMark size={34} />
-                <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1, textShadowColor: '#3879B2', textShadowRadius: 16 }}>VORQYNE</Text>
+                <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1, textShadowColor: '#C9A24B', textShadowRadius: 16 }}>VORQYNE</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -5, marginLeft: 42 }}>
                 <Text style={{ color: '#CA9721', fontSize: 17, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#CA9721', textShadowRadius: 16 }}>GEMSTORM 💎</Text>
@@ -495,7 +495,7 @@ export default function GamesScreen() {
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ width: '100%', textAlign: 'center', color: '#F59E0B', fontSize: 10.5, fontWeight: '800', marginTop: 2 }}>🔥 SOROZAT x{Math.max(1, combo)} ⚡{stars}/6</Text>
             </View>
             <View style={{ alignItems: 'center', width: 140, paddingTop: 8 }}>
-              <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#3879B2'] : ['#CA9721', '#3879B2', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+              <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#B91C1C'] : ['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                 style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#CA9721', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
                 <View style={{ flex: 1, borderRadius: 32, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: C.white, fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
@@ -534,8 +534,8 @@ export default function GamesScreen() {
             </View>
           </View>
           {!!status && <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#E4EEF6', fontSize: 11, fontWeight: '700', marginTop: 3 }}>{status}</Text>}
-          <LinearGradient colors={['#CA9721', '#3879B2', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={{ marginTop: 5, padding: 3, borderRadius: 20, shadowColor: '#3879B2', shadowOpacity: 0.9, shadowRadius: 24, elevation: 12 }}>
+          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+            style={{ marginTop: 5, padding: 3, borderRadius: 20, shadowColor: '#000000', shadowOpacity: 0.9, shadowRadius: 24, elevation: 12 }}>
             <View style={{ width: boardW, height: boardW, borderRadius: 17, backgroundColor: 'rgba(4,10,24,0.92)', flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' }}>
               {board.map((value, index) => <GemCell key={index} value={value} size={cell} selected={selected === index} onPress={() => tapGem(index)} />)}
               {phase !== 'playing' && (
@@ -578,19 +578,19 @@ export default function GamesScreen() {
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 7 }}>
             <TouchableOpacity onPress={() => setShopOpen(true)} activeOpacity={0.88} accessibilityLabel="BOOSTER BOLT megnyitása"
               style={{ flex: 1.25, height: 44, borderRadius: 18, overflow: 'hidden', shadowColor: '#CA9721', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
-              <LinearGradient colors={['#F59E0B', '#CA9721', '#3879B2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 }}>
+              <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>🛒 BOOSTER BOLT</Text>
                 <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 18, height: 18 }} />
                 <Text style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{shopCoins}</Text>
               </LinearGradient>
             </TouchableOpacity>
             <TouchableOpacity onPress={useStorm} disabled={stars < 6} accessibilityLabel="Neon Vihar booster"
-              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: stars >= 6 ? '#3879B2' : 'rgba(23,41,57,0.85)', alignItems: 'center', justifyContent: 'center', opacity: stars >= 6 ? 1 : 0.55 }}>
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: stars >= 6 ? '#23272F' : 'rgba(23,41,57,0.85)', alignItems: 'center', justifyContent: 'center', opacity: stars >= 6 ? 1 : 0.55 }}>
               <Text style={{ fontSize: 20 }}>⚡</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={phase === 'playing' ? forfeit : phase === 'waiting' ? cancelWaiting : start} activeOpacity={0.88} accessibilityLabel="GEMSTORM párbaj csatlakozás"
               style={{ flex: 1, height: 44, borderRadius: 18, overflow: 'hidden', shadowColor: '#22D3EE', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
-              <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+              <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>{phase === 'playing' ? '🏳 Feladás' : phase === 'waiting' ? '⏳ Várakozás…' : '⚔ Csatlakozás'}</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -618,7 +618,7 @@ export default function GamesScreen() {
                     </View>
                     <View style={{ gap: 6 }}>
                       <TouchableOpacity onPress={() => buyBooster(item.id, item.price)} style={{ backgroundColor: '#CA9721', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Vásárlás</Text></TouchableOpacity>
-                      {!!inventory[item.id] && phase === 'playing' && <TouchableOpacity onPress={() => useInventoryBooster(item.id)} style={{ backgroundColor: '#2563EB', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Használat</Text></TouchableOpacity>}
+                      {!!inventory[item.id] && phase === 'playing' && <TouchableOpacity onPress={() => useInventoryBooster(item.id)} style={{ backgroundColor: '#B98A3E', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>Használat</Text></TouchableOpacity>}
                     </View>
                   </View>
                 ))}

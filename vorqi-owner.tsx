@@ -177,7 +177,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#BED0E0', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
   return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#3879B2', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
+      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#C9A24B', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />
       </Animated.View>
       <View style={{ flex: 1 }}>
@@ -187,7 +187,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● Figyel</Text>
     </View>) : (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#3879B2', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
+      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#C9A24B', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 26, fontWeight: '900' }}>VORQI</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color:C.muted, marginTop: 3 }}>Háttér mód · csak neked látható</Text>

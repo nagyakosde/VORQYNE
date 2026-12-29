@@ -332,7 +332,7 @@ export default function LiveViewer() {
   const selectedGiftReadyToSend = !!selectedGift &&
     (preloadedGiftAssets.includes(selectedGiftKey) || preloadTimedOutGiftAssets.includes(selectedGiftKey) || selectedGiftPreloadFailed);
 
-  if (session && session.status !== 'live') return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center',padding:28}}><BrandMark size={76}/>{session.status==='paused'&&<><Text style={{fontSize:64,marginTop:10}}>☕</Text><Text style={{color:'#BCD4E9',marginTop:8}}>♨️ ♨️ ♨️</Text></>}<Text style={{color:'white',fontWeight:'900',fontSize:20,marginTop:16,textAlign:'center'}}>{session.status==='paused'?'Az adás szünetel technikai okok miatt':'Az adás véget ért'}</Text><TouchableOpacity onPress={()=>router.replace('/live')} style={{marginTop:22,paddingHorizontal:22,paddingVertical:13,borderRadius:999,backgroundColor:'#3879B2'}}><Text style={{color:'white',fontWeight:'900'}}>Vissza a LIVE közösséghez</Text></TouchableOpacity></SafeAreaView>;
+  if (session && session.status !== 'live') return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center',padding:28}}><BrandMark size={76}/>{session.status==='paused'&&<><Text style={{fontSize:64,marginTop:10}}>☕</Text><Text style={{color:'#BCD4E9',marginTop:8}}>♨️ ♨️ ♨️</Text></>}<Text style={{color:'white',fontWeight:'900',fontSize:20,marginTop:16,textAlign:'center'}}>{session.status==='paused'?'Az adás szünetel technikai okok miatt':'Az adás véget ért'}</Text><TouchableOpacity onPress={()=>router.replace('/live')} style={{marginTop:22,paddingHorizontal:22,paddingVertical:13,borderRadius:999,backgroundColor:'#23272F'}}><Text style={{color:'white',fontWeight:'900'}}>Vissza a LIVE közösséghez</Text></TouchableOpacity></SafeAreaView>;
   if (leaving) return <SafeAreaView style={{flex:1,backgroundColor:'#050711',alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={C.purple} size='large'/><Text style={{color:'white',fontWeight:'800',marginTop:14}}>Kilépés a LIVE-ból…</Text></SafeAreaView>;
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#050711' }}>
     <StatusBar hidden />
@@ -439,7 +439,7 @@ export default function LiveViewer() {
       </View>
       {inputOpen && <Animated.View style={{ position: 'absolute', top: 58, left: 12, right: 12, transform: [{ translateY: slide }], backgroundColor: '#111827E8', borderWidth: 1, borderColor: '#FFFFFF30', borderRadius: 18, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TextInput autoFocus value={draft} onChangeText={setDraft} placeholder="Üzenet a LIVE-chatbe…" placeholderTextColor="#A6A1B3" multiline maxLength={300} returnKeyType="send" onSubmitEditing={send} style={{ flex: 1, color: 'white', maxHeight: 72, minHeight: 38, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14 }} />
-        <TouchableOpacity onPress={send} disabled={sending || !draft.trim()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#3E84C2', alignItems: 'center', justifyContent: 'center' }}>{sending ? <ActivityIndicator color="white"/> : <Ionicons name="send" size={18} color="white"/>}</TouchableOpacity>
+        <TouchableOpacity onPress={send} disabled={sending || !draft.trim()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#23272F', alignItems: 'center', justifyContent: 'center' }}>{sending ? <ActivityIndicator color="white"/> : <Ionicons name="send" size={18} color="white"/>}</TouchableOpacity>
         <TouchableOpacity onPress={hideComposer} style={{ padding: 5 }}><Ionicons name="close" size={20} color="#C5DAED"/></TouchableOpacity>
       </Animated.View>}
       {giftOpen && <LinearGradient
@@ -448,7 +448,7 @@ export default function LiveViewer() {
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom, height: '54%', minHeight: 390, maxHeight: 470, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#A8C7E388', paddingHorizontal: 13, paddingTop: 12, paddingBottom: 9, overflow: 'hidden' }}
       >
-        <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#3879B222' }} />
+        <View style={{ position: 'absolute', top: -72, right: -38, width: 190, height: 190, borderRadius: 100, backgroundColor: '#C9A24B22' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, letterSpacing: 0.8 }}>AJÁNDÉK KÜLDÉSE</Text>
@@ -505,7 +505,7 @@ export default function LiveViewer() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <Text style={{ color: '#BFD6EB', fontSize: 10, fontWeight: '900', letterSpacing: 0.8 }}>AJÁNDÉK-KOMBÓ</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {[1, 3, 5].map(quantity => <TouchableOpacity key={quantity} onPress={() => setGiftQuantity(quantity)} style={{ minWidth: 39, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: giftQuantity === quantity ? '#3879B2' : '#FFFFFF0C', borderWidth: 1, borderColor: giftQuantity === quantity ? '#DFEBF5' : '#FFFFFF26', alignItems: 'center' }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>×{quantity}</Text></TouchableOpacity>)}
+            {[1, 3, 5].map(quantity => <TouchableOpacity key={quantity} onPress={() => setGiftQuantity(quantity)} style={{ minWidth: 39, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: giftQuantity === quantity ? '#C9A24B' : '#FFFFFF0C', borderWidth: 1, borderColor: giftQuantity === quantity ? '#DFEBF5' : '#FFFFFF26', alignItems: 'center' }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '900' }}>×{quantity}</Text></TouchableOpacity>)}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
@@ -513,7 +513,7 @@ export default function LiveViewer() {
             <Ionicons name="wallet-outline" size={15} color="#C5DAED"/>
             <Text style={{ color: '#C5DAED', fontWeight: '900', fontSize: 10 }}>COIN</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#3879B2' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#C5DAED' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+          <TouchableOpacity onPress={sendGift} disabled={!selectedGiftReadyToSend || giftSending} style={{ flex: 1.4, borderRadius: 13, backgroundColor: selectedGiftReadyToSend && !giftSending ? '#C9A24B' : '#49415A', borderWidth: 1, borderColor: selectedGift ? '#C5DAED' : '#FFFFFF20', paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {giftSending ? <ActivityIndicator color="white"/> : <Ionicons name="gift" size={16} color="white"/>}
             <Text numberOfLines={1} style={{ color: 'white', fontWeight: '900', fontSize: 11 }}>{selectedGift ? (!selectedGiftReadyToSend ? 'Animáció betöltése…' : 'Küldés az élőzőnek · ' + (selectedGift.coin_cost * giftQuantity).toLocaleString('hu-HU') + ' COIN · ×' + giftQuantity) : 'Válassz ajándékot'}</Text>
           </TouchableOpacity>

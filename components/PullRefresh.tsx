@@ -225,7 +225,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
                 <Text style={{ color: pullStage === 2 ? '#22D3EE' : '#CA9721', fontSize: 34, lineHeight: 38, fontWeight: '900', transform: [{ rotate: arrowRotate }] }}>↓</Text>
               )}
             </View>
-            <View style={{ marginTop: 10, backgroundColor:C.panel2, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9, shadowColor: '#3879B2', shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 12 }}>
+            <View style={{ marginTop: 10, backgroundColor:C.panel2, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9, shadowColor: '#000000', shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 12 }}>
               <Text style={{ color:C.white, fontSize: 15, fontWeight: '900' }}>{indicatorLabel}</Text>
             </View>
           </View>

@@ -79,7 +79,7 @@ export default function ModerationLog() {
           <Text style={{color:C.white,fontSize:24,fontWeight:'900'}}>{selectedPerson?`${selectedPerson.name} naplója`:'Naplózások'}</Text>
           <Text style={{color:C.muted,fontSize:12,marginTop:3}}>{selectedPerson?`${selectedPerson.role} · névre szóló napló · másodpercre pontos`:'OWNER · minden jogosult névre szóló naplója · másodpercre pontos'}</Text>
         </View>
-        {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#3879B2',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
+        {role==='owner'&&<TouchableOpacity onPress={selectedPerson?exportPerson:exportAll} accessibilityLabel={selectedPerson?'Névre szóló napló exportálása':'Összes napló exportálása'} style={{backgroundColor:'#23272F',borderRadius:14,padding:11}}><Ionicons name="share-outline" size={22} color="white"/></TouchableOpacity>}
       </View>
 
       {role==='owner'&&<>{entries.length>=1000&&<Text style={{color:'#FFD166',marginBottom:10,lineHeight:19}}>A backend legfeljebb 1000 bejegyzést adott vissza, a lista/export csonkolt lehet. Szűkíts dátum szerint.</Text>}

@@ -23,8 +23,8 @@ export default function AudioSettings() {
         <Text style={{color:'#A8C7E3',fontSize:9,fontWeight:'900',letterSpacing:2.4}}>VORQYNE / LIVE AUDIO</Text>
       </View>
       <H title="Hangélmény-központ." sub="A közvetítés, az ajándékok és a közösségi hangjelzések egységes hangkoncepciója."/>
-      <LinearGradient colors={['#1B3750','#1C1931','#101526']} style={{borderRadius:27,borderWidth:1,borderColor:'#3879B299',padding:19,marginBottom:19,overflow:'hidden'}}>
-        <View style={{position:'absolute',right:-35,top:-60,width:170,height:170,borderRadius:85,backgroundColor:'#3879B222'}}/>
+      <LinearGradient colors={['#1B3750','#1C1931','#101526']} style={{borderRadius:27,borderWidth:1,borderColor:'#C9A24B99',padding:19,marginBottom:19,overflow:'hidden'}}>
+        <View style={{position:'absolute',right:-35,top:-60,width:170,height:170,borderRadius:85,backgroundColor:'#C9A24B22'}}/>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <Ionicons name="pulse-outline" size={17} color={C.cyan}/>
           <Text style={{color:C.cyan,fontSize:9,fontWeight:'900',letterSpacing:2}}>AUDIO ROUTING / PREVIEW</Text>
@@ -32,7 +32,7 @@ export default function AudioSettings() {
         <Text style={{color:C.white,fontSize:20,fontWeight:'900',marginTop:12}}>Három réteg. Egy hangélmény.</Text>
         <Text style={{color:'#C8BEDA',fontSize:11,lineHeight:17,marginTop:5}}>A tervezett hangútvonal áttekintése.</Text>
         <View style={{flexDirection:'row',alignItems:'flex-end',height:54,gap:5,marginTop:16}}>
-          {[18,28,21,40,26,48,33,43,22,37,48,27,39,19,32,44,25,36,17,28].map((h,i)=><View key={i} style={{flex:1,height:h,borderRadius:3,backgroundColor:i%3===0?C.cyan:'#3879B2',opacity:.8}}/>)}
+          {[18,28,21,40,26,48,33,43,22,37,48,27,39,19,32,44,25,36,17,28].map((h,i)=><View key={i} style={{flex:1,height:h,borderRadius:3,backgroundColor:i%3===0?C.cyan:'#C9A24B',opacity:.8}}/>)}
         </View>
       </LinearGradient>
       <SectionTitle title="Hangútvonalak"/>
@@ -61,7 +61,7 @@ export default function AudioSettings() {
           <Text style={{color:C.cyan,fontSize:9,fontWeight:'900'}}>RÖVID ÁTMENET</Text>
         </View>
         <View style={{flexDirection:'row',alignItems:'center',gap:5,marginTop:9}}>
-          {[1,2,3,4,5,6,7,8,9,10,11,12].map(i=><View key={i} style={{flex:1,height:i<4?5:i<9?9:5,borderRadius:3,backgroundColor:i<4?'#5B4B76':i<9?'#3879B2':C.cyan}}/>)}
+          {[1,2,3,4,5,6,7,8,9,10,11,12].map(i=><View key={i} style={{flex:1,height:i<4?5:i<9?9:5,borderRadius:3,backgroundColor:i<4?'#5B4B76':i<9?'#C9A24B':C.cyan}}/>)}
         </View>
       </GlassCard>
       <StatusLine label="Natív hangkeverő szükséges" detail="Ez a képernyő a végleges megjelenést és a tervezett hangútvonalat mutatja. A tényleges stream-ducking és ajándékhang-keverés natív audio-mixer integráció után működik." icon="information-circle-outline" tone="warning"/>

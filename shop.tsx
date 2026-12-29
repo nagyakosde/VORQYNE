@@ -368,7 +368,7 @@ export default function Shop() {
           <TouchableOpacity
             accessibilityLabel="Vissza"
             onPress={() => router.back()}
-            style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#3879B2', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
+            style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#000000', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
           >
             <Ionicons name="chevron-back" size={24} color="white" />
           </TouchableOpacity>
@@ -378,7 +378,7 @@ export default function Shop() {
                 setSearchOpen(!searchOpen);
                 if (searchOpen) setSearch('');
               }}
-              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#3879B2', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
+              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#000000', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
             >
               <Ionicons name="search-outline" size={21} color="white" />
             </TouchableOpacity>
@@ -386,7 +386,7 @@ export default function Shop() {
           <TouchableOpacity
               accessibilityLabel={`Kosaram, ${totalQuantity} termék`}
               onPress={() => setShowCart(!showCart)}
-              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#3879B2', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
+              style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,28,38,0.92)', shadowColor: '#000000', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
             >
               <Ionicons name="bag-outline" size={21} color="white" />
               {totalQuantity > 0 && (
@@ -398,7 +398,7 @@ export default function Shop() {
         </View>
 
         {searchOpen && (
-          <View style={{marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 18, backgroundColor: C.panel, paddingHorizontal: 14, shadowColor: '#3879B2', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: {width: 0, height: 4}, elevation: 6}}>
+          <View style={{marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 18, backgroundColor: C.panel, paddingHorizontal: 14, shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: {width: 0, height: 4}, elevation: 6}}>
             <Ionicons name="search-outline" size={19} color="#C8BCD6" />
             <TextInput
               value={search}
@@ -422,15 +422,15 @@ export default function Shop() {
             <LinearGradient pointerEvents="none" colors={['transparent', '#CA9721']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
             <Animated.Text style={{fontSize: 10, fontWeight: '900', letterSpacing: 2.4, opacity: glowOpacity}}>
               <Text style={{color: '#CA9721'}}>YOUR WORLD. </Text>
-              <Text style={{color: '#3879B2'}}>YOUR </Text>
+              <Text style={{color: '#C9A24B'}}>YOUR </Text>
               <Text style={{color: '#38BDF8'}}>STAGE.</Text>
             </Animated.Text>
-            <LinearGradient pointerEvents="none" colors={['#2563EB', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
+            <LinearGradient pointerEvents="none" colors={['#B98A3E', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
           </View>
         </View>
 
         {showCart && (
-          <View style={{marginBottom: 18, backgroundColor: C.panel, borderRadius: 24, padding: 16, shadowColor: '#3879B2', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
+          <View style={{marginBottom: 18, backgroundColor: C.panel, borderRadius: 24, padding: 16, shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
             <Text style={{color:C.white, fontSize: 19, fontWeight: '900', marginBottom: 12}}>Kosaram ({totalQuantity})</Text>
             {lines.length === 0 ? (
               <Text style={{color:C.muted}}>A kosarad üres.</Text>
@@ -458,7 +458,7 @@ export default function Shop() {
                 <Text style={{color:C.white, fontWeight: '900', marginTop: 6}}>Részösszeg rögzített katalógusárakkal: {formatEuro(subtotal)}</Text>
                 <Text style={{color:C.muted, marginTop: 6, lineHeight: 19}}>Az árak rögzített katalógusárak, nem élő gyártói árak. A végleges ár, ÁFA és szállítási költség rendelés előtt, fizetés előtt kerül megerősítésre.</Text>
                 <TouchableOpacity onPress={() => setCheckoutDialog(true)} style={{marginTop: 13, borderRadius: 15, overflow: 'hidden'}}>
-                  <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 13, alignItems: 'center'}}>
+                  <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 13, alignItems: 'center'}}>
                     <Text style={{color:C.white, fontWeight: '900'}}>Rendelés leadása</Text>
                   </LinearGradient>
                 </TouchableOpacity>
@@ -492,7 +492,7 @@ export default function Shop() {
                 style={{borderRadius: 16, overflow: 'hidden', backgroundColor: C.panel, shadowColor: active ? '#CA9721' : '#000000', shadowOpacity: active ? 0.65 : 0.4, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 6}}
               >
                 {active ? (
-                  <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
+                  <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
                 ) : (
                   <View>
                     <Image source={categoryChipImage(category.id)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%', opacity: 0.55}} resizeMode="cover" />
@@ -514,7 +514,7 @@ export default function Shop() {
         )}
         {!query && (
           <TouchableOpacity accessibilityLabel={expanded ? 'Kisebb katalógus mutatása' : 'Fedezd fel a nagyobb katalógust ebben a kategóriában'} onPress={discoverShop} style={{marginTop: 10, borderRadius: 16, overflow: 'hidden', alignSelf: 'flex-start'}}>
-            <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 15, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 7}}>
+            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 15, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 7}}>
               <Text style={{color:C.white, fontWeight: '900'}}>{expanded ? 'Kisebb katalógus' : 'Fedezd fel a nagyobb katalógust'}</Text>
               <Ionicons name={expanded ? 'chevron-up' : 'arrow-forward'} size={16} color="white" />
             </LinearGradient>
@@ -527,7 +527,7 @@ export default function Shop() {
         <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10}}>
           {visibleEntries.map((entry: any) => { const product = entry.product; return (
             <TouchableOpacity key={entry.id} onPress={() => openProduct(product, entry.colorId, entry.variantId)} style={{width: '48.8%', marginBottom: 9}}>
-              <View style={{height: 224, backgroundColor: '#050507', borderRadius: 20, overflow: 'hidden', shadowColor: '#3879B2', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
+              <View style={{height: 224, backgroundColor: '#050507', borderRadius: 20, overflow: 'hidden', shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
                 <Image source={productCardImage(product, entry.colorId)} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%'}} resizeMode="cover" />
                 <LinearGradient colors={['transparent', 'rgba(0,0,0,0.18)', 'rgba(0,0,0,0.92)']} locations={[0.42, 0.68, 1]} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 112}} />
                 {favoriteButton(product.id)}
@@ -569,7 +569,7 @@ export default function Shop() {
             <Text style={{color:C.white, fontSize: 24, fontWeight: '900', letterSpacing: 1}}>VORQYNE</Text>
             <Text style={{color: '#DFEBF5', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, lineHeight: 15, marginTop: 4}}>YOUR WORLD.{'\n'}YOUR STAGE.</Text>
             <TouchableOpacity accessibilityLabel="Fedezd fel a nagyobb katalógust ebben a kategóriában" onPress={discoverShop} style={{marginTop: 12, borderRadius: 14, overflow: 'hidden', alignSelf: 'flex-start'}}>
-              <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
+              <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7}}>
                 <Text style={{color:C.white, fontWeight: '900'}}>{expanded ? 'Kisebb katalógus' : 'Fedezd fel'}</Text>
                 <Ionicons name="arrow-forward" size={16} color="white" />
               </LinearGradient>
@@ -581,7 +581,7 @@ export default function Shop() {
         {selected && (
           <Modal visible transparent animationType="slide" onRequestClose={closeProduct}>
             <View style={{flex: 1, justifyContent: 'center', padding: 16, backgroundColor: 'rgba(0,0,0,0.82)'}}>
-              <View style={{backgroundColor: C.bg, borderRadius: 28, padding: 18, maxHeight: '96%', shadowColor: '#3879B2', shadowOpacity: 0.7, shadowRadius: 24, shadowOffset: {width: 0, height: 8}, elevation: 12}}>
+              <View style={{backgroundColor: C.bg, borderRadius: 28, padding: 18, maxHeight: '96%', shadowColor: '#000000', shadowOpacity: 0.7, shadowRadius: 24, shadowOffset: {width: 0, height: 8}, elevation: 12}}>
                 <ScrollView showsVerticalScrollIndicator={false}>
                   <ScrollView
                     key={`${selected.id}-${colorId}`}
@@ -631,7 +631,7 @@ export default function Shop() {
                         style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: C.panel2, opacity: color.confirmed ? 1 : 0.62}}
                       >
                         {colorId === color.id ? (
-                          <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+                          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
                         ) : null}
                         <View style={{flexDirection: 'row', alignItems: 'center', gap: 7}}>
                           {!!color.swatch && (
@@ -662,7 +662,7 @@ export default function Shop() {
                         style={{paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, overflow: 'hidden', backgroundColor: C.panel2, opacity: available ? 1 : 0.42}}
                       >
                         {variantId === variant.id ? (
-                          <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
+                          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
                         ) : null}
                         <Text style={{color:C.white, fontWeight: '900'}}>{variant.displayLabel || variant.label}{available ? ` · ${formatEuro(variantPriceCents(selected, colorId, variant.id))}` : soldOut ? ' · elfogyott' : ' · nem elérhető'}</Text>
                       </TouchableOpacity>
@@ -685,7 +685,7 @@ export default function Shop() {
                   </View>
 
                   <TouchableOpacity disabled={!!selected.modelListPending} onPress={addSelectedToCart} style={{marginTop: 18, borderRadius: 16, overflow: 'hidden', opacity: selected.modelListPending ? 0.55 : 1}}>
-                    <LinearGradient colors={['#CA9721', '#3879B2', '#2563EB']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 14, alignItems: 'center'}}>
+                    <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{padding: 14, alignItems: 'center'}}>
                       <Text style={{color:C.white, fontWeight: '900'}}>{selected.modelListPending ? 'Modelllista szinkronizálása után rendelhető' : 'Kosárba'}</Text>
                     </LinearGradient>
                   </TouchableOpacity>

@@ -30,8 +30,8 @@ export default function MessagesScreen() {
           </TouchableOpacity>
         </View>
 
-        <LinearGradient colors={['#203E59', '#1A1830', '#101426']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#3879B277', padding: 18, overflow: 'hidden', marginBottom: 18 }}>
-          <View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, right: -65, top: -75, backgroundColor: '#3879B222' }} />
+        <LinearGradient colors={['#203E59', '#1A1830', '#101426']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, borderWidth: 1, borderColor: '#C9A24B77', padding: 18, overflow: 'hidden', marginBottom: 18 }}>
+          <View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, right: -65, top: -75, backgroundColor: '#C9A24B22' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.cyan }} />
             <Text style={{ color: '#C5DAED', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>PRIVATE CONNECTIONS</Text>
@@ -63,7 +63,7 @@ export default function MessagesScreen() {
           <Text style={{ color: C.white, fontSize: 16, fontWeight: '900', marginTop: 16 }}>Még nincs beszélgetésed</Text>
           <Text style={{ color: C.muted, fontSize: 12, lineHeight: 19, textAlign: 'center', marginTop: 7 }}>Ha elindul egy privát beszélgetés, itt jelenik meg. Nem mutatunk kitalált üzeneteket vagy tesztprofilokat.</Text>
           <TouchableOpacity onPress={() => router.push('/explore')} activeOpacity={0.86} style={{ marginTop: 18, borderRadius: 14, overflow: 'hidden' }}>
-            <LinearGradient colors={['#3879B2', '#498CC6']} style={{ paddingHorizontal: 18, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <LinearGradient colors={['#3A414D', '#23272F', '#12161D']} style={{ paddingHorizontal: 18, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <Ionicons name="compass-outline" size={17} color="white" />
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 12 }}>Alkotók felfedezése</Text>
             </LinearGradient>

@@ -100,7 +100,7 @@ export default function PublishScreen() {
           <View style={{ flex: 1, marginLeft: 12 }}><Text style={{ color: C.white, fontWeight: '800' }}>{option.label}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>{option.hint}</Text></View>
           <Ionicons name={visibility === option.key ? 'radio-button-on' : 'radio-button-off'} size={21} color={visibility === option.key ? C.purple : C.muted}/>
         </TouchableOpacity>)}
-        <TouchableOpacity onPress={publish} disabled={publishing || !assetUri} activeOpacity={0.85} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: publishing || !assetUri ? '#51436B' : '#3879B2', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
+        <TouchableOpacity onPress={publish} disabled={publishing || !assetUri} activeOpacity={0.85} style={{ marginTop: 18, height: 54, borderRadius: 17, backgroundColor: publishing || !assetUri ? '#51436B' : '#23272F', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
           {publishing ? <ActivityIndicator color="white"/> : <Ionicons name="cloud-upload" size={20} color="white"/>}
           <Text style={{ color: 'white', fontWeight: '900', fontSize: 15 }}>{publishing ? 'Feltöltés és közzététel…' : 'KÖZZÉTÉTEL'}</Text>
         </TouchableOpacity>

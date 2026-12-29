@@ -36,10 +36,10 @@ export default function WellbeingGuard() {
 
   if (!message) return null;
   return (
-    <View style={{ position: 'absolute', left: 16, right: 16, bottom: 96, zIndex: 9998, borderRadius: 18, padding: 16, backgroundColor: '#13222FF2', borderWidth: 1, borderColor: '#3879B2' }}>
+    <View style={{ position: 'absolute', left: 16, right: 16, bottom: 96, zIndex: 9998, borderRadius: 18, padding: 16, backgroundColor: '#13222FF2', borderWidth: 1, borderColor: '#C9A24B' }}>
       <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>Szünetemlékeztető</Text>
       <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>{message}</Text>
-      <TouchableOpacity onPress={() => setMessage('')} activeOpacity={0.85} style={{ marginTop: 12, borderRadius: 12, paddingVertical: 10, alignItems: 'center', backgroundColor: '#3879B2' }}>
+      <TouchableOpacity onPress={() => setMessage('')} activeOpacity={0.85} style={{ marginTop: 12, borderRadius: 12, paddingVertical: 10, alignItems: 'center', backgroundColor: '#23272F' }}>
         <Text style={{ color: 'white', fontWeight: '900' }}>Értem, folytatom</Text>
       </TouchableOpacity>
     </View>

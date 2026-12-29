@@ -80,7 +80,7 @@ export default function MediaStudio() {
         {asset ? (asset.type==='image'
           ? <Image source={{uri:asset.uri}} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
           : <><VideoView player={player} contentFit="contain" nativeControls={false} style={{width:'100%',height:'100%'}}/><TouchableOpacity onPress={togglePlayback} style={{position:'absolute',alignSelf:'center',width:58,height:58,borderRadius:29,backgroundColor:'#111F2BCC',borderWidth:1,borderColor:'#C5DAED',alignItems:'center',justifyContent:'center'}}><Ionicons name={playing?'pause':'play'} size={27} color="white"/></TouchableOpacity><View style={{position:'absolute',top:12,left:12,paddingHorizontal:10,paddingVertical:6,borderRadius:12,backgroundColor:'#111F2BCC'}}><Text style={{color:'#DFEBF5',fontSize:9,fontWeight:'900',letterSpacing:1}}>ELŐNÉZET</Text></View></>)
-          : <><LinearGradient colors={['#1A3750','#111426']} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><View style={{width:86,height:86,borderRadius:28,backgroundColor:'#3879B233',borderWidth:1,borderColor:'#C5DAED88',alignItems:'center',justifyContent:'center'}}><Ionicons name="film-outline" size={40} color="#C5DAED"/></View><Text style={{color:C.white,fontSize:16,fontWeight:'900',marginTop:16}}>A vászon készen áll</Text><Text style={{color:C.muted,fontSize:11,marginTop:6}}>A kiválasztott média itt jelenik meg.</Text></>}
+          : <><LinearGradient colors={['#1A3750','#111426']} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><View style={{width:86,height:86,borderRadius:28,backgroundColor:'#C9A24B33',borderWidth:1,borderColor:'#C5DAED88',alignItems:'center',justifyContent:'center'}}><Ionicons name="film-outline" size={40} color="#C5DAED"/></View><Text style={{color:C.white,fontSize:16,fontWeight:'900',marginTop:16}}>A vászon készen áll</Text><Text style={{color:C.muted,fontSize:11,marginTop:6}}>A kiválasztott média itt jelenik meg.</Text></>}
       </View>
       {asset?.type==='video'&&<View style={{marginTop:10,padding:12,borderRadius:16,backgroundColor:C.panel2,borderWidth:1,borderColor:'#54799A'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
@@ -100,7 +100,7 @@ export default function MediaStudio() {
       </View>
       {busy&&<ActivityIndicator color={C.purple} style={{marginTop:12}}/>}
       <TouchableOpacity onPress={continueToPublish} disabled={!asset||busy} style={{marginTop:12,borderRadius:17,overflow:'hidden',opacity: asset && !busy ? 1 : 0.45}}>
-        <LinearGradient colors={['#D9B257','#3879B2']} style={{height:56,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}><Ionicons name="arrow-forward-circle" size={21} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.5}}>TOVÁBB A KÖZZÉTÉTELHEZ</Text></LinearGradient>
+        <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} style={{height:56,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}><Ionicons name="arrow-forward-circle" size={21} color="white"/><Text style={{color:'white',fontWeight:'900',letterSpacing:.5}}>TOVÁBB A KÖZZÉTÉTELHEZ</Text></LinearGradient>
       </TouchableOpacity>
       <Text style={{color:'#8E879E',fontSize:10,lineHeight:15,textAlign:'center',marginTop:9}}>A közzététel következő lépésében megadhatod a leírást és a láthatóságot. A képkockavágás, videófilterek, effektek és zenesáv exportja még fejlesztés alatt áll.</Text>
     </View>

@@ -47,10 +47,10 @@ export function PrimaryNav() {
             >
               {center ? (
                 <LinearGradient
-                  colors={['#3A414D', '#23272F', '#B8860B']}
+                  colors={['#3A414D', '#23272F', '#12161D']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#B8860B', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
+                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#C9A24B', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
                 >
                   <PremiumIcon name="plus" size={28} tone="white" />
                 </LinearGradient>

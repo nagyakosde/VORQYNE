@@ -19,7 +19,7 @@ export default function MessageRequestsScreen() {
         <Text style={{ color: C.muted, fontSize: 13, lineHeight: 20, marginTop: 7 }}>Itt kezelheted azokat az új megkereséseket, amelyek még nem kerültek a beszélgetéseid közé.</Text>
       </View>
       <LinearGradient colors={['#20394F', '#17152B', '#101426']} style={{ height: 185, borderRadius: 25, borderWidth: 1, borderColor: '#5581A8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <View style={{ width: 76, height: 76, borderRadius: 25, backgroundColor: '#3879B233', borderWidth: 1, borderColor: '#C5DAED88', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 76, height: 76, borderRadius: 25, backgroundColor: '#C9A24B33', borderWidth: 1, borderColor: '#C5DAED88', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="mail-unread-outline" size={34} color="#C5DAED" />
         </View>
         <Text style={{ color: C.white, fontSize: 16, fontWeight: '900', marginTop: 14 }}>Kérelmek helye</Text>

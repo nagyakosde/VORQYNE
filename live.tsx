@@ -66,10 +66,10 @@ export default function Live() {
       <View style={{ flexDirection: 'row', backgroundColor: C.panel, padding: 4, borderRadius: 15, marginBottom: 16 }}>
         {(['Top','Élő'] as const).map(item => <TouchableOpacity key={item} onPress={() => setTab(item)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: tab === item ? '#31608A' : 'transparent' }}><Text style={{ color:tab === item ? 'white' : C.white, fontWeight: '900' }}>{item === 'Top' ? '🏆 TOP RANGSOR' : '● ÉLŐ MOST'}</Text></TouchableOpacity>)}
       </View>
-      <GlassCard style={{ backgroundColor: C.panel2, borderColor: '#3879B2' }}>
+      <GlassCard style={{ backgroundColor: C.panel2, borderColor: '#C9A24B' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ionicons name="trophy" size={22} color="#F6C85F"/><Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>LIVE TOP</Text></View>
         <Text style={{ color: C.muted, marginTop: 7, lineHeight: 19 }}>A rangsort a nézettség, a nézői aktivitás és az ajándékok együtt határozzák meg.</Text>
-        <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#3879B2', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/live-studio')} style={{ marginTop: 14, padding: 13, backgroundColor: '#23272F', borderRadius: 13, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}><Ionicons name="radio" size={18} color="white"/><Text style={{ color: 'white', fontWeight: '900' }}>LIVE stúdió megnyitása</Text></TouchableOpacity>
       </GlassCard>
       {loading ? <ActivityIndicator color={C.purple} style={{ marginTop: 28 }}/> : rows.length === 0 ?
         <GlassCard><Text style={{ color: C.white, fontWeight: '800' }}>Még nincs aktív élő közvetítés</Text><Text style={{ color: C.muted, marginTop: 6 }}>Amint elindulnak az első LIVE adások, itt jelenik meg a rangsor.</Text></GlassCard> :

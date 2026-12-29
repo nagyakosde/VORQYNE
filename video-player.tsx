@@ -50,7 +50,7 @@ export default function VideoPlayerScreen() {
         </TouchableOpacity>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <BrandMark size={27}/>
-          <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:'#3879B2',textShadowRadius:10}}>VORQYNE</Text>
+          <Text style={{color:'white',fontSize:12,fontWeight:'900',letterSpacing:2,textShadowColor:'#C9A24B',textShadowRadius:10}}>VORQYNE</Text>
         </View>
         <TouchableOpacity onPress={share} activeOpacity={.82} accessibilityRole="button" style={{width:43,height:43,borderRadius:15,backgroundColor:'#101426CC',borderWidth:1,borderColor:'#9FC2E188',alignItems:'center',justifyContent:'center'}}>
           <Ionicons name="share-social-outline" size={20} color="white"/>

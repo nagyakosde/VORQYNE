@@ -42,7 +42,7 @@ export default function CoinPurchase() {
       <H title="COIN" sub="Töltsd fel a COIN egyenlegedet LIVE-ajándékokhoz. Ez külön rendszer a pénzbeli érték nélküli VORQYNE COIN extrától." />
       <LinearGradient colors={[C.panel2,C.panel,C.bg2]} style={{borderRadius:22,borderWidth:1,borderColor:'#679ECF',padding:18,marginBottom:18}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
-          <View style={{width:56,height:56,borderRadius:18,backgroundColor:'#3879B233',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#C5DAED88'}}><Ionicons name="layers" size={28} color="#C5DAED"/></View>
+          <View style={{width:56,height:56,borderRadius:18,backgroundColor:'#C9A24B33',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#C5DAED88'}}><Ionicons name="layers" size={28} color="#C5DAED"/></View>
           <View style={{flex:1}}><Text style={{color:'#C5DAED',fontSize:10,fontWeight:'900',letterSpacing:1.2}}>COIN</Text><Text style={{color:C.white,fontSize:18,fontWeight:'900',marginTop:4}}>Egyenlegfeltöltés</Text></View>
         </View>
       </LinearGradient>
@@ -60,7 +60,7 @@ export default function CoinPurchase() {
         <Ionicons name={selected === p.id ? 'radio-button-on' : 'radio-button-off'} size={19} color={selected === p.id ? C.purple : C.muted} style={{ marginLeft: 9 }} />
       </TouchableOpacity>)}
       <TouchableOpacity onPress={continuePurchase} activeOpacity={0.9} style={{ marginTop: 8 }}>
-        <LinearGradient colors={['#3879B2', '#3879B2']} style={{ minHeight: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
+        <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} style={{ minHeight: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
           <Ionicons name="lock-closed" size={17} color="white" />
           <Text style={{ color:C.white, fontWeight: '900', letterSpacing:.5 }}>TOVÁBB A FIZETÉSHEZ · {chosen.price}</Text>
         </LinearGradient>

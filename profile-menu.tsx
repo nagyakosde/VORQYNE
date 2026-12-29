@@ -49,7 +49,7 @@ export default function ProfileMenu() {
   }, []));
 
   const items = [
-    ...(role === 'owner' ? [{ icon: 'eye-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'shield-checkmark-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#38BDF8' }, { icon: 'document-text-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
+    ...(role === 'owner' ? [{ icon: 'eye-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'shield-checkmark-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'document-text-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
     { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : unlimitedCoins ? '∞ COIN · LIVE ajándékokhoz' : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
     { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok · nincs pénzbeli értéke', route: '/frames', coin: false, color: '#FFDA78' },
@@ -58,7 +58,7 @@ export default function ProfileMenu() {
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F1F6FB' },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
     { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', route: '/notifications', coin: false, color: '#F1F6FB' },
-    { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#38BDF8' },
+    { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#BFE0EE' },
   ];
 
   return (
@@ -78,7 +78,7 @@ export default function ProfileMenu() {
           <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
         </View>
 
-        <LinearGradient colors={['#192D3E','#101D28','#071B3D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
+        <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
           {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'transparent',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
           <View style={{flex:1}}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:17,fontWeight:'900'}}>{displayName}</Text>
@@ -90,20 +90,20 @@ export default function ProfileMenu() {
           </View>
         </LinearGradient>
 
-        <LinearGradient colors={['#162735', '#101D28', '#071B3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#CA9721', shadowOpacity: 0.22, shadowRadius: 16 }}>
-          {items.map(item => (
+        <LinearGradient colors={[C.panel, C.panel]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#CA9721', shadowOpacity: 0.22, shadowRadius: 16 }}>
+          {items.map((item, itemIndex) => (
             <TouchableOpacity
               key={item.label}
               onPress={() => router.push(item.route as any)}
               activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={item.label}
-              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: item.coin ? '#162735' : '#080F1566', marginBottom: 8 }}
+              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: C.panel2, marginBottom: 8 }}
             >
-              <LinearGradient colors={item.coin ? ['#CA9721','#2E4A67'] : ['#214667','#123B7A']} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
+              <LinearGradient colors={item.coin ? ['#F2DCA8','#DDBB72','#B98A3E'] : [['#3A414D','#23272F'],['#F2DCA8','#B98A3E'],['#DCEEF6','#A8CBDD'],['#EFE3D2','#D8C3A5'],['#E7EAEE','#B9C0C9']][itemIndex % 5]} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: 'white', fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
-                <Text numberOfLines={1} style={{ color: '#AFA3BD', fontSize: 11, marginTop: 3 }}>{item.detail}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
+                <Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.detail}</Text>
               </View>
               {item.coin && coinBalance !== null && <Text style={{ color: '#FFDA78', fontSize: 15, fontWeight: '900' }}>{unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>}
               <Ionicons name="chevron-forward" size={20} color="#CDDFEF" />
