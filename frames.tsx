@@ -8,7 +8,8 @@ import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {Image} from 'react-native';
 import {Image as ExpoImage} from 'expo-image';
-import {wheelArtwork,frameArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
+import {wheelArtwork,frameBasic,frameMid,frameAdv} from '@/components/WheelArtwork';
+import {frameArtwork} from '@/components/FrameArtwork';
 import {supabase} from './supabase';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 const FRAMES=[
