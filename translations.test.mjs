@@ -30,5 +30,6 @@ test('i18n: nyelvváltás eseménnyel frissíti a már megnyitott képernyőket'
   const language = readFileSync(new URL('./language.tsx', import.meta.url), 'utf8');
   assert.ok(translations.includes("LANGUAGE_CHANGED_EVENT='vorqyne-language-changed'"));
   assert.ok(translations.includes('DeviceEventEmitter.addListener(LANGUAGE_CHANGED_EVENT'));
-  assert.ok(language.includes('DeviceEventEmitter.emit(LANGUAGE_CHANGED_EVENT,code)'));
+  assert.ok(language.includes('setAppLanguage(code)'));
+  assert.ok(translations.includes('DeviceEventEmitter.emit(LANGUAGE_CHANGED_EVENT,currentLang)'));
 });

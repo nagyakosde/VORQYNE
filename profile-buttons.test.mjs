@@ -6,9 +6,9 @@ const nav = readFileSync(new URL('./components/PrimaryNav.tsx', import.meta.url)
 test('profil gombok squircle üveges stílusban, eredeti elrendezéssel', () => {
   assert.match(profile, /flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14/);
   assert.match(profile, /flex:1\.35,borderRadius:16/);
-  assert.match(profile, /Profil szerkesztése/);
-  assert.match(profile, /Megosztás/);
-  assert.match(profile, /Üzenetek/);
+  assert.match(profile, /t\('profileEdit'\)/);
+  assert.match(profile, /t\('share'\)/);
+  assert.match(profile, /t\('messages'\)/);
   assert.doesNotMatch(profile, /borderRadius:24/);
 });
 test('fülek szegmentált üvegsávban, eredeti pozícióban', () => {
