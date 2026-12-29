@@ -21,7 +21,7 @@ import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 // @ts-ignore — Veyra figyelő felület OWNER panelben
 import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages, veyraActivity, buildVeyraMonitor, VEYRA_MONITOR_LIMIT, chairDecision } from './lib/vorqiVeyraWatch';
 // @ts-ignore — Veyra híd Supabase szinkron, secret kliensben nincs
-import { syncVeyraBridge, sendBridgeMessage, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
+import { syncVeyraBridge, sendBridgeMessage, sendBridgeApproval, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 // @ts-ignore — vegyes gyűjtés óránként, napi naplóval
@@ -81,6 +81,15 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const [chairWorking, setChairWorking] = useState(false);
   const [bridgeMsg, setBridgeMsg] = useState('');
   const [ownerId, setOwnerId] = useState('');
+  const syncApprovalToBridge = async (list: any[], index: number, oid: string) => {
+    const x = list[index];
+    if (!x || !oid) return { list, sent: { ok: false, error: 'nincs bejelentkezett OWNER' } };
+    const ok = x.bridgeDecision ? x.bridgeDecision === 'approved' : String(x.status || '').includes('approved');
+    const sent = await (sendBridgeApproval as any)(supabase, oid, x, ok);
+    const next = list.map((y: any, j: number) => j === index ? { ...y, bridgeSyncPending: !sent.ok, bridgeSyncedAt: sent.ok ? new Date().toISOString() : y.bridgeSyncedAt, bridgeSyncError: sent.ok ? '' : sent.error } : y);
+    setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next));
+    return { list: next, sent };
+  };
   const veyraBob = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
@@ -117,7 +126,8 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setIsOwner(p?.role === 'owner');
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
-    try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); setProposals(cleaned.proposals); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned.proposals)); } } catch {}
+    try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); let list = cleaned.proposals; setProposals(list); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(list));
+      if (p?.role === 'owner') { for (let idx = 0; idx < list.length; idx++) { if (list[idx]?.bridgeSyncPending) { const r = await syncApprovalToBridge(list, idx, data.user.id); list = r.list; } } } } } catch {}
     try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
     try { const cc = await AsyncStorage.getItem(CKEY); const touched = touchContinuity(sanitizeContinuity(cc ? JSON.parse(cc) : null)); setContinuity(touched); await AsyncStorage.setItem(CKEY, JSON.stringify(touched)); } catch {}
     try { const dl = await AsyncStorage.getItem(DKEY); if (dl) setDutyLog(JSON.parse(dl)); } catch {}
@@ -130,7 +140,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const save = async (m: typeof mode, s: typeof strictness) => { setMode(m); setStrictness(s);
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
   const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
-  const decide = (i: number, ok: boolean) => saveProposals(proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '' } : x));
+  const decide = async (i: number, ok: boolean) => {
+    const next = proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '', bridgeDecision: ok ? 'approved' : 'rejected', bridgeSyncPending: true, bridgeSyncedAt: '' } : x);
+    await saveProposals(next);
+    const { sent } = await syncApprovalToBridge(next, i, ownerId);
+    const msg = sent.ok ? (ok ? '✓ Jóváhagyás azonnal elküldve Veyrának hídon (cím + forrás + kivonat). Napi beépítés ebből dolgozik.' : '✕ Elutasítás azonnal elküldve Veyrának hídon.') : '⏳ Döntés helyben mentve, hídba küldés függőben (' + sent.error + '). Panel következő nyitásakor automatikusan újrapróbálja.';
+    setLearnMsg(msg); setDutyMsg(msg); setBridgeMsg(msg);
+  };
   const saveMemory = async (next: any) => { setMemory(next); await AsyncStorage.setItem(MKEY, JSON.stringify(next)); };
   const toggleGoal = async (goalId: string) => { const r = updateGoal(memory, goalId, { enabled: !isGoalEnabled(memory, goalId) }); await saveMemory(r.memory); setMemoryMsg(r.error || 'Cél frissítve.'); };
   const saveGoalNote = async (goalId: string) => { const r = updateGoal(memory, goalId, { note: goalNotes[goalId] || '' }); await saveMemory(r.memory); setMemoryMsg('Céljegyzet mentve.'); };
@@ -141,10 +157,12 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const decideFromChair = async (index: number, approve: boolean) => {
     const result = chairDecision(proposals, index, approve);
     if (result.error) { setDutyMsg('Fotel döntés: ' + result.error); return; }
-    await saveProposals(result.proposals);
+    const marked = result.proposals.map((x: any, j: number) => j === index ? { ...x, bridgeDecision: approve ? 'approved' : 'rejected', bridgeSyncPending: true, bridgeSyncedAt: '' } : x);
+    await saveProposals(marked);
     const nextLog = appendDutyLog(dutyLog, [result.logEntry]); setDutyLog(nextLog);
     await AsyncStorage.setItem(DKEY, JSON.stringify(nextLog));
-    setDutyMsg(approve ? 'Jóváhagyás Veyra fotelből naplózva. Beépítés csak Veyra ellenőrzés + zöld teszt után.' : 'Elutasítás Veyra fotelből naplózva.');
+    const { sent } = await syncApprovalToBridge(marked, index, ownerId);
+    setDutyMsg((approve ? 'Jóváhagyás Veyra fotelből naplózva. Beépítés csak Veyra ellenőrzés + zöld teszt után.' : 'Elutasítás Veyra fotelből naplózva.') + (sent.ok ? ' Döntés azonnal hídba küldve Veyrának.' : ' Hídba küldés függőben (' + sent.error + '), panel nyitásakor újrapróbálja.'));
   };
   const syncBridge = async (watch: any) => { setChairWorking(true);
     const r = await (syncVeyraBridge as any)(supabase, { ownerId, messages: veyraMessages, dutyLog, watch });
@@ -442,6 +460,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
               {x.goalLabel ? <Text style={{ color:C.muted, marginTop: 2 }}>Cél: {x.goalLabel}</Text> : null}
               {x.veyraDutyStatus ? <Text style={{ color: x.veyraDutyStatus.includes('alacsony') ? '#2EE66B' : '#FFD166', marginTop: 2, fontWeight: '800' }}>{x.veyraDutyStatus.includes('alacsony') ? 'Veyra előellenőrizte · alacsony kockázat' : 'Kritikus · Ákos jóváhagyása kell'}</Text> : null}
               <Text style={{ color: isApproved(x) ? '#2EE66B' : isRejected(x) ? '#FF3B5C' : '#FFD166', marginTop: 3, fontWeight: '800' }}>{statusLabel(x)} · {open ? 'bezárás ▲' : 'fájl megnyitása ▼'}</Text>
+              {x.bridgeSyncPending ? <Text style={{ color: '#FFD166', marginTop: 2, fontWeight: '800' }}>⏳ Hídba küldés függőben — panel nyitásakor újrapróbálja</Text> : x.bridgeSyncedAt ? <Text style={{ color: '#2EE66B', marginTop: 2, fontWeight: '800' }}>✓ Döntés hídba elküldve Veyrának</Text> : null}
             </View>
           </TouchableOpacity>
           {open ? (<View>
