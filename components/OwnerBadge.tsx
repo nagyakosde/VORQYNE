@@ -12,7 +12,7 @@ export function OwnerBadge({ role, height = 18 }: { role?: string | null; height
       <Image
         source={{ uri: ownerBadgeImage }}
         resizeMode="contain"
-        style={{ width: Math.round(height * 3.5), height }}
+        style={{ width: Math.round(height * 3.86), height }}
       />
     </View>
   );
