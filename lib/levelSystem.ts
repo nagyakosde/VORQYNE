@@ -3,16 +3,16 @@
 // felülírás AsyncStorage + (aktiválás után) Supabase level_settings.
 export type LevelGroup={min:number;max:number;name:string;color:string};
 export const LEVEL_GROUPS:LevelGroup[]=[
- {min:1,max:10,name:'Újonc',color:'#BFE0EE'},
+ {min:0,max:10,name:'Újonc',color:'#BFE0EE'},
  {min:11,max:25,name:'Felfedező',color:'#3ED6C5'},
  {min:26,max:45,name:'Alkotó',color:'#E3B95C'},
  {min:46,max:65,name:'Sztár',color:'#6EC1FF'},
  {min:66,max:85,name:'Legenda',color:'#9BE8C3'},
  {min:86,max:100,name:'VORQYNE Ikon',color:'#F2DCA8'},
 ];
-export const xpForLevel=(lv:number)=>lv<=1?0:Math.round(90*Math.pow(lv-1,1.65)/10)*10;
+export const xpForLevel=(lv:number)=>lv<=0?0:lv===1?50:Math.round(90*Math.pow(lv-1,1.65)/10)*10;
 export const groupForLevel=(lv:number)=>LEVEL_GROUPS.find(g=>lv>=g.min&&lv<=g.max)||LEVEL_GROUPS[0];
-export const levelForXp=(xp:number)=>{let lv=1;while(lv<100&&xp>=xpForLevel(lv+1))lv++;return lv;};
+export const levelForXp=(xp:number)=>{let lv=0;while(lv<100&&xp>=xpForLevel(lv+1))lv++;return lv;};
 // Szintenkénti feltételek: minden metrika OWNER által állítható.
 export type LevelRequirement={level:number;xp:number;uploads:number;shares:number;liveCount:number;liveMinutes:number;followers:number;likes:number;comments:number;giftsSentCount:number;giftsSentValue:number;giftsReceivedCount:number;giftsReceivedValue:number;giftActiveDays:number;giftStreakDays:number};
 const r=(n:number)=>Math.round(n);

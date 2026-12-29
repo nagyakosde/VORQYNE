@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { LevelBadge } from '@/components/LevelBadge';
 import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
@@ -152,7 +153,7 @@ export default function Videos() {
               <View style={{ position: 'absolute', alignSelf: 'center', top: 72, width: 58, height: 58, borderRadius: 29, backgroundColor: '#CA9721E6', alignItems: 'center', justifyContent: 'center', shadowColor: '#CA9721', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}><Ionicons name="play" size={28} color="white" style={{ marginLeft: 3 }} /></View>
               <View style={{ position: 'absolute', left: 14, right: 14, bottom: 13 }}>
                 <Text numberOfLines={2} style={{ color: 'white', fontSize: 19, lineHeight: 23, fontWeight: '900' }}>{featured.title}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}><AvatarWithFrame size={24} uri={featured.avatar} name={featured.author} userId={featured.userId} verified={featured.kind === 'movie'} /><Text numberOfLines={1} style={{ color: '#DEEAF5', fontSize: 12.5, marginLeft: 7 }}>{featured.author}</Text><View style={{marginLeft:6,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={featured.authorRole} height={16}/><OwnerBadge role={featured.authorRole} height={16}/></View>{featured.likes ? <Text style={{ color: '#DEEAF5', fontSize: 12.5, marginLeft: 6 }}>{'♥ ' + featured.likes}</Text> : null}</View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}><AvatarWithFrame size={24} uri={featured.avatar} name={featured.author} userId={featured.userId} verified={featured.kind === 'movie'} /><Text numberOfLines={1} style={{ color: '#DEEAF5', fontSize: 12.5, marginLeft: 7 }}>{featured.author}</Text><View style={{marginLeft:6,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={featured.authorRole} height={16}/><LevelBadge level={0} compact/><OwnerBadge role={featured.authorRole} height={16}/></View>{featured.likes ? <Text style={{ color: '#DEEAF5', fontSize: 12.5, marginLeft: 6 }}>{'♥ ' + featured.likes}</Text> : null}</View>
               </View>
             </TouchableOpacity>
 
@@ -179,7 +180,7 @@ export default function Videos() {
                     <Text numberOfLines={2} style={{ color: 'white', fontSize: 14, lineHeight: 18, fontWeight: '900' }}>{item.title}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
                       <TouchableOpacity onPress={() => openAuthor(item)} accessibilityRole="button" accessibilityLabel={item.author + ' profilja'}><AvatarWithFrame size={22} uri={item.avatar} name={item.author} userId={item.userId} verified={item.kind === 'movie'} /></TouchableOpacity>
-                      <Text numberOfLines={1} style={{ color: '#DEEAF5', fontSize: 11, marginLeft: 6 }}>{item.author}</Text><View style={{marginLeft:5,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={item.authorRole} height={15}/><OwnerBadge role={item.authorRole} height={15}/></View>
+                      <Text numberOfLines={1} style={{ color: '#DEEAF5', fontSize: 11, marginLeft: 6 }}>{item.author}</Text><View style={{marginLeft:5,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={item.authorRole} height={15}/><LevelBadge level={0} compact/><OwnerBadge role={item.authorRole} height={15}/></View>
                       {!!item.likes && <Text style={{ color: '#EFD59A', fontSize: 11, fontWeight: '800' }}>♥ {item.likes}</Text>}
                     </View>
                   </View>

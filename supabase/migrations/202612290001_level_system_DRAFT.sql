@@ -9,7 +9,7 @@ create table if not exists public.level_settings (
 create table if not exists public.user_levels (
   user_id uuid primary key references auth.users(id) on delete cascade,
   xp bigint not null default 0 check (xp >= 0),
-  level int not null default 1 check (level between 1 and 100),
+  level int not null default 0 check (level between 0 and 100),
   uploads int not null default 0, shares int not null default 0,
   live_count int not null default 0, live_minutes int not null default 0,
   followers_count int not null default 0, likes_count int not null default 0,

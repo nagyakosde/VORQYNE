@@ -22,6 +22,7 @@ import { loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerV
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { LevelBadge } from '@/components/LevelBadge';
 import { shouldCaptureVideoSwipe, videoSwipeDirection } from './lib/videoSwipe';
 
 type FeedPost = { id: string; user_id: string; caption: string; media_type: 'video' | 'image'; media_url: string; external_key?: string | null };
@@ -343,7 +344,7 @@ export default function Home() {
       />
 
       {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><LevelBadge level={0} compact/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
       </View>}

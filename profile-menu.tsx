@@ -5,6 +5,7 @@ import React, { useCallback, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { LevelBadge } from '@/components/LevelBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
@@ -83,7 +84,7 @@ export default function ProfileMenu() {
           {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'transparent',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
           <View style={{flex:1}}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:17,fontWeight:'900'}}>{displayName}</Text>
-            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{color:C.muted,fontSize:12}}>{username}</Text><VerifiedBadge role={role} height={17}/><OwnerBadge role={role} height={17}/></View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{color:C.muted,fontSize:12}}>{username}</Text><VerifiedBadge role={role} height={17}/><LevelBadge level={0} compact/><OwnerBadge role={role} height={17}/></View>
           </View>
           <View style={{alignItems:'flex-end'}}>
             <Text style={{color:C.white,fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>

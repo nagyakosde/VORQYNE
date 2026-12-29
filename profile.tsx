@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { LevelBadge } from '@/components/LevelBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
@@ -266,7 +267,7 @@ export default function Profile() {
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color:C.muted, fontSize: 15 }}>{username}</Text>
-                <VerifiedBadge role={role} height={20}/><OwnerBadge role={role} height={20}/>
+                <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact/><OwnerBadge role={role} height={20}/>
               </View>
               <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 320 }}>{bio}</Text>
             </View>

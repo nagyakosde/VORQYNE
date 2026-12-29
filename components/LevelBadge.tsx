@@ -3,8 +3,8 @@ import { View, Text } from 'react-native';
 import { PremiumIonicon } from './PremiumIcons';
 import { groupForLevel } from '../lib/levelSystem';
 // Kicsi szintjelvény név mellett: LV szám · csoportnév. Nem kattintható.
-export function LevelBadge({ level = 1, compact = false }: { level?: number; compact?: boolean }) {
-  const lv = Math.max(1, Math.min(100, Math.round(level || 1)));
+export function LevelBadge({ level = 0, compact = false }: { level?: number; compact?: boolean }) {
+  const lv = Math.max(0, Math.min(100, Math.round(level || 1)));
   const g = groupForLevel(lv);
   return (
     <View pointerEvents="none" accessibilityLabel={`Szint ${lv}, ${g.name}`} accessible

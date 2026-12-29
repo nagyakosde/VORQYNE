@@ -21,4 +21,6 @@ test('LV1-100 szintrendszer: csoportok, ajándék metrikák, OWNER szerkesztő',
   assert.match(sql, /DRAFT/);
   assert.match(sql, /gifts_received_value/);
   assert.match(sql, /enable row level security/);
+  assert.match(lib, /min:0/);
+  for (const f of ['home.tsx','profile.tsx','comments.tsx','live.tsx','live-viewer.tsx','profile-menu.tsx','notifications.tsx']) assert.match(read(f), /<LevelBadge/, f);
 });

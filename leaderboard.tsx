@@ -53,7 +53,7 @@ export default function Leaderboard() {
       setRows(lvls.map((l: any) => ({ id: l.user_id, xp: Number(l.xp) || 0, level: Number(l.level) || levelForXp(Number(l.xp) || 0), ...(byId[l.user_id] || {}) })));
     } else {
       const { data: profs } = await supabase.from('profiles').select('id,username,display_name,role,verified').limit(100);
-      setRows((profs || []).map((p: any) => ({ ...p, xp: 0, level: 1 })));
+      setRows((profs || []).map((p: any) => ({ ...p, xp: 0, level: 0 })));
     }
     setLoading(false);
   }, []);
@@ -99,7 +99,7 @@ export default function Leaderboard() {
           <View style={{ height: 10, borderRadius: 5, backgroundColor: '#12161D', marginTop: 10, overflow: 'hidden' }}>
             <View style={{ height: 10, borderRadius: 5, backgroundColor: '#E3B95C', width: `${myLevel >= 100 ? 100 : Math.min(100, Math.max(0, (myXp - xpForLevel(myLevel)) / Math.max(1, xpForLevel(myLevel + 1) - xpForLevel(myLevel)) * 100))}%` }} />
           </View>
-          {!backendLive && <Text style={{ color: '#BFE0EE', fontSize: 11, marginTop: 8 }}>XP gyűjtés éles backend aktiválás után indul; a feltételek már most állíthatók.</Text>}
+          {!backendLive && <Text style={{ color: '#BFE0EE', fontSize: 11, marginTop: 8 }}>Mindenki LV 0-ról indul. LIVE csak szintkapu után, kamu profilok ajándékkunyerálása ellen. XP gyűjtés éles backend aktiválás után indul; a feltételek már most állíthatók.</Text>}
         </LinearGradient>
 
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
@@ -160,7 +160,7 @@ export default function Leaderboard() {
             <View style={card}>
               <Text style={{ color: C.white, fontWeight: '900' }}>Szint feltételei</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 10 }}>
-                <TouchableOpacity onPress={() => { setEditLevel(Math.max(1, editLevel - 1)); setDraft({}); }} style={{ padding: 8 }}><Ionicons name="chevron-back" size={24} /></TouchableOpacity>
+                <TouchableOpacity onPress={() => { setEditLevel(Math.max(0, editLevel - 1)); setDraft({}); }} style={{ padding: 8 }}><Ionicons name="chevron-back" size={24} /></TouchableOpacity>
                 <LevelBadge level={editLevel} />
                 <Text style={{ color: C.muted }}>{groupForLevel(editLevel).name}</Text>
                 <TouchableOpacity onPress={() => { setEditLevel(Math.min(100, editLevel + 1)); setDraft({}); }} style={{ padding: 8 }}><Ionicons name="chevron-forward" size={24} /></TouchableOpacity>
