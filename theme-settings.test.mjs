@@ -84,3 +84,21 @@ test('téma minden fő felületen egyformán vált, videószöveg fehér marad',
   assert.doesNotMatch(read('vorqi.tsx'), /rgba\(23,21,43/);
   assert.match(read('components/VorqyneDialog.tsx'), /colors=\{\[C\.panel2,C\.panel,C\.bg2\]\}/);
 });
+
+test('prémium gombvilág mindhárom módban: grafit-arany-jégkék, rózsaszín nélkül, északi fény alapértelmezett', () => {
+  const theme = read('theme.ts');
+  assert.doesNotMatch(theme, /#FF55A8|#FF55B8|#D81B74|#E11D63/);
+  assert.match(theme, /pink: '#E3B95C'/);
+  assert.match(theme, /pink: '#9A6B00'/);
+  const icons = read('components/PremiumIcons.tsx');
+  assert.doesNotMatch(icons, /#F02BAF|#FF7AD9/);
+  const nav = read('components/PrimaryNav.tsx');
+  assert.doesNotMatch(nav, /#E82DBB|#FF38C2/);
+  assert.match(nav, /#B8860B/);
+  const aurora = read('components/AuroraBackdrop.tsx');
+  assert.match(aurora, /mode !== 'vorqyne'/);
+  assert.match(aurora, /notificationsBackdrop/);
+  for (const f of ['profile.tsx', 'profile-menu.tsx', 'settings.tsx']) {
+    assert.match(read(f), /<AuroraBackdrop \/>/, f);
+  }
+});

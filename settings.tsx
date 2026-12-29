@@ -16,6 +16,7 @@ import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 import {useT} from '@/lib/i18n/translations';
 import BirthdatePicker from '@/components/BirthdatePicker';
 import {useAppTheme} from '@/lib/appTheme';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import type {ThemeMode} from '@/lib/theme';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
@@ -96,7 +97,7 @@ export default function Settings(){
    </View>
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><AuroraBackdrop />
   <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>

@@ -1,4 +1,5 @@
 import {useAppTheme} from '@/lib/appTheme';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import React, { useCallback, useRef, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
@@ -242,7 +243,7 @@ export default function Profile() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
       <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}

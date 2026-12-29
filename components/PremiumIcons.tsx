@@ -27,13 +27,13 @@ type Props = {
 };
 
 const toneStops: Record<NonNullable<Props['tone']>, [string, string, string]> = {
-  pink: ['#FF7AD9', '#F02BAF', '#8B3DFF'],
-  cyan: ['#7DEBFF', '#2E9CF6', '#8B3DFF'],
-  purple: ['#D8B4FE', '#8B3DFF', '#2E7CF6'],
-  white: ['#FFFFFF', '#F3EFFF', '#C9B8FF'],
+  pink: ['#F0D9A0', '#D9A83C', '#8A6D2F'],
+  cyan: ['#BDEFFF', '#4FB3D9', '#2E7CF6'],
+  purple: ['#DFF4FC', '#7FB8CC', '#3A414D'],
+  white: ['#FFFFFF', '#FAF7F0', '#E3B95C'],
 };
 
-const glassStops: [string, string, string] = ['#F0ABFC', '#A855F7', '#6366F1'];
+const glassStops: [string, string, string] = ['#F0D9A0', '#C9A24B', '#4FB3D9'];
 
 function shape(name: PremiumIconName, fill: string, detail: string) {
   switch (name) {

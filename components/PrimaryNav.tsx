@@ -47,18 +47,18 @@ export function PrimaryNav() {
             >
               {center ? (
                 <LinearGradient
-                  colors={['#E82DBB', '#8B3DFF', '#2E7CF6']}
+                  colors={['#3A414D', '#23272F', '#B8860B']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#8B3DFF', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
+                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#B8860B', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
                 >
                   <PremiumIcon name="plus" size={28} tone="white" />
                 </LinearGradient>
               ) : (
-                <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(232,45,187,0.22)' : 'transparent' }}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(227,185,92,0.22)' : 'transparent' }}>
                   <PremiumIcon name={item.icon} size={27} active={selected} tone="pink" />
                   <Text numberOfLines={1} style={{ color: selected ? C.pink : C.muted, fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{t(item.labelKey)}</Text>
-                  {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF38C2', shadowColor: '#FF38C2', shadowOpacity: 0.9, shadowRadius: 7 }} />}
+                  {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#E3B95C', shadowColor: '#E3B95C', shadowOpacity: 0.9, shadowRadius: 7 }} />}
                 </View>
               )}
             </TouchableOpacity>

@@ -1,4 +1,5 @@
 import {useAppTheme} from '@/lib/appTheme';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import {C} from '@/lib/theme';
 import React, { useCallback, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
@@ -61,7 +62,7 @@ export default function ProfileMenu() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
       <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <BrandMark size={46} />
