@@ -231,8 +231,17 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 26, fontWeight: '900' }}>VORQI</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color:C.muted, marginTop: 3 }}>Háttér mód · csak neked látható</Text>
       </View>
-      <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● {mode === 'shadow' ? 'Figyel' : 'Ki'}</Text>
+      <Text style={{ color: mode === 'shadow' ? '#2EE66B' : '#A79DB8', fontWeight: '900' }}>{mode === 'shadow' ? '● Aktív' : '○ Inaktív'}</Text>
     </View>)}
+    {!isFotel ? (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+      {([['Háttér mód', mode === 'shadow'], ['Vegyes gyűjtés', Boolean(mixed.enabled)], ['Közös tudás', sharedEnabled]] as const).map(([label, on]) => (
+        <View key={label} style={{ paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, backgroundColor: on ? 'rgba(34,197,94,0.18)' : 'rgba(148,140,165,0.16)', borderWidth: 1, borderColor: on ? '#22C55E' : '#6E6480' }}>
+          <Text style={{ color: on ? '#4ADE80' : '#A79DB8', fontWeight: '900', fontSize: 12 }}>{label}: {on ? '● Aktív' : '○ Inaktív'}</Text>
+        </View>))}
+      <View style={{ paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, backgroundColor: 'rgba(34,197,94,0.18)', borderWidth: 1, borderColor: '#22C55E' }}>
+        <Text style={{ color: '#4ADE80', fontWeight: '900', fontSize: 12 }}>Célok: ● Aktív {VORQI_CORE_GOALS.filter((g: any) => isGoalEnabled(memory, g.id)).length}/{VORQI_CORE_GOALS.length}</Text>
+      </View>
+    </View>) : null}
     {!isFotel ? (<View>
     <View style={{ borderRadius: 22, backgroundColor: '#090F15', padding: 14, borderWidth: 1, borderColor: '#2A4E6D' }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 17 }}>OWNER csevegés</Text><Text style={{ color:C.muted }}>egy ablak</Text></View>
@@ -370,7 +379,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     <Text style={{ color:C.muted, marginBottom: 8 }}>Bekapcsolva felhasználói VORQI jóváhagyott tudásból, nyilvános célokból és kifejezetten nyilvános memóriából is válaszol, természetesen. OWNER titok és moderációs belső adat nem szivároghat ki, kitalált ár tilos.</Text>
     {btn(sharedEnabled ? 'Közös tudás felhasználóknak: BE' : 'Közös tudás felhasználóknak: KI', sharedEnabled, async () => { const next = !sharedEnabled; setSharedEnabled(next); await AsyncStorage.setItem(VORQI_SHARED_KNOWLEDGE_KEY, next ? 'on' : 'off'); })}
     </View>) : null}
-    {btn(`◎ Célok ${showGoalsSection ? '▲' : '▼'}`, showGoalsSection, () => setShowGoalsSection(!showGoalsSection))}
+    {btn(`◎ Célok · ● Aktív ${VORQI_CORE_GOALS.filter((g: any) => isGoalEnabled(memory, g.id)).length}/${VORQI_CORE_GOALS.length} ${showGoalsSection ? '▲' : '▼'}`, showGoalsSection, () => setShowGoalsSection(!showGoalsSection))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Moderáció · fejlesztés · 32 nyelv · saját szerver</Text>
     {showGoalsSection ? (<View>
     <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI minden javaslata ezekhez a célokhoz kötődik. Zárolt cél nem kapcsolható ki.</Text>
