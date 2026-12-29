@@ -34,3 +34,10 @@ test('XP-sáv csak profilban, Küldetések csak saját profilon', () => {
   assert.match(read('creator-profile.tsx'), /<XpBar xp=\{creatorXp\} ownProfile=\{isOwnProfile\} \/>/);
   for (const f of ['home.tsx','comments.tsx','live.tsx','notifications.tsx']) assert.doesNotMatch(read(f), /XpBar/, f);
 });
+
+test('XP-sáv buborék hatás, arany vonalkeret nélkül', () => {
+  const bar = read('components/XpBar.tsx');
+  assert.doesNotMatch(bar, /borderColor: '#B98A3E'/);
+  assert.match(bar, /rgba\(190,230,255/);
+  assert.match(bar, /rgba\(255,255,255,0\.55\)/);
+});
