@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { useAppTheme } from '@/lib/appTheme';
 
 const items = [
   { icon: 'videocam', title: 'Videó rögzítése', subtitle: 'Kamera', action: 'camera' },
@@ -18,6 +19,7 @@ const items = [
 ] as const;
 
 export default function Create() {
+  useAppTheme();
   const [busy, setBusy] = useState(false);
 
   async function pickMedia(action: 'camera' | 'video' | 'photos') {
@@ -67,7 +69,7 @@ export default function Create() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
       <View style={{ paddingTop: 12, paddingBottom: 18 }}>
-        <Text style={{ color: '#A8C7E3', fontSize: 10, fontWeight: '900', letterSpacing: 3.5 }}>V O R Q Y N E  /  C R E A T E</Text>
+        <Text style={{ color: C.cyan, fontSize: 10, fontWeight: '900', letterSpacing: 3.5 }}>V O R Q Y N E  /  C R E A T E</Text>
         <Text style={{ color: C.white, fontSize: 31, fontWeight: '900', letterSpacing: -1, marginTop: 9 }}>Alkoss valami újat.</Text>
         <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 6 }}>A következő pillanatod itt kezdődik.</Text>
       </View>
@@ -76,7 +78,7 @@ export default function Create() {
         <LinearGradient colors={['#3D83C1', '#306899', '#20204A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 126, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 10 }}>
             <Text style={{ color: '#F9F0DA', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 }}>VORQYNE LIVE</Text>
-            <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', marginTop: 7 }}>Indíts élő adást</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', marginTop: 7 }}>Indíts élő adást</Text>
             <Text style={{ color: '#D7E6F3', fontSize: 12, marginTop: 5 }}>Kapcsolódj a közösségedhez valós időben.</Text>
           </View>
           <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: '#FFFFFF24', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF55' }}>
@@ -99,14 +101,14 @@ export default function Create() {
               <Ionicons name={item.icon as any} size={23} color={index === 0 ? '#EED394' : '#A8C7E3'} />
             </View>
             <View>
-              <Text style={{ color: C.white, fontWeight: '900', fontSize: 14 }}>{item.title}</Text>
-              <Text style={{ color: C.muted, fontSize: 10, lineHeight: 15, marginTop: 4 }}>{item.subtitle}</Text>
+              <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 14 }}>{item.title}</Text>
+              <Text style={{ color: '#B9C2DC', fontSize: 10, lineHeight: 15, marginTop: 4 }}>{item.subtitle}</Text>
             </View>
-            {busy && index < 3 ? <ActivityIndicator color={C.purple} style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#8BACC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
+            {busy && index < 3 ? <ActivityIndicator color="#E3B95C" style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#8BACC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
           </TouchableOpacity>
         ))}
       </View>
-      <Text style={{ color: '#746A89', fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.</Text>
+      <Text style={{ color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.</Text>
     </Screen>
     <PrimaryNav />
   </SafeAreaView>;

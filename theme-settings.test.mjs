@@ -127,3 +127,19 @@ test('első képsor gombdizájn: grafit elsődleges, pezsgőarany színátmenet,
   // alapértelmezett északi fény a közös képernyőn is
   assert.match(read('PremiumUI.tsx'), /<AuroraBackdrop \/>/);
 });
+
+test('világos mód: Alkotás sötét kártyáin a szöveg világos marad minden témában', () => {
+  const create = read('create.tsx');
+  assert.match(create, /useAppTheme\(\)/);
+  // C.white világos módban fekete, a kártya viszont fix sötét (#111528):
+  // kártyacím/alcím és LIVE cím fix világos szín, nem témázott.
+  assert.match(create, /backgroundColor: '#111528'/);
+  assert.match(create, /color: '#FAFCFE', fontWeight: '900', fontSize: 14/);
+  assert.match(create, /color: '#B9C2DC', fontSize: 10/);
+  assert.match(create, /color: '#FFFFFF', fontSize: 23/);
+  assert.doesNotMatch(create, /color: ?C\.white, fontWeight: '900', fontSize: 14/);
+  const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) /
+    (Math.min(luminance(a), luminance(b)) + 0.05);
+  assert.ok(ratio('#FAFCFE', '#111528') > 10, 'kártyacím kontrasztja erős');
+  assert.ok(ratio('#B9C2DC', '#111528') > 7, 'kártya alcím kontrasztja erős');
+});
