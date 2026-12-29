@@ -13,3 +13,14 @@ test('OWNER VORQI egyablakos avatarral és lenyitható részekkel', () => {
   assert.match(s, /Írj VORQI-nak magyarul/);
   assert.doesNotMatch(s, /OWNER parancsok · tudásbázis alapján/);
 });
+test('Célok egyértelmű Aktív/Inaktív jelzéssel', () => {
+  assert.match(s, /● Aktív · zárolt/);
+  assert.match(s, /● Aktív/);
+  assert.match(s, /○ Inaktív/);
+  assert.match(s, /smallBtn\('Kikapcsolás'/);
+  assert.match(s, /btn\('Bekapcsolás', true/);
+  assert.match(s, /smallBtn\('Jegyzet mentése'/);
+  assert.doesNotMatch(s, /Cél kikapcsolása:/);
+  assert.doesNotMatch(s, /Cél bekapcsolása:/);
+  assert.doesNotMatch(s, /Céljegyzet mentése:/);
+});

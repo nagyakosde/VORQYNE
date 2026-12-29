@@ -168,6 +168,9 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const btn = (label: string, active: boolean, onPress: () => void, disabled = false) => (
     <TouchableOpacity key={label} disabled={disabled} onPress={onPress} style={{ padding: 14, borderRadius: 16, marginBottom: 8, opacity: disabled ? 0.35 : 1, backgroundColor: active ? '#3B0A4D' : '#120A2E' }}>
       <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text></TouchableOpacity>);
+  const smallBtn = (label: string, onPress: () => void) => (
+    <TouchableOpacity key={label} onPress={onPress} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, marginBottom: 8, backgroundColor: '#1B1038', borderWidth: 1, borderColor: '#3B2A5E' }}>
+      <Text style={{ color: '#C9BEE0', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#05040D', paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
       <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#8B5CF6', backgroundColor: '#120A2E', transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
@@ -328,13 +331,18 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     <Text style={{ color: '#8E819E', marginBottom: 10 }}>Moderáció · fejlesztés · 32 nyelv · saját szerver</Text>
     {showGoalsSection ? (<View>
     <Text style={{ color: '#B9AEC8', marginBottom: 10 }}>VORQI minden javaslata ezekhez a célokhoz kötődik. Zárolt cél nem kapcsolható ki.</Text>
-    {VORQI_CORE_GOALS.map((g: any) => (<View key={g.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
-      <Text style={{ color: 'white', fontWeight: '900' }}>{isGoalEnabled(memory, g.id) ? '✓ ' : '✕ '}{g.label}{g.locked ? ' · zárolt' : ''}</Text>
+    {VORQI_CORE_GOALS.map((g: any) => { const goalActive = isGoalEnabled(memory, g.id); return (<View key={g.id} style={{ padding: 14, borderRadius: 16, marginBottom: 10, backgroundColor: '#120A2E' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <Text style={{ color: 'white', fontWeight: '900', flex: 1 }}>{g.label}</Text>
+        <View style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: goalActive ? 'rgba(34,197,94,0.18)' : 'rgba(148,140,165,0.16)', borderWidth: 1, borderColor: goalActive ? '#22C55E' : '#6E6480' }}>
+          <Text style={{ color: goalActive ? '#4ADE80' : '#A79DB8', fontWeight: '900', fontSize: 12 }}>{goalActive ? (g.locked ? '● Aktív · zárolt' : '● Aktív') : '○ Inaktív'}</Text>
+        </View>
+      </View>
       <Text style={{ color: '#B9AEC8', marginTop: 4 }}>{g.description}</Text>
       <TextInput value={goalNotes[g.id] ?? ''} onChangeText={t => setGoalNotes({ ...goalNotes, [g.id]: t })} placeholder="Céljegyzet Ákostól…" placeholderTextColor="#8E819E" multiline style={{ color: 'white', backgroundColor: '#05040D', borderRadius: 12, padding: 12, marginVertical: 8, minHeight: 44 }} />
-      {btn('Céljegyzet mentése: ' + g.label, false, () => saveGoalNote(g.id))}
-      {btn(g.locked ? 'Zárolt cél · mindig aktív' : (isGoalEnabled(memory, g.id) ? 'Cél kikapcsolása: ' + g.label : 'Cél bekapcsolása: ' + g.label), isGoalEnabled(memory, g.id), () => toggleGoal(g.id), g.locked)}
-    </View>))}
+      {smallBtn('Jegyzet mentése', () => saveGoalNote(g.id))}
+      {g.locked ? null : (goalActive ? smallBtn('Kikapcsolás', () => toggleGoal(g.id)) : btn('Bekapcsolás', true, () => toggleGoal(g.id)))}
+    </View>); })}
     </View>) : null}
     {btn(`◇ Memória és szerkesztés ${showMemorySection ? '▲' : '▼'}`, showMemorySection, () => setShowMemorySection(!showMemorySection))}
     <Text style={{ color: '#8E819E', marginBottom: 10 }}>Emlékek megtekintése és módosítása · titok nem kerülhet bele</Text>
