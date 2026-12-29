@@ -35,7 +35,7 @@ export default function Frames(){
   if(!auth.user){setOwned([]);setSelected('');setBalance(null);return;}
   const [{data:frames,error:framesError},{data:profile},{data:wallet},{data:wheel}] = await Promise.all([
    supabase.from('user_frames').select('frame_id').eq('user_id',auth.user.id),
-   supabase.from('profiles').select('frame_id').eq('id',auth.user.id).maybeSingle(),
+   supabase.from('profiles').select('frame_id,role').eq('id',auth.user.id).maybeSingle(),
    supabase.from('vorqyne_coin_wallets').select('balance').eq('user_id',auth.user.id).maybeSingle(),
    supabase.from('wheel_state').select('last_spin_at').eq('user_id',auth.user.id).maybeSingle(),
   ]);
@@ -45,7 +45,7 @@ export default function Frames(){
   // Helyi tároló és minden felület szinkronja az adatbázis-értékkel.
   if(profile?.frame_id){await AsyncStorage.setItem(FRAME_SELECTED_KEY,profile.frame_id);setFrameForUser(auth.user.id,profile.frame_id);}
   setBalance(typeof wallet?.balance==='number'?wallet.balance:null);
-  setUnlimited(false);
+  setUnlimited(profile?.role==='owner');
   setNextSpin(wheel?.last_spin_at?new Date(wheel.last_spin_at).getTime()+86400000:0);
  }
  useEffect(()=>{void load();const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
@@ -60,10 +60,10 @@ export default function Frames(){
  }
  async function buy(f:any){
   if(owned.includes(f.id))return choose(f.id);
-  Alert.alert('Keret vásárlása',`${f.name} · ${f.price} VORQYNE COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
+  Alert.alert('Keret vásárlása',unlimited?`${f.name} · OWNER ∞ VORQYNE COIN (teszt, nem fogy)`:`${f.name} · ${f.price} VORQYNE COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
    setBusy(true);const {data,error}=await supabase.rpc('buy_frame',{p_frame_id:f.id});setBusy(false);
    if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?'Nincs elég VORQYNE COIN egyenleged.':error.message);return;}
-   if(typeof data?.balance==='number')setBalance(data.balance);
+   if(typeof data?.balance==='number')setBalance(data.balance);if(data?.unlimited)setUnlimited(true);
    setOwned(current=>[...new Set([...current,f.id])]);await load();void choose(f.id);
   }}]);
  }
@@ -105,7 +105,7 @@ export default function Frames(){
   {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:C.panel,borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
    <ExpoImage source={frameArtworkFor(f.id) as any} autoplay contentFit="contain" style={{width:96,height:96}}/>
    <Text style={{color:C.white,fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
-   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):f.price+' VORQYNE COIN'}</Text>
+   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):unlimited?f.price+' VORQYNE COIN · ∞ OWNER':f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}
  </PullRefreshScrollView></SafeAreaView>;
