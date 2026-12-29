@@ -155,7 +155,7 @@ test('szabad gyűjtés: injekciós oldal karantén, kivonat nem látszik', async
 });
 
 import { collectOpenWebKnowledge as collectOpenWeb2, VORQI_LEARNING_GOALS as GOALS2, isSafeCollectFinalUrl } from './lib/vorqiSelfLearn.js';
-test('gyűjtés redirect error policyval, átirányított végső URL karantén', async () => {
+test('gyűjtés redirect manual policyval, átirányított végső URL karantén', async () => {
   assert.equal(isSafeCollectFinalUrl('https://127.0.0.1/x'), false);
   let seenOpts = null;
   const fetchFn = async (url, opts) => {
@@ -164,6 +164,21 @@ test('gyűjtés redirect error policyval, átirányított végső URL karantén'
     return { ok: true, url: 'https://127.0.0.1/admin', headers: { get: () => 'text/html' }, text: async () => 'moderation appeal policy community report '.repeat(10) };
   };
   const r = await collectOpenWeb2({ fetchFn, goals: [GOALS2[0]] });
-  assert.equal(seenOpts.redirect, 'error');
+  assert.equal(seenOpts.redirect, 'manual');
   assert.equal(r.proposals[0].status, 'quarantined');
+});
+
+test('kereső átirányítás ellenőrzött címre követve, lite tartalék, nincs találat nem hiba', async () => {
+  const { collectOpenWebKnowledge: collect, VORQI_LEARNING_GOALS: goals } = await import('./lib/vorqiSelfLearn.js');
+  const fetchFn = async (url) => {
+    if (url.includes('html.duckduckgo')) return { ok: false, status: 302, headers: { get: (h) => h === 'location' ? 'https://lite.duckduckgo.com/lite/?q=x' : null }, text: async () => '' };
+    if (url.includes('lite.duckduckgo')) return { ok: true, status: 200, headers: { get: () => 'text/html' }, text: async () => "<a class='result-link' href='https://example.com/moderation'>Moderation appeal</a>" };
+    return { ok: true, status: 200, url, headers: { get: () => 'text/html' }, text: async () => 'community moderation appeal policy report moderator '.repeat(10) };
+  };
+  const r = await collect({ fetchFn, goals: [goals[0]] });
+  assert.equal(r.errors.length, 0); assert.equal(r.proposals.length, 1);
+  const empty = await collect({ fetchFn: async () => ({ ok: true, status: 200, headers: { get: () => 'text/html' }, text: async () => '<p>anomaly</p>' }), goals: [goals[0]] });
+  assert.equal(empty.errors.length, 0); assert.equal(empty.skipped.length, 1);
+  const evil = await collect({ fetchFn: async () => ({ ok: false, status: 302, headers: { get: () => 'https://127.0.0.1/admin' }, text: async () => '' }), goals: [goals[0]] });
+  assert.equal(evil.proposals.length, 0); assert.ok(evil.errors.length >= 1);
 });

@@ -27,3 +27,10 @@ test('sérült állapot biztonságosan tisztul', () => {
   const s = sanitizeMixedState({ enabled: 'x', days: { rossz: { runs: 9 }, '2026-12-29': { runs: -2, fresh: '3' } } });
   assert.equal(s.enabled, true); assert.equal(s.days['2026-12-29'].runs, 0); assert.equal(s.days['2026-12-29'].fresh, 3);
 });
+
+test('napi napló hiba okát is mutatja', () => {
+  const now = new Date('2026-12-29T18:51:00');
+  const s = recordMixedRun(defaultMixedState(), { proposals: [], skipped: [], errors: ['moderation: keresés hiba'] }, now);
+  assert.match(mixedDailyLogText(s, now), /1 hiba/);
+  assert.match(mixedDailyLogText(s, now), /Hiba oka: moderation/);
+});

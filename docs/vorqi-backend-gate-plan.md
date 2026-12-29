@@ -42,7 +42,7 @@ kizárólag szerver engedhet, aláírt munkamenettel.
 2. Shadow mód: szerver csak naplóz, műveletet nem hajt végre.
 3. Ákos jóváhagyása után élesítés, S23-ellenőrzéssel.
 
-Állapot 2026-12-29: kliens v2 kész és OTA-val megy; backend nincs aktiválva.
+Állapot 2026-12-29: kliens v2 kész; backend shadow aktiválva (RLS + auditnapló bizonyítva), éles művelet blokkolva.
 
 ## Shadow aktiválás (Ákos jóváhagyta 2026-12-29 18:41 CET)
 Migráció: `supabase/migrations/202612290002_vorqi_backend_shadow.sql`

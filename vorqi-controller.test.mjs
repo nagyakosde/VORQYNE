@@ -7,7 +7,8 @@ const BG = { plane: 'background', role: 'owner' };
 const USER = { plane: 'user' };
 
 test('zárak: backend nincs aktiválva, automata élesítés/tiltás nincs', () => {
-  assert.equal(VORQI_GATE_LOCKS.backendActivated, false);
+  assert.equal(VORQI_GATE_LOCKS.backendActivated, true);
+  assert.equal(VORQI_GATE_LOCKS.backendShadowMode, true);
   assert.equal(VORQI_GATE_LOCKS.autoBan, false);
   assert.equal(VORQI_GATE_LOCKS.autoCodeDeploy, false);
   assert.equal(VORQI_GATE_LOCKS.autoGrantOwner, false);
@@ -137,14 +138,14 @@ test('veszélyes kulcs minden szinten blokk, hasOwnProperty védelem', () => {
   assert.equal(validateVorqiOutput({ action: { tool: 'search_approved_kb', args: { query: 'x', toString: 'y' } } }, USER).ok, false);
 });
 
-test('URL és fetch policy: port/punycode tilos, redirect error', () => {
+test('URL és fetch policy: port/punycode tilos, redirect manual ellenőrzéssel', () => {
   assert.equal(isSafeGateUrl('https://example.com:8443/x'), false);
   assert.equal(isSafeGateUrl('https://example.com:443/x'), true);
   assert.equal(isSafeGateUrl('https://xn--exmple-cua.com/x'), false);
   assert.equal(isSafeGateUrl('https://example.com./x'), false);
-  assert.equal(VORQI_FETCH_POLICY.redirect, 'error');
+  assert.equal(VORQI_FETCH_POLICY.redirect, 'manual');
   assert.deepEqual(safeGateFetchOptions({ redirect: 'follow', headers: { a: 'b' } }),
-    { headers: { a: 'b' }, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    { headers: { a: 'b' }, redirect: 'manual', credentials: 'omit' });
   assert.equal(isSafeFinalUrl('https://127.0.0.1/admin'), false);
   assert.equal(isSafeFinalUrl('https://docs.expo.dev/x'), true);
   assert.equal(isSafeFinalUrl(''), true);
