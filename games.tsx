@@ -34,11 +34,11 @@ const MATCH_MOVES_PER_TURN = 2;
 const MATCH_TURN_SECONDS = 30;
 const MATCH_WINNER_REWARD = 10;
 const BOOSTER_SHOP = [
-  { id: 'hammer', icon: '🔨', name: 'Kalapács', price: 5, ability: 'Egy kiválasztott követ összetör, lépés nélkül.' },
-  { id: 'shuffle', icon: '🔀', name: 'Keverés', price: 5, ability: 'Újrakeveri a táblát, lépés nélkül.' },
-  { id: 'extra_time', icon: '⏰', name: '+15 másodperc', price: 6, ability: '15 másodperccel több köridő.' },
-  { id: 'extra_move', icon: '✨', name: 'Extra lépés', price: 8, ability: '+1 lépés az aktuális körben.' },
-  { id: 'storm', icon: '⚡', name: 'Neon Vihar töltés', price: 10, ability: 'Azonnal feltölti a Neon Vihar boostert.' },
+  { id: 'hammer', icon: 'hammer', name: 'Kalapács', price: 5, ability: 'Egy kiválasztott követ összetör, lépés nélkül.' },
+  { id: 'shuffle', icon: 'shuffle', name: 'Keverés', price: 5, ability: 'Újrakeveri a táblát, lépés nélkül.' },
+  { id: 'extra_time', icon: 'time', name: '+15 másodperc', price: 6, ability: '15 másodperccel több köridő.' },
+  { id: 'extra_move', icon: 'sparkles', name: 'Extra lépés', price: 8, ability: '+1 lépés az aktuális körben.' },
+  { id: 'storm', icon: 'flash', name: 'Neon Vihar töltés', price: 10, ability: 'Azonnal feltölti a Neon Vihar boostert.' },
 ] as const;
 type BoosterId = typeof BOOSTER_SHOP[number]['id'];
 // Booster mozgásideje képkockánként (48 képkocka x 55 ms előnézet alapján).
@@ -586,7 +586,7 @@ export default function GamesScreen() {
             </TouchableOpacity>
             <TouchableOpacity onPress={useStorm} disabled={stars < 6} accessibilityLabel="Neon Vihar booster"
               style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: stars >= 6 ? '#23272F' : 'rgba(23,41,57,0.85)', alignItems: 'center', justifyContent: 'center', opacity: stars >= 6 ? 1 : 0.55 }}>
-              <Text style={{ fontSize: 20 }}>⚡</Text>
+              <Ionicons name="flash" size={24} color="white" />
             </TouchableOpacity>
             <TouchableOpacity onPress={phase === 'playing' ? forfeit : phase === 'waiting' ? cancelWaiting : start} activeOpacity={0.88} accessibilityLabel="GEMSTORM párbaj csatlakozás"
               style={{ flex: 1, height: 44, borderRadius: 18, overflow: 'hidden', shadowColor: '#22D3EE', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
@@ -610,7 +610,7 @@ export default function GamesScreen() {
               <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: 12 }}>
                 {BOOSTER_SHOP.map(item => (
                   <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(26,46,63,0.92)', borderRadius: 18, padding: 12, marginBottom: 9 }}>
-                    <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(202,151,33,0.22)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 23 }}>{item.icon}</Text></View>
+                    <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(202,151,33,0.22)', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={item.icon as any} size={27} color="white" /></View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: C.white, fontWeight: '900' }}>{item.name}</Text>
                       <Text style={{ color: '#BFD5E8', fontSize: 11 }}>{item.ability}</Text>

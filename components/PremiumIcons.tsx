@@ -67,15 +67,18 @@ function shape(name: string, fill: string, detail: string) {
       </>);
     case 'logo-google': // hivatalos négy színű Google G
       return (<>
-        <Path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
-        <Path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
-        <Path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
-        <Path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12 0-1.386.237-2.72.671-3.961l-6.665-5.688C4.62 16.203 4 19.996 4 24c0 11.045 8.955 20 20 20 11.045 0 20-8.955 20-20 0-1.341-.138-2.65-.389-3.917z" />
+        <Path fill="#FBBC05" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+        <Path fill="#EA4335" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+        <Path fill="#34A853" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+        <Path fill="#4285F4" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12 0-1.386.237-2.72.671-3.961l-6.665-5.688C4.62 16.203 4 19.996 4 24c0 11.045 8.955 20 20 20 11.045 0 20-8.955 20-20 0-1.341-.138-2.65-.389-3.917z" />
       </>);
     case 'logo-apple': // valódi Apple almaforma, harapással és levéllel
       return <Path transform="scale(2)" fill={detail} d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.702" />;
-    case 'logo-facebook': // valódi Facebook f, kék körben fehér jelként is
-      return <Path transform="scale(2)" fill={detail} d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />;
+    case 'logo-facebook': // Meta elsődleges: Facebook Blue kör, fehér f
+      return (<>
+        <Circle cx="24" cy="24" r="23" fill="#0866FF" />
+        <Path transform="scale(2)" fill="#FFFFFF" d="M13.6 21.9v-8h2.7l.4-3.1h-3.1V8.8c0-.9.25-1.5 1.55-1.5h1.66V4.5c-.29-.04-1.27-.12-2.42-.12-2.4 0-4.04 1.46-4.04 4.15v2.27H7.6v3.1h2.74v8a12 12 0 0 0 3.26 0Z" />
+      </>);
     case 'heart':
       return (<>
         <Path d="M24 42C10 32 4.5 24 4.5 16 4.5 9.4 9.3 4.8 15.2 4.8c3.9 0 7.3 2.4 8.8 6 1.5-3.6 4.9-6 8.8-6 5.9 0 10.7 4.6 10.7 11.2C43.5 24 38 32 24 42Z" fill={fill} />
@@ -303,7 +306,7 @@ function shape(name: string, fill: string, detail: string) {
         <Path d="M24 5 45 16 24 27 3 16Z" fill={GOLD} />
         <Path d="M6 26l18 9 18-9M6 35l18 9 18-9" fill="none" stroke={fill} strokeWidth="4.4" strokeLinejoin="round" />
       </>);
-    case 'flag': case 'warning': case 'information':
+    case 'flag':
       return (<>
         <Path d="M12 45V5" stroke={fill} strokeWidth="5" strokeLinecap="round" />
         <Path d="M12 6c8-4 14 4 24 0v16c-10 4-16-4-24 0Z" fill={GOLD} />
@@ -317,6 +320,104 @@ function shape(name: string, fill: string, detail: string) {
       return (<><Circle cx="10" cy="24" r="5" fill={fill} /><Circle cx="24" cy="24" r="5" fill={GOLD} /><Circle cx="38" cy="24" r="5" fill={ICE} /></>);
     case 'square':
       return <Rect x="8" y="8" width="32" height="32" rx="9" fill={fill} opacity="0.6" />;
+    case 'language':
+      return (<>
+        <Circle cx="20" cy="20" r="14" fill={ICE} opacity="0.3" />
+        <Circle cx="20" cy="20" r="14" fill="none" stroke={fill} strokeWidth="3.4" />
+        <Ellipse cx="20" cy="20" rx="6.5" ry="14" fill="none" stroke={GOLD} strokeWidth="2.8" />
+        <Path d="M7 15h26M7 25h26" stroke={fill} strokeWidth="2.8" />
+        <Path d="M31 31h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-5 4v-4h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" fill={GOLD} />
+      </>);
+    case 'help':
+      return (<>
+        <Path d="M24 3l15 12-15 30L9 15Z" fill={fill} opacity="0.45" />
+        <Path d="M18.5 17a5.8 5.8 0 1 1 8.6 5c-2 .9-3.1 2-3.1 4.2" fill="none" stroke={GOLD} strokeWidth="4.6" strokeLinecap="round" />
+        <Circle cx="24" cy="34.5" r="3" fill={detail} />
+      </>);
+    case 'information':
+      return (<>
+        <Circle cx="24" cy="24" r="20" fill={fill} opacity="0.4" />
+        <Circle cx="24" cy="24" r="20" fill="none" stroke={fill} strokeWidth="3.4" />
+        <Circle cx="24" cy="14.5" r="3.2" fill={GOLD} />
+        <Rect x="21.4" y="21" width="5.2" height="14" rx="2.6" fill={GOLD} />
+      </>);
+    case 'warning':
+      return (<>
+        <Path d="M24 5 45 41a3 3 0 0 1-2.6 4.5H5.6A3 3 0 0 1 3 41Z" fill={GOLD} />
+        <Rect x="21.6" y="19" width="4.8" height="13" rx="2.4" fill={GRAPHITE} />
+        <Circle cx="24" cy="38" r="2.8" fill={GRAPHITE} />
+      </>);
+    case 'shirt':
+      return (<>
+        <Path d="M17 6 5 13l5 10 5-2.5V43a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V20.5L38 23l5-10-12-7a7 7 0 0 1-14 0Z" fill={fill} />
+        <Path d="M17 6a7 7 0 0 0 14 0l-2.2-1.4a5.4 5.4 0 0 1-9.6 0Z" fill={GOLD} />
+        <Path d="M24 22l2.2 4.4 4.8.7-3.5 3.4.8 4.8L24 33l-4.3 2.3.8-4.8-3.5-3.4 4.8-.7Z" fill={ICE} />
+      </>);
+    case 'footsteps': case 'shoe':
+      return (<>
+        <Path d="M5 33c8 0 12-3 17-7l6 4c5 3 10 4 15 4v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" fill={fill} />
+        <Path d="M5 37h38" stroke={GOLD} strokeWidth="4" />
+        <Path d="M24 24l4-6M30 27l4-6" stroke={ICE} strokeWidth="3.6" strokeLinecap="round" />
+      </>);
+    case 'sunny':
+      return (<>
+        <Circle cx="24" cy="24" r="10" fill={GOLD} />
+        {[0,45,90,135,180,225,270,315].map(a => <Rect key={a} x="22.4" y="3" width="3.2" height="9" rx="1.6" fill={fill} transform={`rotate(${a} 24 24)`} />)}
+      </>);
+    case 'radio-on':
+      return (<><Circle cx="24" cy="24" r="18" fill="none" stroke={fill} strokeWidth="4.4" /><Circle cx="24" cy="24" r="9" fill={GOLD} /></>);
+    case 'radio-off':
+      return (<><Circle cx="24" cy="24" r="18" fill={fill} opacity="0.18" /><Circle cx="24" cy="24" r="18" fill="none" stroke={fill} strokeWidth="4.4" /></>);
+    case 'hammer':
+      return (<>
+        <Path d="M28 4h13a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-7-7Z" fill={fill} />
+        <Path d="M27 13 8 36a5 5 0 0 0 7 7l19-23Z" fill={GOLD} />
+      </>);
+    case 'shuffle':
+      return (<>
+        <Path d="M6 14h9c9 0 12 20 21 20h6M6 34h9c4.5 0 7.5-5 10.5-10" fill="none" stroke={fill} strokeWidth="4.6" strokeLinecap="round" />
+        <Path d="M36 8l7 6-7 6M36 28l7 6-7 6" fill="none" stroke={GOLD} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+      </>);
+    case 'time': case 'clock':
+      return (<>
+        <Circle cx="24" cy="26" r="17" fill={fill} opacity="0.4" />
+        <Circle cx="24" cy="26" r="17" fill="none" stroke={fill} strokeWidth="3.6" />
+        <Path d="M24 16v10l7 5" fill="none" stroke={GOLD} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M17 4h14M24 4v5" stroke={GOLD} strokeWidth="4.4" strokeLinecap="round" />
+      </>);
+    case 'mic':
+      return (<>
+        <Rect x="18" y="4" width="12" height="24" rx="6" fill={fill} />
+        <Path d="M11 22a13 13 0 0 0 26 0M24 35v8M15 44h18" fill="none" stroke={GOLD} strokeWidth="4.4" strokeLinecap="round" />
+      </>);
+    case 'cart':
+      return (<>
+        <Path d="M4 7h6l5 27h25l5-19H12" fill="none" stroke={fill} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx="18" cy="42" r="3.6" fill={GOLD} /><Circle cx="37" cy="42" r="3.6" fill={GOLD} />
+      </>);
+    case 'brain':
+      return (<>
+        <Path d="M24 8a9 9 0 0 0-16 5 10 10 0 0 0 2 19 9 9 0 0 0 14 6Z" fill={fill} opacity="0.55" />
+        <Path d="M24 8a9 9 0 0 1 16 5 10 10 0 0 1-2 19 9 9 0 0 1-14 6Z" fill={ICE} opacity="0.55" />
+        <Path d="M24 8v30" stroke={GOLD} strokeWidth="3.4" />
+      </>);
+    case 'rocket':
+      return (<>
+        <Path d="M24 3c7 6 10 14 10 24l-10 8-10-8c0-10 3-18 10-24Z" fill={fill} />
+        <Circle cx="24" cy="18" r="5" fill={ICE} />
+        <Path d="M14 27l-7 11 9-3M34 27l7 11-9-3M20 37c1 4 7 4 8 0l-4 8Z" fill={GOLD} />
+      </>);
+    case 'camera-reverse':
+      return (<>
+        <Rect x="4" y="12" width="40" height="28" rx="8" fill={fill} opacity="0.5" />
+        <Circle cx="24" cy="26" r="8" fill={fill} /><Circle cx="24" cy="26" r="3.4" fill={GOLD} />
+        <Path d="M33 6a11 11 0 0 1 9 7M15 6a11 11 0 0 0-9 7" fill="none" stroke={GOLD} strokeWidth="3.6" strokeLinecap="round" />
+      </>);
+    case 'stop':
+      return (<>
+        <Circle cx="24" cy="24" r="20" fill={fill} opacity="0.35" />
+        <Rect x="15" y="15" width="18" height="18" rx="4" fill={GOLD} />
+      </>);
     default:
       return (<>
         <Path d="M24 3l4.5 15L44 22.5 28.5 27 24 43l-4.5-16L4 22.5 19.5 18Z" fill={fill} />
@@ -334,7 +435,8 @@ function normalize(name: string): string {
     'musical-notes': 'music', 'stats-chart': 'stats', 'bar-chart': 'stats',
     analytics: 'stats', 'document-text': 'document', 'folder-open': 'folder',
     'information-circle': 'information', 'ellipsis-horizontal': 'ellipsis',
-    'radio-button-on': 'checkmark', 'radio-button-off': 'square',
+    'radio-button-on': 'radio-on', 'radio-button-off': 'radio-off', 'bag-handle': 'bag',
+    'help-circle': 'help', check: 'checkmark', language: 'language', sunny: 'sunny', shirt: 'shirt', footsteps: 'footsteps',
     'arrow-up-right-box': 'share', 'arrow-forward-circle': 'chevron-forward',
     'checkmark-done': 'checkmark', 'add-circle': 'plus', film: 'play',
     'play-circle': 'play', images: 'image', 'volume-high': 'volume',
