@@ -20,6 +20,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 import { loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
+import { useT } from '@/lib/i18n/translations';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string; visibility?: string; thumbnail_url?: string | null; external_key?: string | null };
 
@@ -47,6 +48,7 @@ let profileSnapshotCache: ProfileSnapshot | null = null;
 
 export default function Profile() {
  useAppTheme();
+ const t=useT();
   const cached = profileSnapshotCache;
   const hasLoadedRef = useRef(Boolean(cached));
   const [myPosts, setMyPosts] = useState<Post[]>(cached?.myPosts ?? []);
@@ -226,8 +228,8 @@ export default function Profile() {
     { key:'uploads', icon:'grid', label:'Feltöltött videók' },
     { key:'private', icon:'lock-closed-outline', label:'Privát videók' },
     { key:'reposts', icon:'repeat-outline', label:'Újraközlések' },
-    { key:'saved', icon:'bookmark-outline', label:'Mentett videók' },
-    { key:'liked', icon:'heart-outline', label:'Kedvelt videók' },
+    { key:'saved', icon:'bookmark-outline', label:t('saved') },
+    { key:'liked', icon:'heart-outline', label:t('likes') },
   ] as const;
   const emptyText = activeTab==='private' ? 'Nincs privát videód.' : activeTab==='reposts' ? 'Még nincs újraközlésed.' : activeTab==='saved' ? 'Még nincs mentett videód.' : activeTab==='liked' ? 'Még nincs kedvelt videód.' : 'A közzétett videóid itt jelennek majd meg.';
 
@@ -275,9 +277,9 @@ export default function Profile() {
 
           <View style={{ flexDirection: 'row', marginHorizontal: 16, marginTop: 16, paddingVertical: 6 }}>
             {[
-              { value: following, label: 'Követés', color:C.white },
-              { value: followers, label: 'Követő', color:C.white },
-              { value: likes, label: 'Lájk', color:C.white },
+              { value: following, label: t('followingCount'), color:C.white },
+              { value: followers, label: t('followers'), color:C.white },
+              { value: likes, label: t('likes'), color:C.white },
             ].map(item => (
               <View key={item.label} style={{ flex: 1, alignItems: 'center' }}>
                 <Text style={{ color: item.color, fontSize: 22, fontWeight: '900' }}>{item.value}</Text>
@@ -292,21 +294,21 @@ export default function Profile() {
               <LinearGradient colors={['#3A414D','#23272F','#12161D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.55)'}}/>
                 <Ionicons name="create-outline" size={16} color="white" />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontWeight:'900',fontSize:12}}>{userId ? 'Profil szerkesztése' : 'BEJELENTKEZÉS'}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontWeight:'900',fontSize:12}}>{userId ? t('profileEdit') : t('login')}</Text>
               </LinearGradient>
             </TouchableOpacity>
             <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
               <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
                 <Ionicons name="share-social-outline" size={16} color={C.white} />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:12,fontWeight:'900'}}>Megosztás</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:12,fontWeight:'900'}}>{t('share')}</Text>
               </LinearGradient>
             </TouchableOpacity>
             <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
               <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
                 <Ionicons name="chatbubble" size={15} color="#CA9721" />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>Üzenetek</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>{t('messages')}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>

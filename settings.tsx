@@ -109,10 +109,10 @@ export default function Settings(){
    </View>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>FIÓK ÉS BIZTONSÁG</Text>
-    <Link icon="person-circle-outline" label="Profil szerkesztése" description="Név, felhasználónév és profilkép" route="/profile-edit"/>
-    <Link icon="shield-checkmark-outline" label="Adatvédelem" description="Láthatóság és fiókbiztonság" route="/privacy"/>
+    <Link icon="person-circle-outline" label={t('profileEdit')} description="Név, felhasználónév és profilkép" route="/profile-edit"/>
+    <Link icon="shield-checkmark-outline" label={t('privacy')} description="Láthatóság és fiókbiztonság" route="/privacy"/>
     <Link icon="notifications-outline" label={t('notifications')} description="Értesítési központ és olvasatlan események" route="/notifications"/>
-    <Link icon="language-outline" label="Nyelv" description="Az alkalmazás nyelvének kiválasztása" route="/language"/>
+    <Link icon="language-outline" label={t('language')} description="Az alkalmazás nyelvének kiválasztása" route="/language"/>
    </GlassCard>
 
    <GlassCard style={{padding:16,marginBottom:13}}>

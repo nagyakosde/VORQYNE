@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useT } from '@/lib/i18n/translations';
 import { View, Text, SafeAreaView, Alert, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -18,6 +19,7 @@ import { reservedProfileNameError } from '@/lib/profileName';
 const inputStyle = { height: 52, borderRadius: 17, borderWidth: 1, borderColor: '#456B8C', backgroundColor:C.input, paddingHorizontal: 15, color: C.white, marginBottom: 11, fontSize: 14 } as const;
 
 export default function Register() {
+ const t=useT();
   const [username,setUsername]=useState('');
   const [nickname,setNickname]=useState('');
   const [realName,setRealName]=useState('');
@@ -94,9 +96,9 @@ export default function Register() {
     finally{setLoading(false);}
   }
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><Screen>
-    <TouchableOpacity onPress={()=>router.back()} style={{height:44,justifyContent:'center',flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:7}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>Vissza</Text></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.back()} style={{height:44,justifyContent:'center',flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:7}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>{t('back')}</Text></TouchableOpacity>
     <View style={{alignItems:'center',marginTop:10,marginBottom:20}}><BrandMark size={64}/><View style={{marginTop:5}}><Wordmark small/></View></View>
-    <H title="Regisztráció" sub="Hozd létre a saját VORQYNE-fiókodat!"/>
+    <H title={t('register')} sub="Hozd létre a saját VORQYNE-fiókodat!"/>
     <GlassCard>
       <Text style={{color:C.muted,fontSize:11,marginBottom:6}}>Felhasználónév · 3–24 karakter · maximum 24 karakter</Text>
       <TextInput value={username} onChangeText={v=>{setUsername(v.replace(/[^a-zA-Z0-9_@]/g,''));setUsernameState('idle');}} onBlur={()=>{void checkUsername();}} placeholder="" placeholderTextColor={C.muted} autoCapitalize="none" autoCorrect={false} maxLength={25} style={inputStyle}/>

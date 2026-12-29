@@ -1,4 +1,5 @@
 import {useAppTheme} from '@/lib/appTheme';
+import { useT } from '@/lib/i18n/translations';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -35,6 +36,7 @@ const filters = [
 type Profile = { id: string; username: string | null; display_name: string; avatar_url?: string | null; role?: string | null };
 
 export default function Explore() {
+ const t=useT();
  useAppTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Profile[]>([]);
@@ -127,12 +129,12 @@ export default function Explore() {
           </View>
         </View>
 
-        <Text style={{ color:C.white, fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>Felfedezés</Text>
+        <Text style={{ color:C.white, fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>{t('explore')}</Text>
         <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 2, marginBottom: 8 }}>Fedezd fel, ami inspirál.</Text>
 
         <LinearGradient colors={[C.panel2, C.panel, C.bg2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 15, paddingRight: 5, marginBottom: 8, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
           <Ionicons name="search" size={21} color="#CA9721" />
-          <TextInput value={query} onChangeText={setQuery} placeholder="Keresés alkotók, videók, hashtagek..." placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
+          <TextInput value={query} onChangeText={setQuery} placeholder={t('search')+'...'} placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Keresés törlése" style={{ padding: 6 }}><Ionicons name="close-circle" size={20} color="#BFD1E0" /></TouchableOpacity>}
           <TouchableOpacity onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Beállítások" activeOpacity={0.85}>
             <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
@@ -207,7 +209,7 @@ export default function Explore() {
         {query.trim().length >= 2 ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>Keresési találatok</Text>
+              <Text style={{ color: C.white, fontWeight: '900', fontSize: 17 }}>{t('search')}</Text>
               <Text style={{ color: '#BAAFC9', fontSize: 11 }}>{results.length} alkotó · {videoResults.length} videó</Text>
             </View>
             {loading ? <ActivityIndicator color="#CA9721" style={{ margin: 22 }} /> :

@@ -1,4 +1,5 @@
 import {useAppTheme} from '@/lib/appTheme';
+import { useT } from '@/lib/i18n/translations';
 import {C} from '@/lib/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
@@ -24,6 +25,7 @@ const tabs: Tab[] = ['Neked', 'Követed', 'Trending', 'Mentett'];
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function Videos() {
+ const t=useT();
  useAppTheme();
   const [tab, setTab] = useState<Tab>('Neked');
   const [query, setQuery] = useState('');
@@ -123,12 +125,12 @@ export default function Videos() {
           </View>
         </View>
 
-        <Text style={{ color: 'white', fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>Videók</Text>
+        <Text style={{ color: 'white', fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>{t('videos')}</Text>
         <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 2, marginBottom: 8 }}>Nézd vissza a pillanatokat.</Text>
 
         <LinearGradient colors={['#121F2B', '#1B3A56', '#132230']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 15, paddingRight: 5, marginBottom: 10, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
           <Ionicons name="search" size={21} color="#CA9721" />
-          <TextInput value={query} onChangeText={setQuery} placeholder="Keresés videók és alkotók között..." placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: 'white', marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
+          <TextInput value={query} onChangeText={setQuery} placeholder={t('search')+'...'} placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: 'white', marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Keresés törlése" style={{ padding: 6 }}><Ionicons name="close-circle" size={20} color="#BFD1E0" /></TouchableOpacity>}
           <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="options-outline" size={23} color="white" />

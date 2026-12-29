@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/translations';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, StatusBar, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ const socialProviders = [
 ] as const;
 
 export default function Login() {
+ const t=useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -85,7 +87,7 @@ export default function Login() {
         <KeyboardSafeView><ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
           <TouchableOpacity onPress={() => router.canGoBack() ? router.back() : router.replace('/')} accessibilityRole="button" style={{ height: 42, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
             <Ionicons name="chevron-back" size={22} color="white" />
-            <Text style={{ color: '#DDE8F2', fontWeight: '700', fontSize: 12 }}>Vissza</Text>
+            <Text style={{ color: '#DDE8F2', fontWeight: '700', fontSize: 12 }}>{t('back')}</Text>
           </TouchableOpacity>
 
           <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 27 }}>
@@ -96,7 +98,7 @@ export default function Login() {
           </View>
 
           <Text style={{ color: '#FAFCFD', fontSize: 29, fontWeight: '900', textAlign: 'center', marginBottom: 22 }}>
-            Bejelentkezés
+            {t('login')}
           </Text>
 
           <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#C9A24B', backgroundColor: '#141E26C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
@@ -119,7 +121,7 @@ export default function Login() {
 
           <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#CA9721', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
             <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F4E4BE', borderRadius: 30 }}>
-              {loading ? <ActivityIndicator color="white" /> : <Text style={{ color: '#1A1405', fontSize: 16, fontWeight: '900' }}>BEJELENTKEZÉS</Text>}
+              {loading ? <ActivityIndicator color="white" /> : <Text style={{ color: '#1A1405', fontSize: 16, fontWeight: '900' }}>{t('login')}</Text>}
             </LinearGradient>
           </TouchableOpacity>
 
@@ -140,7 +142,7 @@ export default function Login() {
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 26, paddingBottom: 8 }}>
             <Text style={{ color: '#DDE6ED', fontSize: 13 }}>Nincs fiókod? </Text>
-            <Text onPress={() => router.push('/register')} style={{ color: '#CA9721', fontSize: 13, fontWeight: '900' }}>Regisztráció</Text>
+            <Text onPress={() => router.push('/register')} style={{ color: '#CA9721', fontSize: 13, fontWeight: '900' }}>{t('register')}</Text>
           </View>
         </ScrollView></KeyboardSafeView>
       </LinearGradient>
