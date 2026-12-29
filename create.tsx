@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/PremiumUI';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { useAppTheme } from '@/lib/appTheme';
-import { useT, type TKey } from '@/lib/i18n/translations';
+import { useT, type TKey, useTr} from '@/lib/i18n/translations';
 
 const items = [
   { icon: 'videocam', titleKey: 'recordVideo', subtitle: 'Kamera', action: 'camera' },
@@ -21,7 +21,7 @@ const items = [
 
 export default function Create() {
   useAppTheme();
-  const t=useT();
+  const t=useT(); const tr=useTr();
   const [busy, setBusy] = useState(false);
 
   async function pickMedia(action: 'camera' | 'video' | 'photos') {
@@ -32,14 +32,14 @@ export default function Create() {
       if (action === 'camera') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          Alert.alert('Kameraengedély szükséges', 'A videó rögzítéséhez engedélyezd a kamera használatát.');
+          Alert.alert('Kameraengedély szükséges', tr("A videó rögzítéséhez engedélyezd a kamera használatát."));
           return;
         }
         result = await ImagePicker.launchCameraAsync({ mediaTypes: ['videos'], videoMaxDuration: 180, quality: 1 });
       } else {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-          Alert.alert('Galériaengedély szükséges', 'A tartalom kiválasztásához engedélyezd a galéria elérését.');
+          Alert.alert('Galériaengedély szükséges', tr("A tartalom kiválasztásához engedélyezd a galéria elérését."));
           return;
         }
         result = await ImagePicker.launchImageLibraryAsync({
@@ -53,7 +53,7 @@ export default function Create() {
         router.push({ pathname: '/publish', params: { assetUri: asset.uri, mediaType: asset.type || (action === 'photos' ? 'image' : 'video'), assetCount: String(result.assets.length) } });
       }
     } catch (error) {
-      Alert.alert('Nem sikerült megnyitni', error instanceof Error ? error.message : 'Próbáld újra.');
+      Alert.alert('Nem sikerült megnyitni', error instanceof Error ? error.message : tr("Próbáld újra."));
     } finally {
       setBusy(false);
     }
@@ -73,7 +73,7 @@ export default function Create() {
       <View style={{ paddingTop: 12, paddingBottom: 18 }}>
         <Text style={{ color: C.cyan, fontSize: 10, fontWeight: '900', letterSpacing: 3.5 }}>V O R Q Y N E  /  C R E A T E</Text>
         <Text style={{ color: C.white, fontSize: 31, fontWeight: '900', letterSpacing: -1, marginTop: 9 }}>{t('createContent')}</Text>
-        <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 6 }}>A következő pillanatod itt kezdődik.</Text>
+        <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 6 }}>{tr("A következő pillanatod itt kezdődik.")}</Text>
       </View>
 
       <TouchableOpacity onPress={() => open('live')} activeOpacity={0.88} disabled={busy} style={{ marginBottom: 18, borderRadius: 23, overflow: 'hidden' }}>
@@ -81,7 +81,7 @@ export default function Create() {
           <View style={{ flex: 1, paddingRight: 10 }}>
             <Text style={{ color: '#F9F0DA', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 }}>VORQYNE LIVE</Text>
             <Text style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', marginTop: 7 }}>{t('startLive')}</Text>
-            <Text style={{ color: '#D7E6F3', fontSize: 12, marginTop: 5 }}>Kapcsolódj a közösségedhez valós időben.</Text>
+            <Text style={{ color: '#D7E6F3', fontSize: 12, marginTop: 5 }}>{tr("Kapcsolódj a közösségedhez valós időben.")}</Text>
           </View>
           <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: '#FFFFFF24', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF55' }}>
             <Ionicons name="radio" size={29} color="white" />
@@ -91,7 +91,7 @@ export default function Create() {
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
         <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>{t('createContent')}</Text>
-        <Text style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>VÁLASSZ FORMÁTUMOT</Text>
+        <Text style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>{tr("VÁLASSZ FORMÁTUMOT")}</Text>
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
@@ -110,7 +110,7 @@ export default function Create() {
           </TouchableOpacity>
         ))}
       </View>
-      <Text style={{ color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.</Text>
+      <Text style={{ color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>{tr("A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.")}</Text>
     </Screen>
     <PrimaryNav />
   </SafeAreaView>;

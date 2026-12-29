@@ -14,7 +14,7 @@ import { vorqyneMovie, vorqyneMovie2 } from '@/components/PremiumArtwork';
 import { vorqyneMovie3 } from '@/components/VorqyneMovie3';
 import { vorqyneMovie4 } from '@/components/VorqyneMovie4';
 import { supabase } from './supabase';
-import {useT} from '@/lib/i18n/translations';
+import {useT, useTr} from '@/lib/i18n/translations';
 import ShareSheet from '@/components/ShareSheet';
 import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
@@ -29,7 +29,7 @@ type FeedPost = { id: string; user_id: string; caption: string; media_type: 'vid
 
 export default function Home() {
  useAppTheme();
-  const t=useT();
+  const t=useT(); const tr=useTr();
   const { isOwner } = useIsOwner();
   const params=useLocalSearchParams<{postId?:string;movieIndex?:string;tab?:string}>();
   const [tab, setTab] = useState<'Követed' | 'Neked' | 'Trending'>(params.tab==='Követed'||params.tab==='Trending'?params.tab:'Neked');
@@ -160,7 +160,7 @@ export default function Home() {
           if (active) { setLikeCount(count ?? 0); setSaved(false); }
         }
       } catch (error) {
-        if (active) Alert.alert('Videófolyam', error instanceof Error ? error.message : 'Nem sikerült betölteni a tartalmakat.');
+        if (active) Alert.alert('Videófolyam', error instanceof Error ? error.message : tr("Nem sikerült betölteni a tartalmakat."));
       } finally {
         if (active) setLoading(false);
       }
@@ -242,7 +242,7 @@ export default function Home() {
 
   async function toggleLike() {
     if (!post) { const next=!liked; setLiked(next); setLikeCount(v=>Math.max(0,v+(next?1:-1))); return; }
-    if (!currentUserId) { const {data}=await supabase.auth.getSession(); if(!data.session){Alert.alert('Bejelentkezés szükséges','A kedveléshez jelentkezz be.');return;} setCurrentUserId(data.session.user.id); }
+    if (!currentUserId) { const {data}=await supabase.auth.getSession(); if(!data.session){Alert.alert('Bejelentkezés szükséges',tr("A kedveléshez jelentkezz be."));return;} setCurrentUserId(data.session.user.id); }
     const next = !liked;
     setLiked(next);
     setLikeCount(value => Math.max(0, value + (next ? 1 : -1)));
@@ -258,7 +258,7 @@ export default function Home() {
 
   async function toggleBookmark() {
     if (!post) { setSaved(!saved); return; }
-    if (!currentUserId) { Alert.alert('Bejelentkezés szükséges','A mentéshez jelentkezz be.'); return; }
+    if (!currentUserId) { Alert.alert('Bejelentkezés szükséges',tr("A mentéshez jelentkezz be.")); return; }
     const next = !saved;
     setSaved(next);
     const result = next
@@ -298,13 +298,13 @@ export default function Home() {
           ? <VideoView key="movie" player={moviePlayer} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />
           : <VideoView key="real" player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="contain" nativeControls={false} />}
       {loading && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}><ActivityIndicator size="large" color={C.purple} /></View>}
-      {!loading && !post && tab === 'Neked' && ownerVideoStates.length > 0 && !ownerVideoStates[movieIndex]?.canView && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28,backgroundColor:C.bg2}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:C.white,fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>Ez a videó nem elérhető</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>Privát, követői vagy törölt tartalom.</Text></View>}
+      {!loading && !post && tab === 'Neked' && ownerVideoStates.length > 0 && !ownerVideoStates[movieIndex]?.canView && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28,backgroundColor:C.bg2}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:C.white,fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>{tr("Ez a videó nem elérhető")}</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>{tr("Privát, követői vagy törölt tartalom.")}</Text></View>}
       {!loading && !post && tab !== 'Neked' && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',paddingHorizontal:26,backgroundColor:C.bg2}}>
         <BrandMark size={58}/>
-        <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>Még nincs új videó</Text>
-        <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.</Text>
+        <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tr("Még nincs új videó")}</Text>
+        <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tr("Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.")}</Text>
         <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#23272F' }}>
-          <Text style={{ color: 'white', fontWeight: '900' }}>Alkotók felfedezése</Text>
+          <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Alkotók felfedezése")}</Text>
         </TouchableOpacity>
       </View>}
 
@@ -346,7 +346,7 @@ export default function Home() {
       {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><LevelBadge level={0} compact role={(postMovieIndex!==null||!post||authorVerified)?'owner':null}/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
         <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
-        <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>#VORQYNE #közösség</Text>
+        <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>{tr("#VORQYNE #közösség")}</Text>
       </View>}
 
     </View>

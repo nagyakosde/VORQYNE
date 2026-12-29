@@ -1,3 +1,4 @@
+import {useTr} from '@/lib/i18n/translations';
 import { useAppTheme } from '@/lib/appTheme';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { C } from '@/lib/theme';
@@ -18,7 +19,7 @@ import { DEFAULT_SETTINGS, LEVEL_GROUPS, LEVEL_SETTINGS_KEY, REQUIREMENT_LABELS,
 type Row = { id: string; username?: string; display_name?: string; role?: string; verified?: boolean; xp: number; level: number };
 const TABS = ['Ranglista', 'Küldetések', 'Szintek'] as const;
 
-export default function Leaderboard() {
+export default function Leaderboard() { const tr=useTr();
   useAppTheme();
   const params = useLocalSearchParams<{tab?:string}>();
   const [tab, setTab] = useState<(typeof TABS)[number]>(params.tab==='Küldetések'?'Küldetések':params.tab==='Szintek'?'Szintek':'Ranglista');
@@ -67,7 +68,7 @@ export default function Leaderboard() {
     setSettings(next);
     await AsyncStorage.setItem(LEVEL_SETTINGS_KEY, JSON.stringify(next));
     const { error } = await supabase.from('level_settings').upsert({ id: 1, settings: next, updated_at: new Date().toISOString() });
-    Alert.alert('Mentve', error ? 'Helyben mentve. Éles backend aktiválás után mindenkinél érvényes lesz.' : 'Mentve és backendbe írva.');
+    Alert.alert('Mentve', error ? tr("Helyben mentve. Éles backend aktiválás után mindenkinél érvényes lesz.") : tr("Mentve és backendbe írva."));
   }
   function saveLevelDraft() {
     const patch: any = {};
@@ -88,12 +89,12 @@ export default function Leaderboard() {
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <Ionicons name="trophy" size={30} />
           <Text style={{ color: C.white, fontSize: 24, fontWeight: '900', marginLeft: 8, flex: 1 }}>Ranglista</Text>
-          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Bezárás" style={{ padding: 7 }}><Ionicons name="close" size={28} color="white" /></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.back()} accessibilityLabel={tr("Bezárás")} style={{ padding: 7 }}><Ionicons name="close" size={28} color="white" /></TouchableOpacity>
         </View>
 
         {role !== 'owner' && <LinearGradient colors={['#3A414D', '#23272F', '#12161D']} style={{ borderRadius: 24, padding: 16, marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: '#FAFCFE', fontSize: 18, fontWeight: '900' }}>Saját szinted</Text>
+            <Text style={{ color: '#FAFCFE', fontSize: 18, fontWeight: '900' }}>{tr("Saját szinted")}</Text>
             <LevelBadge level={myLevel} role={role} />
           </View>
           <Text style={{ color: '#B9C2DC', marginTop: 6 }}>{myXp.toLocaleString('hu-HU')} XP{myLevel < 100 ? ` · következő szint: ${xpForLevel(myLevel + 1).toLocaleString('hu-HU')} XP` : ' · maximum szint'}</Text>
@@ -106,13 +107,13 @@ export default function Leaderboard() {
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
           {TABS.map(t => (
             <TouchableOpacity key={t} onPress={() => setTab(t)} style={{ flex: 1, borderRadius: 999, paddingVertical: 10, alignItems: 'center', backgroundColor: tab === t ? '#E3B95C' : C.panel2 }}>
-              <Text style={{ color: tab === t ? '#1A1405' : C.white, fontWeight: '900' }}>{t}</Text>
+              <Text style={{ color: tab === t ? '#1A1405' : C.white, fontWeight: '900' }}>{tr(t)}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {loading ? <ActivityIndicator color="#E3B95C" /> : tab === 'Ranglista' ? (
-          rows.length === 0 ? <Text style={{ color: C.muted }}>Még nincs ranglista adat.</Text> :
+          rows.length === 0 ? <Text style={{ color: C.muted }}>{tr("Még nincs ranglista adat.")}</Text> :
           rows.map((row, i) => (
             <View key={row.id} style={[card, i < 3 ? { borderWidth: 1, borderColor: '#E3B95C' } : null]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -147,10 +148,10 @@ export default function Leaderboard() {
 
         {role === 'owner' && (
           <View style={{ marginTop: 18 }}>
-            <Text style={{ color: C.white, fontSize: 20, fontWeight: '900', marginBottom: 8 }}>OWNER szint-szerkesztő</Text>
+            <Text style={{ color: C.white, fontSize: 20, fontWeight: '900', marginBottom: 8 }}>{tr("OWNER szint-szerkesztő")}</Text>
             <View style={card}>
-              <Text style={{ color: C.white, fontWeight: '900', marginBottom: 8 }}>LIVE kapu és XP</Text>
-              {([['liveGateLevel', 'LIVE minimum szint'], ['liveGateFollowers', 'LIVE minimum követő'], ['liveGateAccountDays', 'Fiók minimum (nap)'], ['dailyXpCap', 'Napi XP plafon'], ['xpMultiplier', 'XP szorzó']] as const).map(([k, label]) => (
+              <Text style={{ color: C.white, fontWeight: '900', marginBottom: 8 }}>{tr("LIVE kapu és XP")}</Text>
+              {([['liveGateLevel', 'LIVE minimum szint'], ['liveGateFollowers', tr("LIVE minimum követő")], ['liveGateAccountDays', tr("Fiók minimum (nap)")], ['dailyXpCap', 'Napi XP plafon'], ['xpMultiplier', tr("XP szorzó")]] as const).map(([k, label]) => (
                 <View key={k} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <Text style={{ color: C.muted, flex: 1 }}>{label}</Text>
                   <TextInput keyboardType="numeric" style={input} defaultValue={String(settings[k])}
@@ -159,7 +160,7 @@ export default function Leaderboard() {
               ))}
             </View>
             <View style={card}>
-              <Text style={{ color: C.white, fontWeight: '900' }}>Szint feltételei</Text>
+              <Text style={{ color: C.white, fontWeight: '900' }}>{tr("Szint feltételei")}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 10 }}>
                 <TouchableOpacity onPress={() => { setEditLevel(Math.max(0, editLevel - 1)); setDraft({}); }} style={{ padding: 8 }}><Ionicons name="chevron-back" size={24} /></TouchableOpacity>
                 <LevelBadge level={editLevel} />
@@ -178,12 +179,12 @@ export default function Leaderboard() {
               </TouchableOpacity>
             </View>
             <View style={card}>
-              <Text style={{ color: C.white, fontWeight: '900', marginBottom: 8 }}>Küldetések XP / cél</Text>
+              <Text style={{ color: C.white, fontWeight: '900', marginBottom: 8 }}>{tr("Küldetések XP / cél")}</Text>
               {settings.missions.map((m, idx) => (
                 <View key={m.id} style={{ marginBottom: 10 }}>
                   <Text style={{ color: C.muted }}>{m.title}</Text>
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-                    <TextInput keyboardType="numeric" style={[input, { flex: 1 }]} defaultValue={String(m.target)} accessibilityLabel="Cél"
+                    <TextInput keyboardType="numeric" style={[input, { flex: 1 }]} defaultValue={String(m.target)} accessibilityLabel={tr("Cél")}
                       onEndEditing={e => { const ms = [...settings.missions]; ms[idx] = { ...m, target: Math.max(1, Number(e.nativeEvent.text) || 1) }; saveSettings({ ...settings, missions: ms }); }} />
                     <TextInput keyboardType="numeric" style={[input, { flex: 1 }]} defaultValue={String(m.xp)} accessibilityLabel="XP"
                       onEndEditing={e => { const ms = [...settings.missions]; ms[idx] = { ...m, xp: Math.max(0, Number(e.nativeEvent.text) || 0) }; saveSettings({ ...settings, missions: ms }); }} />

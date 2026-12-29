@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {DeviceEventEmitter} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {TEXT_TRANSLATIONS} from './texts';
 export const LANGUAGE_CHANGED_EVENT='vorqyne-language-changed';
 export type TKey='following'|'forYou'|'trending'|'comment'|'save'|'saved'|'share'|'follow'|'home'|'explore'|'profile'|'create'|'videos'|'settings'|'messages'|'notifications'|'live'|'shop'|'search'|'login'|'register'|'logout'|'cancel'|'delete'|'edit'|'back'|'loading'|'error'|'retry'|'send'|'accept'|'decline'|'gift'|'wallet'|'frames'|'games'|'upload'|'publish'|'privacy'|'terms'|'help'|'about'|'language'|'followers'|'followingCount'|'likes'|'comments'|'views'|'profileEdit'|'startLive'|'createContent'|'recordVideo'|'uploadVideo'|'photoGallery'|'videoEditor'|'drafts'|'liveNow'|'welcomeHeadline'|'community'|'createAccount'|'orContinue'|'chooseLanguage';
 const D:Record<string,Record<TKey,string>>={
@@ -59,3 +60,8 @@ export function useT(){
 }
 
 // Bottom navigation and base UI labels are translated for all supported European languages.
+
+export function useTr(){
+ const lang=useLanguage();
+ return (hu:string)=>lang==='hu'?hu:(TEXT_TRANSLATIONS[lang]?.[hu]||hu);
+}

@@ -1,3 +1,4 @@
+import {useTr} from '@/lib/i18n/translations';
 import {useAppTheme} from '@/lib/appTheme';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, ActivityIndicator, TouchableOpacity, TextInput, Modal, Alert, Image, KeyboardAvoidingView } from 'react-native';
@@ -26,7 +27,7 @@ const fallback: Gift[] = [
 ];
 const tabs = [{ label: 'Népszerű', key: 'all' }, { label: 'Normál', key: 'basic' }, { label: 'Prémium', key: 'premium' }, { label: 'Epikus', key: 'epic' }, { label: 'Legendás', key: 'legendary' }];
 
-export default function Gifts() {
+export default function Gifts() { const tr=useTr();
  useAppTheme();
   // Ákos döntése: ajándék csak LIVE adásban küldhető. Régi videós
   // hivatkozás (postId paraméter) nem nyit ajándékküldést sima videóhoz.
@@ -93,7 +94,7 @@ export default function Gifts() {
   async function savePrice() {
     if (!editGift) return;
     const price = Number(editPrice);
-    if (!Number.isFinite(price) || price <= 0) { Alert.alert('Árazás', 'Adj meg pozitív COIN árat.'); return; }
+    if (!Number.isFinite(price) || price <= 0) { Alert.alert('Árazás', tr("Adj meg pozitív COIN árat.")); return; }
     setOwnerBusy(true);
     const { error } = await supabase.rpc('owner_update_gift_price', { p_gift_id: editGift.id, p_coin_cost: Math.floor(price) });
     setOwnerBusy(false);
@@ -103,7 +104,7 @@ export default function Gifts() {
   async function saveRename() {
     if (!renameGift) return;
     const name = renameName.trim();
-    if (name.length < 2) { Alert.alert('Ajándék neve', 'Adj meg legalább 2 karakteres nevet.'); return; }
+    if (name.length < 2) { Alert.alert('Ajándék neve', tr("Adj meg legalább 2 karakteres nevet.")); return; }
     setOwnerBusy(true);
     const { error } = await supabase.rpc('owner_rename_gift', { p_gift_id: renameGift.id, p_name: name, p_reason: renameReason.trim() || null });
     setOwnerBusy(false);
@@ -127,7 +128,7 @@ export default function Gifts() {
   async function uploadGift() {
     const price = Number(newPrice);
     if (!newName.trim() || !Number.isFinite(price) || price <= 0 || !newImage || !userId) {
-      Alert.alert('Ajándék feltöltése', 'Név, pozitív ár és átlátszó háttérű kép szükséges.'); return;
+      Alert.alert('Ajándék feltöltése', tr("Név, pozitív ár és átlátszó háttérű kép szükséges.")); return;
     }
     setOwnerBusy(true);
     try {
@@ -145,9 +146,9 @@ export default function Gifts() {
       if (error) throw error;
       setUploadOpen(false); setNewName(''); setNewPrice(''); setNewImage(null);
       void refreshStore();
-      Alert.alert('Ajándék feltöltve', 'Az ajándék mindenkinél elérhető, LIVE küldéskor automatikus belépő és eltűnő animációt kap.');
+      Alert.alert('Ajándék feltöltve', tr("Az ajándék mindenkinél elérhető, LIVE küldéskor automatikus belépő és eltűnő animációt kap."));
     } catch (e) {
-      Alert.alert('Ajándék feltöltése', e instanceof Error ? e.message : 'Nem sikerült a feltöltés.');
+      Alert.alert('Ajándék feltöltése', e instanceof Error ? e.message : tr("Nem sikerült a feltöltés."));
     } finally { setOwnerBusy(false); }
   }
 
@@ -156,7 +157,7 @@ export default function Gifts() {
       <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 7 }}>
         <TouchableOpacity accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8,marginBottom:6,alignSelf:'flex-start',paddingVertical:8,paddingRight:14}}><Ionicons name="chevron-back" size={22} color="white"/><Text style={{color:C.white,fontWeight:'800'}}>Vissza</Text></TouchableOpacity>
         <H title="LIVE ajándékok" sub="Ajándék csak LIVE adásban küldhető az élőzőnek, sima videóhoz nem." />
-        <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ez a hivatkozás még egy videóhoz tartozott. Nyiss meg egy élő adást, és ott tudsz ajándékot küldeni.</Text></GlassCard>
+        <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>{tr("Ez a hivatkozás még egy videóhoz tartozott. Nyiss meg egy élő adást, és ott tudsz ajándékot küldeni.")}</Text></GlassCard>
         <GlowButton title="VISSZA A VIDEÓKHOZ" icon="play-circle" onPress={() => router.canGoBack() ? router.back() : router.replace('/home')} />
       </View>
     </SafeAreaView>;
@@ -167,16 +168,16 @@ export default function Gifts() {
     <H title="LIVE ajándékok" sub="Ajándékok, amelyeket nézőként COIN-ért küldhetsz az élőzőnek." />
     <LinearGradient colors={['#203B52', '#17152B', '#101523']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 15, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: '#A3C5E266' }}>
       <CoinMark size={34} />
-      <View style={{ flex: 1, minWidth: 0 }}><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>Elérhető COIN egyenleg · LIVE ajándékokhoz</Text></View>
-      <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: '#3E84C2' }}><Ionicons name="add-circle-outline" size={17} color="white"/><Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>FELTÖLTÉS</Text></TouchableOpacity>
+      <View style={{ flex: 1, minWidth: 0 }}><Text style={{ color: C.white, fontSize: 19, fontWeight: '900' }}>{unlimitedCoins ? '∞' : balance === null ? '—' : balance.toLocaleString('hu-HU')} COIN</Text><Text style={{ color: C.muted, fontSize: 10 }}>{tr("Elérhető COIN egyenleg · LIVE ajándékokhoz")}</Text></View>
+      <TouchableOpacity onPress={() => router.push('/coin-purchase')} style={{ marginLeft: 'auto', flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: '#3E84C2' }}><Ionicons name="add-circle-outline" size={17} color="white"/><Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>{tr("FELTÖLTÉS")}</Text></TouchableOpacity>
     </LinearGradient>
-    {isOwner && <TouchableOpacity onPress={() => setUploadOpen(true)} accessibilityRole="button" accessibilityLabel="OWNER ajándék feltöltése"
+    {isOwner && <TouchableOpacity onPress={() => setUploadOpen(true)} accessibilityRole="button" accessibilityLabel={tr("OWNER ajándék feltöltése")}
       style={{ marginBottom: 12, padding: 13, borderRadius: 14, backgroundColor: '#23272F', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
       <Ionicons name="cloud-upload-outline" size={19} color="white" />
-      <Text style={{ color: 'white', fontWeight: '900' }}>OWNER · Ajándék feltöltése</Text>
+      <Text style={{ color: 'white', fontWeight: '900' }}>{tr("OWNER · Ajándék feltöltése")}</Text>
     </TouchableOpacity>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{tabs.map(t => <Chip key={t.key} label={t.label} active={active === t.key} onPress={() => setActive(t.key)} />)}</View>
-    {loading ? <ActivityIndicator color={C.purple} style={{ margin: 24 }} /> : visible.length === 0 ? <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>Ebben a kategóriában még nincs elérhető ajándék.</Text></GlassCard> :
+    {loading ? <ActivityIndicator color={C.purple} style={{ margin: 24 }} /> : visible.length === 0 ? <GlassCard><Text style={{ color: C.muted, textAlign: 'center' }}>{tr("Ebben a kategóriában még nincs elérhető ajándék.")}</Text></GlassCard> :
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8 }}>
         {visible.map(g => {
           const accent = giftAccent(g.id, g.name);
@@ -190,17 +191,17 @@ export default function Gifts() {
               <Text style={{ color: C.gold, fontWeight: '900', fontSize: 11 }}>{g.coin_cost.toLocaleString('hu-HU')} COIN</Text>
             </View>
             {isOwner && <View style={{ flexDirection: 'row', gap: 8, marginTop: 9 }}>
-              <TouchableOpacity onPress={() => { setEditGift(g); setEditPrice(String(g.coin_cost)); }} accessibilityRole="button" accessibilityLabel="OWNER árazás módosítása"
+              <TouchableOpacity onPress={() => { setEditGift(g); setEditPrice(String(g.coin_cost)); }} accessibilityRole="button" accessibilityLabel={tr("OWNER árazás módosítása")}
                 style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#21486A' }}>
-                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>Árazás</Text>
+                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>{tr("Árazás")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => { setRenameGift(g); setRenameName(g.name); setRenameReason(''); }} accessibilityRole="button" accessibilityLabel="OWNER ajándék nevének átírása"
+              <TouchableOpacity onPress={() => { setRenameGift(g); setRenameName(g.name); setRenameReason(''); }} accessibilityRole="button" accessibilityLabel={tr("OWNER ajándék nevének átírása")}
                 style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#1E3A5F' }}>
-                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>Név</Text>
+                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>{tr("Név")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => deleteGift(g)} accessibilityRole="button" accessibilityLabel="OWNER ajándék törlése mindenkinél"
+              <TouchableOpacity onPress={() => deleteGift(g)} accessibilityRole="button" accessibilityLabel={tr("OWNER ajándék törlése mindenkinél")}
                 style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#7F1D1D' }}>
-                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>Törlés</Text>
+                <Text style={{ color:C.white, fontSize: 10, fontWeight: '900' }}>{tr("Törlés")}</Text>
               </TouchableOpacity>
             </View>}
           </TouchableOpacity>;
@@ -212,12 +213,12 @@ export default function Gifts() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
           <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Árazás módosítása · {editGift?.name}</Text>
-          <Text style={{ color: C.muted, marginTop: 6 }}>Az új ár minden felhasználónál érvényes lesz.</Text>
+          <Text style={{ color: C.muted, marginTop: 6 }}>{tr("Az új ár minden felhasználónál érvényes lesz.")}</Text>
           <TextInput value={editPrice} onChangeText={v => setEditPrice(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad"
-            accessibilityLabel="Új COIN ár"
+            accessibilityLabel={tr("Új COIN ár")}
             style={{ marginTop: 14, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14, fontSize: 17, fontWeight: '800' }} />
           <TouchableOpacity disabled={ownerBusy} onPress={savePrice} style={{ marginTop: 14, padding: 15, borderRadius: 15, backgroundColor: '#23272F', alignItems: 'center' }}>
-            <Text style={{ color: 'white', fontWeight: '900' }}>Ár mentése mindenkinél</Text>
+            <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Ár mentése mindenkinél")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setEditGift(null)} style={{ marginTop: 8, padding: 12, alignItems: 'center' }}>
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
@@ -228,14 +229,14 @@ export default function Gifts() {
     <Modal visible={!!renameGift} transparent animationType="slide" onRequestClose={() => setRenameGift(null)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 }}>
-          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Ajándék nevének átírása</Text>
+          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>{tr("Ajándék nevének átírása")}</Text>
           <Text style={{ color: C.muted, marginTop: 6 }}>Régi név: {renameGift?.name}. Az új név minden felhasználónál érvényes lesz, a módosítás naplózódik.</Text>
-          <TextInput value={renameName} onChangeText={setRenameName} accessibilityLabel="Ajándék új neve" placeholder="Új név" placeholderTextColor="#8B84A8"
+          <TextInput value={renameName} onChangeText={setRenameName} accessibilityLabel={tr("Ajándék új neve")} placeholder={tr("Új név")} placeholderTextColor="#8B84A8"
             style={{ marginTop: 14, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14, fontSize: 17, fontWeight: '800' }} />
-          <TextInput value={renameReason} onChangeText={setRenameReason} accessibilityLabel="Névátírás oka, nem kötelező" placeholder="Ok (nem kötelező)" placeholderTextColor="#8B84A8"
+          <TextInput value={renameReason} onChangeText={setRenameReason} accessibilityLabel={tr("Névátírás oka, nem kötelező")} placeholder={tr("Ok (nem kötelező)")} placeholderTextColor="#8B84A8"
             style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14 }} />
           <TouchableOpacity disabled={ownerBusy} onPress={saveRename} style={{ marginTop: 14, padding: 15, borderRadius: 15, backgroundColor: '#23272F', alignItems: 'center' }}>
-            <Text style={{ color: 'white', fontWeight: '900' }}>Új név mentése mindenkinél</Text>
+            <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Új név mentése mindenkinél")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setRenameGift(null)} style={{ marginTop: 8, padding: 12, alignItems: 'center' }}>
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>
@@ -247,18 +248,18 @@ export default function Gifts() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' }}>
         <ScrollView style={{ maxHeight: '88%', backgroundColor: '#0C151D', borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>Ajándék feltöltése</Text>
+          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900' }}>{tr("Ajándék feltöltése")}</Text>
           <Text style={{ color: C.muted, marginTop: 6, lineHeight: 19 }}>Átlátszó hátterű képet válassz. A név és az ár csak a kép alatt szerepel, a képen nem. Normál ajándék LIVE küldéskor automatikus belépő és eltűnő animációt kap.</Text>
           <TouchableOpacity onPress={pickGiftImage} style={{ marginTop: 14, minHeight: 120, borderRadius: 16, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', padding: 12 }}>
             {newImage ? <Image source={{ uri: newImage }} resizeMode="contain" style={{ width: 110, height: 110 }} />
-              : <><Ionicons name="image-outline" size={34} color="#9FC2E1" /><Text style={{ color:C.white, fontWeight: '800', marginTop: 8 }}>Átlátszó kép kiválasztása</Text></>}
+              : <><Ionicons name="image-outline" size={34} color="#9FC2E1" /><Text style={{ color:C.white, fontWeight: '800', marginTop: 8 }}>{tr("Átlátszó kép kiválasztása")}</Text></>}
           </TouchableOpacity>
-          <TextInput value={newName} onChangeText={setNewName} placeholder="Ajándék neve" placeholderTextColor="#8B84A8"
+          <TextInput value={newName} onChangeText={setNewName} placeholder={tr("Ajándék neve")} placeholderTextColor="#8B84A8"
             style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14 }} />
-          <TextInput value={newPrice} onChangeText={v => setNewPrice(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" placeholder="Ár COIN-ban" placeholderTextColor="#8B84A8"
+          <TextInput value={newPrice} onChangeText={v => setNewPrice(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" placeholder={tr("Ár COIN-ban")} placeholderTextColor="#8B84A8"
             style={{ marginTop: 12, color:C.white, backgroundColor:C.panel2, borderRadius: 14, padding: 14 }} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-            {[['basic','Normál'],['premium','Prémium'],['epic','Epikus'],['legendary','Legendás']].map(([key,label]) => (
+            {[['basic',tr("Normál")],['premium',tr("Prémium")],['epic','Epikus'],['legendary',tr("Legendás")]].map(([key,label]) => (
               <TouchableOpacity key={key} onPress={() => setNewCategory(key)}
                 style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: newCategory === key ? '#23272F' : '#162533', borderWidth: 1, borderColor: newCategory === key ? '#9FC2E1' : '#2D465C' }}>
                 <Text style={{ color: 'white', fontWeight: '800' }}>{label}</Text>
@@ -266,7 +267,7 @@ export default function Gifts() {
             ))}
           </View>
           <TouchableOpacity disabled={ownerBusy} onPress={uploadGift} style={{ marginTop: 16, padding: 15, borderRadius: 15, backgroundColor: ownerBusy ? '#3A414D' : '#23272F', alignItems: 'center' }}>
-            <Text style={{ color: 'white', fontWeight: '900' }}>{ownerBusy ? 'Feltöltés…' : 'Ajándék feltöltése mindenkinél'}</Text>
+            <Text style={{ color: 'white', fontWeight: '900' }}>{ownerBusy ? tr("Feltöltés…") : tr("Ajándék feltöltése mindenkinél")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setUploadOpen(false)} style={{ marginTop: 8, padding: 12, alignItems: 'center' }}>
             <Text style={{ color: C.muted, fontWeight: '800' }}>Mégse</Text>

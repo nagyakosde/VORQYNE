@@ -22,7 +22,7 @@ import { supabase } from './supabase';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { welcomeHeroArtwork } from './components/WelcomeHeroArtwork';
 import { EUROPEAN_LANGUAGES } from '@/lib/i18n/languages';
-import { setAppLanguage, useLanguage, useT } from '@/lib/i18n/translations';
+import { setAppLanguage, useLanguage, useT, useTr} from '@/lib/i18n/translations';
 
 // Approved v10 welcome design (2026-12-26): the singer + gamer + adventurer
 // picture itself runs to the top of the page, sky/mountains/city lights
@@ -92,7 +92,7 @@ function SocialButton({
 }
 
 export default function Welcome() {
-  const t = useT();
+  const t = useT(); const tr=useTr();
   const lang = useLanguage();
   const [langOpen, setLangOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -117,7 +117,7 @@ export default function Welcome() {
         'Közösségi bejelentkezés',
         e instanceof Error
           ? e.message
-          : 'A szolgáltató most nem érhető el. Ellenőrizd a Supabase OAuth-beállításait.',
+          : tr("A szolgáltató most nem érhető el. Ellenőrizd a Supabase OAuth-beállításait."),
       );
     } finally {
       setLoading(false);
@@ -207,7 +207,7 @@ export default function Welcome() {
         <Image
           source={welcomeHeroArtwork}
           resizeMode="cover"
-          accessibilityLabel="Énekes, gamer és kalandor VORQYNE ruhában"
+          accessibilityLabel={tr("Énekes, gamer és kalandor VORQYNE ruhában")}
           style={{ width: '100%', height: '100%' }}
         />
         <LinearGradient

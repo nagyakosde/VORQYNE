@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useT } from '@/lib/i18n/translations';
+import { useT, useTr} from '@/lib/i18n/translations';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, StatusBar, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,7 +19,7 @@ const socialProviders = [
 ] as const;
 
 export default function Login() {
- const t=useT();
+ const t=useT(); const tr=useTr();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,7 +32,7 @@ export default function Login() {
 
   async function signIn() {
     if (!email.trim() || !password) {
-      Alert.alert('Hiányzó adatok', 'Add meg az e-mail címedet és a jelszavadat.');
+      Alert.alert('Hiányzó adatok', tr("Add meg az e-mail címedet és a jelszavadat."));
       return;
     }
     setLoading(true);
@@ -49,9 +49,9 @@ export default function Login() {
       if (failedAttempts.current >= 3) {
         failedAttempts.current = 0;
         await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
-        Alert.alert('Hibás azonosító vagy jelszó!', 'Három téves próbálkozás után jelszó-visszaállító e-mailt küldtünk a megadott címre.');
+        Alert.alert('Hibás azonosító vagy jelszó!', tr("Három téves próbálkozás után jelszó-visszaállító e-mailt küldtünk a megadott címre."));
       } else {
-        Alert.alert('Hibás azonosító vagy jelszó!', 'Kérlek próbáld meg újra!');
+        Alert.alert('Hibás azonosító vagy jelszó!', tr("Kérlek próbáld meg újra!"));
       }
     } finally {
       setLoading(false);
@@ -71,7 +71,7 @@ export default function Login() {
       if (!data.url) throw new Error('A bejelentkezési hivatkozás nem érkezett meg.');
       await Linking.openURL(data.url);
     } catch (error) {
-      Alert.alert('Hibás azonosító vagy jelszó!', 'Kérlek próbáld meg újra!');
+      Alert.alert('Hibás azonosító vagy jelszó!', tr("Kérlek próbáld meg újra!"));
     } finally {
       setSocialLoading(false);
     }
@@ -103,20 +103,20 @@ export default function Login() {
 
           <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#C9A24B', backgroundColor: '#141E26C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 13 }}>
             <Ionicons name="person-outline" size={22} color="#F0F5FA" />
-            <TextInput value={email} onChangeText={setEmail} placeholder="E-mail vagy felhasználónév" placeholderTextColor="#B6A9C6" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
+            <TextInput value={email} onChangeText={setEmail} placeholder={tr("E-mail vagy felhasználónév")} placeholderTextColor="#B6A9C6" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
           </View>
 
           <View style={{ minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: '#C9A24B', backgroundColor: '#141E26C9', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 12 }}>
             <Ionicons name="lock-closed-outline" size={22} color="#F0F5FA" />
-            <TextInput value={password} onChangeText={setPassword} placeholder="Jelszó" placeholderTextColor="#B6A9C6" secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="done" onSubmitEditing={signIn} style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
-            <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'} hitSlop={8}>
+            <TextInput value={password} onChangeText={setPassword} placeholder={tr("Jelszó")} placeholderTextColor="#B6A9C6" secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="done" onSubmitEditing={signIn} style={{ flex: 1, marginLeft: 13, minHeight: 58, color: 'white', fontSize: 14 }} />
+            <TouchableOpacity onPress={() => setShowPassword(value => !value)} accessibilityRole="button" accessibilityLabel={showPassword ? tr("Jelszó elrejtése") : tr("Jelszó megjelenítése")} hitSlop={8}>
               <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#F0F5FA" />
             </TouchableOpacity>
           </View>
 
-          {[['Adatok megjegyzése',remember,setRemember],['Adatok megjegyzése és automatikus belépés',autoLogin,setAutoLogin]].map(([label,value,setter]:any)=><TouchableOpacity key={label} onPress={()=>setter(!value)} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8}}><Ionicons name={value?'checkbox':'square-outline'} size={24} color="#C9A24B"/><Text style={{color:'white',fontWeight:'700'}}>{label}</Text></TouchableOpacity>)}
+          {[[tr("Adatok megjegyzése"),remember,setRemember],[tr("Adatok megjegyzése és automatikus belépés"),autoLogin,setAutoLogin]].map(([label,value,setter]:any)=><TouchableOpacity key={label} onPress={()=>setter(!value)} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8}}><Ionicons name={value?'checkbox':'square-outline'} size={24} color="#C9A24B"/><Text style={{color:'white',fontWeight:'700'}}>{label}</Text></TouchableOpacity>)}
           <TouchableOpacity onPress={() => router.push('/forgot-password')} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
-            <Text style={{ color: '#F2DCA8', fontSize: 13, fontWeight: '700' }}>Elfelejtetted a jelszavad?</Text>
+            <Text style={{ color: '#F2DCA8', fontSize: 13, fontWeight: '700' }}>{tr("Elfelejtetted a jelszavad?")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#CA9721', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
@@ -127,7 +127,7 @@ export default function Login() {
 
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 26, marginBottom: 15 }}>
             <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
-            <Text style={{ color: '#C9D6E1', fontSize: 12, marginHorizontal: 12 }}>vagy folytatás</Text>
+            <Text style={{ color: '#C9D6E1', fontSize: 12, marginHorizontal: 12 }}>{tr("vagy folytatás")}</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: '#6B5879' }} />
           </View>
 
@@ -141,7 +141,7 @@ export default function Login() {
           </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 26, paddingBottom: 8 }}>
-            <Text style={{ color: '#DDE6ED', fontSize: 13 }}>Nincs fiókod? </Text>
+            <Text style={{ color: '#DDE6ED', fontSize: 13 }}>{tr("Nincs fiókod?")}</Text>
             <Text onPress={() => router.push('/register')} style={{ color: '#CA9721', fontSize: 13, fontWeight: '900' }}>{t('register')}</Text>
           </View>
         </ScrollView></KeyboardSafeView>

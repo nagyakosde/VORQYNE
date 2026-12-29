@@ -1,3 +1,4 @@
+import {useTr,useT} from '@/lib/i18n/translations';
 import {useAppTheme} from '@/lib/appTheme';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import {C} from '@/lib/theme';
@@ -16,7 +17,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 
-export default function ProfileMenu() {
+export default function ProfileMenu() { const tr=useTr(); const t=useT();
  useAppTheme();
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
   const [unlimitedCoins, setUnlimitedCoins] = useState(false);
@@ -52,13 +53,13 @@ export default function ProfileMenu() {
   const items = [
     ...(role === 'owner' ? [{ icon: 'eye-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'shield-checkmark-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'document-text-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
-    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? 'Bejelentkezés szükséges' : unlimitedCoins ? '∞ COIN · LIVE ajándékokhoz' : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
+    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
     { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok · nincs pénzbeli értéke', route: '/frames', coin: false, color: '#FFDA78' },
     { icon: 'cash-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', route: '/payouts', coin: false, color: '#F1F6FB' },
     { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', route: '/gifts', coin: false, color: '#CA9721' },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F1F6FB' },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
-    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : 'Nincs új értesítés', route: '/notifications', coin: false, color: '#F1F6FB' },
+    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : tr("Nincs új értesítés"), route: '/notifications', coin: false, color: '#F1F6FB' },
     { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#BFE0EE' },
     { icon: 'trophy-outline', label: 'Ranglista és szintem', detail: 'LV1–100 · küldetések, jelvények, ranglista', route: '/leaderboard', coin: false, color: '#EFD59A' },
   ];
@@ -69,15 +70,15 @@ export default function ProfileMenu() {
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <BrandMark size={46} />
           <Text style={{ color:C.white, fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
-          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Bezárás" style={{ padding: 7 }}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ padding: 7 }}>
             <Ionicons name="close" size={28} color="white" />
           </TouchableOpacity>
         </View>
 
         <View style={{flexDirection:'row',alignItems:'flex-end',marginTop:14,marginBottom:16}}>
-          <Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>Profil </Text>
-          <Text style={{ color: '#CA9721', fontSize: 30, fontWeight: '900' }}>menü</Text>
-          <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>Fiók, egyenleg és beállítások egy helyen</Text>
+          <Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>{t('profile')} </Text>
+          <Text style={{ color: '#CA9721', fontSize: 30, fontWeight: '900' }}>{tr("menü")}</Text>
+          <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>{tr("Fiók, egyenleg és beállítások egy helyen")}</Text>
         </View>
 
         <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
@@ -88,7 +89,7 @@ export default function ProfileMenu() {
           </View>
           <View style={{alignItems:'flex-end'}}>
             <Text style={{color:C.white,fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>
-            <Text style={{color:C.muted,fontSize:10,marginTop:2}}>COIN egyenleg</Text>
+            <Text style={{color:C.muted,fontSize:10,marginTop:2}}>{tr("COIN egyenleg")}</Text>
           </View>
         </LinearGradient>
 

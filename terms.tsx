@@ -1,3 +1,4 @@
+import {useTr} from '@/lib/i18n/translations';
 import React from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
@@ -11,14 +12,14 @@ const body={color:'#C5C1D2',fontSize:13,lineHeight:21};
 function Paragraph({children}:{children:React.ReactNode}){return <Text style={body}>{children}</Text>;}
 function Section({heading,children}:{heading:string,children:React.ReactNode}){return <View><Text style={section}>{heading}</Text><Paragraph>{children}</Paragraph></View>;}
 
-export default function Terms(){
+export default function Terms(){ const tr=useTr();
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
   <View style={{height:52,flexDirection:'row',alignItems:'center',paddingHorizontal:18,borderBottomWidth:1,borderBottomColor:'#29213A'}}>
    <TouchableOpacity onPress={()=>router.back()} style={{flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name="chevron-back" size={23} color={C.white}/><Text style={{color:C.white,fontWeight:'700'}}>Vissza</Text></TouchableOpacity>
   </View>
   <PullRefreshScrollView contentContainerStyle={{padding:22,paddingBottom:48}}>
-   <Text style={title}>Felhasználási feltételek</Text>
-   <Text style={{color:'#A8C7E3',fontSize:11,fontWeight:'700',marginBottom:14}}>VORQYNE · ELŐZETES TERVEZET · 2026. december 13.</Text>
+   <Text style={title}>{tr("Felhasználási feltételek")}</Text>
+   <Text style={{color:'#A8C7E3',fontSize:11,fontWeight:'700',marginBottom:14}}>{tr("VORQYNE · ELŐZETES TERVEZET · 2026. december 13.")}</Text>
    <View style={{padding:13,borderRadius:13,backgroundColor:'#17242F',borderWidth:1,borderColor:'#4375A0',marginBottom:10}}>
     <Text style={{color:'#E1ECF6',fontSize:12,lineHeight:19}}>Fontos: ez a dokumentum a fejlesztés alatt álló szolgáltatás előzetes tervezete. A VORQYNE nyilvános elindítása, fizetős funkciók vagy felhasználói regisztráció élesítése előtt a tényleges működéshez és a német/EU joghoz kell igazítani, majd jogi szakemberrel ellenőriztetni.</Text>
    </View>

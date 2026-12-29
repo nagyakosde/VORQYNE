@@ -1,3 +1,4 @@
+import {useTr} from '@/lib/i18n/translations';
 import {useAppTheme} from '@/lib/appTheme';
 import React,{useEffect,useRef,useState} from 'react';
 import {SafeAreaView,ScrollView,View,Text,TouchableOpacity,Animated,Easing,Alert} from 'react-native';
@@ -23,7 +24,7 @@ const FRAMES=[
  {id:'prem1',group:'Prémium',name:'Lángörvény',price:5000,color:'#F6C453'},
  {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:2500,color:'#22D3EE'},
 ];
-export default function Frames(){
+export default function Frames(){ const tr=useTr();
  useAppTheme();
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
  const [nextSpin,setNextSpin]=useState(0);const [prize,setPrize]=useState('');
@@ -62,7 +63,7 @@ export default function Frames(){
   if(owned.includes(f.id))return choose(f.id);
   Alert.alert('Keret vásárlása',unlimited?`${f.name} · OWNER ∞ VORQYNE COIN (teszt, nem fogy)`:`${f.name} · ${f.price} VORQYNE COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
    setBusy(true);const {data,error}=await supabase.rpc('buy_frame',{p_frame_id:f.id});setBusy(false);
-   if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?'Nincs elég VORQYNE COIN egyenleged.':error.message);return;}
+   if(error){Alert.alert('Nem sikerült megvenni',error.message.includes('Insufficient')?tr("Nincs elég VORQYNE COIN egyenleged."):error.message);return;}
    if(typeof data?.balance==='number')setBalance(data.balance);if(data?.unlimited)setUnlimited(true);
    setOwned(current=>[...new Set([...current,f.id])]);await load();void choose(f.id);
   }}]);
@@ -75,7 +76,7 @@ export default function Frames(){
   spinAnim.setValue(0);
   Animated.timing(spinAnim,{toValue:1,duration:3500,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start(async()=>{
    const won=data?.prize_type==='frame'
-     ? (data.frame_id==='prem1'?'Prémium keret · Lángörvény':'Modern keret · Lila Csillagaura')
+     ? (data.frame_id==='prem1'?tr("Prémium keret · Lángörvény"):'Modern keret · Lila Csillagaura')
      : data?.prize_type==='duplicate_frame_coin'
        ? `${data.amount} VORQYNE COIN (már megvolt a keret)`
        : `${data?.amount||0} VORQYNE COIN`;
@@ -90,22 +91,22 @@ export default function Frames(){
  const rotate=spinAnim.interpolate({inputRange:[0,1],outputRange:['0deg','1440deg']});
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity>
- <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:14}}>Profilkép keretek</Text>
+ <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:14}}>{tr("Profilkép keretek")}</Text>
  <Text style={{color:C.muted,marginBottom:14,lineHeight:19}}>A keretek és a szerencsekerék VORQYNE COIN-t használnak. Ez külön extra rendszer a LIVE-ajándékok COIN-jától: nincs pénzbeli értéke, készpénzre nem váltható.</Text>
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
-  <Text style={{color:C.white,fontWeight:'900',fontSize:18}}>Szerencsekerék</Text>
+  <Text style={{color:C.white,fontWeight:'900',fontSize:18}}>{tr("Szerencsekerék")}</Text>
   <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · VORQYNE COIN egyenleg: {unlimited?'∞':balance??'—'} VORQYNE COIN</Text>
   <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
-  <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#344A5E':'#23272F',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:'Pörgetés ingyen'}</Text></TouchableOpacity>
+  <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#344A5E':'#23272F',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:tr("Pörgetés ingyen")}</Text></TouchableOpacity>
  </GlassCard>
- {['Alap dizájnos','Közepes','Haladó','Prémium'].map(group=><View key={group}>
+ {[tr("Alap dizájnos"),tr("Közepes"),tr("Haladó"),tr("Prémium")].map(group=><View key={group}>
   <Text style={{color:C.cyan,fontWeight:'900',marginVertical:12}}>{group}</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
   {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:C.panel,borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
    <ExpoImage source={frameArtworkFor(f.id) as any} autoplay contentFit="contain" style={{width:96,height:96}}/>
    <Text style={{color:C.white,fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
-   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':'Leltárban · választás'):unlimited?f.price+' VORQYNE COIN · ∞ OWNER':f.price+' VORQYNE COIN'}</Text>
+   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':tr("Leltárban · választás")):unlimited?f.price+' VORQYNE COIN · ∞ OWNER':f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}
  </PullRefreshScrollView></SafeAreaView>;

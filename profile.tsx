@@ -20,7 +20,7 @@ import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 import { loadOwnerVideoStates, type OwnerVideoState } from '@/lib/ownerVideos';
-import { useT } from '@/lib/i18n/translations';
+import { useT, useTr} from '@/lib/i18n/translations';
 
 type Post = { id: string; caption: string; media_type: string; media_url: string; visibility?: string; thumbnail_url?: string | null; external_key?: string | null };
 
@@ -48,16 +48,16 @@ let profileSnapshotCache: ProfileSnapshot | null = null;
 
 export default function Profile() {
  useAppTheme();
- const t=useT();
+ const t=useT(); const tr=useTr();
   const cached = profileSnapshotCache;
   const hasLoadedRef = useRef(Boolean(cached));
   const [myPosts, setMyPosts] = useState<Post[]>(cached?.myPosts ?? []);
   const [postsLoading, setPostsLoading] = useState(!cached);
   const [profileLoading, setProfileLoading] = useState(!cached);
   const [userId, setUserId] = useState<string | null>(cached?.userId ?? null);
-  const [displayName, setDisplayName] = useState(cached?.displayName ?? 'VORQYNE-felhasználó');
+  const [displayName, setDisplayName] = useState(cached?.displayName ?? tr("VORQYNE-felhasználó"));
   const [username, setUsername] = useState(cached?.username ?? '@felhasználó');
-  const [bio, setBio] = useState(cached?.bio ?? 'Üdvözlünk a VORQYNE közösségében!');
+  const [bio, setBio] = useState(cached?.bio ?? tr("Üdvözlünk a VORQYNE közösségében!"));
   const [avatarUrl, setAvatarUrl] = useState<string | null>(cached?.avatarUrl ?? null);
   const [role, setRole] = useState(cached?.role ?? 'member');
   const [followers, setFollowers] = useState(cached?.followers ?? '0');
@@ -188,7 +188,7 @@ export default function Profile() {
         setUnreadNotifications(snapshot.unreadNotifications);
       } catch (error) {
         // Frissítési hibánál a meglévő adat marad, nem villan placeholder.
-        if (alive && !hasLoadedRef.current) Alert.alert('Profil betöltése', error instanceof Error ? error.message : 'Nem sikerült betölteni a profilt.');
+        if (alive && !hasLoadedRef.current) Alert.alert('Profil betöltése', error instanceof Error ? error.message : tr("Nem sikerült betölteni a profilt."));
       } finally {
         if (alive) {
           setPostsLoading(false);
@@ -215,7 +215,7 @@ export default function Profile() {
     try {
       await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: ' + username });
     } catch {
-      Alert.alert('Megosztás', 'A megosztás most nem sikerült.');
+      Alert.alert('Megosztás', tr("A megosztás most nem sikerült."));
     }
   }
 
@@ -231,14 +231,14 @@ export default function Profile() {
     { key:'saved', icon:'bookmark-outline', label:t('saved') },
     { key:'liked', icon:'heart-outline', label:t('likes') },
   ] as const;
-  const emptyText = activeTab==='private' ? 'Nincs privát videód.' : activeTab==='reposts' ? 'Még nincs újraközlésed.' : activeTab==='saved' ? 'Még nincs mentett videód.' : activeTab==='liked' ? 'Még nincs kedvelt videód.' : 'A közzétett videóid itt jelennek majd meg.';
+  const emptyText = activeTab==='private' ? tr("Nincs privát videód.") : activeTab==='reposts' ? tr("Még nincs újraközlésed.") : activeTab==='saved' ? tr("Még nincs mentett videód.") : activeTab==='liked' ? tr("Még nincs kedvelt videód.") : tr("A közzétett videóid itt jelennek majd meg.");
 
   const renderPost = (post: Post) => (
     <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/profile-video', params: { postId: post.id } } as any)} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*1.34), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
       {post.thumbnail_url ? <Image source={{ uri: post.thumbnail_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
         <LinearGradient colors={['#192D3E','#071B3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F4E2B8" /></LinearGradient>
       )}
-      {(activeTab === 'uploads' || activeTab === 'private') && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: { postId: post.id } } as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{ position: 'absolute', top: 7, right: 7, width: 30, height: 30, borderRadius: 15, backgroundColor: '#23272F', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={16} color="white" /></TouchableOpacity>}
+      {(activeTab === 'uploads' || activeTab === 'private') && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: { postId: post.id } } as any)} accessibilityRole="button" accessibilityLabel={tr("Videó módosítása")} style={{ position: 'absolute', top: 7, right: 7, width: 30, height: 30, borderRadius: 15, backgroundColor: '#23272F', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={16} color="white" /></TouchableOpacity>}
       <LinearGradient colors={['transparent', '#03040DEB']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 54, justifyContent: 'flex-end', padding: 7 }}>
         <Text numberOfLines={2} style={{ color:'white', fontWeight: '700', fontSize: 10 }}>{post.caption || 'VORQYNE-tartalom'}</Text>
       </LinearGradient>
@@ -253,7 +253,7 @@ export default function Profile() {
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
             <BrandMark size={46} />
             <Text style={{ color:C.white, fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
-            <TouchableOpacity onPress={() => router.push('/profile-menu')} accessibilityRole="button" accessibilityLabel="Profil menü" style={{ padding: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/profile-menu')} accessibilityRole="button" accessibilityLabel={tr("Profil menü")} style={{ padding: 7 }}>
               <Ionicons name="menu-outline" size={28} color={C.white} />
             </TouchableOpacity>
           </View>
@@ -266,7 +266,7 @@ export default function Profile() {
               <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
                 <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
               </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? tr("Profil betöltése…") : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color:C.muted, fontSize: 15 }}>{username}</Text>
                 <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={20}/>
@@ -329,7 +329,7 @@ export default function Profile() {
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
               {visibleOwnerVideos.map(video=>(
                 <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/profile-video',params:{movieIndex:String(video.index)}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
-                  <Image source={video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>{video.canEdit && <TouchableOpacity onPress={()=>router.push({pathname:'/video-edit',params:{movieIndex:String(video.index)}} as any)} accessibilityRole="button" accessibilityLabel="Videó módosítása" style={{position:'absolute',top:7,right:7,width:30,height:30,borderRadius:15,backgroundColor:'#23272F',alignItems:'center',justifyContent:'center'}}><Ionicons name="create-outline" size={16} color="white"/></TouchableOpacity>}
+                  <Image source={video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>{video.canEdit && <TouchableOpacity onPress={()=>router.push({pathname:'/video-edit',params:{movieIndex:String(video.index)}} as any)} accessibilityRole="button" accessibilityLabel={tr("Videó módosítása")} style={{position:'absolute',top:7,right:7,width:30,height:30,borderRadius:15,backgroundColor:'#23272F',alignItems:'center',justifyContent:'center'}}><Ionicons name="create-outline" size={16} color="white"/></TouchableOpacity>}
                   <LinearGradient colors={['transparent','#03040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:54,justifyContent:'flex-end',padding:7}}>
                     <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{video.title}</Text>
                   </LinearGradient>

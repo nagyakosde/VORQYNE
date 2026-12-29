@@ -33,3 +33,12 @@ test('i18n: nyelvváltás eseménnyel frissíti a már megnyitott képernyőket'
   assert.ok(language.includes('setAppLanguage(code)'));
   assert.ok(translations.includes('DeviceEventEmitter.emit(LANGUAGE_CHANGED_EVENT,currentLang)'));
 });
+
+test('i18n: mondatszótár minden nyelven teljes', () => {
+  const texts = readFileSync(new URL('./lib/i18n/texts.ts', import.meta.url), 'utf8');
+  for (const code of ['en','de','fr','es','it','pt','nl','pl','cs','sk','ro','bg','hr','sr','sl','uk','ru','el','sv','da','fi','nb','et','lv','lt','ga','mt','sq','mk','bs','is']) {
+    assert.ok(texts.includes(code+':{'), `hiányzó mondatszótár: ${code}`);
+  }
+  assert.ok(translations.includes('export function useTr()'));
+  assert.ok(texts.includes('"Adatok megjegyzése"'));
+});
