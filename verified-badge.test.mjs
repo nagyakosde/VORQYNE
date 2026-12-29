@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-test('ellenőrzött jelvény: eredeti szárnyas V, keret/háttér nélkül, OWNER mellett minden névmegjelenésnél', () => {
+test('ellenőrzött jelvény: kicsi kék pipa külön ikonmodulból, OWNER mellett minden névmegjelenésnél', () => {
   const badge = read('components/VerifiedBadge.tsx');
-  assert.match(badge, /productLogo/);
+  assert.match(badge, /name="verified-check"/);
+  assert.doesNotMatch(badge, /productLogo/);
+  const icon = read('components/icons/VerifiedCheckIcon.tsx');
+  assert.match(icon, /#1B7FE0/);
+  assert.match(icon, /#E3B95C/);
   assert.match(badge, /isVerifiedProfile/);
   assert.match(badge, /pointerEvents="none"/);
   assert.doesNotMatch(badge, /Touchable|Pressable|onPress|borderWidth|backgroundColor/);
@@ -22,7 +26,7 @@ test('ellenőrzött jelvény: eredeti szárnyas V, keret/háttér nélkül, OWNE
   assert.match(avatar, /Ellenőrzött fiók/);
 });
 
-test('avatar keret nem vágódik, háttere átlátszó minden témában, nincs kék pipa', () => {
+test('avatar keret nem vágódik, háttere átlátszó minden témában', () => {
   const avatar = read('components/AvatarWithFrame.tsx');
   assert.doesNotMatch(avatar, /#120E24/);
   assert.match(avatar, /backgroundColor:'transparent'/);

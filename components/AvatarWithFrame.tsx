@@ -55,6 +55,6 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
     <Image source={productLogo} style={{width:size*0.92,height:size*0.92}} resizeMode="contain"/>
    </View>}
   {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',left:(size-frameSize)/2,top:(size-frameSize)/2,width:frameSize,height:frameSize,backgroundColor:'transparent'}}/>}
-  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-4,bottom:-3,zIndex:3}}><Image source={productLogo} resizeMode="contain" style={{width:Math.max(18,size*0.46),height:Math.max(14,size*0.35)}}/></View>}
+  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-2,bottom:-2,zIndex:3}}><Ionicons name="verified-check" size={Math.max(14,Math.round(size*0.34))}/></View>}
  </View>;
 }
