@@ -12,6 +12,7 @@ import {wheelArtwork} from '@/components/WheelArtwork';
 import {frameArtworkFor} from '@/components/frame8';
 import {supabase} from './supabase';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import {FRAME_SELECTED_KEY,setFrameForUser} from '@/lib/frameSync';
 const FRAMES=[
  {id:'basic1',group:'Alap dizájnos',name:'Neon Kristály',price:50,color:'#38BDF8'},
  {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fénykorona',price:80,color:'#F02BAF'},
@@ -41,6 +42,8 @@ export default function Frames(){
   if(framesError){setOwned([]);}
   else setOwned((frames??[]).map((x:any)=>x.frame_id));
   setSelected(profile?.frame_id||'');
+  // Helyi tároló és minden felület szinkronja az adatbázis-értékkel.
+  if(profile?.frame_id){await AsyncStorage.setItem(FRAME_SELECTED_KEY,profile.frame_id);setFrameForUser(auth.user.id,profile.frame_id);}
   setBalance(typeof wallet?.balance==='number'?wallet.balance:null);
   setUnlimited(false);
   setNextSpin(wheel?.last_spin_at?new Date(wheel.last_spin_at).getTime()+86400000:0);
@@ -51,7 +54,9 @@ export default function Frames(){
   const {error}=await supabase.rpc('select_frame',{p_frame_id:id});
   setBusy(false);
   if(error){Alert.alert('Keret választása',error.message);return;}
-  setSelected(id);await AsyncStorage.setItem('@vorqyne/frame-selected',id);
+  setSelected(id);await AsyncStorage.setItem(FRAME_SELECTED_KEY,id);
+  const {data:auth}=await supabase.auth.getUser();
+  if(auth.user)setFrameForUser(auth.user.id,id);
  }
  async function buy(f:any){
   if(owned.includes(f.id))return choose(f.id);

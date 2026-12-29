@@ -7,14 +7,14 @@ import {frameArtworkFor} from './frame8';
 import {supabase} from '../supabase';
 import {productLogo} from './ProductLogo';
 import {isOwnerAccount} from '../lib/avatarIdentity';
+import {FRAME_SELECTED_KEY,getCachedFrame,setFrameForUser,subscribeFrameChanges,resolveFrameId} from '../lib/frameSync';
 
-const cache=new Map<string,string>();
 const ownerCache=new Map<string,boolean>();
 export function frameSource(frameId?:string|null){
  return frameArtworkFor(frameId);
 }
 export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean}){
- const [resolved,setResolved]=useState<string>(frameId||(userId?cache.get(userId)||'':''));
+ const [resolved,setResolved]=useState<string>(frameId||getCachedFrame(userId));
  const [owner,setOwner]=useState<boolean>(!!(userId&&ownerCache.get(userId)));
  // Csak az owner avatarja a szárnyas V logó; másoknál a
  // saját feltöltött profilkép látszik minden felületen.
@@ -32,18 +32,28 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
   return ()=>{alive=false;};
  },[userId]);
  const effectiveUri=owner?null:uri;
+ // Keretváltáskor minden felmountolt avatar (feed, profil, komment)
+ // azonnal az új keretet mutatja, régi cache nem maradhat egyik felületen sem.
+ useEffect(()=>subscribeFrameChanges((changedUserId,value)=>{
+  if(changedUserId===userId)setResolved(value);
+ }),[userId]);
  useEffect(()=>{
   let alive=true;
-  if(frameId){setResolved(frameId);return;}
-  if(!userId){AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>{if(alive)setResolved(v||'');});return;}
-  if(cache.has(userId)){setResolved(cache.get(userId)||'');return;}
+  if(frameId){setResolved(frameId);if(userId)setFrameForUser(userId,frameId);return;}
+  if(!userId){AsyncStorage.getItem(FRAME_SELECTED_KEY).then(v=>{if(alive)setResolved(v||'');});return;}
   (async()=>{
    try{
-    const {data:auth}=await supabase.auth.getUser();
-    if(auth.user?.id===userId){const own=await AsyncStorage.getItem('@vorqyne/frame-selected');if(own){cache.set(userId,own);if(alive)setResolved(own);return;}}
-    const {data}=await supabase.from('profiles').select('frame_id').eq('id',userId).maybeSingle();
-    const value=(data as any)?.frame_id||'';cache.set(userId,value);if(alive)setResolved(value);
-   }catch{if(alive)setResolved('');}
+    const [{data:auth},{data}]=await Promise.all([
+     supabase.auth.getUser(),
+     supabase.from('profiles').select('frame_id').eq('id',userId).maybeSingle(),
+    ]);
+    const own=auth.user?.id===userId;
+    const local=own?await AsyncStorage.getItem(FRAME_SELECTED_KEY):null;
+    const value=resolveFrameId((data as any)?.frame_id,local);
+    setFrameForUser(userId,value);
+    if(own&&value&&value!==local)await AsyncStorage.setItem(FRAME_SELECTED_KEY,value);
+    if(alive)setResolved(value);
+   }catch{/* hiba esetén marad a legutóbb ismert keret */}
   })();
   return ()=>{alive=false;};
  },[userId,frameId]);

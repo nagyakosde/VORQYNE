@@ -16,7 +16,6 @@ import { stageArtwork } from '@/components/PremiumArtwork';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqynePosters } from '@/components/VorqynePosters';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
@@ -62,9 +61,7 @@ export default function Profile() {
   const [followers, setFollowers] = useState(cached?.followers ?? '0');
   const [following, setFollowing] = useState(cached?.following ?? '0');
   const [likes, setLikes] = useState(cached?.likes ?? '0');
-  const [frameId,setFrameId]=useState('');
   const [myXp,setMyXp]=useState(0);
-  useFocusEffect(useCallback(()=>{AsyncStorage.getItem('@vorqyne/frame-selected').then(v=>setFrameId(v||''));},[]));
   const [unreadNotifications, setUnreadNotifications] = useState(cached?.unreadNotifications ?? 0);
   const [activeTab, setActiveTab] = useState<'uploads'|'private'|'reposts'|'saved'|'liked'>('uploads');
   const [repostedPosts, setRepostedPosts] = useState<Post[]>(cached?.repostedPosts ?? []);
@@ -265,7 +262,7 @@ export default function Profile() {
             <Text style={{color:'#CA9721',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:12}}>CREATE · CONNECT · INSPIRE</Text>
             <View style={{ alignItems: 'center' }}>
               <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
-                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} frameId={frameId} verified={role==='owner'}/>
+                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
               </View>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? 'Profil betöltése…' : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
