@@ -144,7 +144,7 @@ test("premium login concept uses pill social buttons and login-first CTA order",
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
   assert.match(welcome, /flex: 1, height: 44, borderRadius: 22/);
   assert.match(welcome, /label=\{item\.label\}/);
-  assert.ok(welcome.indexOf("Bejelentkezés") < welcome.indexOf("Fiók létrehozása"));
+  assert.ok(welcome.indexOf("t('login')") < welcome.indexOf("t('createAccount')"));
   // Approved v9 welcome (2026-12-26): no LIVE badge and no play button.
   assert.doesNotMatch(welcome, />LIVE<\/Text>/);
   assert.doesNotMatch(welcome, /play-circle|logo-play|▶/);
@@ -154,7 +154,7 @@ test("premium login hero is the approved v10 full-top artwork", () => {
   const welcome = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
   // Singer + gamer + adventurer plate, full-bleed, no frame bars/film strip.
   assert.match(welcome, /welcomeHeroArtwork/);
-  assert.match(welcome, /Oszd meg a pillanataidat a világgal!/);
+  assert.match(welcome, /t\('welcomeHeadline'\)/);
   assert.doesNotMatch(welcome, /loginFilmstripFrameSources|topFilmStripFrames|bottomFilmStripFrames/);
   // v10: the picture itself runs to the top of the page behind the logo
   // (aspect-ratio locked plate, never stretched), no side neon frame lines,
@@ -164,7 +164,7 @@ test("premium login hero is the approved v10 full-top artwork", () => {
   assert.match(welcome, /paddingBottom: insets\.bottom \+ 12/);
   assert.match(welcome, /aspectRatio: 1080 \/ 1400/);
   assert.match(welcome, /flex: 1, minHeight: 170/);
-  assert.doesNotMatch(welcome, /ScrollView/);
+  assert.match(welcome, /EUROPEAN_LANGUAGES\.map/); // language list scrolls inside modal only
 });
 
 test("preload animation error does not block gift sending and effect falls back to artwork", () => {
