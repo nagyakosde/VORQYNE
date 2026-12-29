@@ -498,7 +498,7 @@ export default function GamesScreen() {
               <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#7C3AED'] : ['#FF2EAA', '#7C3AED', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                 style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#FF2EAA', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
                 <View style={{ flex: 1, borderRadius: 32, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: 'white', fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
+                  <Text style={{ color: C.white, fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
                   {boosterMotion
                     ? <Text style={{ color: '#FFD166', fontSize: 8.5, fontWeight: '800' }}>⏸ SZÜNETEL</Text>
                     : <><Text style={{ color: '#CDBFE8', fontSize: 8.5, fontWeight: '800' }}>HÁTRA VAN</Text>
@@ -601,7 +601,7 @@ export default function GamesScreen() {
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(3,0,16,0.88)', justifyContent: 'flex-end', zIndex: 40 }}>
             <View style={{ maxHeight: '82%', backgroundColor: C.panel, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 112 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={{ color: 'white', fontSize: 21, fontWeight: '900' }}>🛒 BOOSTER BOLT</Text>
+                <Text style={{ color: C.white, fontSize: 21, fontWeight: '900' }}>🛒 BOOSTER BOLT</Text>
                 <TouchableOpacity onPress={() => setShopOpen(false)} accessibilityLabel="Bolt bezárása" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="close" size={20} color="white" />
                 </TouchableOpacity>
@@ -612,7 +612,7 @@ export default function GamesScreen() {
                   <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(35,14,75,0.92)', borderRadius: 18, padding: 12, marginBottom: 9 }}>
                     <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,46,170,0.22)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 23 }}>{item.icon}</Text></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: 'white', fontWeight: '900' }}>{item.name}</Text>
+                      <Text style={{ color: C.white, fontWeight: '900' }}>{item.name}</Text>
                       <Text style={{ color: '#CDBFE8', fontSize: 11 }}>{item.ability}</Text>
                       <Text style={{ color: '#FF8AD9', fontSize: 11, fontWeight: '800' }}>Készlet: {inventory[item.id] || 0} · Ár: {item.price} VORQYNE COIN</Text>
                     </View>
