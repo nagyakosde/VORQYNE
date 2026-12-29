@@ -14,6 +14,7 @@ import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
 import { useT } from '@/lib/i18n/translations';
 import { OwnerBadge } from '@/components/OwnerBadge';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 
 type Notice = { id:string; actor_id:string|null; notification_type:'follow'|'like'|'comment'|'gift'|'system'; entity_id:string|null; message:string; read_at:string|null; created_at:string; actorName?:string; actorAvatar?:string|null; actorRole?:string|null };
 const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{label:'Ajándék',key:'gift'},{label:'Rendszer',key:'system'}];
@@ -148,7 +149,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
       </View>
       <View style={{flex:1}}>
        <View style={{flexDirection:'row',alignItems:'flex-start',gap:8}}>
-        <Text style={{color:C.white,fontWeight:'900',fontSize:16}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text><OwnerBadge role={item.actorRole} height={17}/>
+        <Text style={{color:C.white,fontWeight:'900',fontSize:16}} numberOfLines={1}>{item.actorName||'VORQYNE'}</Text><VerifiedBadge role={item.actorRole} height={17}/><OwnerBadge role={item.actorRole} height={17}/>
         <Text style={{color:'#CFC6E8',fontSize:12}}>{relativeTime(item.created_at)}</Text>
        </View>
        <Text style={{color:'#E4DEF5',fontSize:14,marginTop:4,lineHeight:19}}>{item.message||'Új esemény történt a fiókodban.'}</Text>

@@ -26,3 +26,11 @@ export function reservedProfileNameError(
   if (normalized.includes('vorqyne') || normalized.includes('vorqi')) return 'A VORQYNE nevet csak az OWNER használhatja.';
   return null;
 }
+
+// Ellenőrzött fiók: meglévő verified/is_verified mező, illetve az OWNER
+// (a meglévő felületek eddig is ellenőrzöttként kezelték az ownert).
+// Külön profiles.verified oszlop jelenleg nincs; backend migráció nélkül
+// a mező megléte esetén ez a segéd automatikusan felismeri.
+export function isVerifiedProfile(profile?: { verified?: boolean | null; is_verified?: boolean | null; role?: string | null } | null): boolean {
+  return profile?.verified === true || profile?.is_verified === true || profile?.role === 'owner';
+}

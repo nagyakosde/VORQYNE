@@ -3,6 +3,7 @@ import {Modal,View,Text,TouchableOpacity,Pressable,ScrollView,Image} from 'react
 import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
 import {OwnerBadge} from './OwnerBadge';
+import { VerifiedBadge } from './VerifiedBadge';
 export type ShareAction={label:string;icon:string;color:string;onPress:()=>void};
 export type SharePerson={id:string;name:string;avatar?:string|null;role?:string|null;onPress:()=>void};
 export default function ShareSheet({visible,onClose,actions,people}:{visible:boolean;onClose:()=>void;actions:ShareAction[];people?:SharePerson[]}){
@@ -19,7 +20,7 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
      {!!people?.length&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:16,paddingTop:18}}>
       {people.map(person=><TouchableOpacity key={person.id} onPress={()=>{onClose();person.onPress();}} style={{alignItems:'center',width:64}}>
        {person.avatar?<Image source={{uri:person.avatar}} style={{width:54,height:54,borderRadius:27,borderWidth:1.5,borderColor:'#E879F9'}}/>:<View style={{width:54,height:54,borderRadius:27,backgroundColor:'#2A1650',alignItems:'center',justifyContent:'center',borderWidth:1.5,borderColor:'#E879F9'}}><Text style={{color:'white',fontWeight:'900',fontSize:18}}>{person.name.slice(0,1).toUpperCase()}</Text></View>}
-       <Text numberOfLines={1} style={{color:'#E9E2F5',fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3}}><OwnerBadge role={person.role} height={13}/></View>
+       <Text numberOfLines={1} style={{color:'#E9E2F5',fontSize:11,fontWeight:'700',marginTop:6}}>{person.name}</Text><View style={{marginTop:3,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={person.role} height={13}/><OwnerBadge role={person.role} height={13}/></View>
       </TouchableOpacity>)}
      </ScrollView>}
      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:18,paddingVertical:20}}>

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, Keyboard, ActivityIndicator, Alert, Animated, StatusBar, Dimensions, BackHandler, Share, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -402,14 +403,14 @@ export default function LiveViewer() {
       {session?.host_id && <View style={{position:'absolute',top:62,left:14,flexDirection:'row',alignItems:'center',gap:9,backgroundColor:'#0B0D1BD9',borderWidth:1,borderColor:'#A78BFA66',borderRadius:24,padding:5,paddingRight:6}}>
         <TouchableOpacity accessibilityLabel="Élőző profilja" onPress={()=>router.push({pathname:'/creator-profile',params:{userId:session.host_id}})} style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <AvatarWithFrame size={38} uri={hostProfile?.avatar_url} name={hostProfile?.display_name||hostProfile?.username} userId={session.host_id}/>
-          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text><OwnerBadge role={hostProfile?.role} height={15}/></View></View>
+          <View><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:12,maxWidth:120}}>{hostProfile?.display_name||'VORQYNE élőző'}</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text numberOfLines={1} style={{color:'#CDBCE9',fontSize:10,maxWidth:120}}>{formatProfileHandle(hostProfile)}</Text><VerifiedBadge role={hostProfile?.role} height={15}/><OwnerBadge role={hostProfile?.role} height={15}/></View></View>
         </TouchableOpacity>
         {myId!==session.host_id && <TouchableOpacity accessibilityLabel={followingHost?'Követés leállítása':'Élőző követése'} disabled={followBusy} onPress={toggleFollowHost} style={{backgroundColor:followingHost?'#FFFFFF22':'#E72BB8',borderRadius:17,paddingHorizontal:12,paddingVertical:8,opacity:followBusy?.6:1}}><Text style={{color:'white',fontWeight:'900',fontSize:11}}>{followingHost?'Követed':'Követés'}</Text></TouchableOpacity>}
       </View>}
       {chatVisible && <View style={{ position: 'absolute', left: 12, right: 76, bottom: 92 + insets.bottom, maxHeight: 220 }}>
         <FlatList ref={listRef} data={messages} keyExtractor={item => item.id} inverted contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false} renderItem={({ item }) =>
           <View style={{ alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#101522A8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 5 }}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'}</Text><OwnerBadge role={item.role} height={14}/><Text style={{ color: 'white', fontSize: 11 }}>{item.body}</Text></View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{ color: '#D9C6FF', fontSize: 11, fontWeight: '900' }}>{item.username || 'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{ color: 'white', fontSize: 11 }}>{item.body}</Text></View>
           </View>} />
       </View>}
       <View style={{ position: 'absolute', right: 12, bottom: 100 + insets.bottom, alignItems: 'center', gap: 17 }}>

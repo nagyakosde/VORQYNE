@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import {SafeAreaView,View,Text,ScrollView,TextInput,TouchableOpacity,ActivityIndicator,Alert,Share,Keyboard,Platform,BackHandler} from 'react-native';
 import {router} from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -206,7 +207,7 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
   {activeGiftEffect&&<View pointerEvents="none" style={{position:'absolute',top:activeGiftEffect.giftName.toLowerCase()==='nexus'?'4%':'13%',left:0,right:0,alignItems:'center',zIndex:30}}><GiftEffect key={activeGiftEffect.id} eventId={activeGiftEffect.id} id={activeGiftEffect.giftId} name={activeGiftEffect.giftName} quantity={activeGiftEffect.quantity} onDisplay={()=>{if(activeGiftEffectIdRef.current===activeGiftEffect.id)setDisplayedGiftEffectId(activeGiftEffect.id);}} onError={message=>{console.warn('[GiftEffectMetrics] studio playback failed',activeGiftEffect.id,message);finishGiftEffect(activeGiftEffect.id);}}/></View>}
   <View style={{position:'absolute',left:12,right:controlsOpen?118:54,bottom:88+insets.bottom+keyboardHeight,gap:5}}>
    {messages.slice(-4).map(item=><View key={item.id} style={{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#0A0B16B8',borderRadius:13,borderWidth:1,borderColor:'#FFFFFF22',paddingHorizontal:10,paddingVertical:6}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><OwnerBadge role={item.role} height={14}/><Text style={{color:'white',fontSize:11}}>{item.body}</Text></View>
+    <View style={{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'}}><Text style={{color:'#E8C9FF',fontSize:11,fontWeight:'900'}}>{item.username||'VORQYNE-tag'}</Text><VerifiedBadge role={item.role} height={14}/><OwnerBadge role={item.role} height={14}/><Text style={{color:'white',fontSize:11}}>{item.body}</Text></View>
    </View>)}
   </View>
   {controlsOpen&&<ScrollView style={{position:'absolute',right:54,top:'18%',maxHeight:'52%'}} contentContainerStyle={{alignItems:'center',gap:10,backgroundColor:'#090A16ED',borderWidth:1,borderColor:'#9F78C899',borderRadius:24,paddingHorizontal:9,paddingVertical:13,shadowColor:'#A855F7',shadowOpacity:.22,shadowRadius:18,elevation:12}}>

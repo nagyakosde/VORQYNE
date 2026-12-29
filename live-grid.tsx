@@ -10,6 +10,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { loginFilmstripFrameSources } from '@/components/LoginFilmstripFrames';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 import { OwnerBadge } from '@/components/OwnerBadge';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 
 export default function LiveGrid() {
   const [rows, setRows] = useState<any[]>([]);
@@ -98,7 +99,7 @@ export default function LiveGrid() {
                   </View>
                   <View style={{ position: 'absolute', left: 13, right: 13, bottom: 13 }}>
                     <AvatarWithFrame size={40} uri={live.avatar_url} name={live.display_name || live.username} userId={live.host_id} />
-                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:7}}><Text numberOfLines={1} style={{ color: 'white', fontSize: 15, fontWeight: '900' }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text><OwnerBadge role={live.role} height={16}/></View>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:7}}><Text numberOfLines={1} style={{ color: 'white', fontSize: 15, fontWeight: '900' }}>{live.display_name || live.username || 'VORQYNE alkotó'}</Text><VerifiedBadge role={live.role} height={16}/><OwnerBadge role={live.role} height={16}/></View>
                     <Text numberOfLines={2} style={{ color: '#D8CFE8', fontSize: 12, marginTop: 2 }}>{live.title || live.category || 'Élő közvetítés'}</Text>
                   </View>
                 </TouchableOpacity>
