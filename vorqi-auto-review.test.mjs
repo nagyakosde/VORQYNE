@@ -48,3 +48,13 @@ const ownerSrc = readFileSync(new URL('./vorqi-owner.tsx', import.meta.url), 'ut
 assert.match(ownerSrc, /setInterval\(poll, 15000\)/);
 assert.match(ownerSrc, /autoReviewSync\(proposalsRef\.current, ownerId\)/);
 console.log('vorqi-auto-review: zöld');
+
+// Dedupe v8: újragyűjtött javaslat (más createdAt, előtag nélküli híd-cím)
+// is megkapja a korábbi Veyra-döntést, nem marad függőben.
+const recollected = { title: 'Tudásjavaslat (szabad web): How to Create a Content Moderation Policy That Works', kind: 'knowledge', status: 'pending_owner_and_veyra', sourceUrl: 'https://getstream.io/blog/content-moderation-policy/', createdAt: '2026-12-30T09:15:00.000Z', detail: 'Forrás: Stream (https://getstream.io/blog/content-moderation-policy/)' };
+assert.equal(proposalReviewId(recollected), proposalReviewId({ ...recollected, createdAt: '2026-12-30T05:00:00.000Z' }), 'stabil azonosító időpont nélkül');
+const oldDecision = [{ proposal_title: 'How to Create a Content Moderation Policy That Works', decision: 'rejected', decided_by: 'veyra', reason: 'Javaslat-azonosító: vorqi-regi | Forrás: https://getstream.io/ | Indok: kereskedelmi forrás', created_at: '2026-12-30T06:07:00.000Z' }];
+const reapplied = applyVeyraDecisions([recollected], oldDecision);
+assert.equal(reapplied.applied, 1);
+assert.equal(reapplied.proposals[0].status, 'rejected_by_veyra');
+console.log('vorqi-dedupe-v8: zöld');

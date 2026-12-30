@@ -175,7 +175,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   })(); }, []);
   const save = async (m: typeof mode, s: typeof strictness) => { setMode(m); setStrictness(s);
     await AsyncStorage.setItem(KEY, JSON.stringify({ mode: m, strictness: s, shadowOnly: true, autoSanction: false, autoPermanentBan: false, autoCodeDeploy: false })); };
-  const saveProposals = async (next: any[]) => { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); };
+  const saveProposals = async (next: any[]) => { const cleaned = pruneHandledDuplicates(next).proposals; setProposals(cleaned); await AsyncStorage.setItem(PKEY, JSON.stringify(cleaned)); };
   const decide = async (i: number, ok: boolean) => {
     const next = proposals.map((x, j) => j === i ? { ...x, status: ok ? 'owner_approved_pending_veyra' : 'rejected_by_owner', ownerApprovedAt: ok ? new Date().toISOString() : x.ownerApprovedAt, ownerApprovalText: approval[i] || x.ownerApprovalText || '', bridgeDecision: ok ? 'approved' : 'rejected', bridgeSyncPending: true, bridgeSyncedAt: '' } : x);
     await saveProposals(next);

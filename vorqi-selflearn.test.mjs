@@ -199,3 +199,24 @@ test('kereső robotellenőrzés (202) esetén tartalék forrásból javaslat, ne
   assert.equal(r.proposals[0].sourceUrl, 'https://www.eff.org/issues/free-speech'); // Santa Clara már jóváhagyott, dedupe kihagyja
   assert.ok(r.skipped.some(x => x.reason.includes('robotellenőrzés')));
 });
+
+test('dedupe v8: elutasított javaslat azonos címmel, más URL-lel sem tér vissza függőbe', () => {
+  const cmp = { title: 'Tudásjavaslat (szabad web): How to Create a Content Moderation Policy That Works', status: 'pending_owner_and_veyra', sourceUrl: 'https://getstream.io/blog/content-moderation-policy/?utm_source=ddg' };
+  const rna = { title: 'React Native Accessibility Best Practices: 2025 Guide for Mobile Developers', status: 'pending_owner_and_veyra', sourceUrl: 'https://www.accessibilitychecker.org/guides/react-native-accessibility/' };
+  assert.ok(handledReasonFor(cmp, []), 'Content Moderation Policy már kezelt');
+  assert.ok(handledReasonFor(rna, []), 'React Native Accessibility már kezelt');
+  const { fresh, skipped } = filterNewKnowledgeProposals([cmp, rna], []);
+  assert.equal(fresh.length, 0); assert.equal(skipped.length, 2);
+  const pruned = pruneHandledDuplicates([cmp, rna,
+    { title: 'Tudásjavaslat (szabad web): How to Create a Content Moderation Policy That Works', status: 'rejected_by_veyra', sourceUrl: 'https://getstream.io/blog/content-moderation/' },
+    { title: 'Vadonatúj egyedi javaslat', status: 'pending_owner_and_veyra', sourceUrl: 'https://example.org/uj' }]);
+  assert.equal(pruned.removed, 2);
+  assert.equal(pruned.proposals.length, 2);
+  assert.ok(pruned.proposals.some(x => x.status === 'rejected_by_veyra'));
+  assert.ok(pruned.proposals.some(x => x.title.includes('Vadonatúj')));
+});
+test('dedupe v8: követőparaméter/www/trailing slash URL-változat is duplikátum', () => {
+  const existing = [{ title: 'Valami más cím', status: 'rejected_by_owner', sourceUrl: 'https://example.org/guide/' }];
+  const freshItem = { title: 'Teljesen másik cím', status: 'pending_owner_and_veyra', sourceUrl: 'http://www.example.org/guide?utm_medium=x&fbclid=abc' };
+  assert.ok(handledReasonFor(freshItem, existing));
+});
