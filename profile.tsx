@@ -268,7 +268,7 @@ export default function Profile() {
             <View style={{ alignItems: 'center' }}>
               <LinearGradient colors={['#FF2E93', '#9D4EDD', '#00E5FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 148, height: 148, borderRadius: 74, alignItems: 'center', justifyContent: 'center', shadowColor: '#9D4EDD', shadowOpacity: 0.65, shadowRadius: 22, elevation: 12 }}>
                 <View style={{ width: 142, height: 142, borderRadius: 71, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center' }}>
-                  <AvatarWithFrame size={84} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
+                  <AvatarWithFrame size={84} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'} verifiedBadgeSize={38} verifiedBadgeOffset={30}/>
                 </View>
               </LinearGradient>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 27, fontWeight: '900', marginTop: 14, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? tr("Profil betöltése…") : displayName}</Text>

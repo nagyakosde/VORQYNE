@@ -13,7 +13,7 @@ const ownerCache=new Map<string,boolean>();
 export function frameSource(frameId?:string|null){
  return frameArtworkFor(frameId);
 }
-export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean}){
+export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verified,verifiedBadgeSize,verifiedBadgeOffset}:{size?:number;uri?:string|null;name?:string|null;userId?:string|null;frameId?:string|null;verified?:boolean;verifiedBadgeSize?:number;verifiedBadgeOffset?:number}){
  const [resolved,setResolved]=useState<string>(frameId||getCachedFrame(userId));
  const [owner,setOwner]=useState<boolean>(!!(userId&&ownerCache.get(userId)));
  // Csak az owner avatarja a szárnyas V logó; másoknál a
@@ -65,6 +65,6 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
     <Image source={productLogo} style={{width:size*0.92,height:size*0.92}} resizeMode="contain"/>
    </View>}
   {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',left:(size-frameSize)/2,top:(size-frameSize)/2,width:frameSize,height:frameSize,backgroundColor:'transparent'}}/>}
-  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-2,bottom:-2,zIndex:3}}><Ionicons name="verified-check" size={Math.max(14,Math.round(size*0.34))}/></View>}
+  {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-(verifiedBadgeOffset??2),bottom:-(verifiedBadgeOffset??2),zIndex:3}}><Ionicons name="verified-check" size={verifiedBadgeSize??Math.max(14,Math.round(size*0.34))}/></View>}
  </View>;
 }

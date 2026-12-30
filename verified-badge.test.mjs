@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-test('ellenőrzött jelvény: kicsi kék pipa külön ikonmodulból, OWNER mellett minden névmegjelenésnél', () => {
+test('ellenőrzött jelvény: Gemini kék hullámos pecsét külön ikonmodulból, OWNER mellett minden névmegjelenésnél', () => {
   const badge = read('components/VerifiedBadge.tsx');
   assert.match(badge, /name="verified-check"/);
   assert.doesNotMatch(badge, /productLogo/);
   const icon = read('components/icons/VerifiedCheckIcon.tsx');
-  assert.match(icon, /#1B7FE0/);
-  assert.match(icon, /#E3B95C/);
+  assert.match(icon, /#0798E8/);
+  assert.match(icon, /GEMINI_SEAL_PATH/);
+  assert.doesNotMatch(icon, /#E3B95C/);
   assert.match(badge, /isVerifiedProfile/);
   assert.match(badge, /pointerEvents="none"/);
   assert.doesNotMatch(badge, /Touchable|Pressable|onPress|borderWidth|backgroundColor/);
@@ -35,6 +36,7 @@ test('avatar keret nem vágódik, háttere átlátszó minden témában', () => 
   assert.match(read('profile.tsx'), /width: 148, height: 148/);
   assert.match(read('profile-edit.tsx'), /width:208,height:208/);
   assert.doesNotMatch(read('profile.tsx'), /#168CEB/);
-  assert.match(read('profile.tsx'), /verified=\{role==='owner'\}/);
+  assert.match(read('profile.tsx'), /verified=\{role==='owner'\} verifiedBadgeSize=\{38\} verifiedBadgeOffset=\{30\}/);
+  assert.match(avatar, /right:-\(verifiedBadgeOffset\?\?2\),bottom:-\(verifiedBadgeOffset\?\?2\)/);
   assert.match(read('creator-profile.tsx'), /minHeight:150/);
 });

@@ -92,10 +92,11 @@ test('alsó navigáció egyedi ikonjai és OWNER jelvény változatlan', () => {
   assert.match(badge, /pointerEvents="none"/);
 });
 
-test('hitelesített jelvény kicsi kék pipa külön ikonmodulból', () => {
+test('hitelesített jelvény Gemini kék hullámos pecsét külön ikonmodulból', () => {
   const icon = fs.readFileSync(path.join(iconsDir, 'VerifiedCheckIcon.tsx'), 'utf8');
-  assert.ok(icon.includes('#1B7FE0'), 'kék korong');
-  assert.ok(icon.includes('#E3B95C'), 'pezsgőarany gyűrű');
+  assert.ok(icon.includes('#0798E8'), 'Gemini kék pecsét');
+  assert.ok(icon.includes('GEMINI_SEAL_PATH'), 'hullámos szélű pecsétforma');
+  assert.ok(!icon.includes('#E3B95C'), 'nincs arany gyűrű');
   assert.ok(icon.includes('M15.5 24.5l6 6L33 18'), 'fehér pipa geometria');
   assert.ok(registry.includes("'verified-check': VerifiedCheckIcon"));
   const badge = fs.readFileSync('components/VerifiedBadge.tsx', 'utf8');
