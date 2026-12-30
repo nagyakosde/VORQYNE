@@ -1,6 +1,8 @@
 export type ThemeMode = 'light' | 'dark' | 'vorqyne';
 
 export const THEME_STORAGE_KEY = '@vorqyne/theme-mode';
+export const THEME_DESIGN_VERSION_KEY = '@vorqyne/theme-design-version';
+export const THEME_DESIGN_VERSION = 'gemini-2026-12-30';
 export const THEME_CHANGED_EVENT = 'vorqyne-theme-changed';
 
 export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
@@ -13,12 +15,12 @@ export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
     nav: 'rgba(10,14,30,0.88)', nav2: '#141830',
   },
   light: {
-    bg: '#FFFFFF', bg2: '#FAF7F0', panel: '#FFFFFF', panel2: '#F5EFE2',
-    line: '#E8DFCE', purple: '#007C91', violet: '#23272F', cyan: '#007C91',
-    pink: '#9A6B00', white: '#0D0D14', text: '#0D0D14', muted: '#5B556E',
-    live: '#9A6B00', gold: '#9A6B00', green: '#087F5B', yellow: '#9A6B00',
-    red: '#C81E3A', onAccent: '#FFFFFF', glass: '#FFFFFFF2', input: '#FAF7F0',
-    nav: '#FFFFFF', nav2: '#F5EFE2',
+    bg: '#FFFFFF', bg2: '#F1EDFF', panel: '#FFFFFF', panel2: '#F3EFFF',
+    line: 'rgba(157,78,221,0.38)', purple: '#7B2CBF', violet: '#5A189A', cyan: '#007C91',
+    pink: '#C2187A', white: '#0D0D14', text: '#0D0D14', muted: '#514A6B',
+    live: '#C2187A', gold: '#9A6B00', green: '#087F5B', yellow: '#9A6B00',
+    red: '#C81E3A', onAccent: '#FFFFFF', glass: 'rgba(255,255,255,0.86)', input: '#F3EFFF',
+    nav: 'rgba(255,255,255,0.94)', nav2: '#F3EFFF',
   },
   dark: {
     bg: '#070914', bg2: '#0D1126', panel: '#141830', panel2: '#1B2142',

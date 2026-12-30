@@ -119,10 +119,11 @@ export default function Settings(){
     <Text style={{color:C.pink,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("TÉMA BEÁLLÍTÁS")}</Text>
     <Text style={{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:-.4}}>{tr("Válaszd ki a megjelenést")}</Text>
     <Text style={{color:C.muted,fontSize:11,marginTop:4,marginBottom:12}}>{tr("Mindenki számára elérhető, a választásod megmarad ezen az eszközön.")}</Text>
+    <Text style={{color:C.cyan,fontSize:11,fontWeight:'900',marginBottom:12}}>Gemini dizájn aktív · mindhárom mód Gemini neon-arany rendszerrel</Text>
     {([
-      {mode:'light' as ThemeMode,label:'Világos mód',desc:'Fehér háttér · fekete szöveg',swatch:'#FFFFFF',swatchText:'#0D0D14'},
-      {mode:'dark' as ThemeMode,label:'Sötét mód',desc:'Fekete háttér · fehér szöveg',swatch:'#000000',swatchText:'#FFFFFF'},
-      {mode:'vorqyne' as ThemeMode,label:'VORQYNE mód',desc:'Alapértelmezett neon világ',swatch:'#152533',swatchText:'#CA9721'},
+      {mode:'light' as ThemeMode,label:'Világos mód',desc:'Gemini neon · fehér háttér · fekete szöveg',swatch:'#FFFFFF',swatchText:'#7B2CBF'},
+      {mode:'dark' as ThemeMode,label:'Sötét mód',desc:'Gemini neon · sötét kozmikus háttér',swatch:'#070914',swatchText:'#00E5FF'},
+      {mode:'vorqyne' as ThemeMode,label:'VORQYNE mód',desc:'Alapértelmezett Gemini neon világ',swatch:'#0D1126',swatchText:'#F5C563'},
     ]).map(o=>{
       const selected=themeMode===o.mode;
       return <TouchableOpacity key={o.mode} accessibilityRole="radio" accessibilityState={{selected}} accessibilityLabel={o.label}

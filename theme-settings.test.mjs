@@ -39,12 +39,12 @@ test('téma beállítás: Beállításokban mindenki elérheti, választás perz
   assert.match(settings, /Világos mód/);
   assert.match(settings, /Sötét mód/);
   assert.match(settings, /VORQYNE mód/);
-  assert.match(settings, /Alapértelmezett neon világ/);
+  assert.match(settings, /Alapértelmezett Gemini neon világ/);
   assert.match(settings, /useAppTheme/);
   const provider = read('lib/appTheme.tsx');
   assert.match(provider, /THEME_STORAGE_KEY/);
   assert.match(provider, /AsyncStorage\.setItem\(THEME_STORAGE_KEY/);
-  assert.match(provider, /AsyncStorage\.getItem\(THEME_STORAGE_KEY/);
+  assert.match(provider, /AsyncStorage\.multiGet\(\[THEME_STORAGE_KEY/);
   assert.match(provider, /applyThemeMode/);
   const layout = read('_layout.tsx');
   assert.match(layout, /ThemeProvider/);
@@ -89,7 +89,7 @@ test('Gemini gombvilág: neon cián-magenta-lila, prémium arany, sötét kozmik
   const theme = read('theme.ts');
   assert.doesNotMatch(theme, /#FF55A8|#FF55B8|#D81B74|#E11D63/);
   assert.match(theme, /pink: '#FF2E93'/);
-  assert.match(theme, /pink: '#9A6B00'/);
+  assert.match(theme, /pink: '#C2187A'/);
   const icons = read('components/PremiumIcons.tsx');
   assert.doesNotMatch(icons, /#F02BAF|#FF7AD9/);
   const nav = read('components/PrimaryNav.tsx');
@@ -142,4 +142,17 @@ test('világos mód: Alkotás sötét kártyáin a szöveg világos marad minden
     (Math.min(luminance(a), luminance(b)) + 0.05);
   assert.ok(ratio('#FAFCFE', '#111528') > 10, 'kártyacím kontrasztja erős');
   assert.ok(ratio('#B9C2DC', '#111528') > 7, 'kártya alcím kontrasztja erős');
+});
+
+
+test('Gemini rollout: régi mentett téma egyszer VORQYNE módra migrál, utána választás megmarad', () => {
+  const theme = read('theme.ts');
+  assert.match(theme, /THEME_DESIGN_VERSION = 'gemini-2026-12-30'/);
+  assert.match(theme, /purple: '#7B2CBF'/);
+  const provider = read('lib/appTheme.tsx');
+  assert.match(provider, /multiGet\(\[THEME_STORAGE_KEY, THEME_DESIGN_VERSION_KEY\]\)/);
+  assert.match(provider, /savedDesign !== THEME_DESIGN_VERSION/);
+  assert.match(provider, /applyThemeMode\('vorqyne'\)/);
+  assert.match(provider, /\[THEME_DESIGN_VERSION_KEY, THEME_DESIGN_VERSION\]/);
+  assert.match(read('settings.tsx'), /Gemini dizájn aktív/);
 });
