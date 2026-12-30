@@ -24,7 +24,7 @@ test('injekció-gyanús tartalom karantén, kivonat rejtve', () => {
   assert.equal(p.status, 'quarantined'); assert.ok(!p.detail.includes('titok')); assert.equal(canApplyKnowledge({ ...p, ownerApprovedAt: 'x', veyraReviewedAt: 'y' }), false);
 });
 test('tudásjavaslat csak OWNER, jóváhagyás nélkül nem alkalmazható', () => {
-  const p = knowledgeProposal({ source: VORQI_TRUSTED_SOURCES[0], excerpt: 'OTA runtime egyezés kell.' });
+  const p = knowledgeProposal({ source: VORQI_TRUSTED_SOURCES[0], excerpt: 'Expo Updates: az OTA frissítés csak akkor érkezik meg a telepített buildre, ha a runtime verzió és a csatorna pontosan egyezik az appban rögzített értékekkel.' });
   assert.equal(p.visibleTo, 'owner_only'); assert.equal(p.autoApplied, false); assert.equal(p.code, null);
   assert.equal(p.status, 'pending_owner_and_veyra'); assert.equal(canApplyKnowledge(p), false);
   assert.equal(canApplyKnowledge({ ...p, ownerApprovedAt: '2026-12-28' }), false);

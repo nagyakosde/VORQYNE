@@ -422,9 +422,9 @@ const FAQ = [
       hasAny(words, ['nyelv', 'nyelven', 'nyelvek']) &&
       hasAny(words, ['beszelsz', 'tudsz', 'hany', 'valtoztatni', 'allitani']),
     answers: [
-      '32 európai nyelven beszélek. A nyelvet a VORQI képernyő jobb felső sarkában, a földgömb ikonnal tudod váltani. 🌍',
-      'Összesen 32 európai nyelven tudok válaszolni. Nyelvet a jobb felső földgömb ikonnal válthatsz. 🌍',
-      '32 európai nyelv közül választhatsz, a váltó a VORQI képernyő jobb felső sarkában, a földgömb ikon alatt van. 🌍',
+      'Az app felülete és a köszönésem 32 európai nyelven elérhető, a nyelvet a VORQI képernyő jobb felső sarkában, a földgömb ikonnal tudod váltani. Szabad beszélgetésben nyelvenként eltérhet a minőségem, ezen még dolgozunk. 🌍',
+      '32 európai nyelv közül választhatsz a jobb felső földgömb ikonnal: a felület és a köszönés minden nyelven megy, a szabad válasz minősége nyelvenként még nem egyforma. 🌍',
+      'A felület 32 európai nyelven használható, váltani a jobb felső földgömb ikonnal tudsz. Őszintén: emberi szintű beszélgetés még nem minden nyelven egyformán erős nálam. 🌍',
     ],
   },
 ];

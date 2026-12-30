@@ -13,7 +13,7 @@ import { VORQI_TRUSTED_SOURCES, VORQI_APPROVED_KNOWLEDGE, VORQI_LEARNING_GOALS, 
 // @ts-ignore — OWNER parancsok tudásbázis alapján
 import { VORQI_OWNER_COMMANDS, ownerReply } from './lib/vorqiOwnerCommands';
 // @ts-ignore — VORQI memória és célok, OWNER panelben szerkeszthető alapokkal
-import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, addMemoryEntry, removeMemoryEntry, bindProposalToGoal, isGoalEnabled } from './lib/vorqiMemory';
+import { VORQI_CORE_GOALS, createVorqiMemory, sanitizeVorqiMemory, updateGoal, addMemoryEntry, removeMemoryEntry, bindProposalToGoal, isGoalEnabled, longTermMemoryStatus } from './lib/vorqiMemory';
 // @ts-ignore — VORQI önmodell: identitás, belső állapot, folytonosság, önreflexió
 import { buildSelfModel, selfReflection, addReflection, touchContinuity, sanitizeContinuity } from './lib/vorqiSelfModel';
 // @ts-ignore — felhasználói közös tudás kapcsoló
@@ -417,6 +417,15 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {btn(`◇ Memória és szerkesztés ${showMemorySection ? '▲' : '▼'}`, showMemorySection, () => setShowMemorySection(!showMemorySection))}
     <Text style={{ color:C.muted, marginBottom: 10 }}>Emlékek megtekintése és módosítása · titok nem kerülhet bele</Text>
     {showMemorySection ? (<View>
+    {(() => { const st = longTermMemoryStatus({ memory, approvedKnowledge: VORQI_APPROVED_KNOWLEDGE, proposals, lastCollectAt: mixed.lastRunAt } as any); return (<View style={{ padding: 14, borderRadius: 16, marginTop: 14, marginBottom: 10, backgroundColor:C.panel2 }}>
+      <Text style={{ color:C.white, fontWeight: '900', fontSize: 16 }}>Hosszú távú memória állapota</Text>
+      <Text style={{ color:C.muted, marginTop: 6 }}>Jóváhagyott tudásbejegyzés: {st.approvedKnowledgeCount} db{st.approvedKnowledgeTitles.length ? ' — ' + st.approvedKnowledgeTitles.join('; ') : ''}</Text>
+      <Text style={{ color:C.muted, marginTop: 4 }}>Memóriabejegyzés: {st.memoryEntryCount} db ({st.publicEntryCount} nyilvános, a többi csak OWNER)</Text>
+      <Text style={{ color:C.muted, marginTop: 4 }}>Aktív cél: {st.enabledGoalCount}/{st.totalGoalCount} — {st.goals.filter((g: any) => g.enabled).map((g: any) => g.label).join(', ')}</Text>
+      <Text style={{ color:C.muted, marginTop: 4 }}>Javaslatok: {st.pendingProposalCount} kezelésre vár · {st.quarantinedProposalCount} karanténban (önszűrés után)</Text>
+      <Text style={{ color:C.muted, marginTop: 4 }}>Utolsó gyűjtés: {st.lastCollectAt ? new Date(st.lastCollectAt).toLocaleString('hu-HU') + ' (helyi idő)' : 'még nem volt gyűjtés ezen az eszközön'}</Text>
+      <Text style={{ color: '#EFD59A', marginTop: 6 }}>{st.note}</Text>
+    </View>); })()}
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 14, marginBottom: 8 }}>Memória ({(memory.entries || []).length})</Text>
     {(memory.entries || []).slice(-10).reverse().map((e: any) => (<View key={e.id} style={{ padding: 12, borderRadius: 14, marginBottom: 8, backgroundColor: '#090F15' }}>
       <Text style={{ color: '#EFD59A', fontWeight: '800' }}>{e.kind}{e.public ? ' · nyilvános' : ' · csak OWNER'}{e.goalId ? ' · ' + (VORQI_CORE_GOALS.find((g: any) => g.id === e.goalId)?.label || e.goalId) : ''}</Text>
@@ -430,7 +439,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     </View>) : null}
     {showSettings ? (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 22, marginBottom: 8 }}>Önfejlesztés · internetes tudásgyűjtés</Text>
-    <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Vegyes gyűjtés: óránként Wi-Fi-n és mobilneten is (körönként max 2, naponta max 24 javaslat), napi összesített naplóval; app bezárva Android megállíthatja, következő nyitáskor pótolja. Kézi indítás max 8 javaslat, forrásonként korlátozott méret. Szabad web nem ellenőrzött: injekció/veszélyes/hamis gyanú karanténba kerül. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
+    <Text style={{ color:C.muted, marginBottom: 10 }}>VORQI ellenőrzött forrásokból ({VORQI_TRUSTED_SOURCES.map((s: any) => s.label).join(', ')}) és engedélyeddel szabad internetről is gyűjthet, célokhoz kötve: {VORQI_LEARNING_GOALS.map((g: any) => g.label).join(', ')}. Vegyes gyűjtés: óránként Wi-Fi-n és mobilneten is (körönként max 2, naponta max 24 javaslat), napi összesített naplóval; app bezárva Android megállíthatja, következő nyitáskor pótolja. Kézi indítás max 8 javaslat, forrásonként korlátozott méret. Szabad web nem ellenőrzött: VORQI önszűrést végez, mielőtt javaslat eléd kerülne — marketing/fizetős oldal, üres vagy kód/CSS-kivonat, célhoz nem illő és injekció/veszélyes/hamis gyanús tartalom karanténba kerül érthető okkal; hivatalos dokumentáció/EU/OWASP jellegű minőségi forrás átmegy az önszűrésen, de az önszűrés nem jóváhagyás. Eredmény csak javaslat fájl, tudásbázis bővítés csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után, automata beépítés/kódélesítés/tiltás nincs, felhasználók nem látják.</Text>
     <Text style={{ color:C.muted, marginBottom: 10 }}>{VORQI_GATE_STATUS_TEXT}</Text>
     {btn(collectBusy === 'trusted' ? '⏳ Tudásgyűjtés fut…' : 'Tudásgyűjtés indítása ellenőrzött forrásokból', collectBusy === 'trusted', collectSelfLearn, Boolean(collectBusy))}
     {btn(collectBusy === 'openweb' ? '⏳ Szabad internetes gyűjtés fut…' : 'Szabad internetes tudásgyűjtés célokhoz (kézi, max 8)', collectBusy === 'openweb', collectOpenWeb, Boolean(collectBusy))}
