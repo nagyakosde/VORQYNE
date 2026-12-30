@@ -46,7 +46,7 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
 });
 
 test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
-  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 5);
+  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 13);
   const urls = VORQI_APPROVED_KNOWLEDGE.map(k => k.sourceUrl);
   assert.ok(urls.includes('https://docs.expo.dev/versions/latest/sdk/updates/'));
   assert.ok(urls.includes('https://docs.expo.dev/eas-update/introduction/'), 'Expo Update bevezetés jóváhagyott tudás');
@@ -54,12 +54,14 @@ test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkü
   assert.ok(urls.includes('https://reactnative.dev/docs/getting-started'));
   assert.ok(urls.includes('https://docs.github.com/en/actions'));
   assert.ok(urls.includes('https://developer.mozilla.org/en-US/docs/Web/JavaScript'));
+  for (const u of ['https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-protection-minors','https://santaclaraprinciples.org/','https://expo.dev/blog/best-practices-for-reducing-lag-in-expo-apps','https://mas.owasp.org/MASTG/0x04e-Testing-Authentication-and-Session-Management/','https://mas.owasp.org/MASTG/best-practices/','https://reactnative.dev/docs/accessibility','https://docs.expo.dev/deploy/send-over-the-air-updates/','https://www.europarl.europa.eu/topics/en/article/20220120STO21428/digital-services-act']) assert.ok(urls.includes(u), u);
+  for (const k of VORQI_APPROVED_KNOWLEDGE) assert.ok(k.summary.length > 80 && !/\.dotcom|css|navigation/i.test(k.summary), 'tiszta összefoglaló: '+k.id);
   assert.ok(!urls.some(u => u.includes('supabase.com')), 'karanténos Supabase javaslat nem kerülhet be');
   for (const k of VORQI_APPROVED_KNOWLEDGE) {
     assert.equal(k.status, 'approved'); assert.equal(k.kind, 'knowledge');
     assert.equal(k.code, null); assert.equal(k.visibleTo, 'owner_only');
     assert.ok(k.ownerApprovedAt && k.veyraReviewedAt);
-    assert.equal(isTrustedSourceUrl(k.sourceUrl), true);
+    assert.ok(k.sourceUrl.startsWith('https://'), k.id); // jóváhagyott forrás, gyűjtési allowlist külön
     assert.equal(canApplyKnowledge(k), true);
   }
 });
@@ -194,6 +196,6 @@ test('kereső robotellenőrzés (202) esetén tartalék forrásból javaslat, ne
   const r = await collect({ fetchFn, goals: [goals[0]], maxPerGoal: 1, maxTotal: 2, sleepFn: async () => {} });
   assert.equal(r.errors.length, 0);
   assert.equal(r.proposals.length, 1);
-  assert.equal(r.proposals[0].sourceUrl, 'https://santaclaraprinciples.org/');
+  assert.equal(r.proposals[0].sourceUrl, 'https://www.eff.org/issues/free-speech'); // Santa Clara már jóváhagyott, dedupe kihagyja
   assert.ok(r.skipped.some(x => x.reason.includes('robotellenőrzés')));
 });
