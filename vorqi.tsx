@@ -351,7 +351,7 @@ export default function VorqiScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/home' as never))}
             style={{ marginTop: 24, borderRadius: 999, overflow: 'hidden' }}
           >
-            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 26, paddingVertical: 13 }}>
+            <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 26, paddingVertical: 13 }}>
               <Text style={{ color:C.white, fontWeight: '900' }}>Vissza</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -366,7 +366,7 @@ export default function VorqiScreen() {
     borderRadius: 999,
     backgroundColor: C.glass,
     borderWidth: 1,
-    borderColor: 'rgba(56,121,178,0.35)',
+    borderColor: 'rgba(157,78,221,0.55)',
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   };
@@ -375,7 +375,7 @@ export default function VorqiScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-        colors={['#0B141B', '#050610', '#0A0F2A']}
+        colors={['#070914', '#0D1126', '#070914']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
       <KeyboardSafeView>
@@ -384,7 +384,7 @@ export default function VorqiScreen() {
           <TouchableOpacity style={headerButton} onPress={() => setPanel('chats')} accessibilityLabel={t('chats')}>
             <Text style={{ fontSize: 19 }}>💬</Text>
           </TouchableOpacity>
-          <View style={{ flex: 1 }} />
+          <Text style={{ flex: 1, textAlign: 'center', color: C.white, fontSize: 17, fontWeight: '900', letterSpacing: 1.2 }}>VORQI AI SEGÉD</Text>
           <TouchableOpacity style={headerButton} onPress={() => setPanel('settings')} accessibilityLabel={t('settings')}>
             <Text style={{ fontSize: 19 }}>⚙️</Text>
           </TouchableOpacity>
@@ -399,10 +399,11 @@ export default function VorqiScreen() {
 
         {/* Avatar + név + állapot */}
         <View style={{ alignItems: 'center', marginTop: keyboardHeight > 0 ? 2 : 10 }}>
-          <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 58 : 104} />
-          <Text style={{ color: C.white, fontSize: 21, fontWeight: '900', letterSpacing: 2, marginTop: 6 }}>VORQI</Text>
-          <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{avatarStatus}</Text>
-          <Text style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{`VORQYNE ${Constants.expoConfig?.version ?? ''}`}</Text>
+          <Text style={{ color: '#9D4EDD', fontSize: 15, fontWeight: '900', letterSpacing: 3, marginBottom: 6 }}>VORQYNE</Text>
+          <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 58 : 132} />
+          <Text style={{ color: '#FF2E93', fontSize: 26, fontWeight: '900', letterSpacing: 3, marginTop: 8 }}>VORQI</Text>
+          <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{`VORQI v2 • Alkotói asszisztens • VORQYNE ${Constants.expoConfig?.version ?? '0.4.15'}`}</Text>
+          <Text style={{ color: '#22C55E', fontSize: 12, fontWeight: '800', marginTop: 3 }}>{`● Online • ${avatarStatus}`}</Text>
           <TouchableOpacity
             onPress={async () => { setInput(''); setLocalMessages([]); setLocalOptions([]); apply(await vorqi.newChat()); }}
             style={{
@@ -478,7 +479,7 @@ export default function VorqiScreen() {
                     else apply(await vorqi.downloadModel());
                   }}
                 >
-                  <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
+                  <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
                     <Text style={{ color:C.white, fontWeight: '900' }}>
                       {modelState === 'error' ? 'Újrapróbálom' : t('modelDownloadButton')}
                     </Text>
@@ -506,7 +507,7 @@ export default function VorqiScreen() {
                 paddingVertical: 11,
                 backgroundColor: C.glass,
                 borderWidth: 1,
-                borderColor: 'rgba(56,121,178,0.3)',
+                borderColor: 'rgba(157,78,221,0.65)',
               }}
             >
               <MessageText text={snap?.greeting || t('greeting')} color={C.white} />
@@ -517,11 +518,13 @@ export default function VorqiScreen() {
             message.role === 'user' ? (
               <LinearGradient
                 key={i}
-                colors={['#F2DCA8', '#DDBB72', '#B98A3E']}
+                colors={['#3A2A10', '#241A08', '#171106']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
                   alignSelf: 'flex-end',
+                  borderWidth: 1,
+                  borderColor: '#F5C563',
                   maxWidth: '85%',
                   borderRadius: 20,
                   borderBottomRightRadius: 6,
@@ -543,7 +546,7 @@ export default function VorqiScreen() {
                   paddingVertical: 11,
                   backgroundColor: C.glass,
                   borderWidth: 1,
-                  borderColor: 'rgba(56,121,178,0.3)',
+                  borderColor: 'rgba(157,78,221,0.65)',
                 }}
               >
                 <MessageText text={message.text} color={C.white} />
@@ -575,7 +578,7 @@ export default function VorqiScreen() {
                       borderRadius: 999,
                       backgroundColor: C.panel2,
                       borderWidth: 1,
-                      borderColor: 'rgba(82,229,242,0.5)',
+                      borderColor: 'rgba(0,229,255,0.65)',
                       opacity: generating ? 0.5 : 1,
                     }}
                   >
@@ -598,7 +601,7 @@ export default function VorqiScreen() {
                     borderRadius: 999,
                     backgroundColor: C.panel2,
                     borderWidth: 1,
-                    borderColor: 'rgba(82,229,242,0.5)',
+                    borderColor: 'rgba(0,229,255,0.65)',
                   }}
                 >
                   <Text style={{ color: C.white, fontWeight: '800', fontSize: 13 }}>{option.label}</Text>
@@ -609,7 +612,8 @@ export default function VorqiScreen() {
         </ScrollView>
 
         {/* Starter chipek (billentyűzetnél rejtve) */}
-        {messages.length === 0 && keyboardHeight === 0 && (snap?.starterChips?.length ?? 0) > 0 ? (
+        {keyboardHeight === 0 ? (<View><Text style={{ color: C.muted, fontSize: 12, paddingHorizontal: 16, marginBottom: 6 }}>Gyors parancsok:</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>{[['💡 Trend ötletek','Milyen videótrend pörög most a közösségben? Adj 3 ötletet!'],['⚙️ Moderáció','Hogyan működik a moderáció a VORQYNE-on?'],['📊 Statisztika','Milyen statisztikákat tudsz mutatni a VORQYNE-ról?'],['🛍️ Webshop','Mutasd a VORQYNE Webshop kínálatát!']].map(([label,prompt]) => (<TouchableOpacity key={label} disabled={!canSend} onPress={() => send(prompt)} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(0,229,255,0.65)', opacity: canSend ? 1 : 0.5 }}><Text style={{ color: C.white, fontWeight: '800', fontSize: 13 }}>{label}</Text></TouchableOpacity>))}</View></View>) : null}
+        {false ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>
             {snap?.starterChips.map((chip) => (
               <TouchableOpacity
@@ -622,7 +626,7 @@ export default function VorqiScreen() {
                   borderRadius: 999,
                   backgroundColor: C.glass,
                   borderWidth: 1,
-                  borderColor: 'rgba(202,151,33,0.5)',
+                  borderColor: 'rgba(157,78,221,0.7)',
                 }}
               >
                 <Text style={{ color: C.white, fontWeight: '700', fontSize: 13 }}>{chip.label}</Text>
@@ -667,7 +671,7 @@ export default function VorqiScreen() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder={t('inputHint')}
+            placeholder={'Kérdezz a VORQI-tól...'}
             placeholderTextColor={C.muted}
             editable={!generating}
             multiline
@@ -682,7 +686,7 @@ export default function VorqiScreen() {
               fontSize: 15,
               backgroundColor: C.glass,
               borderWidth: 1,
-              borderColor: 'rgba(56,121,178,0.35)',
+              borderColor: 'rgba(157,78,221,0.55)',
               opacity: generating ? 0.55 : 1,
             }}
           />
@@ -704,7 +708,7 @@ export default function VorqiScreen() {
             style={{ borderRadius: 999, overflow: 'hidden', opacity: !canSend || input.trim().length === 0 ? 0.45 : 1 }}
           >
             <LinearGradient
-              colors={['#CA9721', '#536DFF']}
+              colors={['#00E5FF', '#9D4EDD', '#FF2E93']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}
@@ -740,7 +744,7 @@ export default function VorqiScreen() {
                 borderTopRightRadius: 28,
                 backgroundColor: C.panel,
                 borderWidth: 1,
-                borderColor: 'rgba(56,121,178,0.35)',
+                borderColor: 'rgba(157,78,221,0.55)',
                 paddingHorizontal: 18,
                 paddingTop: 16,
               }}
@@ -754,7 +758,7 @@ export default function VorqiScreen() {
                   accessibilityLabel="Bezárás"
                   style={{
                     width: 38, height: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center',
-                    backgroundColor: C.glass, borderWidth: 1, borderColor: 'rgba(56,121,178,0.35)',
+                    backgroundColor: C.glass, borderWidth: 1, borderColor: 'rgba(157,78,221,0.55)',
                   }}
                 >
                   <Text style={{ color: C.white, fontWeight: '900' }}>✕</Text>
@@ -784,7 +788,7 @@ export default function VorqiScreen() {
           onPress={async () => { setPanel('none'); setInput(''); setLocalMessages([]); apply(await vorqi.newChat()); }}
           style={{ borderRadius: 999, overflow: 'hidden', alignSelf: 'flex-start', marginBottom: 14 }}
         >
-          <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 11 }}>
+          <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 11 }}>
             <Text style={{ color:C.white, fontWeight: '900' }}>{t('newChat')}</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -870,7 +874,7 @@ export default function VorqiScreen() {
               style={{
                 width: 58, height: 34, borderRadius: 999, padding: 3,
                 justifyContent: 'center',
-                backgroundColor: floatingOn ? '#C9A24B' : 'rgba(52,74,94,0.65)',
+                backgroundColor: floatingOn ? '#F5C563' : 'rgba(52,74,94,0.65)',
               }}
             >
               <View style={{
@@ -905,7 +909,7 @@ export default function VorqiScreen() {
               style={{
                 width: 58, height: 34, borderRadius: 999, padding: 3,
                 justifyContent: 'center', opacity: strongLocked ? 0.45 : 1,
-                backgroundColor: strongLocked ? 'rgba(120,120,135,0.55)' : strongOn ? '#C9A24B' : 'rgba(52,74,94,0.65)',
+                backgroundColor: strongLocked ? 'rgba(120,120,135,0.55)' : strongOn ? '#F5C563' : 'rgba(52,74,94,0.65)',
               }}
             >
               <View style={{
@@ -966,7 +970,7 @@ export default function VorqiScreen() {
                   style={{
                     flex: 1, borderRadius: 999, paddingVertical: 10,
                     alignItems: 'center',
-                    backgroundColor: selected ? '#23272F' : 'transparent',
+                    backgroundColor: selected ? '#141830' : 'transparent',
                   }}
                 >
                   <Text style={{
@@ -987,7 +991,7 @@ export default function VorqiScreen() {
             style={{ borderRadius: 999, overflow: 'hidden', marginTop: 18 }}
           >
             <LinearGradient
-              colors={['#F2DCA8', '#DDBB72', '#B98A3E']}
+              colors={['#F5C563', '#E8B34B', '#C6932C']}
               start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
               style={{ paddingVertical: 13, alignItems: 'center' }}
             >
@@ -1006,7 +1010,7 @@ export default function VorqiScreen() {
           {updateState === 'available' ? <Text style={{ color: '#CA9721', fontWeight: '900', fontSize: 13.5, marginTop: 8 }}>✨ Új verzió elérhető!</Text> : null}
           {updateMessage ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>{updateMessage}</Text> : null}
           <TouchableOpacity disabled={updateState === 'checking' || updateState === 'downloading'} onPress={() => updateState === 'available' ? applyUpdate() : checkForUpdate(true)} style={{ borderRadius: 999, overflow: 'hidden', marginTop: 14, opacity: updateState === 'checking' || updateState === 'downloading' ? 0.6 : 1 }}>
-            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 13, alignItems: 'center' }}>
+            <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 13, alignItems: 'center' }}>
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 14.5 }}>{updateState === 'available' ? 'Frissítés most' : updateState === 'checking' ? 'Keresés…' : updateState === 'downloading' ? 'Letöltés…' : 'Frissítés keresése'}</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -1037,7 +1041,7 @@ export default function VorqiScreen() {
           placeholderTextColor={C.muted}
           style={{
             minHeight: 48, borderRadius: 24, paddingHorizontal: 16, color: C.white, fontSize: 15,
-            backgroundColor: C.glass, borderWidth: 1, borderColor: 'rgba(56,121,178,0.35)',
+            backgroundColor: C.glass, borderWidth: 1, borderColor: 'rgba(157,78,221,0.55)',
             marginBottom: 12,
           }}
         />
@@ -1168,7 +1172,7 @@ export default function VorqiScreen() {
         <View
           style={{
             alignSelf: 'stretch', borderRadius: 26, padding: 22,
-            backgroundColor:C.panel2, borderWidth: 1, borderColor: 'rgba(202,151,33,0.5)',
+            backgroundColor:C.panel2, borderWidth: 1, borderColor: 'rgba(157,78,221,0.7)',
           }}
         >
           <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>{title}</Text>
@@ -1187,7 +1191,7 @@ export default function VorqiScreen() {
               onPress={onConfirm}
               style={{
                 flex: 1, paddingVertical: 13, borderRadius: 999, alignItems: 'center',
-                backgroundColor: destructive ? '#E11D48' : '#23272F',
+                backgroundColor: destructive ? '#E11D48' : '#141830',
               }}
             >
               <Text style={{ color: 'white', fontWeight: '900' }}>

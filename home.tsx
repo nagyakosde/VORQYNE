@@ -303,7 +303,7 @@ export default function Home() {
         <BrandMark size={58}/>
         <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tr("Még nincs új videó")}</Text>
         <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tr("Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.")}</Text>
-        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#23272F' }}>
+        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#141830' }}>
           <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Alkotók felfedezése")}</Text>
         </TouchableOpacity>
       </View>}
@@ -352,7 +352,7 @@ export default function Home() {
     </View>
     <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,role:person.role,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
-      {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#C9A24B',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
+      {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#F5C563',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))+'\n\nVORQYNE'})},
       {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
       {label:'Bejelentés',icon:'warning',color:'#A57C1D',onPress:()=>router.push('/report')},

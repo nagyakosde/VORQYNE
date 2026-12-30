@@ -5,12 +5,12 @@ export const THEME_CHANGED_EVENT = 'vorqyne-theme-changed';
 
 export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
   vorqyne: {
-    bg: '#070B24', bg2: '#0B1233', panel: '#161B26', panel2: '#23272F',
-    line: '#3A414D', purple: '#E3B95C', violet: '#23272F', cyan: '#BFE0EE',
-    pink: '#E3B95C', white: '#FAFCFE', text: '#FAFCFE', muted: '#B9C2DC',
-    live: '#E3B95C', gold: '#E3B95C', green: '#43E6B0', yellow: '#FFC857',
-    red: '#FF6B88', onAccent: '#1A1405', glass: '#161B26E6', input: '#12161D',
-    nav: '#12161D', nav2: '#23272F',
+    bg: '#070914', bg2: '#0D1126', panel: '#141830', panel2: '#1B2142',
+    line: 'rgba(157,78,221,0.45)', purple: '#9D4EDD', violet: '#9D4EDD', cyan: '#00E5FF',
+    pink: '#FF2E93', white: '#FAFCFE', text: '#FAFCFE', muted: '#B9C2DC',
+    live: '#FF2E93', gold: '#F5C563', green: '#22C55E', yellow: '#F5C563',
+    red: '#EF4444', onAccent: '#121212', glass: 'rgba(20,24,48,0.72)', input: '#141830',
+    nav: 'rgba(10,14,30,0.88)', nav2: '#141830',
   },
   light: {
     bg: '#FFFFFF', bg2: '#FAF7F0', panel: '#FFFFFF', panel2: '#F5EFE2',
@@ -21,12 +21,12 @@ export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
     nav: '#FFFFFF', nav2: '#F5EFE2',
   },
   dark: {
-    bg: '#000000', bg2: '#070707', panel: '#121212', panel2: '#1B1B1B',
-    line: '#2E2E2E', purple: '#E3B95C', violet: '#3A414D', cyan: '#BFE0EE',
-    pink: '#E3B95C', white: '#FFFFFF', text: '#FFFFFF', muted: '#B8B8B8',
-    live: '#E3B95C', gold: '#E3B95C', green: '#43E6B0', yellow: '#FFC857',
-    red: '#FF6B88', onAccent: '#FFFFFF', glass: '#121212F2', input: '#0A0A0A',
-    nav: '#000000', nav2: '#161616',
+    bg: '#070914', bg2: '#0D1126', panel: '#141830', panel2: '#1B2142',
+    line: 'rgba(157,78,221,0.45)', purple: '#9D4EDD', violet: '#9D4EDD', cyan: '#00E5FF',
+    pink: '#FF2E93', white: '#FFFFFF', text: '#FFFFFF', muted: '#B9C2DC',
+    live: '#FF2E93', gold: '#F5C563', green: '#22C55E', yellow: '#F5C563',
+    red: '#EF4444', onAccent: '#121212', glass: 'rgba(20,24,48,0.72)', input: '#141830',
+    nav: 'rgba(10,14,30,0.88)', nav2: '#141830',
   },
 };
 
@@ -48,13 +48,11 @@ export function applyThemeMode(mode: ThemeMode): ThemeMode {
   return currentMode;
 }
 
-// Prémium gombvilág mindhárom módban (Ákos jóváhagyása 2026-12-29):
-// grafit + gyöngyfehér + pezsgőarany + jégkék, rózsaszín/lila nélkül.
-// Első mai képsor (Ákos jóváhagyása): elsődleges gomb grafit fazettás,
-// kiemelt/LIVE pezsgőarany látható színátmenettel, kevés jégkék.
-// Kék-arany és rózsaszín-lila dominancia nincs.
+// Gemini dizájnrendszer (Ákos jóváhagyása 2026-12-30): sötét kozmikus
+// háttér, cián-magenta-lila neon, prémium arany fő gombok, üvegkártyák.
+// A szárnyas V logó eredeti fájlja változatlan marad.
 export const G = {
-  purple: ['#3A414D', '#23272F', '#12161D'] as const,
-  pink: ['#F2DCA8', '#DDBB72', '#B98A3E'] as const,
-  cyan: ['#EAF6FB', '#BFE0EE', '#8FB8CC'] as const
+  purple: ['#F5C563', '#E8B34B', '#C6932C'] as const,
+  pink: ['#00E5FF', '#9D4EDD', '#FF2E93'] as const,
+  cyan: ['#00E5FF', '#9D4EDD', '#FF2E93'] as const
 };

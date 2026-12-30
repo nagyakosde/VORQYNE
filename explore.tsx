@@ -137,7 +137,7 @@ export default function Explore() {
           <TextInput value={query} onChangeText={setQuery} placeholder={t('search')+'...'} placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={tr("Keresés törlése")} style={{ padding: 6 }}><Ionicons name="close-circle" size={20} color="#BFD1E0" /></TouchableOpacity>}
           <TouchableOpacity onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Beállítások" activeOpacity={0.85}>
-            <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+            <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="options-outline" size={23} color="white" />
             </LinearGradient>
           </TouchableOpacity>
@@ -158,7 +158,7 @@ export default function Explore() {
               <Text style={{ color: '#38BDF8', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>INSPIRE</Text>
               <Text style={{ color:'white', fontSize: 12.5, marginTop: 5 }}>{tr("Fedezd fel a pillanatot")}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9 }}>
-                <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 15, paddingVertical: 8 }}>
+                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 15, paddingVertical: 8 }}>
                   <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>{tr("Fedezd fel  →")}</Text>
                 </LinearGradient>
                 <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>{tr("Alkotók most élőben")}</Text>
@@ -172,7 +172,7 @@ export default function Explore() {
             const selected = active === item.label;
             return (
               <TouchableOpacity key={item.label} onPress={() => chooseFilter(item.label)} accessibilityRole="button" accessibilityState={{ selected }} activeOpacity={0.85} style={{ flex: item.label === 'Hashtag' ? 1.18 : 1 }}>
-                <LinearGradient colors={selected ? ['#F2DCA8', '#DDBB72', '#B98A3E'] : item.label === 'LIVE' ? ['#40351A', '#1B3A56'] : ['#172938', '#1B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 40, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6, shadowColor: selected ? '#CA9721' : 'transparent', shadowOpacity: selected ? 0.45 : 0, shadowRadius: 14, elevation: selected ? 6 : 0 }}>
+                <LinearGradient colors={selected ? ['#F5C563', '#E8B34B', '#C6932C'] : item.label === 'LIVE' ? ['#40351A', '#1B3A56'] : ['#172938', '#1B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 40, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6, shadowColor: selected ? '#CA9721' : 'transparent', shadowOpacity: selected ? 0.45 : 0, shadowRadius: 14, elevation: selected ? 6 : 0 }}>
                   {item.label === 'Hashtag' ? <Text style={{ color:'white', fontSize: 17, fontWeight: '900' }}>#</Text> : <Ionicons name={item.icon as any} size={17} color="white" />}
                   <Text numberOfLines={1} style={{ color:'white', fontSize: 13, fontWeight: '800' }}>{tr(item.label)}</Text>
                   {item.label === 'LIVE' && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#CA9721' }} />}
@@ -198,7 +198,7 @@ export default function Explore() {
               <View style={{ position: 'absolute', left: 14, bottom: 13, right: 150 }}>
                 <Text style={{ color:'white', fontSize: 23, fontWeight: '900' }}>{tr("VORQI AI segéd")}</Text>
                 <Text style={{ color: '#ECF3F9', fontSize: 12.5, marginTop: 3, lineHeight: 17 }}>{tr("Kérdezz bármit – magyarul is ért.")}</Text>
-                <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 9 }}>
+                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 9 }}>
                   <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>{tr("Beszélgetés indítása")}</Text>
                 </LinearGradient>
               </View>

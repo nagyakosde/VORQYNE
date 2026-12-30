@@ -7,6 +7,7 @@ import { useT, type TKey } from '@/lib/i18n/translations';
 import { C } from '@/lib/theme';
 import { useAppTheme } from '@/lib/appTheme';
 
+// Gemini dizájn: lebegő üveg dokk, középen dupla neon-arany + gomb.
 const items: { path: string; labelKey: TKey; icon: PremiumIconName }[] = [
   { path: '/home', labelKey: 'home', icon: 'home' },
   { path: '/explore', labelKey: 'explore', icon: 'compass' },
@@ -20,18 +21,15 @@ export function PrimaryNav() {
   const t = useT();
   const pathname = usePathname();
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Platform.OS === 'ios' ? 10 : 30, height: 64, zIndex: 30 }}>
+    <View style={{ position: 'absolute', left: 14, right: 14, bottom: Platform.OS === 'ios' ? 12 : 30, height: 68, zIndex: 30 }}>
       <LinearGradient
         pointerEvents="none"
-        colors={[C.nav2, C.nav]}
+        colors={['rgba(20,24,48,0.92)', 'rgba(10,14,30,0.94)']}
         start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 26, shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 16, elevation: 8 }}
+        end={{ x: 1, y: 1 }}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 34, borderWidth: 1, borderColor: 'rgba(157,78,221,0.55)', shadowColor: '#9D4EDD', shadowOpacity: 0.45, shadowRadius: 18, elevation: 10 }}
       />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 22, right: 22, height: 1, backgroundColor: C.line }} />
-      <View
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 5, paddingBottom: Platform.OS === 'ios' ? 9 : 0 }}
-      >
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 }}>
         {items.map(item => {
           const selected = item.path === '/explore' ? pathname === '/explore' : item.path === '/home' ? pathname === '/home' || pathname === '/' : item.path === '/profile' ? pathname === '/profile' || pathname === '/profile-menu' || pathname === '/profile-video' : pathname === item.path;
           const center = item.path === '/create';
@@ -43,22 +41,23 @@ export function PrimaryNav() {
               accessibilityRole="button"
               accessibilityLabel={t(item.labelKey)}
               accessibilityState={{ selected }}
-              style={{ flex: 1, height: 62, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 66, alignItems: 'center', justifyContent: 'center' }}
             >
               {center ? (
                 <LinearGradient
-                  colors={['#3A414D', '#23272F', '#12161D']}
+                  colors={['#00E5FF', '#9D4EDD', '#FF2E93']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: -14, shadowColor: '#C9A24B', shadowOpacity: 0.6, shadowRadius: 16, elevation: 10 }}
+                  style={{ width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', marginTop: -22, borderWidth: 2, borderColor: '#F5C563', shadowColor: '#FF2E93', shadowOpacity: 0.75, shadowRadius: 18, elevation: 12 }}
                 >
-                  <PremiumIcon name="plus" size={28} tone="white" />
+                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center' }}>
+                    <PremiumIcon name="plus" size={30} tone="white" />
+                  </View>
                 </LinearGradient>
               ) : (
-                <View style={{ alignItems: 'center', justifyContent: 'center', height: 52, width: 58, borderRadius: 16, backgroundColor: selected ? 'rgba(227,185,92,0.22)' : 'transparent' }}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', height: 56, width: 60, borderRadius: 28, backgroundColor: selected ? 'rgba(245,197,99,0.18)' : 'transparent', borderWidth: selected ? 1 : 0, borderColor: 'rgba(245,197,99,0.55)' }}>
                   <PremiumIcon name={item.icon} size={27} active={selected} tone="pink" />
-                  <Text numberOfLines={1} style={{ color: selected ? C.pink : C.muted, fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 4 }}>{t(item.labelKey)}</Text>
-                  {selected && <View style={{ position: 'absolute', top: 5, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#E3B95C', shadowColor: '#E3B95C', shadowOpacity: 0.9, shadowRadius: 7 }} />}
+                  <Text numberOfLines={1} style={{ color: selected ? '#F5C563' : C.muted, fontSize: 10, fontWeight: selected ? '900' : '600', marginTop: 3 }}>{t(item.labelKey)}</Text>
                 </View>
               )}
             </TouchableOpacity>

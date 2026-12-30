@@ -88,7 +88,6 @@ export function isVorqiFloatingHiddenRoute(pathname: string | null | undefined):
     route === '/register' ||
     route === '/forgot-password' ||
     route === '/vorqi' ||
-    route === '/home' ||
     route === '/reset-password' ||
     route.toLowerCase().includes('live')
   );
@@ -303,7 +302,7 @@ function VorqiFloatingIconInner() {
         <View
           style={{
             borderRadius: 999,
-            shadowColor: '#CA9721',
+            shadowColor: '#FF2E93',
             shadowOpacity: 0.55,
             shadowRadius: 12,
             elevation: 8,
@@ -311,6 +310,7 @@ function VorqiFloatingIconInner() {
         >
           <VorqiAvatarView state="idle" size={56} />
         </View>
+        <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#9D4EDD', borderWidth: 1, borderColor: '#00E5FF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 11 }}>+1</Text></View>
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
           {[0, 1, 2].map((i) => (
             <View key={i} style={{ width: 4, height: 4, borderRadius: 99, backgroundColor: '#FAFCFE' }} />

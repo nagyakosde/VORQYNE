@@ -270,7 +270,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#BED0E0', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
   return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#C9A24B', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
+      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#F5C563', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />
       </Animated.View>
       <View style={{ flex: 1 }}>
@@ -280,7 +280,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#2EE66B', fontWeight: '900' }}>● Figyel</Text>
     </View>) : (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#C9A24B', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
+      <View style={{ borderRadius: 999, borderWidth: 3, borderColor: '#F5C563', padding: 2 }}><VorqiAvatarView state="idle" size={58} /></View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color:C.white, fontSize: 26, fontWeight: '900' }}>VORQI</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color:C.muted, marginTop: 3 }}>Háttér mód · csak neked látható</Text>
@@ -411,6 +411,14 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {btn('Enyhe (alap)', strictness === 'lenient', () => save(mode, 'lenient'))}
     {btn('Kiegyensúlyozott', strictness === 'balanced', () => save(mode, 'balanced'))}
     {btn('Szigorúbb javaslat', strictness === 'strict', () => save(mode, 'strict'))}
+    <Text style={{ color:C.white, fontWeight: '900', marginTop: 14 }}>AI Szigorúsági szint: {strictness === 'strict' ? '90%' : strictness === 'balanced' ? '72%' : '35%'}</Text>
+    <View style={{ height: 10, borderRadius: 99, backgroundColor: '#1B2142', marginTop: 8, overflow: 'hidden' }}><View style={{ height: '100%', width: strictness === 'strict' ? '90%' : strictness === 'balanced' ? '72%' : '35%', backgroundColor: '#F5C563', borderRadius: 99 }} /></View>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}><Text style={{ color:C.muted }}>Enyhe</Text><Text style={{ color:C.muted }}>Szigorú</Text></View>
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+      <View style={{ flex: 1, padding: 12, borderRadius: 16, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.55)' }}><Text style={{ color:C.muted, fontSize: 11 }}>Függő javaslatok</Text><Text style={{ color:C.white, fontWeight: '900', fontSize: 20 }}>{proposals.filter((p: any) => !String(p.status || '').includes('approved') && !String(p.status || '').includes('rejected') && p.status !== 'quarantined').length}</Text></View>
+      <View style={{ flex: 1, padding: 12, borderRadius: 16, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.55)' }}><Text style={{ color:C.muted, fontSize: 11 }}>Karanténban</Text><Text style={{ color:C.white, fontWeight: '900', fontSize: 20 }}>{proposals.filter((p: any) => p.status === 'quarantined').length}</Text></View>
+      <View style={{ flex: 1, padding: 12, borderRadius: 16, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(245,197,99,0.55)' }}><Text style={{ color:C.muted, fontSize: 11 }}>Jóváhagyott tudás</Text><Text style={{ color:C.white, fontWeight: '900', fontSize: 20 }}>{VORQI_APPROVED_KNOWLEDGE.length}</Text></View>
+    </View>
 
     {(() => { const model = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any); const refl = selfReflection(model); return (<View>
     <Text style={{ color:C.white, fontWeight: '900', marginTop: 22, marginBottom: 8 }}>VORQI önmodell · őszintén · csak OWNER</Text>

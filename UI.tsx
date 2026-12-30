@@ -4,8 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, G } from "@/lib/theme";
 
 export function GlowButton({title,onPress,secondary=false}:{title:string,onPress:()=>void,secondary?:boolean}) {
- return <TouchableOpacity onPress={onPress} activeOpacity={0.84} accessibilityRole="button" style={{marginTop:12,shadowColor:secondary?"#C9A24B":"#C9A24B",shadowOpacity:secondary?0.16:0.34,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:6}}>
-  <LinearGradient colors={secondary?[C.panel2,C.panel]:G.purple} start={{x:0,y:0}} end={{x:1,y:1}} style={s.button}>
+ return <TouchableOpacity onPress={onPress} activeOpacity={0.84} accessibilityRole="button" style={{marginTop:12,shadowColor:secondary?"#F5C563":"#F5C563",shadowOpacity:secondary?0.16:0.34,shadowRadius:16,shadowOffset:{width:0,height:6},elevation:6}}>
+  <LinearGradient colors={secondary?['rgba(20,24,48,0.72)','rgba(13,17,38,0.9)']:['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={s.button}>
    <View pointerEvents="none" style={{position:"absolute",top:0,left:18,right:18,height:1,backgroundColor:"#FFFFFF88"}}/>
    <Text style={s.buttonText}>{title}</Text>
   </LinearGradient>
@@ -21,15 +21,15 @@ export function Field({placeholder,value,onChangeText,secureTextEntry=false}:{pl
  return <TextInput placeholder={placeholder} placeholderTextColor={C.muted} value={value} onChangeText={onChangeText} secureTextEntry={secureTextEntry} autoCapitalize="none" style={[s.field,{backgroundColor:C.input,borderColor:C.line,color:C.white}]}/>;
 }
 export function Pill({label,active=false,onPress}:{label:string,active?:boolean,onPress?:()=>void}) {
- return <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityState={{selected:active}} style={[s.pill,{backgroundColor:C.panel,borderColor:C.line},active&&{backgroundColor:"#23272F",borderColor:"#C9A24B"}]}><Text style={{color:active?"#FFFFFF":C.muted,fontWeight:"800",fontSize:11}}>{label}</Text></TouchableOpacity>;
+ return <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityState={{selected:active}} style={[s.pill,{backgroundColor:C.panel,borderColor:C.line},active&&{backgroundColor:"#141830",borderColor:"#F5C563"}]}><Text style={{color:active?"#FFFFFF":C.muted,fontWeight:"800",fontSize:11}}>{label}</Text></TouchableOpacity>;
 }
 export const s=StyleSheet.create({
- panel:{backgroundColor:C.glass,borderWidth:1,borderColor:"#3A414D",borderRadius:24,padding:17,marginBottom:14,overflow:"hidden",shadowColor:"#C9A24B",shadowOpacity:0.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4},
- eyebrow:{fontSize:9,fontWeight:"900",color:"#C9A24B",letterSpacing:2.6,marginBottom:8},
+ panel:{backgroundColor:C.glass,borderWidth:1,borderColor:"rgba(157,78,221,0.55)",borderRadius:24,padding:17,marginBottom:14,overflow:"hidden",shadowColor:"#F5C563",shadowOpacity:0.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4},
+ eyebrow:{fontSize:9,fontWeight:"900",color:"#F5C563",letterSpacing:2.6,marginBottom:8},
  heading:{fontSize:29,fontWeight:"900",color:C.white,letterSpacing:-.9},
  sub:{fontSize:13,color:C.muted,marginTop:7,lineHeight:20},
- button:{minHeight:55,borderRadius:18,alignItems:"center",justifyContent:"center",paddingHorizontal:18,borderWidth:1,borderColor:"#C9A24B",overflow:"hidden"},
+ button:{minHeight:55,borderRadius:18,alignItems:"center",justifyContent:"center",paddingHorizontal:18,borderWidth:1,borderColor:"#F5C563",overflow:"hidden"},
  buttonText:{color:C.white,fontSize:12,fontWeight:"900",letterSpacing:1.05},
- field:{height:55,borderRadius:17,borderWidth:1,borderColor:"#3A414D",backgroundColor:C.input,paddingHorizontal:17,color:C.white,marginBottom:12,fontSize:14},
- pill:{paddingHorizontal:16,paddingVertical:10,borderRadius:30,borderWidth:1,borderColor:"#3A414D",backgroundColor:C.panel,marginRight:8,marginBottom:8}
+ field:{height:55,borderRadius:17,borderWidth:1,borderColor:"rgba(157,78,221,0.55)",backgroundColor:C.input,paddingHorizontal:17,color:C.white,marginBottom:12,fontSize:14},
+ pill:{paddingHorizontal:16,paddingVertical:10,borderRadius:30,borderWidth:1,borderColor:"rgba(157,78,221,0.55)",backgroundColor:C.panel,marginRight:8,marginBottom:8}
 });

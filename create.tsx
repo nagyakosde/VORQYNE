@@ -99,14 +99,14 @@ export default function Create() {
           <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy}
             accessibilityRole="button" accessibilityLabel={t(item.titleKey as TKey)}
             style={{ width: '48.2%', minHeight: 145, marginBottom: 11, padding: 15, borderRadius: 21, backgroundColor: '#111528', borderWidth: 1, borderColor: '#51416F', justifyContent: 'space-between' }}>
-            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#CA972122' : '#C9A24B22', borderWidth: 1, borderColor: index === 0 ? '#CA972177' : '#C9A24B66', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#CA972122' : '#F5C56322', borderWidth: 1, borderColor: index === 0 ? '#CA972177' : '#F5C56366', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={item.icon as any} size={23} color={index === 0 ? '#EED394' : '#A8C7E3'} />
             </View>
             <View>
               <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 14 }}>{t(item.titleKey as TKey)}</Text>
               <Text style={{ color: '#B9C2DC', fontSize: 10, lineHeight: 15, marginTop: 4 }}>{item.subtitle}</Text>
             </View>
-            {busy && index < 3 ? <ActivityIndicator color="#E3B95C" style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#8BACC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
+            {busy && index < 3 ? <ActivityIndicator color="#F5C563" style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#8BACC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
           </TouchableOpacity>
         ))}
       </View>

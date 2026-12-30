@@ -23,6 +23,7 @@ export class VorqiErrorBoundary extends React.Component<
 }
 
 export function VorqiAvatarView({
+  state = 'idle',
   size = 96,
   style,
 }: {
@@ -30,17 +31,28 @@ export function VorqiAvatarView({
   size?: number;
   style?: ViewStyle;
 }) {
-  // Avatar képelemként, natív nézet nélkül (a natív nézet mountolása
-  // a 0.4.0 APK-ban natív összeomlást okozott). Jóváhagyott előnézet
-  // alapján, 2026-12-24.
+  // Gemini dizájn: pulzáló cián-magenta-lila gyűrű JS animációval,
+  // natív nézet nélkül. Állapotok: idle / listening / thinking.
+  const pulse = useRef(new Animated.Value(0)).current;
+  const active = state === 'listening' || state === 'speaking' || state === 'thinking';
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: active ? 700 : 1600, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: active ? 700 : 1600, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [active, pulse]);
   return (
     <VorqiErrorBoundary fallback={<View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor:C.panel2 }, style]} />}>
-      <Image
-        source={vorqiAvatarArtwork as any}
-        resizeMode="contain"
-        accessibilityLabel="VORQI avatar"
-        style={[{ width: size, height: size }, style] as any}
-      />
+      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, padding: Math.max(2, size * 0.03), backgroundColor: '#070914', borderWidth: Math.max(2, size * 0.035), borderColor: active ? '#FF2E93' : '#00E5FF', shadowColor: '#9D4EDD', shadowOpacity: 0.85, shadowRadius: size * 0.16, elevation: 10, transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, active ? 1.045 : 1.018] }) }] }, style]}>
+        <Image
+          source={vorqiAvatarArtwork as any}
+          resizeMode="cover"
+          accessibilityLabel="VORQI avatar"
+          style={{ width: '100%', height: '100%', borderRadius: size / 2 } as any}
+        />
+      </Animated.View>
     </VorqiErrorBoundary>
   );
 }
@@ -86,7 +98,7 @@ export function VorqiWaveView({
             width: barW,
             height: maxH * h,
             borderRadius: 99,
-            backgroundColor: i % 2 ? '#FF55B8' : '#52E5F2',
+            backgroundColor: ['#00E5FF','#9D4EDD','#FF2E93'][i % 3],
             opacity: active ? 1 : 0.45,
             transform: [
               {
