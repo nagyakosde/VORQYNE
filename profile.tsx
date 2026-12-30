@@ -251,7 +251,7 @@ export default function Profile() {
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
-            <View style={{ flex: 1 }}><Wordmark small /></View>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><BrandMark size={28} /><Wordmark compact /></View>
             <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel={tr("Értesítések")} style={{ padding: 7 }}>
               <Ionicons name="notifications-outline" size={25} color={C.white} />
             </TouchableOpacity>

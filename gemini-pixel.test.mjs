@@ -127,6 +127,9 @@ test('Videóhiba-javítás: OWNER szintvillanás nincs, profil sorrend és gyűr
   assert.ok(p.indexOf("t('profileEdit')") < p.indexOf('<XpBar'));
   assert.match(p, /paddingBottom: 140/);
   assert.match(p, /displayBio/);
+  // Profil fejléc a Kezdőlap mintájára: eredeti logó balra, mellette VORQYNE felirat
+  assert.match(p, /flexDirection: 'row', alignItems: 'center', gap: 6 \}\}><BrandMark size=\{28\} \/><Wordmark compact \/>/);
+  assert.match(read('./home.tsx'), /<BrandMark size=\{28\}\/><Wordmark compact\/>/);
 });
 
 test('Videóhiba-javítás: profilmenü teljes alcím, pill nem takar, dokk tér', () => {
