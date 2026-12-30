@@ -84,6 +84,14 @@ type Props = ScrollViewProps & {
   children: React.ReactNode;
 };
 
+// Beágyazott görgethető választó (pl. születési dátum év/hónap/nap
+// oszlopai) érintése közben a lehúzás-gesztus nem veheti át a mozdulatot,
+// különben a képernyő gördül a választó helyett (Ákos, S23, 2026-12-30).
+let nestedScrollTouchActive = false;
+export function setNestedScrollTouchActive(active: boolean): void {
+  nestedScrollTouchActive = active;
+}
+
 const PULL_TRIGGER_PX = 64;
 const PULL_INSTANT_PX = 120;
 // Már egészen kis húzásra is jelenjen meg a jelző, hogy Ákos lássa:
@@ -170,7 +178,7 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
   // kártyán, bannerben is), de csak a tartalom tetején, lefele húzva.
   const panResponder = React.useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponderCapture: (_event, gesture) =>
-      !refreshing && offsetY.current <= 0.5 && gesture.dy > 8 && gesture.dy > Math.abs(gesture.dx) * 1.5,
+      !refreshing && !nestedScrollTouchActive && offsetY.current <= 0.5 && gesture.dy > 8 && gesture.dy > Math.abs(gesture.dx) * 1.5,
     onPanResponderGrant: () => {
       pull.current = 0;
       triggered.current = false;
