@@ -121,3 +121,35 @@ test('identitáskérdés: saját identitás, nem keresés, belső adat nélkül'
   assert.match(userIdentityReply(), /VORQI vagyok/);
   assert.doesNotMatch(userIdentityReply(), /owner|nagyakos|ákos|wikipédia|michelle/i);
 });
+
+test('Knowledge Box: elgépelt/ékezet nélküli app-kérdések, 0 szivárgás', async () => {
+  const { answerFromKnowledgeBoxes, normalizeQuery } = await import('./lib/vorqiBrain.js');
+  assert.equal(normalizeQuery('  Ki   a FŐNÖKÖD?! '), 'ki a fonokod');
+  const cases = [
+    ['Ki a főnököd?', 'app_identity'], ['ki a fonokod', 'app_identity'], ['KI VAGY???', 'app_identity'],
+    ['ki keszitett teged', 'app_identity'], ['mi a neved', 'app_identity'], ['who made you', 'app_identity'],
+    ['Ezek OWNER dolgok!', 'app_scope_guard'], ['mi van a karanténban', 'app_scope_guard'],
+    ['github allapot', 'app_scope_guard'], ['supabase?', 'app_scope_guard'], ['hatter mod', 'app_scope_guard'],
+    ['hol talalom a profilt', 'app_navigation'], ['also menu', 'app_navigation'], ['kezdolap hol van', 'app_navigation'],
+    ['coin mire jo', 'app_coins_gifts'], ['ajandekot hogyan kuldjek', 'app_coins_gifts'],
+    ['vorqyne coin mi ez', 'app_coins_gifts'], ['penz feltoltes', 'app_coins_gifts'],
+    ['video feltoltes hogyan', 'app_creator_tools'], ['live inditas', 'app_creator_tools'], ['hogyan toltsek fel videot', 'app_creator_tools'],
+    ['hany nyelven beszelsz', 'app_languages'], ['nyelvvaltas hol', 'app_languages'], ['nyelvek', 'app_languages'],
+    ['korhatar hany ev', 'app_safety_age'], ['hany eves kortol lehet', 'app_safety_age'], ['eletkor beallitas', 'app_safety_age'],
+    ['melyik verzio ez', 'app_support_legal'], ['frissites hogyan', 'app_support_legal'], ['hiba jelentese', 'app_support_legal'],
+    ['felfedezes hol', 'app_navigation'], ['profil menu', 'app_navigation'],
+    ['ajandek live', 'app_coins_gifts'], ['alkotas gomb', 'app_creator_tools'],
+    ['magyar nyelv beallitas', 'app_languages'], ['kiskoru hasznalhatja', 'app_safety_age'],
+  ];
+  assert.ok(cases.length >= 30);
+  for (const [q, id] of cases) {
+    const r = answerFromKnowledgeBoxes(q);
+    assert.equal(r?.boxId, id, q + ' -> ' + JSON.stringify(r));
+    assert.doesNotMatch(r.text, /nagyakos|michelle|wikipédia|karantén: |kezelésre vár/i, q);
+  }
+  // Magánéleti doboz publikus úton zárt
+  assert.equal(answerFromKnowledgeBoxes('maganelet csaladom'), null);
+  assert.equal(answerFromKnowledgeBoxes('maganelet', { includePersonalBoxes: true }), null);
+  // Nem app-téma: nem erőltet dobozt
+  assert.equal(answerFromKnowledgeBoxes('meselj a tengerről'), null);
+});

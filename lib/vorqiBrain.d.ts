@@ -25,3 +25,6 @@ export function visibleMemoryEntries(entries?: any[]): any[];
 export function strongModelGate(opts?: any): any;
 export const VORQI_EVAL_CASES: readonly any[];
 export function runVorqiEval(opts?: any): any;
+export function normalizeQuery(raw: string): string;
+export const KNOWLEDGE_BOXES: readonly any[];
+export function answerFromKnowledgeBoxes(raw: string, opts?: any): any;
