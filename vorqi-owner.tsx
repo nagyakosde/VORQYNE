@@ -48,6 +48,8 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const [mode, setMode] = useState<'off' | 'shadow'>('off');
   const [strictness, setStrictness] = useState<'lenient' | 'balanced' | 'strict'>('lenient');
   const [proposals, setProposals] = useState<any[]>([]);
+  const proposalsRef = useRef<any[]>([]);
+  useEffect(() => { proposalsRef.current = proposals; }, [proposals]);
   const [approval, setApproval] = useState<Record<number, string>>({});
   const [chat, setChat] = useState<any[]>([]); const [msg, setMsg] = useState('');
   const [visibleChatCount, setVisibleChatCount] = useState(20);
@@ -111,6 +113,19 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     if (JSON.stringify(next) !== JSON.stringify(list)) { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); }
     return next;
   };
+  // Nyitott panelben is frissüljön Veyra döntése (2026-12-30 elakadás javítása):
+  // eddig csak panelnyitáskor/gyűjtéskor olvasta vissza, ezért nyitva hagyott
+  // képernyőn a döntés nem jelent meg. 15 mp polling, átfedés nélkül.
+  const autoReviewBusy = useRef(false);
+  useEffect(() => { if (isFotel || isOwner !== true || !ownerId) return undefined;
+    let alive = true;
+    const poll = async () => { if (!alive || autoReviewBusy.current) return;
+      if (!proposalsRef.current.some((x: any) => (isPendingProposal as any)(x))) return;
+      autoReviewBusy.current = true;
+      try { await autoReviewSync(proposalsRef.current, ownerId); } catch {} finally { autoReviewBusy.current = false; } };
+    const timer = setInterval(poll, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [isFotel, isOwner, ownerId]);
   const veyraBob = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     const loop = Animated.loop(Animated.sequence([

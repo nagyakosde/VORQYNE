@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { proposalReviewId, proposalReviewMessageRow, sendProposalForReview, applyVeyraDecisions } from './lib/vorqiVeyraBridge.js';
 import { collectOpenWebKnowledge, VORQI_LEARNING_GOALS } from './lib/vorqiSelfLearn.js';
 
@@ -42,4 +43,8 @@ const r = await collectOpenWebKnowledge({ fetchFn, goals: [moderation], existing
 assert.equal(r.errors.length, 0);
 assert.ok(r.skipped.some(x => /HTTP 400/.test(x.reason)));
 assert.ok(r.proposals.length >= 1);
+// Nyitott panelben is frissüljön a döntés: 15 mp polling autoReviewSync-re.
+const ownerSrc = readFileSync(new URL('./vorqi-owner.tsx', import.meta.url), 'utf8');
+assert.match(ownerSrc, /setInterval\(poll, 15000\)/);
+assert.match(ownerSrc, /autoReviewSync\(proposalsRef\.current, ownerId\)/);
 console.log('vorqi-auto-review: zöld');
