@@ -75,9 +75,16 @@ repó-fájljai, élő verziónevekkel, idempotens tartalommal:
   tábla FORCE RLS + owner_all.
 - `20261230184800_vorqi_is_admin_owner.sql` — vorqi_is_admin()
   role in ('admin','owner').
+- `20261230191500_bridge_drop_own_all.sql` — a gyengébb
+  `*_own_all` policy (owner_id = auth.uid()) törlése a 3
+  veyra_bridge tábláról; marad owner_all (postgres) és `*_owner`
+  (owner_id = auth.uid() AND profiles.role = 'owner'), FORCE RLS
+  változatlan. Élő verify: public policy 115 → 112, owner tesztben
+  saját sorok láthatók, nem-owner tesztben 0 sor.
 
 Így a 17 vorqi/veyra tábla (14 vorqi + 3 bridge) és a 3 moderation
-tábla, összesen 20 tábla FORCE RLS-sel él. Friss környezetben a
+tábla, összesen 20 tábla FORCE RLS-sel él, a public sémában
+összesen 112 policyval. Friss környezetben a
 `202612300001` önmagában továbbra sem hozza létre az összes élő
 objektumot (pl. vorqi_shadow_audit, prevent_audit_change,
 vorqi_is_admin eredete a kézi sémából való) — a fenti fájlok
