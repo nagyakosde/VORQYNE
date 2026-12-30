@@ -46,6 +46,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
+import { routeIntent, retrieveKnowledge, statusFactBlock } from '@/lib/vorqiBrain';
+import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
 /**
  * VORQI képernyő – a tesztapp 0.2.6 felülete a VORQYNE-ban.
@@ -301,6 +303,20 @@ export default function VorqiScreen() {
     setNotice('');
     // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
     // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
+    // Gemini intentRouter: rögzített parancs determinisztikus tényblokkot kap,
+    // rövid üdvözlés nem indít nehéz keresést, tudáskérdésnél retrieval dönt.
+    const intent = routeIntent(value) as any;
+    if (intent.kind === 'command' && intent.deterministic) {
+      const at = nativeMessages.length;
+      const fact = intent.command === 'status' || intent.command === 'stats'
+        ? statusFactBlock({})
+        : intent.command === 'github' ? 'GitHub: állapot csak olvasható, számot nem találok ki.'
+        : intent.command === 'supabase' ? 'Supabase: állapot csak olvasható, számot nem találok ki.'
+        : 'Moderáció: shadow módban csak javaslat, szankció nélkül; végleges tiltás csak OWNER döntéssel.';
+      setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: fact }]);
+      setLocalOptions([]);
+      return;
+    }
     const localReply = vorqiLocalReply(value);
     if (!localReply) {
       // Közös jóváhagyott tudás/célok: OWNER kapcsolóval szabályozható,
@@ -326,6 +342,15 @@ export default function VorqiScreen() {
       ]);
       setLocalOptions(localReply.options ?? []);
       return;
+    }
+    if (intent.heavySearch && /(expo|react native|ota|runtime|owasp|dsa|moderacio|tudasbazis)/i.test(value)) {
+      const r = retrieveKnowledge(value, { approved: VORQI_APPROVED_KNOWLEDGE as any }) as any;
+      if (!r.uncertain && r.hits[0]) {
+        const at = nativeMessages.length;
+        setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: r.hits[0].excerpt }]);
+        setLocalOptions([]);
+        return;
+      }
     }
     // Köszönésre a modell válaszol természetesen; az opciók alatta maradnak.
     setLocalOptions(vorqiGreetingReplyOptions(value));
