@@ -16,12 +16,14 @@ import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 import {useT, useTr} from '@/lib/i18n/translations';
 import BirthdatePicker from '@/components/BirthdatePicker';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scrollBottomPadding } from '@/lib/tokens';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
 
 export default function Settings(){
- const t=useT(); const tr=useTr();
+ const t=useT(); const tr=useTr(); const insets=useSafeAreaInsets();
  const [reduceMotion,setReduceMotion]=useState(false);
  const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
@@ -95,7 +97,7 @@ export default function Settings(){
    <Ionicons name="chevron-forward" size={18} color={C.muted}/>
   </TouchableOpacity>;
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><AuroraBackdrop />
-  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:140}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,padding:18,paddingBottom:scrollBottomPadding(insets.bottom)}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
    <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')} style={{height:38,justifyContent:'center'}}>
     <Ionicons name="chevron-back" size={25} color={C.white}/>
    </TouchableOpacity>

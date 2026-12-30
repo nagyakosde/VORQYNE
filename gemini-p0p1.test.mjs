@@ -37,7 +37,7 @@ test('P0 fotel szanitizált buborék, rövid Profil menü alcím', () => {
   assert.match(owner, /sanitizeChatText/);
   assert.match(owner, /Részletek/);
   assert.doesNotMatch(owner, /backgroundColor:c\.from==='Ákos'?'#F59E0B'/);
-  assert.match(read('profile-menu.tsx'), /BEKAPCSOLVA · shadow javaslat/);
+  assert.match(read('profile-menu.tsx'), /BEKAPCSOLVA · shadow mód, csak javaslat/);
 });
 
 test('P1 egyetlen BottomDock, GlassCard blur, AccordionCard, parancs-rács', () => {

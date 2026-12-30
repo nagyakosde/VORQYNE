@@ -13,10 +13,11 @@ import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string; author_role?: string|null };
 export default function Comments() {
- useAppTheme();
+ useAppTheme(); const insets = useSafeAreaInsets();
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const [items, setItems] = useState<Comment[]>([]);
   const [body, setBody] = useState('');
@@ -127,8 +128,8 @@ export default function Comments() {
           <FlatList keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets data={[...items.filter(x=>!x.parent_id),...items.filter(x=>x.parent_id)].sort((a,b)=>{const root=(x:Comment)=>x.parent_id||x.id;const ra=items.find(x=>x.id===root(a));const rb=items.find(x=>x.id===root(b));return String(ra?.created_at||a.created_at).localeCompare(String(rb?.created_at||b.created_at))||String(a.created_at).localeCompare(String(b.created_at));})} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
             <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: C.line, flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><LevelBadge level={0} compact role={item.author_role}/><OwnerBadge role={item.author_role} height={15}/></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
         {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><View style={{marginLeft:6,flex:1,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={replyTo.author_role} height={15}/><LevelBadge level={0} compact role={replyTo.author_role}/><OwnerBadge role={replyTo.author_role} height={15}/></View><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
-        <KeyboardAvoidingView behavior="padding">
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: 34, borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: Math.max(12, insets.bottom + 8), borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
             <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
             <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
           </View>

@@ -56,7 +56,7 @@ function SanitizedMessageText({ text, color }: { text: string; color: string }) 
   const clean = sanitizeChatText(text);
   const long = clean.length > 280;
   return (<View>
-    <Text style={{ color, marginTop: 4 }}>{open || !long ? clean : clean.slice(0, 280) + '…'}</Text>
+    <Text style={{ color, marginTop: 4, lineHeight: 21, flexShrink: 1 }}>{open || !long ? clean : clean.slice(0, 280) + '…'}</Text>
     {long ? <TouchableOpacity onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel="Részletek"><Text style={{ color: TOKENS.colors.accentCyan, fontWeight: '800', marginTop: 6 }}>{open ? 'Részletek elrejtése' : 'Részletek'}</Text></TouchableOpacity> : null}
   </View>);
 }
@@ -292,11 +292,11 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       <Text style={{ color: '#FAFCFE', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
   return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><AuroraBackdrop /><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <Animated.View style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', borderWidth: 3, borderColor: '#F59E0B', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
+      <Animated.View style={{ width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 3, borderColor: '#F59E0B', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />
       </Animated.View>
       <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color:C.white, fontSize: 26, fontWeight: '900' }}>Veyra fotel</Text><OwnerBadge role="owner" height={22}/></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color:C.white, fontSize: 22, fontWeight: '900' }}>Veyra fotel</Text><OwnerBadge role="owner" height={22}/></View>
         <Text style={{ color:C.muted, marginTop: 3 }}>Csak neked látható</Text>
       </View>
       <Text style={{ color: '#22D3EE', fontWeight: '900' }}>● Figyel</Text>
@@ -321,7 +321,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {!isFotel ? (<View>
     <View style={{ borderRadius: 22, backgroundColor: 'rgba(13,19,38,0.72)', padding: 14, borderWidth: 1, borderColor: 'rgba(157,77,221,0.55)' }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 17 }}>OWNER csevegés</Text><Text style={{ color:C.muted }}>egy ablak</Text></View>
-    <View style={{ height: 300, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 4 }}>
+    <View style={{ height: 360, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 4 }}>
       <ScrollView ref={chatScrollRef} nestedScrollEnabled showsVerticalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }}>
         {chat.length > visibleChatCount ? btn(`Korábbi üzenetek betöltése (${chat.length - visibleChatCount} régebbi)`, false, () => setVisibleChatCount((n) => n + 20)) : null}
         {chat.length === 0 ? <View style={{padding:12,borderRadius:16,backgroundColor:'rgba(15,23,42,0.88)',alignSelf:'flex-start',maxWidth:'88%'}}><Text style={{color:'#22D3EE',fontWeight:'900'}}>VORQI</Text><Text style={{color:C.white,marginTop:4}}>Szia Ákos! Kérdezz magyarul, vagy válassz parancsot.</Text></View> : null}
@@ -342,13 +342,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     {isFotel ? (() => { const watchModel = buildSelfModel({ memory, proposals, mode, strictness, continuity, knowledgeCount: VORQI_APPROVED_KNOWLEDGE.length } as any);
       const watch = buildVeyraWatch({ selfModel: watchModel, memory, proposals, continuity, chat, learnMsg, sharedEnabled } as any);
       return (<View>
-    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking } as any); return (<View style={{ padding: 14, borderRadius: 18, marginBottom: 12, backgroundColor:C.panel2, borderWidth: 1, borderColor: 'rgba(157,77,221,0.55)' }}>
+    {(() => { const presence = buildVeyraPresence({ dutyLog, watch } as any); const activity = veyraActivity({ watch, dutyLog, working: chairWorking } as any); return (<View style={{ padding: 10, borderRadius: 18, marginBottom: 10, backgroundColor:C.panel2, borderWidth: 1, borderColor: 'rgba(157,77,221,0.55)' }}>
       <Text style={{ color: '#EFD59A', fontWeight: '900', fontSize: 16 }}>{activity.bubble}</Text>
       <Text style={{ color:C.muted, marginTop: 5 }}>{presence.lastCheckLabel} · válasz kb. 8 percenként · felhasználóknak láthatatlan</Text>
     </View>); })()}
     <View style={{ borderRadius: 22, backgroundColor: 'rgba(13,19,38,0.72)', padding: 14, borderWidth: 1, borderColor: 'rgba(157,77,221,0.55)', marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}><Text style={{ color:C.white, fontWeight: '900', fontSize: 17 }}>Ákos–Veyra csevegés</Text><Text style={{ color:C.muted }}>egy ablak</Text></View>
-      <View style={{ height: 300, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 10 }}>
+      <View style={{ height: 360, borderRadius: 16, backgroundColor:C.bg, padding: 8, marginBottom: 10 }}>
         <ScrollView ref={veyraChatScrollRef} nestedScrollEnabled showsVerticalScrollIndicator contentContainerStyle={{ paddingBottom: 4 }}>
           {veyraMessages.length === 0 ? <View style={{ padding: 12, borderRadius: 16, backgroundColor: 'rgba(15,23,42,0.88)', alignSelf: 'flex-start', maxWidth: '88%' }}><Text style={{ color: '#22D3EE', fontWeight: '900' }}>Veyra</Text><Text style={{ color:C.white, marginTop: 4 }}>Szia Ákos! Itt válaszolok, írj nyugodtan.</Text></View> : null}
           {veyraMessages.slice(-20).map((m: any, i: number, arr: any[]) => (<View key={m.id} style={{ padding: 12, borderRadius: 16, marginBottom: 8, maxWidth: '88%', alignSelf: m.from === 'Veyra' ? 'flex-start' : 'flex-end', backgroundColor: m.from === 'Veyra' ? (i === arr.length - 1 ? 'rgba(157,77,221,0.28)' : 'rgba(15,23,42,0.88)') : 'rgba(13,19,38,0.72)', borderWidth: 1, borderColor: m.from === 'Veyra' ? (i === arr.length - 1 ? '#EC4899' : 'rgba(157,77,221,0.65)') : '#F59E0B', overflow: 'hidden' }}>

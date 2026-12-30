@@ -34,11 +34,11 @@ export function GeminiDecisionButtons({approveLabel='Jóváhagyás',rejectLabel=
   </View>;
 }
 export function GeminiQuickChip({label,icon,iconColor='#22D3EE',onPress,disabled=false}:{label:string,icon?:any,iconColor?:string,onPress?:()=>void,disabled?:boolean}) {
-  return <TouchableOpacity disabled={disabled} onPress={onPress} activeOpacity={.82} accessibilityRole="button" style={{borderRadius:999,opacity:disabled?0.48:1,shadowColor:'#9D4EDD',shadowOpacity:.32,shadowRadius:12,elevation:5}}>
+  return <TouchableOpacity disabled={disabled} onPress={onPress} activeOpacity={.82} accessibilityRole="button" style={{borderRadius:999,flexShrink:0,opacity:disabled?0.48:1,shadowColor:'#9D4EDD',shadowOpacity:.32,shadowRadius:12,elevation:5}}>
     <LinearGradient colors={['#22D3EE','#9D4EDD','#EC4899']} start={{x:0,y:0}} end={{x:1,y:0}} style={{borderRadius:999,padding:1.2}}>
       <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingHorizontal:15,paddingVertical:9,borderRadius:999,backgroundColor:'rgba(15,23,42,0.94)'}}>
         {icon&&<Ionicons name={icon} size={16} color={iconColor}/>}
-        <Text style={{color:C.white,fontSize:13,fontWeight:'800'}}>{label}</Text>
+        <Text numberOfLines={1} style={{color:C.white,fontSize:13,fontWeight:'800'}}>{label}</Text>
       </View>
     </LinearGradient>
   </TouchableOpacity>;
