@@ -35,7 +35,7 @@ assert.equal(applyVeyraDecisions(applied.proposals, decisions).applied, 0);
 const moderation = VORQI_LEARNING_GOALS.find(g => g.id === 'moderation');
 const fetchFn = async (url) => {
   const u = String(url);
-  if (u.includes('duckduckgo')) return { ok: true, status: 200, url: u, headers: { get: () => 'text/html' }, text: async () => '<a class="result__a" href="https://example.com/rossz">Rossz forrás</a><a class="result__a" href="https://santaclaraprinciples.org/">Santa Clara Principles</a>' };
+  if (u.includes('duckduckgo')) return { ok: true, status: 200, url: u, headers: { get: () => 'text/html' }, text: async () => '<a class="result__a" href="https://example.com/rossz">Rossz forrás</a><a class="result__a" href="https://www.eff.org/issues/free-speech">EFF Free Speech</a>' };
   if (u.includes('example.com')) return { ok: false, status: 400, url: u, headers: { get: () => 'text/html' }, text: async () => 'Bad Request' };
   return { ok: true, status: 200, url: u, headers: { get: () => 'text/html' }, text: async () => '<html><body>Content moderation transparency appeal community policy report moderator guidelines for platforms with notice and appeal process.</body></html>' };
 };
