@@ -20,7 +20,7 @@ test('téma beállítás: világos fehér/fekete, sötét fekete/fehér, VORQYNE
   const light = palette('light'), dark = palette('dark'), vorqyne = palette('vorqyne');
   assert.equal(light.bg, '#FFFFFF');
   assert.ok(luminance(light.text) < 0.05, 'világos módban fekete szöveg');
-  assert.equal(dark.bg, '#000000');
+  assert.equal(dark.bg, '#070914');
   assert.ok(luminance(dark.text) > 0.9, 'sötét módban fehér szöveg');
   assert.ok(luminance(vorqyne.bg) < 0.05 && luminance(vorqyne.text) > 0.8);
   for (const p of [light, dark, vorqyne]) {

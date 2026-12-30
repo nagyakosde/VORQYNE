@@ -24,7 +24,7 @@ export function PrimaryNav() {
     <View style={{ position: 'absolute', left: 14, right: 14, bottom: Platform.OS === 'ios' ? 12 : 30, height: 68, zIndex: 30 }}>
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(20,24,48,0.92)', 'rgba(10,14,30,0.94)']}
+        colors={[C.nav2, C.nav]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 34, borderWidth: 1, borderColor: 'rgba(157,78,221,0.55)', shadowColor: '#9D4EDD', shadowOpacity: 0.45, shadowRadius: 18, elevation: 10 }}
