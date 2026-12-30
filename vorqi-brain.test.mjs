@@ -111,3 +111,13 @@ test('belső téma kapu: OWNER/alkotói kérdés felhasználónak nem szivárog'
   const src = fs.readFileSync(new URL('./vorqi.tsx', import.meta.url), 'utf8');
   assert.match(src, /isInternalTopic\(value\)/);
 });
+
+test('identitáskérdés: saját identitás, nem keresés, belső adat nélkül', async () => {
+  const { isIdentityQuestion, userIdentityReply } = await import('./lib/vorqiBrain.js');
+  for (const q of ['Ki a főnököd?', 'Ki készített téged?', 'Ki vagy?', 'Mi a neved?', 'Who made you?'])
+    assert.equal(isIdentityQuestion(q), true, q);
+  for (const q of ['Ki készítette ezt a videót?', 'Milyen trend pörög?'])
+    assert.equal(isIdentityQuestion(q), false, q);
+  assert.match(userIdentityReply(), /VORQI vagyok/);
+  assert.doesNotMatch(userIdentityReply(), /owner|nagyakos|ákos|wikipédia|michelle/i);
+});

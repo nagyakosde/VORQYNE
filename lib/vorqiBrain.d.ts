@@ -6,6 +6,8 @@ export function userCommandReply(command: string): string;
 export function commandReplyForPlane(command: string, opts?: any): string | null;
 export function isInternalTopic(raw: string): boolean;
 export function userInternalTopicReply(): string;
+export function isIdentityQuestion(raw: string): boolean;
+export function userIdentityReply(): string;
 export const CONTEXT_BUDGET: Readonly<Record<string, number>>;
 export function estimateTokens(s: string): number;
 export function buildContext(opts?: any): any;

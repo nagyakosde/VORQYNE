@@ -46,7 +46,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
-import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply } from '@/lib/vorqiBrain';
+import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply } from '@/lib/vorqiBrain';
 import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
 /**
@@ -307,6 +307,12 @@ export default function VorqiScreen() {
     // Supabase/moderáció/statisztika, gyors gombok is) felhasználónak való
     // választ kap, tényblokk nélkül. Tényblokk csak OWNER felületen él.
     const intent = routeIntent(value) as any;
+    if (isIdentityQuestion(value)) {
+      const at = nativeMessages.length;
+      setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: userIdentityReply() }]);
+      setLocalOptions([]);
+      return;
+    }
     if (isInternalTopic(value) && intent.kind !== 'command') {
       const at = nativeMessages.length;
       setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: userInternalTopicReply() }]);
