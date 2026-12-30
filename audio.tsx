@@ -53,7 +53,7 @@ export default function AudioLibrary() {
       <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
         <SoundAction icon="compass-outline" title="Felfedezés" detail="Új hangok és alkotói inspirációk" onPress={()=>router.push('/explore')} accent="#62DDF2"/>
         <SoundAction icon="options-outline" title="Hangbeállítások" detail="LIVE-hang és ajándékhang útvonal" onPress={()=>router.push('/audio-settings')} accent="#9FC2E1"/>
-        <SoundAction icon="videocam-outline" title="Új tartalom" detail="Hang használata egy új alkotáshoz" onPress={()=>router.push('/create')} accent="#CA9721"/>
+        <SoundAction icon="videocam-outline" title="Új tartalom" detail="Hang használata egy új alkotáshoz" onPress={()=>router.push('/create')} accent="#C6932C"/>
         <SoundAction icon="radio-outline" title="LIVE közvetítések" detail="Lépj be az élő közösségbe" onPress={()=>router.push('/live')} accent="#FBBF24"/>
       </View>
       <GlassCard style={{padding:16}}>

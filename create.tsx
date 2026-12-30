@@ -86,7 +86,7 @@ export default function Create() {
 
       <View style={{ borderRadius: 18, borderWidth: 1, borderColor: 'rgba(157,78,221,0.65)', backgroundColor: 'rgba(20,24,48,0.72)', padding: 16, marginBottom: 20, shadowColor: '#00E5FF', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Ionicons name="radio-outline" size={38} color="#FF2E93" />
+          <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="radio-outline" size={42} color="#00E5FF" style={{ position: 'absolute', left: -3 }} /><Ionicons name="radio-outline" size={42} color="#FF2E93" style={{ position: 'absolute', right: -3, opacity: 0.85 }} /><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#9D4EDD' }} /></View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
               <LinearGradient colors={['#00E5FF', '#9D4EDD', '#FF2E93']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
@@ -108,7 +108,7 @@ export default function Create() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         {cards.map(item => (
           <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy} accessibilityRole="button" accessibilityLabel={t(item.titleKey as TKey)}
-            style={{ width: '48.4%', minHeight: 142, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: '48.4%', minHeight: 142, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: item.action === 'video' || item.action === 'editor' ? 'rgba(0,229,255,0.35)' : 'rgba(157,78,221,0.45)', alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={(item.icon === 'videocam' ? 'videocam-outline' : item.icon === 'cloud-upload' ? 'cloud-upload-outline' : item.icon === 'images' ? 'image-outline' : 'cut-outline') as any} size={27} color="#FAFCFE" />
             </View>

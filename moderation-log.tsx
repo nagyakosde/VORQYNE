@@ -91,7 +91,7 @@ export default function ModerationLog() {
         <TouchableOpacity onPress={load} style={{backgroundColor:'#1B2F41',borderRadius:14,padding:13,alignItems:'center',marginBottom:16}}><Text style={{color:C.white,fontWeight:'900'}}>Szűrés és frissítés</Text></TouchableOpacity>
       </>}
 
-      {loading?<ActivityIndicator color="#CA9721" size="large"/>:role!=='owner'?
+      {loading?<ActivityIndicator color="#C6932C" size="large"/>:role!=='owner'?
         <View style={{backgroundColor:'#111C26',borderRadius:18,padding:20}}><Ionicons name="lock-closed" size={30} color="#FB7185"/><Text style={{color:C.white,fontWeight:'900',fontSize:16,marginTop:10}}>Naplózások csak OWNER fiókból tekinthetők meg</Text></View>:
         !selectedPerson?
         visiblePersons.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs naplóbejegyzés a megadott szűrésre.</Text>:
@@ -106,7 +106,7 @@ export default function ModerationLog() {
         </TouchableOpacity>):
         visibleEntries.length===0?<Text style={{color:C.muted,textAlign:'center',marginTop:30}}>Nincs bejegyzés a megadott szűrésre.</Text>:
         visibleEntries.map(e=><View key={e.id} style={{backgroundColor:'#0F1A23',borderRadius:18,padding:16,marginBottom:12}}>
-          <Text style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
+          <Text style={{color:'#C6932C',fontSize:12,fontWeight:'900'}}>{formatAuditTime(e.created_at)}</Text>
           <Text style={{color:C.white,fontSize:17,fontWeight:'900',marginTop:5}}>{ACTION_LABELS[e.action]||e.action}</Text>
           <Text style={{color:'#CFDCE8',lineHeight:21,marginTop:8}}>Ki: {e.actor_username||e.actor_id||'ismeretlen'} · Jogosultság: {(e.actor_role||'ismeretlen').toUpperCase()}{'\n'}Kivel/mivel: {e.target_username||e.target_user_id||e.entity_id||'—'}{e.entity_type?` (${e.entity_type})`:''}{'\n'}Miért: {e.reason||'—'}{e.duration_hours!=null?`\nIdőtartam: ${e.duration_hours} óra${e.banned_until?` · Lejárat: ${formatAuditTime(e.banned_until)}`:''}`:''}{formatAuditValueChange(e)?`\n${formatAuditValueChange(e)}`:''}{'\n'}Eredmény: {e.result||'sikeres'}</Text>
           <Text selectable style={{color:'#776C8F',fontSize:10,marginTop:9}}>Naplóazonosító: {e.id}</Text>

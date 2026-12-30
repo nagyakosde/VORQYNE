@@ -226,7 +226,7 @@ export default function Profile() {
   const tabs = [
     { key:'uploads', icon:'grid', label:'Feltöltött videók' },
     { key:'private', icon:'lock-closed-outline', label:'Privát videók' },
-    { key:'reposts', icon:'repeat-outline', label:'Újraközlések' },
+    { key:'reposts', icon:'time-outline', label:'Újraközlések' },
     { key:'saved', icon:'bookmark-outline', label:t('saved') },
     { key:'liked', icon:'heart-outline', label:t('likes') },
   ] as const;
@@ -235,7 +235,7 @@ export default function Profile() {
   const renderPost = (post: Post) => (
     <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/profile-video', params: { postId: post.id } } as any)} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*0.92), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
       {post.thumbnail_url ? <Image source={{ uri: post.thumbnail_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
-        <LinearGradient colors={['#192D3E','#071B3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F4E2B8" /></LinearGradient>
+        <LinearGradient colors={['#1B2142','#0D1126']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F4E2B8" /></LinearGradient>
       )}
       {(activeTab === 'uploads' || activeTab === 'private') && <TouchableOpacity onPress={() => router.push({ pathname: '/video-edit', params: { postId: post.id } } as any)} accessibilityRole="button" accessibilityLabel={tr("Videó módosítása")} style={{ position: 'absolute', top: 7, right: 7, width: 30, height: 30, borderRadius: 15, backgroundColor: '#141830', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="create-outline" size={16} color="white" /></TouchableOpacity>}
       <LinearGradient colors={['transparent', '#03040DEB']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 54, justifyContent: 'flex-end', padding: 7 }}>
@@ -266,7 +266,7 @@ export default function Profile() {
             <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}}/>
             <View style={{ alignItems: 'center' }}>
               <LinearGradient colors={['#FF2E93', '#9D4EDD', '#00E5FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 156, height: 156, borderRadius: 78, alignItems: 'center', justifyContent: 'center', shadowColor: '#9D4EDD', shadowOpacity: 0.75, shadowRadius: 24, elevation: 12 }}>
-                <View style={{ width: 148, height: 148, borderRadius: 74, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                <View style={{ width: 150, height: 150, borderRadius: 75, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                   <AvatarWithFrame size={132} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
                 </View>
               </LinearGradient>
@@ -284,8 +284,8 @@ export default function Profile() {
               { value: following, label: t('followingCount'), color:C.white },
               { value: followers, label: t('followers'), color:C.white },
               { value: likes, label: t('likes'), color:C.white },
-            ].map(item => (
-              <View key={item.label} style={{ flex: 1, alignItems: 'center' }}>
+            ].map((item, idx) => (
+              <View key={item.label} style={{ flex: 1, alignItems: 'center', borderLeftWidth: idx ? 1 : 0, borderLeftColor: 'rgba(185,194,220,0.28)' }}>
                 <Text style={{ color: item.color, fontSize: 22, fontWeight: '900' }}>{item.value}</Text>
                 <Text style={{ color:C.muted, fontSize: 11, marginTop: 4 }}>{item.label}</Text>
               </View>
@@ -325,7 +325,7 @@ export default function Profile() {
           </View>
 
           {/* Feltöltött videók rács — alatta semmi */}
-          {postsLoading ? <ActivityIndicator color="#CA9721" style={{ margin: 24 }} /> : (
+          {postsLoading ? <ActivityIndicator color="#C6932C" style={{ margin: 24 }} /> : (
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
               {visibleOwnerVideos.map(video=>(
                 <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/profile-video',params:{movieIndex:String(video.index)}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*0.92),overflow:'hidden',backgroundColor:'#090816',borderRadius:14,borderWidth:1,borderColor:'rgba(157,78,221,0.35)'}}>
@@ -336,7 +336,7 @@ export default function Profile() {
                 </TouchableOpacity>
               ))}
               {tabPosts.map(renderPost)}
-              {activeTab==='private' && tabPosts.length===0 && visibleOwnerVideos.length===0 && <View style={{width:'100%',padding:22,alignItems:'center'}}><Ionicons name="lock-closed-outline" size={26} color="#B9AEC8"/><Text style={{color:C.muted,fontSize:12,marginTop:8}}>{emptyText}</Text></View>}
+              {activeTab==='private' && tabPosts.length===0 && visibleOwnerVideos.length===0 && <View style={{width:'100%',padding:22,alignItems:'center'}}><Ionicons name="lock-closed-outline" size={26} color="#B9C2DC"/><Text style={{color:C.muted,fontSize:12,marginTop:8}}>{emptyText}</Text></View>}
               {activeTab!=='private' && tabPosts.length===0 && visibleOwnerVideos.length===0 && <View style={{width:'100%',padding:22,alignItems:'center'}}><Text style={{color:C.muted,fontSize:12,textAlign:'center'}}>{emptyText}</Text></View>}
             </View>
           )}

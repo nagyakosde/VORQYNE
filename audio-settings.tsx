@@ -10,7 +10,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 const layers=[
   {icon:'radio-outline',title:'Közvetítés hangja',detail:'A LIVE-adás fő hangrétege',accent:'#62DDF2',width:82},
   {icon:'gift-outline',title:'Ajándékhangok',detail:'Rövid, kiemelt hanghatások',accent:'#9FC2E1',width:58},
-  {icon:'chatbubble-ellipses-outline',title:'Közösségi hangok',detail:'Rendszer- és interakciós hangjelzések',accent:'#CA9721',width:34},
+  {icon:'chatbubble-ellipses-outline',title:'Közösségi hangok',detail:'Rendszer- és interakciós hangjelzések',accent:'#C6932C',width:34},
 ];
 
 export default function AudioSettings() {

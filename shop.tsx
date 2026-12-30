@@ -323,7 +323,7 @@ export default function Shop() { const tr=useTr();
               justifyContent: 'center',
             }}
           >
-            {color.id === 'transparent' && <View style={{width: 8, height: 1, backgroundColor: '#CA9721', transform: [{rotate: '-35deg'}]}} />}
+            {color.id === 'transparent' && <View style={{width: 8, height: 1, backgroundColor: '#C6932C', transform: [{rotate: '-35deg'}]}} />}
           </View>
         ))}
       </View>
@@ -350,10 +350,10 @@ export default function Shop() { const tr=useTr();
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: 'rgba(8,14,20,0.72)',
-          shadowColor: '#CA9721', shadowOpacity: 0.5, shadowRadius: 8, shadowOffset: {width: 0, height: 3}, elevation: 6,
+          shadowColor: '#C6932C', shadowOpacity: 0.5, shadowRadius: 8, shadowOffset: {width: 0, height: 3}, elevation: 6,
         }}
       >
-        <Ionicons name={active ? 'heart' : 'heart-outline'} size={19} color={active ? '#CA9721' : 'white'} />
+        <Ionicons name={active ? 'heart' : 'heart-outline'} size={19} color={active ? '#C6932C' : 'white'} />
       </TouchableOpacity>
     );
   }
@@ -391,7 +391,7 @@ export default function Shop() { const tr=useTr();
             >
               <Ionicons name="bag-outline" size={21} color="white" />
               {totalQuantity > 0 && (
-                <View style={{position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, borderRadius: 10, backgroundColor: '#CA9721', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4}}>
+                <View style={{position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, borderRadius: 10, backgroundColor: '#C6932C', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4}}>
                   <Text style={{color: 'white', fontSize: 11, fontWeight: '900'}}>{totalQuantity}</Text>
                 </View>
               )}
@@ -420,9 +420,9 @@ export default function Shop() { const tr=useTr();
           <Image source={productLogo} style={{width: 116, height: 72}} resizeMode="contain" />
           <Text style={{color:C.white, fontSize: 33, lineHeight: 38, fontWeight: '900', letterSpacing: 3, marginTop: -2, textShadowColor: 'rgba(56,121,178,0.75)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 9}}>VORQYNE</Text>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4}}>
-            <LinearGradient pointerEvents="none" colors={['transparent', '#CA9721']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
+            <LinearGradient pointerEvents="none" colors={['transparent', '#C6932C']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
             <Animated.Text style={{fontSize: 10, fontWeight: '900', letterSpacing: 2.4, opacity: glowOpacity}}>
-              <Text style={{color: '#CA9721'}}>YOUR WORLD. </Text>
+              <Text style={{color: '#C6932C'}}>YOUR WORLD. </Text>
               <Text style={{color: '#C9A24B'}}>YOUR </Text>
               <Text style={{color: '#38BDF8'}}>STAGE.</Text>
             </Animated.Text>
@@ -490,7 +490,7 @@ export default function Shop() { const tr=useTr();
                   setSearch('');
                   setSearchOpen(false);
                 }}
-                style={{borderRadius: 16, overflow: 'hidden', backgroundColor: C.panel, shadowColor: active ? '#CA9721' : '#000000', shadowOpacity: active ? 0.65 : 0.4, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 6}}
+                style={{borderRadius: 16, overflow: 'hidden', backgroundColor: C.panel, shadowColor: active ? '#C6932C' : '#000000', shadowOpacity: active ? 0.65 : 0.4, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 6}}
               >
                 {active ? (
                   <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x: 0, y: 0}} end={{x: 1, y: 0}}>{chip}</LinearGradient>
@@ -544,7 +544,7 @@ export default function Shop() { const tr=useTr();
         </View>
 
         {!query && (
-        <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#CA9721', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
+        <View style={{marginTop: 3, height: 210, borderRadius: 22, overflow: 'hidden', backgroundColor: '#050507', shadowColor: '#C6932C', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
           {selectedCategory === 'gifts' ? (
             <Image source={shopCoupleBanner} style={{position: 'absolute', top: 0, right: 0, width: '76%', height: '100%'}} resizeMode="cover" />
           ) : selectedCategory === 'embroidered' ? (
@@ -606,7 +606,7 @@ export default function Shop() { const tr=useTr();
                   </ScrollView>
                   <View style={{flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10}}>
                     {productGallery(selected, colorId).map((image, index) => (
-                      <View key={imageKey(image.source)} style={{width: index === galleryPage ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: index === galleryPage ? '#CA9721' : 'rgba(255,255,255,0.35)'}} />
+                      <View key={imageKey(image.source)} style={{width: index === galleryPage ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: index === galleryPage ? '#C6932C' : 'rgba(255,255,255,0.35)'}} />
                     ))}
                   </View>
                   <Text style={{color:C.muted, textAlign: 'center', marginTop: 8}}>Lapozz oldalra ({Math.min(galleryPage + 1, productGallery(selected, colorId).length)}/{productGallery(selected, colorId).length}) · Koppints a kép nagyításához</Text>

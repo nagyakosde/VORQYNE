@@ -51,14 +51,14 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   }, []));
 
   const items = [
-    ...(role === 'owner' ? [{ icon: 'bed-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'hardware-chip-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'clipboard-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
-    { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
+    ...(role === 'owner' ? [{ icon: 'bed', label: 'Veyra fotel', detail: 'Csak OWNER - Veyra figyel, közösségi tér', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'hardware-chip', label: 'VORQI háttér mód', detail: 'Csak OWNER - alapból ki, shadow javaslatok', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'clipboard', label: 'Naplózások', detail: 'Minden jogosult részére szóló naplója', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
+    { icon: 'person', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
     { icon: 'logo-bitcoin', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
-    { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok · nincs pénzbeli értéke', route: '/frames', coin: false, color: '#FFDA78' },
-    { icon: 'card-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', route: '/payouts', coin: false, color: '#F1F6FB' },
-    { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', route: '/gifts', coin: false, color: '#CA9721' },
+    { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok', route: '/frames', coin: false, color: '#FFDA78' },
+    { icon: 'card', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, devizaszámlára', route: '/payouts', coin: false, color: '#F1F6FB' },
+    { icon: 'gift', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az előzőekből', route: '/gifts', coin: false, color: '#C6932C' },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F1F6FB' },
-    { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
+    { icon: 'settings', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
     { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : tr("Nincs új értesítés"), route: '/notifications', coin: false, color: '#F1F6FB' },
     { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#BFE0EE' },
     { icon: 'trophy-outline', label: 'Ranglista és szintem', detail: 'LV1–100 · küldetések, jelvények, ranglista', route: '/leaderboard', coin: false, color: '#EFD59A' },

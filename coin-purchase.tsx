@@ -55,7 +55,7 @@ export default function CoinPurchase() {
         </View>
         <View style={{alignItems:'flex-end'}}>
           <Text style={{ color: '#FCD34D', fontSize: 16, fontWeight: '900' }}>{p.price}</Text>
-          {p.discount ? <Text style={{color:'#CA9721',fontSize:9,fontWeight:'900',marginTop:3}}>{p.discount}</Text> : null}
+          {p.discount ? <Text style={{color:'#C6932C',fontSize:9,fontWeight:'900',marginTop:3}}>{p.discount}</Text> : null}
         </View>
         <Ionicons name={selected === p.id ? 'radio-button-on' : 'radio-button-off'} size={19} color={selected === p.id ? C.purple : C.muted} style={{ marginLeft: 9 }} />
       </TouchableOpacity>)}

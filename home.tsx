@@ -310,16 +310,16 @@ export default function Home() {
 
       {userPaused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
       <View style={{ position: 'absolute', top: 10, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 25 }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:6}}><BrandMark size={30}/><Wordmark compact/></View>
-        <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:6}}><BrandMark size={28}/><Wordmark compact/></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
             <TouchableOpacity key={item} onPress={() => {setTab(item);setPaused(false);setUserPaused(false);}} style={{alignItems:'center',paddingVertical:4}}>
-              <Text style={{color:tab===item?'white':'#C7CEDD',fontWeight:tab===item?'900':'600',fontSize:14}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
+              <Text style={{color:tab===item?'white':'#C7CEDD',fontWeight:tab===item?'900':'600',fontSize:14}}>{(item==='Követed'?'': '·  ') + (item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending'))}</Text>
               {tab===item&&<View style={{height:2,backgroundColor:'#F5C563',borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
-            <PremiumIcon name="search" size={23} tone="white" />
+            <Ionicons name="search" size={24} color="#F5C563" />
           </TouchableOpacity>
         </View>
       </View>
@@ -343,10 +343,11 @@ export default function Home() {
         onEdit={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)}
       />
 
-      {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 104, right: 86 }}>
+      {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 112, right: 92 }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 17, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><LevelBadge level={0} compact role={(postMovieIndex!==null||!post||authorVerified)?'owner':null}/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
         <Text style={{ color: 'white', fontSize: 14, marginTop: 6 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
-        <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>{tr("#VORQYNE #közösség")}</Text>
+        <Text style={{ color: '#7DD3FC', fontSize: 12.5, marginTop: 4 }}>#VORQYNE #közösség #AI</Text>
+        <Text style={{ color: 'white', fontSize: 12.5, marginTop: 5 }}>♪ VORQYNE Original Sound</Text>
       </View>}
 
     </View>

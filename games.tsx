@@ -73,7 +73,7 @@ function Fireworks({ active }: { active: boolean }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!active) return; anim.setValue(0); const loop = Animated.loop(Animated.timing(anim, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true })); loop.start(); return () => loop.stop(); }, [active]);
   if (!active) return null;
-  const colors = ['#CA9721', '#F59E0B', '#22D3EE', '#A3C5E2', '#22C55E', '#CA9721'];
+  const colors = ['#C6932C', '#F59E0B', '#22D3EE', '#A3C5E2', '#22C55E', '#C6932C'];
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: -56, right: -56, top: -56, bottom: -56, zIndex: 0, alignItems: 'center', justifyContent: 'center' }}>
       {Array.from({ length: 36 }, (_, i) => { const angle = (i / 36) * Math.PI * 2; const dist = 46 + (i % 3) * 20;
@@ -115,10 +115,10 @@ function WinnerCelebration({ winner, myScore, oppScore, me, opponent, recognized
           opacity: announce.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }) }}>
           <Text style={{ color: '#F9F0DC', fontSize: 13, fontWeight: '900', letterSpacing: 3 }}>{tr("🎙 A PÁRBAJ VÉGE")}</Text>
         </Animated.View>
-        <Text style={{ color: 'white', fontSize: 38, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#CA9721', textShadowRadius: 22, marginTop: 4 }}>{title}</Text>
+        <Text style={{ color: 'white', fontSize: 38, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#C6932C', textShadowRadius: 22, marginTop: 4 }}>{title}</Text>
         <View style={{ width: 264, height: 264, alignItems: 'center', justifyContent: 'center', marginTop: 2, overflow: 'visible' }}>
           {/* lágy fényudvar a győztes mögött, mozdulatlan */}
-          <View pointerEvents="none" style={{ position: 'absolute', width: 238, height: 238, borderRadius: 119, backgroundColor: 'rgba(56,121,178,0.22)', shadowColor: '#CA9721', shadowOpacity: 0.9, shadowRadius: 42 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', width: 238, height: 238, borderRadius: 119, backgroundColor: 'rgba(56,121,178,0.22)', shadowColor: '#C6932C', shadowOpacity: 0.9, shadowRadius: 42 }} />
           {/* A győztes automatikusan felismert profilképe a saját keretével,
               előre feltöltött kép/keret és előrajzolt karika nélkül.
               A keret animációja szabadon fut (autoplay, vágás nélkül). */}
@@ -429,13 +429,13 @@ export default function GamesScreen() { const tr=useTr();
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <BrandMark size={44} />
             <View>
-              <Text style={{ color: C.white, fontSize: 26, fontWeight: '900' }}>VORQYNE <Text style={{ color: '#CA9721' }}>{tr("Játékok")}</Text></Text>
+              <Text style={{ color: C.white, fontSize: 26, fontWeight: '900' }}>VORQYNE <Text style={{ color: '#C6932C' }}>{tr("Játékok")}</Text></Text>
               <Text style={{ color: C.muted, fontSize: 12 }}>{tr("Egyetlen játék, prémium szinten.")}</Text>
             </View>
           </View>
           {gameCards.map(game => (
             <TouchableOpacity key={game.id} onPress={() => router.push(`/games?game=${game.id}` as any)} activeOpacity={0.88}
-              style={{ marginTop: 22, borderRadius: 26, overflow: 'hidden', backgroundColor: C.panel, shadowColor: '#CA9721', shadowOpacity: 0.55, shadowRadius: 22, elevation: 10 }}>
+              style={{ marginTop: 22, borderRadius: 26, overflow: 'hidden', backgroundColor: C.panel, shadowColor: '#C6932C', shadowOpacity: 0.55, shadowRadius: 22, elevation: 10 }}>
               <Image source={game.artwork as any} resizeMode="cover" style={{ width: '100%', height: 330 }} />
               <View style={{ padding: 16 }}>
                 <Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>{game.title}</Text>
@@ -465,7 +465,7 @@ export default function GamesScreen() { const tr=useTr();
                 <Text style={{ color: 'white', fontSize: 23, fontWeight: '900', letterSpacing: 1, textShadowColor: '#C9A24B', textShadowRadius: 16 }}>VORQYNE</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -5, marginLeft: 42 }}>
-                <Text style={{ color: '#CA9721', fontSize: 17, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#CA9721', textShadowRadius: 16 }}>GEMSTORM 💎</Text>
+                <Text style={{ color: '#C6932C', fontSize: 17, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#C6932C', textShadowRadius: 16 }}>GEMSTORM 💎</Text>
                 <View style={{ paddingHorizontal: 10, paddingVertical: 2, borderRadius: 99, backgroundColor: 'rgba(20,36,50,0.9)' }}>
                   <Text style={{ color: 'white', fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>{tr("⚔ PÁRBAJ")}</Text>
                 </View>
@@ -491,13 +491,13 @@ export default function GamesScreen() { const tr=useTr();
               </View>
               <Text style={{ color: '#EFD59A', fontWeight: '900', fontSize: 16, marginTop: 2 }}>◆ {myScore}</Text>
               <View style={{ width: '88%', height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)', marginTop: 2 }}>
-                <View style={{ width: `${myScore / leaderScore * 100}%`, height: 5, borderRadius: 3, backgroundColor: '#CA9721' }} />
+                <View style={{ width: `${myScore / leaderScore * 100}%`, height: 5, borderRadius: 3, backgroundColor: '#C6932C' }} />
               </View>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ width: '100%', textAlign: 'center', color: '#F59E0B', fontSize: 10.5, fontWeight: '800', marginTop: 2 }}>🔥 SOROZAT x{Math.max(1, combo)} ⚡{stars}/6</Text>
             </View>
             <View style={{ alignItems: 'center', width: 140, paddingTop: 8 }}>
               <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#B91C1C'] : ['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#CA9721', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
+                style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#C6932C', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
                 <View style={{ flex: 1, borderRadius: 32, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: C.white, fontSize: 20, fontWeight: '900' }}>{timeText}</Text>
                   {boosterMotion
@@ -513,7 +513,7 @@ export default function GamesScreen() { const tr=useTr();
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: 'white', fontSize: 11.5, fontWeight: '900' }}>10 VORQYNE COIN</Text>
                 </View>
               </View>
-              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#CA9721', textShadowRadius: 12, marginTop: 1 }}>VS</Text>
+              <Text style={{ color: 'white', fontSize: 20, fontWeight: '900', fontStyle: 'italic', textShadowColor: '#C6932C', textShadowRadius: 12, marginTop: 1 }}>VS</Text>
             </View>
             <View style={{ flex: 1, alignItems: 'center' }} accessibilityLabel={tr("Ellenfél profilkép helye")}>
               {/* Fenntartott hely az ellenfél profilképének és keretének, előrajzolt karika nélkül */}
@@ -559,7 +559,7 @@ export default function GamesScreen() { const tr=useTr();
                 </View>
               )}
               {combo >= 2 && playing && (
-                <View pointerEvents="none" style={{ position: 'absolute', right: 8, top: '34%', backgroundColor: 'rgba(46,38,19,0.94)', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7, shadowColor: '#CA9721', shadowOpacity: 1, shadowRadius: 16, elevation: 10 }}>
+                <View pointerEvents="none" style={{ position: 'absolute', right: 8, top: '34%', backgroundColor: 'rgba(46,38,19,0.94)', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7, shadowColor: '#C6932C', shadowOpacity: 1, shadowRadius: 16, elevation: 10 }}>
                   <Text style={{ color: 'white', fontWeight: '900', fontStyle: 'italic' }}>Szuper kombó! x{combo} ⚡</Text>
                 </View>
               )}
@@ -574,11 +574,11 @@ export default function GamesScreen() { const tr=useTr();
             ))}
           </View>
           <View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.13)', marginTop: 6 }}>
-            <LinearGradient colors={['#CA9721', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${progress * 100}%`, height: 6, borderRadius: 3 }} />
+            <LinearGradient colors={['#C6932C', '#22D3EE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${progress * 100}%`, height: 6, borderRadius: 3 }} />
           </View>
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 7 }}>
             <TouchableOpacity onPress={() => setShopOpen(true)} activeOpacity={0.88} accessibilityLabel={tr("BOOSTER BOLT megnyitása")}
-              style={{ flex: 1.25, height: 44, borderRadius: 18, overflow: 'hidden', shadowColor: '#CA9721', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
+              style={{ flex: 1.25, height: 44, borderRadius: 18, overflow: 'hidden', shadowColor: '#C6932C', shadowOpacity: 0.7, shadowRadius: 16, elevation: 8 }}>
               <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: 'white', fontWeight: '900', fontSize: 13 }}>🛒 BOOSTER BOLT</Text>
                 <Image source={vorqyneCoinArtwork as any} resizeMode="contain" style={{ width: 18, height: 18 }} />
@@ -618,7 +618,7 @@ export default function GamesScreen() { const tr=useTr();
                       <Text style={{ color: '#EFD59A', fontSize: 11, fontWeight: '800' }}>Készlet: {inventory[item.id] || 0} · Ár: {item.price} VORQYNE COIN</Text>
                     </View>
                     <View style={{ gap: 6 }}>
-                      <TouchableOpacity onPress={() => buyBooster(item.id, item.price)} style={{ backgroundColor: '#CA9721', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>{tr("Vásárlás")}</Text></TouchableOpacity>
+                      <TouchableOpacity onPress={() => buyBooster(item.id, item.price)} style={{ backgroundColor: '#C6932C', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>{tr("Vásárlás")}</Text></TouchableOpacity>
                       {!!inventory[item.id] && phase === 'playing' && <TouchableOpacity onPress={() => useInventoryBooster(item.id)} style={{ backgroundColor: '#B98A3E', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: 'white', fontWeight: '900', fontSize: 12 }}>{tr("Használat")}</Text></TouchableOpacity>}
                     </View>
                   </View>

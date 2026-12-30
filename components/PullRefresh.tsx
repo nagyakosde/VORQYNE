@@ -218,11 +218,11 @@ export const PullRefreshScrollView = React.forwardRef<React.ElementRef<typeof Sc
             {/* Neon fényudvar a kör mögött, keret nélkül */}
             <View style={{ position: 'absolute', top: -8, width: 80, height: 80, borderRadius: 40, backgroundColor: pullStage === 2 || refreshing ? 'rgba(34,211,238,0.28)' : 'rgba(202,151,33,0.28)' }} />
             {/* Nagy kör alakú jelző: húzáskor nyíl, frissítéskor forgó ív */}
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', shadowColor: pullStage === 2 || refreshing ? '#22D3EE' : '#CA9721', shadowOpacity: 0.85, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, elevation: 16 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', shadowColor: pullStage === 2 || refreshing ? '#22D3EE' : '#C6932C', shadowOpacity: 0.85, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, elevation: 16 }}>
               {refreshing ? (
-                <ActivityIndicator size="large" color="#CA9721" />
+                <ActivityIndicator size="large" color="#C6932C" />
               ) : (
-                <Text style={{ color: pullStage === 2 ? '#22D3EE' : '#CA9721', fontSize: 34, lineHeight: 38, fontWeight: '900', transform: [{ rotate: arrowRotate }] }}>↓</Text>
+                <Text style={{ color: pullStage === 2 ? '#22D3EE' : '#C6932C', fontSize: 34, lineHeight: 38, fontWeight: '900', transform: [{ rotate: arrowRotate }] }}>↓</Text>
               )}
             </View>
             <View style={{ marginTop: 10, backgroundColor:C.panel2, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9, shadowColor: '#000000', shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 12 }}>

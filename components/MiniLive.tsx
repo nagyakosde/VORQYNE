@@ -9,7 +9,7 @@ export default function MiniLive() {
   if (!mini) return null;
   return <View style={{position:'absolute',right:12,bottom:96,width:168,height:96,borderRadius:18,backgroundColor:'#0D1821F2',borderWidth:1,borderColor:'#C9A24B',padding:10,zIndex:999,elevation:20}}>
     <TouchableOpacity onPress={() => { setMiniLive(null); router.push({pathname:'/live-viewer',params:{sessionId:mini.sessionId}}); }} style={{flex:1}}>
-      <Text style={{color:'#CA9721',fontWeight:'900',fontSize:11}}>● LIVE</Text>
+      <Text style={{color:'#C6932C',fontWeight:'900',fontSize:11}}>● LIVE</Text>
       <Text numberOfLines={1} style={{color:'white',fontWeight:'900',marginTop:6}}>{mini.host}</Text>
       <Text style={{color:'#BCD4E9',fontSize:11,marginTop:4}}>Koppints a nagyításhoz</Text>
     </TouchableOpacity>

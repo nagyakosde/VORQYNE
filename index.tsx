@@ -300,7 +300,7 @@ export default function Welcome() {
                 marginBottom: 10,
               }}
             >
-              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#CA9721' }} />
+              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#C6932C' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
@@ -315,7 +315,7 @@ export default function Welcome() {
                 width: '100%', height: 48,
                 borderRadius: 24, overflow: 'hidden',
                 borderWidth: 1, borderColor: 'rgba(246,232,199,0.75)',
-                shadowColor: '#CA9721', shadowOpacity: 0.55,
+                shadowColor: '#C6932C', shadowOpacity: 0.55,
                 shadowRadius: 16, shadowOffset: { width: 0, height: 0 },
                 elevation: 8,
               }}

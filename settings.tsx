@@ -133,7 +133,7 @@ export default function Settings(){
     </View>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
-    <Text style={{color:'#CA9721',fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("VORQI AI SEGÉD")}</Text>
+    <Text style={{color:'#C6932C',fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("VORQI AI SEGÉD")}</Text>
     <View style={{flexDirection:'row',alignItems:'center',paddingVertical:8}}>
      <View style={{width:52,height:52,borderRadius:26,backgroundColor:'#346FA355',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
       <VorqiAvatarView state="listening" style={{width:50,height:50}}/>

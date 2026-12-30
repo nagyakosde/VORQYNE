@@ -170,9 +170,9 @@ export default function VideoEdit() {
         </View>
       ) : (
         <PullRefreshScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#382E17', borderWidth: 1, borderColor: '#CA972166', marginBottom: 16 }}>
+          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#382E17', borderWidth: 1, borderColor: '#C6932C66', marginBottom: 16 }}>
             <Text style={{ color: 'white', fontWeight: '900' }}>Backend aktiválás szükséges</Text>
-            <Text style={{ color: '#DEEAF5', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
+            <Text style={{ color: '#FAFCFE', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
           </View>}
           {!!poster && <TouchableOpacity onPress={chooseThumbnail} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Borítókép cseréje" style={{ alignSelf: 'center', width: 180, height: 240, borderRadius: 20, overflow: 'hidden', marginBottom: 12, backgroundColor: C.panel }}>
             <Image source={poster as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />

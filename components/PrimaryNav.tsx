@@ -13,7 +13,7 @@ const items: { path: string; labelKey: TKey; icon: string; activeIcon: string; a
   { path: '/home', labelKey: 'home', icon: 'home-outline', activeIcon: 'home', activeColor: '#F5C563' },
   { path: '/explore', labelKey: 'explore', icon: 'compass-outline', activeIcon: 'compass', activeColor: '#00E5FF' },
   { path: '/create', labelKey: 'create', icon: 'add', activeIcon: 'add', activeColor: '#FFFFFF' },
-  { path: '/videos', labelKey: 'videos', icon: 'play-circle-outline', activeIcon: 'play-circle', activeColor: '#F5C563' },
+  { path: '/videos', labelKey: 'videos', icon: 'film-outline', activeIcon: 'film', activeColor: '#F5C563' },
   { path: '/profile', labelKey: 'profile', icon: 'person-outline', activeIcon: 'person', activeColor: '#F5C563' },
 ];
 
@@ -43,10 +43,10 @@ export function PrimaryNav() {
                   <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: '#0D1126', borderWidth: 1, borderColor: 'rgba(0,229,255,0.8)', alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name="add" size={34} color="#FFFFFF" />
                   </View>
-                  <Text style={{ position: 'absolute', top: -3, right: 2, color: '#B9A7FF', fontSize: 15, fontWeight: '900' }}>✦</Text>
+                  <Text style={{ position: 'absolute', top: -4, right: 0, color: '#B9A7FF', fontSize: 16, fontWeight: '900' }}>✦</Text><Text style={{ position: 'absolute', bottom: -2, left: 2, color: '#00E5FF', fontSize: 11, fontWeight: '900' }}>✦</Text>
                 </LinearGradient>
               ) : (
-                <View style={{ alignItems: 'center', justifyContent: 'center', height: 58, width: 62, borderRadius: 29, backgroundColor: selected && item.path === '/profile' ? 'rgba(245,197,99,0.20)' : 'transparent' }}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', height: 58, width: 62, borderRadius: 29, backgroundColor: selected && item.path === '/profile' ? 'rgba(245,197,99,0.28)' : 'transparent' }}>
                   <Ionicons name={(selected ? item.activeIcon : item.icon) as any} size={25} color={selected ? item.activeColor : '#C7CEDD'} />
                   <Text numberOfLines={1} style={{ color: selected ? item.activeColor : '#AEB7C9', fontSize: 10, fontWeight: selected ? '800' : '600', marginTop: 2 }}>{t(item.labelKey)}</Text>
                 </View>
