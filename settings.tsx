@@ -15,16 +15,13 @@ import {VorqiAvatarView} from '@/components/VorqiAvatar';
 import {PullRefreshScrollView,usePullRefresh} from '@/components/PullRefresh';
 import {useT, useTr} from '@/lib/i18n/translations';
 import BirthdatePicker from '@/components/BirthdatePicker';
-import {useAppTheme} from '@/lib/appTheme';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
-import type {ThemeMode} from '@/lib/theme';
 
 const REDUCE_MOTION_KEY='@vorqyne/reduce-motion';
 const AUTO_LOGIN_KEY='@vorqyne/auto-login';
 
 export default function Settings(){
  const t=useT(); const tr=useTr();
- const {mode:themeMode,setMode:setThemeMode}=useAppTheme();
  const [reduceMotion,setReduceMotion]=useState(false);
  const [autoLogin,setAutoLogin]=useState(false);
  const [loadingPreference,setLoadingPreference]=useState(true);
@@ -116,33 +113,10 @@ export default function Settings(){
    </GlassCard>
 
    <GlassCard style={{padding:16,marginBottom:13}}>
-    <Text style={{color:C.pink,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("TÉMA BEÁLLÍTÁS")}</Text>
-    <Text style={{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:-.4}}>{tr("Válaszd ki a megjelenést")}</Text>
-    <Text style={{color:C.muted,fontSize:11,marginTop:4,marginBottom:12}}>{tr("Mindenki számára elérhető, a választásod megmarad ezen az eszközön.")}</Text>
-    <Text style={{color:C.cyan,fontSize:11,fontWeight:'900',marginBottom:12}}>Gemini dizájn aktív · mindhárom mód Gemini neon-arany rendszerrel</Text>
-    {([
-      {mode:'light' as ThemeMode,label:'Világos mód',desc:'Gemini neon · fehér háttér · fekete szöveg',swatch:'#FFFFFF',swatchText:'#7B2CBF'},
-      {mode:'dark' as ThemeMode,label:'Sötét mód',desc:'Gemini neon · sötét kozmikus háttér',swatch:'#070914',swatchText:'#00E5FF'},
-      {mode:'vorqyne' as ThemeMode,label:'VORQYNE mód',desc:'Alapértelmezett Gemini neon világ',swatch:'#0D1126',swatchText:'#F5C563'},
-    ]).map(o=>{
-      const selected=themeMode===o.mode;
-      return <TouchableOpacity key={o.mode} accessibilityRole="radio" accessibilityState={{selected}} accessibilityLabel={o.label}
-        onPress={()=>{setThemeMode(o.mode).catch(()=>Alert.alert('Mentési hiba',tr("A téma beállítást nem sikerült elmenteni.")));}}
-        activeOpacity={.82}
-        style={{flexDirection:'row',alignItems:'center',padding:14,borderRadius:22,marginBottom:10,backgroundColor:selected?'rgba(202,151,33,0.14)':C.panel2,shadowColor:'#000000',shadowOpacity:selected?.22:.08,shadowRadius:14,shadowOffset:{width:0,height:5},elevation:selected?5:2}}>
-        <View style={{width:42,height:42,borderRadius:21,backgroundColor:o.swatch,alignItems:'center',justifyContent:'center',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,elevation:3}}>
-          <Text style={{color:o.swatchText,fontWeight:'900',fontSize:15}}>{o.mode==='vorqyne'?'V':o.mode==='light'?'☀':'☾'}</Text>
-        </View>
-        <View style={{marginLeft:13,flex:1}}>
-          <Text style={{color:C.white,fontWeight:'900',fontSize:15}}>{o.label}</Text>
-          <Text style={{color:C.muted,fontSize:11,marginTop:3}}>{o.desc}</Text>
-        </View>
-        <View style={{width:28,height:28,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:selected?'#CA9721':C.line}}>
-          {selected&&<Ionicons name="checkmark" size={17} color="#FFFFFF"/>}
-        </View>
-      </TouchableOpacity>;
-    })}
-    <Text style={{color:C.muted,fontSize:10,lineHeight:15}}>{tr("Világos módban a fehér szöveg automatikusan feketére vált, sötét módban fordítva. Videókon a szöveg olvasható marad.")}</Text>
+    <Text style={{color:C.pink,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>GEMINI DIZÁJN</Text>
+    <Text style={{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:-.4}}>VORQYNE Gemini megjelenés</Text>
+    <Text style={{color:C.cyan,fontSize:11,fontWeight:'900',marginTop:8}}>Gemini dizájn aktív · egyetlen dizájnrendszer</Text>
+    <Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:6}}>Sötét kozmikus háttér, cián–magenta–lila neon, prémium arany gombok és üvegkártyák minden képernyőn. A korábbi témamódok törölve.</Text>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("MEGJELENÉS ÉS HASZNÁLAT")}</Text>

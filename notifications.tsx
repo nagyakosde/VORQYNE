@@ -104,7 +104,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
   setBusy(false);
  }
  return <View style={{flex:1,backgroundColor:C.bg}}>
-  {!embedded&&themeMode==='vorqyne'&&<>
+  {!embedded&&<>
    <Image source={{uri:notificationsBackdrop}} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,width:'100%',height:'100%'}}/>
    <LinearGradient colors={['rgba(5,4,16,.18)','rgba(5,4,16,.34)','rgba(5,4,16,.62)']} locations={[0,.55,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
   </>}
