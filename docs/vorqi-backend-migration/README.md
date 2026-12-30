@@ -58,3 +58,27 @@ nézve ilyenkor valós, ezért alapból nem tesszük.
   ez a migráció DB-szintű kapu, nem helyettesíti.
 - Szintrendszer DRAFT és egyéb DRAFT migrációk külön döntés tárgyai,
   ebben a fájlban nincsenek.
+
+## Repó–élő migráció szinkron (2026-12-30)
+
+Az élő Supabase-ben SQL Editorból alkalmazott és a
+`supabase_migrations.schema_migrations` naplóban rögzített migrációk
+repó-fájljai, élő verziónevekkel, idempotens tartalommal:
+
+- `20261230182500_audit_append_only.sql` — audit append-only
+  (a `202612300002` fájllal azonos konvergens tartalom).
+- `20261230183300_audit_force_rls_owner.sql` — audit FORCE RLS +
+  owner SELECT/INSERT policyk.
+- `20261230183600_force_rls_15_owner_tables.sql` — 15 operatív
+  vorqi/moderation tábla FORCE RLS + owner_all.
+- `20261230184000_bridge_force_rls_owner.sql` — 3 veyra_bridge
+  tábla FORCE RLS + owner_all.
+- `20261230184800_vorqi_is_admin_owner.sql` — vorqi_is_admin()
+  role in ('admin','owner').
+
+Így a 17 vorqi/veyra tábla (14 vorqi + 3 bridge) és a 3 moderation
+tábla, összesen 20 tábla FORCE RLS-sel él. Friss környezetben a
+`202612300001` önmagában továbbra sem hozza létre az összes élő
+objektumot (pl. vorqi_shadow_audit, prevent_audit_change,
+vorqi_is_admin eredete a kézi sémából való) — a fenti fájlok
+hiányzó előfeltételnél szándékosan hibáznak (fail closed).
