@@ -58,8 +58,8 @@ export function VorqiAvatarView({
   const dot = Math.max(5, size * 0.075);
   return (
     <VorqiErrorBoundary fallback={<View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor:C.panel2 }, style]} />}>
-      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, shadowColor: thinking ? '#FF2A85' : '#A855F7', shadowOpacity: 0.85, shadowRadius: size * 0.16, elevation: 10, transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, listening ? 1.055 : thinking ? 1.035 : 1.018] }) }] }, style]}>
-        <LinearGradient colors={['#00FFFF', '#A855F7', '#FF2A85']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: size / 2, padding: ring }}>
+      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, shadowColor: thinking ? '#EC4899' : '#9D4EDD', shadowOpacity: 0.85, shadowRadius: size * 0.16, elevation: 10, transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, listening ? 1.055 : thinking ? 1.035 : 1.018] }) }] }, style]}>
+        <LinearGradient colors={['#22D3EE', '#9D4EDD', '#EC4899']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: size / 2, padding: ring }}>
           <View style={{ flex: 1, borderRadius: size / 2, padding: Math.max(1, size * 0.018), backgroundColor: '#070B19' }}>
             <Image
               source={vorqiAvatarArtwork as any}
@@ -71,11 +71,11 @@ export function VorqiAvatarView({
         </LinearGradient>
         {thinking ? (
           <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotate: orbit.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
-            <View style={{ position: 'absolute', top: -dot / 3, left: size / 2 - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: '#00FFFF', shadowColor: '#00FFFF', shadowOpacity: 1, shadowRadius: 8 }} />
-            <View style={{ position: 'absolute', bottom: -dot / 3, left: size / 2 - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: '#FF2A85', shadowColor: '#FF2A85', shadowOpacity: 1, shadowRadius: 8 }} />
+            <View style={{ position: 'absolute', top: -dot / 3, left: size / 2 - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: '#22D3EE', shadowColor: '#22D3EE', shadowOpacity: 1, shadowRadius: 8 }} />
+            <View style={{ position: 'absolute', bottom: -dot / 3, left: size / 2 - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: '#EC4899', shadowColor: '#EC4899', shadowOpacity: 1, shadowRadius: 8 }} />
           </Animated.View>
         ) : null}
-        {listening ? <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderRadius: size / 2 + 4, borderWidth: 1.5, borderColor: 'rgba(0,255,255,0.75)', opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.9] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.045] }) }] }} /> : null}
+        {listening ? <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderRadius: size / 2 + 4, borderWidth: 1.5, borderColor: 'rgba(34,211,238,0.75)', opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.9] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.045] }) }] }} /> : null}
       </Animated.View>
     </VorqiErrorBoundary>
   );
@@ -122,7 +122,7 @@ export function VorqiWaveView({
             width: barW,
             height: maxH * h,
             borderRadius: 99,
-            backgroundColor: ['#00FFFF','#A855F7','#FF2A85'][i % 3],
+            backgroundColor: ['#22D3EE','#9D4EDD','#EC4899'][i % 3],
             opacity: active ? 1 : 0.45,
             transform: [
               {

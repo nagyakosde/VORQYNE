@@ -28,5 +28,5 @@ test('elutasított napló külön piros X-szel megmarad', () => {
 
 test('safe area wrapper megmarad', () => {
   assert.match(s, /paddingTop: topPad/);
-  assert.match(s, /Math\.max\(insets\.bottom, 64\) \+ 120/);
+  assert.match(s, /DOCK_HEIGHT \+ insets\.bottom \+ 16/);
 });

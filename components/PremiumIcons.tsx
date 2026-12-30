@@ -29,7 +29,7 @@ export function PremiumIcon({ name, size = 30, active = false, tone = 'pink' }: 
   const stops = active || tone === 'white' || name === 'heart' ? toneStops[tone] : glassStops;
   const Shape = resolveIcon(name);
   return (
-    <View pointerEvents="none" style={{ width: size, height: size, shadowColor: active ? stops[1] : '#F5C563', shadowOpacity: active ? 0.75 : 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 0 } }}>
+    <View pointerEvents="none" style={{ width: size, height: size, shadowColor: active ? stops[1] : '#F59E0B', shadowOpacity: active ? 0.75 : 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 0 } }}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
         <Defs>
           <LinearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
@@ -66,7 +66,7 @@ export function PremiumIonicon({ name, size = 24, color, style, onPress }: { nam
             <Stop offset="0" stopColor={stops[0]} /><Stop offset="0.55" stopColor={stops[1]} /><Stop offset="1" stopColor={stops[2]} />
           </LinearGradient>
         </Defs>
-        <Shape fill={`url(#${gradId})`} detail={'#0D1126'} variant={key} />
+        <Shape fill={`url(#${gradId})`} detail={'#0D1326'} variant={key} />
       </Svg>
     </View>
   );

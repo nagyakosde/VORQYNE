@@ -21,6 +21,7 @@ import { BrandMark } from './Brand';
 import { supabase } from './supabase';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { welcomeHeroArtwork } from './components/WelcomeHeroArtwork';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { EUROPEAN_LANGUAGES } from '@/lib/i18n/languages';
 import { setAppLanguage, useLanguage, useT, useTr} from '@/lib/i18n/translations';
 
@@ -117,7 +118,8 @@ export default function Welcome() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#05080B' }}>
+    <View style={{ flex: 1, backgroundColor: '#070B19' }}>
+      <AuroraBackdrop />
       <StatusBar style="light" />
       {/* Approved 2026-12-29: language selector top-right, clear of the logo.
           Choosing any of the 32 languages switches the whole app at once
@@ -292,7 +294,7 @@ export default function Welcome() {
                 marginBottom: 10,
               }}
             >
-              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#C6932C' }} />
+              <View style={{ width: 24, height: 6, borderRadius: 5, backgroundColor: '#F59E0B' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
               <View style={{ width: 6, height: 6, borderRadius: 5, backgroundColor: '#66547D' }} />
@@ -307,7 +309,7 @@ export default function Welcome() {
                 width: '100%', height: 48,
                 borderRadius: 24, overflow: 'hidden',
                 borderWidth: 1, borderColor: 'rgba(246,232,199,0.75)',
-                shadowColor: '#C6932C', shadowOpacity: 0.55,
+                shadowColor: '#F59E0B', shadowOpacity: 0.55,
                 shadowRadius: 16, shadowOffset: { width: 0, height: 0 },
                 elevation: 8,
               }}

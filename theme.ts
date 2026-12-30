@@ -12,7 +12,7 @@ const T = VORQYNE_TOKENS.colors;
 export const THEME_PALETTES: Record<ThemeMode, Record<string, string>> = {
   vorqyne: {
     bg: T.background, bg2: T.backgroundRaised, panel: T.surfaceSolid, panel2: T.surfaceRaised,
-    line: 'rgba(168,85,247,0.45)', border: T.border, purple: T.primary, violet: T.primary,
+    line: 'rgba(157,77,221,0.45)', border: T.border, purple: T.primary, violet: T.primary,
     cyan: T.accentCyan, pink: T.accentMagenta, white: T.text, text: T.text, muted: T.muted,
     live: T.accentMagenta, gold: T.accentGold, goldStart: T.goldStart, goldEnd: T.goldEnd,
     green: T.successGreen, yellow: T.accentGold, red: T.errorRed, onAccent: T.onGold,

@@ -170,7 +170,7 @@ export default function VideoEdit() {
         </View>
       ) : (
         <PullRefreshScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#382E17', borderWidth: 1, borderColor: '#C6932C66', marginBottom: 16 }}>
+          {!backendReady && <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#382E17', borderWidth: 1, borderColor: '#F59E0B66', marginBottom: 16 }}>
             <Text style={{ color: 'white', fontWeight: '900' }}>Backend aktiválás szükséges</Text>
             <Text style={{ color: '#FAFCFE', marginTop: 5, lineHeight: 18 }}>A tartós mentéshez futtatni kell a 202612260001_owner_video_edits.sql migrációt. Addig nem mentünk félmegoldást.</Text>
           </View>}

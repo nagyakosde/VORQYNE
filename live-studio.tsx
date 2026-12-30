@@ -26,7 +26,7 @@ type ChatItem={id:string;user_id:string;body:string;created_at:string;username?:
 
 function StudioAction({icon,label,onPress,active=false,danger=false,disabled=false}:{icon:any;label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
  return <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={{alignItems:'center',justifyContent:'center',gap:6,opacity:disabled?0.5:1}}>
-  <View style={{width:54,height:54,borderRadius:27,backgroundColor:danger?'#A57C1D':active?'#C6932C':'#111527E8',borderWidth:1,borderColor:danger?'#C6932C':active?'#F1DCAB':'#8AAECD77',alignItems:'center',justifyContent:'center',shadowColor:active?'#C6932C':'#000',shadowOpacity:active?0.4:0,shadowRadius:12}}>
+  <View style={{width:54,height:54,borderRadius:27,backgroundColor:danger?'#A57C1D':active?'#F59E0B':'#111527E8',borderWidth:1,borderColor:danger?'#F59E0B':active?'#F1DCAB':'#8AAECD77',alignItems:'center',justifyContent:'center',shadowColor:active?'#F59E0B':'#000',shadowOpacity:active?0.4:0,shadowRadius:12}}>
    <Ionicons name={icon} size={23} color="white"/>
   </View>
   <Text style={{color:'#F1F6FA',fontSize:9,fontWeight:'800'}}>{label}</Text>
@@ -191,8 +191,8 @@ function CameraPreview({onStop,session}:{onStop:()=>void;session:Connection}){
    </LinearGradient>}
   <LinearGradient pointerEvents="none" colors={['#04080BD9','#04080B00','#04080B00','#04080BEB']} locations={[0,.25,.58,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
   <View style={{position:'absolute',top:Platform.OS==='ios'?12:18,left:14,right:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-   <View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#0D171FD9',borderWidth:1,borderColor:'#C6932C88',borderRadius:18,paddingHorizontal:12,paddingVertical:8}}>
-    <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#C6932C'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#DFEBF5',fontSize:11,fontWeight:'800'}}>{clock}</Text>
+   <View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#0D171FD9',borderWidth:1,borderColor:'#F59E0B88',borderRadius:18,paddingHorizontal:12,paddingVertical:8}}>
+    <View style={{width:7,height:7,borderRadius:4,backgroundColor:'#F59E0B'}}/><Text style={{color:'white',fontSize:11,fontWeight:'900',letterSpacing:1}}>ÉLŐ</Text><Text style={{color:'#DFEBF5',fontSize:11,fontWeight:'800'}}>{clock}</Text>
    </View>
    <View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#0D171FD9',borderRadius:18,borderWidth:1,borderColor:'#FFFFFF33',paddingHorizontal:11,paddingVertical:8}}>
     <Ionicons name="eye-outline" size={15} color="white"/><Text style={{color:'white',fontSize:11,fontWeight:'900'}}>{viewers}</Text><Text style={{color:'#CBBBD8',fontSize:9}}>néző</Text><View style={{width:1,height:14,backgroundColor:'#FFFFFF35',marginHorizontal:3}}/><Ionicons name="sparkles" size={14} color="#BCD5EA"/><Text style={{color:'#DFEBF5',fontSize:11,fontWeight:'900'}}>{likesTotal.toLocaleString('hu-HU')}</Text>
@@ -282,7 +282,7 @@ export default function LiveStudio(){
   <LinearGradient colors={['#1D3448','#17142C','#0C1020']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,borderWidth:1,borderColor:'#E2B44A',padding:17,marginBottom:14,overflow:'hidden'}}>
    <View style={{position:'absolute',right:-25,top:-36,width:150,height:150,borderRadius:75,backgroundColor:'#C9A24B22'}}/>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-    <View style={{backgroundColor:'#C6932C26',borderColor:'#C6932C88',borderWidth:1,borderRadius:20,paddingHorizontal:10,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:6}}>
+    <View style={{backgroundColor:'#F59E0B26',borderColor:'#F59E0B88',borderWidth:1,borderRadius:20,paddingHorizontal:10,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:6}}>
      <View style={{width:6,height:6,borderRadius:3,backgroundColor:C.live}}/><Text style={{color:'#F0D8A0',fontSize:9,fontWeight:'900',letterSpacing:1}}>LIVE STÚDIÓ</Text>
     </View><Ionicons name="radio" size={22} color="#C9DDEE"/>
    </View>
@@ -291,7 +291,7 @@ export default function LiveStudio(){
     <View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:16}}>Kamera és mikrofon</Text><Text style={{color:C.muted,fontSize:11,marginTop:5,lineHeight:17}}>A LiveKit a közvetítés indításakor kapcsolja be az eszközöket. Az élő felületen vezérelheted őket.</Text></View>
    </View>
    <View style={{flexDirection:'row',gap:8}}>
-    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#00FFFF','#C9A24B','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
+    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#22D3EE','#C9A24B','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
    </View>
   </LinearGradient>
   <GlassCard>

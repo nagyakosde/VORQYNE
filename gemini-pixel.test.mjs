@@ -65,19 +65,19 @@ test('Gemini menükép: fejléc elválasztó, identitáskártya, sorok, VORQI ka
   assert.match(s, /width: 72, height: 72, borderRadius: 16/);
   assert.match(s, /minHeight: 80/);
   assert.match(s, /width: 58, height: 32, borderRadius: 16/);
-  assert.match(s, /Csak OWNER - KIKAPCSOLVA, shadow javaslatok/);
+  assert.match(s, /KIKAPCSOLVA · shadow javaslat/);
 });
 
 test('Videóhiba-javítás: háttérfolt nincs, dokk plusz képernyőnként, kiválasztott finom', () => {
   const bg = read('./components/AuroraBackdrop.tsx');
   assert.doesNotMatch(bg, /#0A1B24/);
   assert.doesNotMatch(bg, /width: 280, height: 280/);
-  assert.match(bg, /rgba\(0,255,255,0\.055\)/);
+  assert.match(bg, /rgba\(34,211,238,0\.20\)/);
   const nav = read('./components/PrimaryNav.tsx');
-  assert.match(nav, /pathname === '\/create'/);
-  assert.match(nav, /pathname === '\/explore' \|\| pathname === '\/vorqi'/);
-  assert.match(nav, /pathname === '\/videos' \|\| pathname === '\/profile'/);
-  assert.match(nav, /rgba\(245,197,99,0\.14\)/);
+  assert.match(nav, /export function BottomDock/);
+  assert.match(nav, /TOKENS\.gradients\.neon/);
+  assert.doesNotMatch(nav, /pathname === '\/explore' \|\| pathname === '\/vorqi'/);
+  assert.match(nav, /rgba\(245,158,11,0\.14\)/);
   assert.doesNotMatch(nav, /rgba\(245,197,99,0\.28\)' : 'transparent'/);
 });
 
@@ -125,7 +125,7 @@ test('Videóhiba-javítás: OWNER szintvillanás nincs, profil sorrend és gyűr
   assert.doesNotMatch(p, /setRole\('member'\)/);
   assert.match(p, /width: 148, height: 148/);
   assert.ok(p.indexOf("t('profileEdit')") < p.indexOf('<XpBar'));
-  assert.match(p, /paddingBottom: 140/);
+  assert.match(p, /paddingBottom: scrollBottomPadding\(insets\.bottom\)/);
   assert.match(p, /displayBio/);
   // Profil fejléc a Kezdőlap mintájára: eredeti logó balra, mellette VORQYNE felirat
   assert.match(p, /flexDirection: 'row', alignItems: 'center', gap: 6 \}\}><BrandMark size=\{28\} \/><Wordmark compact \/>/);
@@ -136,8 +136,8 @@ test('Videóhiba-javítás: profilmenü teljes alcím, pill nem takar, dokk tér
   const s = read('./profile-menu.tsx');
   assert.match(s, /numberOfLines=\{2\}[^>]*>\{item\.detail\}/);
   assert.match(s, /alignSelf: 'flex-start', marginTop: 12/);
-  assert.match(s, /paddingBottom: 140/);
-  assert.match(read('./PremiumUI.tsx'), /paddingBottom:140/);
+  assert.match(s, /paddingBottom: scrollBottomPadding\(insets\.bottom\)/);
+  assert.match(read('./PremiumUI.tsx'), /paddingBottom:scrollBottomPadding\(insets\.bottom\)/);
   assert.match(read('./messages.tsx'), /paddingBottom: 140/);
 });
 
@@ -146,14 +146,15 @@ test('Videóhiba-javítás: fotel és háttér mód Gemini paletta', () => {
   for (const old of ['#090F15', '#152635', '#063B2E', '#BB8C1F', '#2EE66B', '#38BDF8', '#1B3042', '#101D28', '#2A4E6D', '#2A5B85']) {
     assert.ok(!s.includes(old), old + ' régi szín maradt');
   }
-  assert.match(s, /colors=\{c\.from==='Ákos'\?\['#F5C563','#E8B34B','#C6932C'\]/);
+  assert.match(s, /SanitizedMessageText/);
+  assert.doesNotMatch(s, /backgroundColor:c\.from==='Ákos'\?'#F59E0B'/);
   assert.match(s, /height: 300, borderRadius: 16/);
 });
 
 test('Gemini JSON tokenek, UI kit, strukturált VORQI és OWNER háttér', () => {
-  const tokens = read('lib/vorqyneTokens.ts');
-  for (const c of ['#070B19', '#A855F7', '#00FFFF', '#FF2A85', '#F5B041', '#E74C3C', 'rgba(15, 23, 42, 0.75)']) assert.ok(tokens.includes(c), c);
-  assert.match(tokens, /winged-V logo is deliberately not represented/);
+  const tokens = read('lib/tokens.ts') + read('lib/vorqyneTokens.ts');
+  for (const c of ['#070B19', '#9D4EDD', '#22D3EE', '#EC4899', '#F59E0B', '#EF4444', 'rgba(13, 19, 38, 0.72)']) assert.ok(tokens.includes(c), c);
+  assert.match(tokens, /szárnyas V logó eredeti/);
   const premium = read('PremiumUI.tsx');
   assert.match(premium, /GeminiDecisionButtons/);
   assert.match(premium, /GeminiQuickChip/);
@@ -182,9 +183,9 @@ test('Gemini JSON tokenek, UI kit, strukturált VORQI és OWNER háttér', () =>
 test('Gemini ProfileMenu: valódi VORQI kapcsolóállapot és ikon színek', () => {
   const menu = read('./profile-menu.tsx');
   assert.match(menu, /@vorqyne\/vorqi-shadow-config/);
-  assert.match(menu, /vorqiBackgroundOn \? 'Csak OWNER - BEKAPCSOLVA/);
-  assert.match(menu, /KIKAPCSOLVA, shadow javaslatok/);
+  assert.match(menu, /vorqiBackgroundOn \? 'BEKAPCSOLVA/);
+  assert.match(menu, /KIKAPCSOLVA · shadow javaslat/);
   assert.match(menu, /color=\{item\.color\}/);
   assert.doesNotMatch(menu, /role !== 'owner' \? <Image/);
-  assert.match(menu, /paddingBottom: 140/);
+  assert.match(menu, /paddingBottom: scrollBottomPadding\(insets\.bottom\)/);
 });

@@ -64,7 +64,7 @@ export default function LiveGrid() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <LinearGradient colors={['#C6932C', '#C6932C']} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 }}>
+          <LinearGradient colors={['#F59E0B', '#F59E0B']} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: 'white' }} />
             <Text style={{ color:C.white, fontSize: 12, fontWeight: '900', letterSpacing: 1 }}>LIVE</Text>
           </LinearGradient>
@@ -73,10 +73,10 @@ export default function LiveGrid() {
         <Text style={{ color:C.white, fontSize: 32, fontWeight: '900', marginTop: 12 }}>Élő most</Text>
         <Text style={{ color: '#B9B0C9', fontSize: 15, marginTop: 3, marginBottom: 18 }}>Válaszd ki, kit nézel.</Text>
 
-        {loading ? <ActivityIndicator color="#C6932C" style={{ margin: 28 }} /> :
+        {loading ? <ActivityIndicator color="#F59E0B" style={{ margin: 28 }} /> :
           rows.length === 0 ? (
             <View style={{ padding: 24, borderRadius: 26, backgroundColor:C.panel2, alignItems: 'center' }}>
-              <Ionicons name="radio-outline" size={38} color="#C6932C" />
+              <Ionicons name="radio-outline" size={38} color="#F59E0B" />
               <Text style={{ color:C.white, fontWeight: '900', fontSize: 17, marginTop: 11 }}>Még nincs aktív élő közvetítés</Text>
               <Text style={{ color: '#B9C2DC', fontSize: 13, marginTop: 6, textAlign: 'center', lineHeight: 19 }}>Amint elindul egy LIVE, itt jelenik meg rácsos nézetben.</Text>
               <TouchableOpacity onPress={() => router.push('/live-studio' as any)} accessibilityRole="button" style={{ marginTop: 16 }}>
@@ -92,7 +92,7 @@ export default function LiveGrid() {
                   <Image source={loginFilmstripFrameSources[index % loginFilmstripFrameSources.length] as any} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} />
                   <LinearGradient colors={['transparent', '#020406F2']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }} />
                   <View style={{ position: 'absolute', top: 11, left: 11, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                    <LinearGradient colors={['#C6932C', '#C6932C']} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}>
+                    <LinearGradient colors={['#F59E0B', '#F59E0B']} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}>
                       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: 'white' }} />
                       <Text style={{ color:C.white, fontSize: 11, fontWeight: '900' }}>LIVE</Text>
                     </LinearGradient>

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 
 test('egyetlen Gemini dizájn: három témamód törölve', () => {
-  const theme = read('theme.ts') + read('lib/vorqyneTokens.ts');
+  const theme = read('theme.ts') + read('lib/vorqyneTokens.ts') + read('lib/tokens.ts');
   assert.match(theme, /export type ThemeMode = 'vorqyne'/);
   assert.doesNotMatch(theme, /light: \{|dark: \{|'light' \| 'dark'/);
-  for (const c of ['#070B19','#0D1126','#00FFFF','#FF2A85','#A855F7','#F5C563','#C6932C','rgba(15, 23, 42, 0.75)']) assert.ok(theme.includes(c), c);
+  for (const c of ['#070B19','#0D1326','#22D3EE','#EC4899','#9D4EDD','#F59E0B','#F59E0B','rgba(13, 19, 38, 0.72)']) assert.ok(theme.includes(c), c);
   const provider = read('lib/appTheme.tsx');
   assert.match(provider, /applyThemeMode\('vorqyne'\)/);
   assert.doesNotMatch(provider, /AsyncStorage|multiGet|getItem/);
@@ -22,19 +22,19 @@ test('egyetlen Gemini dizájn: három témamód törölve', () => {
 
 test('Gemini felületek: dokk, avatar, gombok, belépés alsó menü nélkül', () => {
   const nav = read('components/PrimaryNav.tsx');
-  assert.ok(nav.includes('#00FFFF') && nav.includes('#FF2A85') && nav.includes('#F5C563'));
-  assert.match(nav, /rgba\(15,23,42,0\.88\)/);
+  assert.ok(nav.includes('TOKENS.gradients.neon') && nav.includes('#F59E0B'));
+  assert.match(nav, /rgba\(13,19,38,0\.72\)/);
   const avatar = read('components/VorqiAvatar.tsx');
-  assert.ok(avatar.includes('#00FFFF') && avatar.includes('#FF2A85'));
+  assert.ok(avatar.includes('#22D3EE') && avatar.includes('#EC4899'));
   assert.doesNotMatch(read('login.tsx'), /PrimaryNav/);
   assert.doesNotMatch(read('index.tsx'), /PrimaryNav/);
-  assert.match(read('PremiumUI.tsx'), /backgroundColor:C\.glass/);
+  assert.match(read('PremiumUI.tsx'), /backgroundColor:TOKENS\.colors\.surface/);
   assert.match(read('PremiumUI.tsx'), /<AuroraBackdrop \/>/);
 });
 
 test('videófelületen fehér szöveg, Alkotás kártyái olvashatók', () => {
   for (const f of ['home.tsx','live-viewer.tsx','components/VideoActionRail.tsx']) assert.match(read(f), /color: ?'white'|color="white"/, f);
   const create = read('create.tsx');
-  assert.match(create, /backgroundColor: 'rgba\(15,23,42,0\.75\)'/);
+  assert.match(create, /backgroundColor: 'rgba\(13,19,38,0\.72\)'/);
   assert.match(create, /color: '#FAFCFE', fontWeight: '800', fontSize: 15/);
 });

@@ -25,17 +25,17 @@ const filters = [{label:'Összes',key:'all'},{label:'Követés',key:'follow'},{l
 // dark glass disc, thin neon glow, glossy gradient glyph, no frame.
 const badgeFor = (type:string):{icon:string;colors:[string,string]} =>
   type==='follow'?{icon:'person',colors:['#F2DCA8','#B98A3E']}:
-  type==='like'?{icon:'heart',colors:['#C6932C','#C6932C']}:
-  type==='gift'?{icon:'gift',colors:['#9FC2E1','#C6932C']}:
+  type==='like'?{icon:'heart',colors:['#F59E0B','#F59E0B']}:
+  type==='gift'?{icon:'gift',colors:['#9FC2E1','#F59E0B']}:
   type==='comment'?{icon:'chatbubble-ellipses',colors:['#EAF6FB','#8FB8CC']}:
-  {icon:'sparkles',colors:['#A3C5E2','#C6932C']};
+  {icon:'sparkles',colors:['#A3C5E2','#F59E0B']};
 
 function TypeBadge({type}:{type:string}){
  const b=badgeFor(type);
- return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(8,16,30,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#C6932C',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
+ return <View style={{position:'absolute',right:-3,bottom:-3,width:25,height:25,borderRadius:13,backgroundColor:'rgba(8,16,30,.92)',alignItems:'center',justifyContent:'center',shadowColor:'#F59E0B',shadowOpacity:.65,shadowRadius:7,shadowOffset:{width:0,height:0},elevation:5}}>
   <LinearGradient colors={b.colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:21,height:21,borderRadius:11,alignItems:'center',justifyContent:'center'}}>
    <Ionicons name={b.icon as any} size={12} color="#FFFFFF"/>
-   {type==='follow'?<View style={{position:'absolute',right:1,bottom:1,width:9,height:9,borderRadius:5,backgroundColor:'#C6932C',alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={7} color="#FFFFFF"/></View>:null}
+   {type==='follow'?<View style={{position:'absolute',right:1,bottom:1,width:9,height:9,borderRadius:5,backgroundColor:'#F59E0B',alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={7} color="#FFFFFF"/></View>:null}
   </LinearGradient>
  </View>;
 }
@@ -124,20 +124,20 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
    <Text style={{color:C.white,fontSize:40,fontWeight:'900',marginTop:6}}>{tr("Neked szól")}</Text>
    <Text style={{color:C.muted,fontSize:15,marginTop:5}}>{unread?unread+' olvasatlan értesítés':tr("Minden értesítésed naprakész.")}</Text>
    <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:14,marginBottom:16}}>
-    <View style={{width:9,height:9,borderRadius:5,backgroundColor:'#C6932C'}}/>
+    <View style={{width:9,height:9,borderRadius:5,backgroundColor:'#F59E0B'}}/>
     <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x:0,y:0}} end={{x:1,y:0}} style={{flex:1,height:2,borderRadius:1}}/>
    </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-18,marginBottom:16}} contentContainerStyle={{paddingHorizontal:18,gap:8,alignItems:'center'}}>
     {filters.map(f=>f.key===active?
      <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" accessibilityState={{selected:true}}><LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10}}><Text style={{color:'white',fontWeight:'900',fontSize:13}}>{f.label}</Text></LinearGradient></TouchableOpacity>:
      <TouchableOpacity key={f.key} onPress={()=>setActive(f.key)} accessibilityRole="button" style={{borderRadius:999,paddingHorizontal:16,paddingVertical:10,backgroundColor:C.glass}}><Text style={{color:C.muted,fontWeight:'800',fontSize:13}}>{f.label}</Text></TouchableOpacity>)}
-    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel={tr("Értesítés beállításai")} style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:C.glass}}><Ionicons name="settings" size={15} color="#C6932C"/><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>{tr("Beállítás")}</Text></TouchableOpacity>
+    <TouchableOpacity onPress={()=>setShowSettings(true)} accessibilityRole="button" accessibilityLabel={tr("Értesítés beállításai")} style={{flexDirection:'row',alignItems:'center',gap:6,borderRadius:999,paddingHorizontal:14,paddingVertical:10,backgroundColor:C.glass}}><Ionicons name="settings" size={15} color="#F59E0B"/><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>{tr("Beállítás")}</Text></TouchableOpacity>
    </ScrollView>
    {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:visible.length===0?
     <View style={{alignItems:'center',paddingTop:44,paddingHorizontal:24}}>
      <View style={{width:96,height:96,borderRadius:48,backgroundColor:'rgba(56,121,178,.16)',alignItems:'center',justifyContent:'center',shadowColor:'#000000',shadowOpacity:.55,shadowRadius:24,shadowOffset:{width:0,height:0},elevation:8}}>
       <Ionicons name="notifications-outline" size={46} color="#BCD5EA"/>
-      <View style={{position:'absolute',bottom:20,width:9,height:9,borderRadius:5,backgroundColor:'#C6932C'}}/>
+      <View style={{position:'absolute',bottom:20,width:9,height:9,borderRadius:5,backgroundColor:'#F59E0B'}}/>
      </View>
      <Text style={{color:C.white,fontSize:19,fontWeight:'900',marginTop:20,textAlign:'center'}}>{tr("Még nincs értesítés")}</Text>
      <Text style={{color:C.muted,fontSize:13,lineHeight:19,marginTop:7,textAlign:'center'}}>{tr("Ha valaki követ, kedvel, hozzászól vagy ajándékot küld, itt fogod látni.")}</Text>
@@ -157,7 +157,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
        </View>
        <Text style={{color:C.muted,fontSize:14,marginTop:4,lineHeight:19}}>{item.message||'Új esemény történt a fiókodban.'}</Text>
       </View>
-      {!item.read_at?<View style={{width:11,height:11,borderRadius:6,backgroundColor:'#C6932C',shadowColor:'#C6932C',shadowOpacity:.9,shadowRadius:6,shadowOffset:{width:0,height:0},elevation:4}}/>:null}
+      {!item.read_at?<View style={{width:11,height:11,borderRadius:6,backgroundColor:'#F59E0B',shadowColor:'#F59E0B',shadowOpacity:.9,shadowRadius:6,shadowOffset:{width:0,height:0},elevation:4}}/>:null}
      </View>
     </TouchableOpacity>)
    }

@@ -7,6 +7,7 @@ import { C } from '@/lib/theme';
 import { useAppTheme } from '@/lib/appTheme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { PremiumIcon } from '@/components/PremiumIcons';
 import { VideoActionRail } from '@/components/VideoActionRail';
 import { ownerDeleteVideo, useIsOwner } from '@/components/OwnerControls';
@@ -317,19 +318,20 @@ export default function Home() {
   const openAuthorProfile = () => { const authorId = post?.user_id || ownerProfile?.id; if (authorId && authorId !== currentUserId) router.push({pathname:'/creator-profile',params:{userId:authorId}}); else router.push('/profile'); };
   const showFollow = !!post && !!currentUserId && post.user_id !== currentUserId;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><StatusBar hidden />
-    <View style={{ flex: 1, backgroundColor: C.bg2 }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>12)return;if(e.nativeEvent.locationY<104)return;const {width,height}=Dimensions.get('window');if(e.nativeEvent.locationX>width-96&&e.nativeEvent.locationY>height-560&&e.nativeEvent.locationY<height-90)return;onVideoTap();}}>
+    <View style={{ flex: 1, backgroundColor: '#070B19' }} {...swipeResponder.panHandlers} onTouchStart={(e)=>{touchStart.current={x:e.nativeEvent.pageX,y:e.nativeEvent.pageY};}} onTouchEnd={(e)=>{const s=touchStart.current;if(s&&Math.hypot(e.nativeEvent.pageX-s.x,e.nativeEvent.pageY-s.y)>12)return;if(e.nativeEvent.locationY<104)return;const {width,height}=Dimensions.get('window');if(e.nativeEvent.locationX>width-96&&e.nativeEvent.locationY>height-560&&e.nativeEvent.locationY<height-90)return;onVideoTap();}}>
+      <AuroraBackdrop />
       {post?.media_type === 'image'
-        ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />
+        ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} />
         : activeMovieIndex !== null
-          ? <VideoView key="movie" player={moviePlayer} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />
-          : <VideoView key="real" player={player} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />}
+          ? <VideoView key="movie" player={moviePlayer} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />
+          : <VideoView key="real" player={player} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} contentFit="cover" nativeControls={false} />}
       {loading && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center'}}><ActivityIndicator size="large" color={C.purple} /></View>}
       {!loading && !post && tab === 'Neked' && ownerVideoStates.length > 0 && !ownerVideoStates[movieIndex]?.canView && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',padding:28,backgroundColor:C.bg2}}><Ionicons name="lock-closed-outline" size={42} color={C.purple}/><Text style={{color:C.white,fontWeight:'900',fontSize:18,marginTop:12,textAlign:'center'}}>{tr("Ez a videó nem elérhető")}</Text><Text style={{color:C.muted,textAlign:'center',marginTop:7}}>{tr("Privát, követői vagy törölt tartalom.")}</Text></View>}
       {!loading && !post && tab !== 'Neked' && <View style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',paddingHorizontal:26,backgroundColor:C.bg2}}>
         <BrandMark size={58}/>
         <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tr("Még nincs új videó")}</Text>
         <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tr("Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.")}</Text>
-        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#0F172A' }}>
+        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#0D1326' }}>
           <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Alkotók felfedezése")}</Text>
         </TouchableOpacity>
       </View>}
@@ -339,14 +341,14 @@ export default function Home() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{flexDirection:'row',alignItems:'center',gap:6}}><BrandMark size={28}/><Wordmark compact/></View>
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:6}} accessibilityRole="button" accessibilityLabel="Keresés">
-            <Ionicons name="search" size={24} color="#F5C563" />
+            <Ionicons name="search" size={24} color="#F59E0B" />
           </TouchableOpacity>
         </View>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:24,marginTop:2}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
             <TouchableOpacity key={item} onPress={() => {setTab(item);setPaused(false);setUserPaused(false);}} style={{alignItems:'center',paddingVertical:4}}>
               <Text style={{color:tab===item?'white':'#C7CEDD',fontWeight:tab===item?'900':'600',fontSize:14,textShadowColor:'#000000',textShadowRadius:4}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
-              {tab===item&&<View style={{height:2,backgroundColor:'#F5C563',borderRadius:2,marginTop:5,width:'82%'}}/>}
+              {tab===item&&<View style={{height:2,backgroundColor:'#F59E0B',borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
         </View>
@@ -381,7 +383,7 @@ export default function Home() {
     </View>
     <ShareSheet visible={shareOpen} onClose={()=>setShareOpen(false)} people={sharePeople.map((person:any)=>({id:person.id,name:person.display_name||person.username||'VORQYNE-tag',avatar:person.avatar_url,role:person.role,onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??'',to:person.username??''}})}))} actions={[
       {label:'Újraközlés',icon:'repeat',color:'#F59E0B',onPress:async()=>{if(post&&currentUserId){await supabase.from('post_reposts').insert({post_id:post.id,user_id:currentUserId});}}},
-      {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#F5C563',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
+      {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#F59E0B',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))+'\n\nVORQYNE'})},
       {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
       {label:'Bejelentés',icon:'warning',color:'#A57C1D',onPress:()=>router.push('/report')},

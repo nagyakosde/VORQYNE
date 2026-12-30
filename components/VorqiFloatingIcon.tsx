@@ -302,7 +302,7 @@ function VorqiFloatingIconInner() {
         <View
           style={{
             borderRadius: 999,
-            shadowColor: '#FF2A85',
+            shadowColor: '#EC4899',
             shadowOpacity: 0.55,
             shadowRadius: 12,
             elevation: 8,
@@ -310,7 +310,7 @@ function VorqiFloatingIconInner() {
         >
           <VorqiAvatarView state="idle" size={56} />
         </View>
-        <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#A855F7', borderWidth: 1, borderColor: '#00FFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 11 }}>+1</Text></View>
+        <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#9D4EDD', borderWidth: 1, borderColor: '#22D3EE', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 11 }}>+1</Text></View>
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
           {[0, 1, 2].map((i) => (
             <View key={i} style={{ width: 4, height: 4, borderRadius: 99, backgroundColor: '#FAFCFE' }} />

@@ -253,7 +253,7 @@ export default function ProfileVideo() {
         <Text style={{ color: C.muted, textAlign: 'center', marginTop: 7 }}>Privát, követői vagy törölt tartalom.</Text>
       </View>}
       {userPaused && item && <View pointerEvents="none" style={{ position: 'absolute', top: '42%', alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: '#00000088', alignItems: 'center', justifyContent: 'center', zIndex: 20 }}><Ionicons name="play" size={44} color="white" /></View>}
-      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#070C10C9', borderWidth: 1, borderColor: '#C6932C66', flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 20 }}>
+      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#070C10C9', borderWidth: 1, borderColor: '#F59E0B66', flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 20 }}>
         <TouchableOpacity onPress={goBack} accessibilityRole="button" accessibilityLabel="Vissza a profilra" hitSlop={8} style={{ padding: 3 }}>
           <Ionicons name="chevron-back" size={24} color="white" />
         </TouchableOpacity>

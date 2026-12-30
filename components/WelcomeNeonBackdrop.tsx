@@ -39,8 +39,8 @@ export default function WelcomeNeonBackdrop() {
           <Stop offset="1" stopColor="#04080B" stopOpacity="0" />
         </RadialGradient>
         <LinearGradient id="pinkStroke" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#C6932C" />
-          <Stop offset="0.5" stopColor="#C6932C" />
+          <Stop offset="0" stopColor="#F59E0B" />
+          <Stop offset="0.5" stopColor="#F59E0B" />
           <Stop offset="1" stopColor="#3879B2" />
         </LinearGradient>
         <LinearGradient id="blueStroke" x1="0" y1="0" x2="1" y2="1">

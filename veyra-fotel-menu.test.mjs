@@ -21,7 +21,7 @@ test('fotel átlátható szakaszok, mozgó Veyra, buborék, jóváhagyás, monit
   assert.ok(!owner.includes('Veyra híd szinkron kísérlet'));
   assert.ok(!owner.includes('Veyra figyelő jelentés küldése'));
   assert.match(owner, /m\.from === 'Veyra' \? 'flex-start' : 'flex-end'/);
-  assert.ok(owner.includes("rgba(168,85,247,0.28)") && owner.includes("['#F5C563', '#E8B34B', '#C6932C']"));
+  assert.ok(owner.includes("rgba(157,77,221,0.28)") && owner.includes('SanitizedMessageText') && owner.includes('Részletek'));
   assert.match(owner, /KeyboardAvoidingView behavior=\{Platform.OS === 'ios' \? 'padding' : 'height'\}/);
   assert.match(owner, /useSafeAreaInsets/);
 });

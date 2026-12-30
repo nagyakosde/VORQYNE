@@ -89,7 +89,7 @@ test('feed: szerző profilnévből, play jel csak felhasználói megállásnál,
   assert.match(home, /\{userPaused&&<View pointerEvents="none"/);
   assert.doesNotMatch(home, /gift/i);
   assert.match(home, /<VideoActionRail/);
-  assert.match(home, /name="search" size=\{24\} color="#F5C563"/);
+  assert.match(home, /name="search" size=\{24\} color="#F59E0B"/);
 });
 
 test('lapozás: profilból megnyitva (post=null) Movie-k között lép, nem post állapotra', () => {

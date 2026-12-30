@@ -10,6 +10,7 @@ import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
 import { BrandMark, Wordmark } from '@/components/Brand';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { supabase } from './supabase';
 
 const socialProviders = [
@@ -78,10 +79,10 @@ export default function Login() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#05080B' }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#070B19' }}>
       <StatusBar hidden />
-      <LinearGradient colors={['#0A1118', '#070611', '#030710']} style={{ flex: 1 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#C6932C', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#C6932C', shadowOpacity: 0.8, shadowRadius: 20 }} />
+      <View style={{ flex: 1 }}><AuroraBackdrop />
+        <View pointerEvents="none" style={{ position: 'absolute', top: -90, left: -160, width: 510, height: 220, borderTopWidth: 3, borderTopColor: '#F59E0B', borderTopLeftRadius: 280, borderTopRightRadius: 280, transform: [{ rotate: '-18deg' }], shadowColor: '#F59E0B', shadowOpacity: 0.8, shadowRadius: 20 }} />
         <View pointerEvents="none" style={{ position: 'absolute', bottom: -90, right: -160, width: 510, height: 220, borderBottomWidth: 3, borderBottomColor: '#BFE0EE', borderBottomLeftRadius: 280, borderBottomRightRadius: 280, transform: [{ rotate: '-20deg' }], shadowColor: '#BFE0EE', shadowOpacity: 0.7, shadowRadius: 20 }} />
 
         <KeyboardSafeView><ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 25, paddingTop: 16, paddingBottom: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
@@ -119,7 +120,7 @@ export default function Login() {
             <Text style={{ color: '#F2DCA8', fontSize: 13, fontWeight: '700' }}>{tr("Elfelejtetted a jelszavad?")}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#C6932C', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
+          <TouchableOpacity onPress={() => void signIn()} disabled={loading} accessibilityRole="button" style={{ borderRadius: 30, overflow: 'hidden', marginTop: 12, shadowColor: '#F59E0B', shadowOpacity: 0.48, shadowRadius: 18, elevation: 8, opacity: loading ? 0.65 : 1 }}>
             <LinearGradient colors={['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F4E4BE', borderRadius: 30 }}>
               {loading ? <ActivityIndicator color="white" /> : <Text style={{ color: '#1A1405', fontSize: 16, fontWeight: '900' }}>{t('login')}</Text>}
             </LinearGradient>
@@ -142,10 +143,10 @@ export default function Login() {
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 26, paddingBottom: 8 }}>
             <Text style={{ color: '#DDE6ED', fontSize: 13 }}>{tr("Nincs fiókod?")}</Text>
-            <Text onPress={() => router.push('/register')} style={{ color: '#C6932C', fontSize: 13, fontWeight: '900' }}>{t('register')}</Text>
+            <Text onPress={() => router.push('/register')} style={{ color: '#F59E0B', fontSize: 13, fontWeight: '900' }}>{t('register')}</Text>
           </View>
         </ScrollView></KeyboardSafeView>
-      </LinearGradient>
+      </View>
     </SafeAreaView>
   );
 }

@@ -13,7 +13,7 @@ import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
 import {supabase} from './supabase';
 import {reservedProfileNameError} from '@/lib/profileName';
 
-const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'rgba(168,85,247,0.55)',backgroundColor:'rgba(13,17,38,0.92)',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
+const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'rgba(157,77,221,0.55)',backgroundColor:'rgba(13,17,38,0.92)',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
 export default function ProfileEdit(){ const tr=useTr();
  useAppTheme();
  const [userId,setUserId]=useState<string|null>(null);

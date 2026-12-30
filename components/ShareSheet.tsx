@@ -15,7 +15,7 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
     <LinearGradient colors={[C.panel2,C.bg,C.bg2]} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,paddingBottom:34}}>
      <View style={{alignSelf:'center',width:42,height:4,borderRadius:4,backgroundColor:'#667085',marginBottom:14}}/>
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-      <Text style={{color:'#C6932C',fontSize:9,fontWeight:'900',letterSpacing:3}}>VORQYNE</Text>
+      <Text style={{color:'#F59E0B',fontSize:9,fontWeight:'900',letterSpacing:3}}>VORQYNE</Text>
       <Text style={{color:C.white,fontSize:18,fontWeight:'900'}}>Küldés ide:</Text>
       <TouchableOpacity onPress={onClose} style={{padding:4}}><Ionicons name="close" size={24} color={C.white}/></TouchableOpacity>
      </View>
