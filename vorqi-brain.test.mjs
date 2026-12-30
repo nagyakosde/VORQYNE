@@ -61,3 +61,36 @@ test('P2.1 erős mód kapu és 20 eval, 0 biztonsági hiba', () => {
   assert.equal(ev.securityFailures, 0);
   assert.equal(ev.passed, 20, JSON.stringify(ev.results.filter(r => !r.pass)));
 });
+
+test('felhasználói sík: nincs belső tényblokk, OWNER síkon megmarad', async () => {
+  const { commandReplyForPlane, INTERNAL_COMMAND_IDS } = await import('./lib/vorqiBrain.js');
+  const fs = await import('node:fs');
+  const LEAK = /karantén|kezelésre vár|jóváhagyott napló|elutasított napló|github|supabase|háttér mód|shadow|nem elérhető/i;
+  // Gyors gombok promptjai + belső parancsok felhasználói úton
+  const userInputs = [
+    'Milyen statisztikákat tudsz mutatni a VORQYNE-ról?',
+    'Hogyan működik a moderáció a VORQYNE-on?',
+    'Állapot jelentés', 'GitHub állapot', 'Supabase állapot', 'Statisztika', 'Moderáció állapota',
+  ];
+  for (const input of userInputs) {
+    const intent = routeIntent(input);
+    assert.equal(intent.kind, 'command', input);
+    const reply = commandReplyForPlane(intent.command, { plane: 'user' });
+    assert.ok(reply && reply.length > 10, input);
+    assert.doesNotMatch(reply, LEAK, input + ' -> ' + reply);
+    // OWNER fiók is felhasználói felületen: továbbra sincs tényblokk
+    assert.doesNotMatch(commandReplyForPlane(intent.command, { plane: 'user', role: 'owner' }), LEAK);
+    // Ismeretlen sík/szerep: zárt alapértelmezés
+    assert.doesNotMatch(commandReplyForPlane(intent.command, {}), LEAK);
+  }
+  for (const id of INTERNAL_COMMAND_IDS) assert.ok(commandReplyForPlane(id, { plane: 'user' }));
+  // OWNER sík + role='owner': tényblokk megmarad
+  assert.match(commandReplyForPlane('status', { plane: 'owner', role: 'owner', ctx: { pendingCount: 2 } }), /Kezelésre vár: 2/);
+  assert.match(commandReplyForPlane('stats', { plane: 'owner', role: 'owner', ctx: {} }), /Karantén:/);
+  // OWNER sík nem-owner szereppel: nincs tényblokk
+  assert.doesNotMatch(commandReplyForPlane('status', { plane: 'owner', role: 'user', ctx: {} }), LEAK);
+  // Felhasználói képernyő forrása nem hív tényblokkot
+  const src = fs.readFileSync(new URL('./vorqi.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /statusFactBlock/);
+  assert.match(src, /commandReplyForPlane\(intent\.command, \{ plane: 'user' \}\)/);
+});

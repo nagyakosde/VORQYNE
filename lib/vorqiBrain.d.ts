@@ -1,6 +1,9 @@
 export const VORQI_COMMANDS: readonly any[];
 export function routeIntent(raw: string): any;
 export function statusFactBlock(ctx?: any): string;
+export const INTERNAL_COMMAND_IDS: readonly string[];
+export function userCommandReply(command: string): string;
+export function commandReplyForPlane(command: string, opts?: any): string | null;
 export const CONTEXT_BUDGET: Readonly<Record<string, number>>;
 export function estimateTokens(s: string): number;
 export function buildContext(opts?: any): any;

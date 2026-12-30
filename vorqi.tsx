@@ -46,7 +46,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
-import { routeIntent, retrieveKnowledge, statusFactBlock } from '@/lib/vorqiBrain';
+import { routeIntent, retrieveKnowledge, commandReplyForPlane } from '@/lib/vorqiBrain';
 import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
 /**
@@ -303,16 +303,13 @@ export default function VorqiScreen() {
     setNotice('');
     // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
     // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
-    // Gemini intentRouter: rögzített parancs determinisztikus tényblokkot kap,
-    // rövid üdvözlés nem indít nehéz keresést, tudáskérdésnél retrieval dönt.
+    // Gemini intentRouter, felhasználói sík: belső parancs (állapot/GitHub/
+    // Supabase/moderáció/statisztika, gyors gombok is) felhasználónak való
+    // választ kap, tényblokk nélkül. Tényblokk csak OWNER felületen él.
     const intent = routeIntent(value) as any;
     if (intent.kind === 'command' && intent.deterministic) {
       const at = nativeMessages.length;
-      const fact = intent.command === 'status' || intent.command === 'stats'
-        ? statusFactBlock({})
-        : intent.command === 'github' ? 'GitHub: állapot csak olvasható, számot nem találok ki.'
-        : intent.command === 'supabase' ? 'Supabase: állapot csak olvasható, számot nem találok ki.'
-        : 'Moderáció: shadow módban csak javaslat, szankció nélkül; végleges tiltás csak OWNER döntéssel.';
+      const fact = commandReplyForPlane(intent.command, { plane: 'user' }) as string;
       setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: fact }]);
       setLocalOptions([]);
       return;
