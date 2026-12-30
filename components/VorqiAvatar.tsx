@@ -34,7 +34,7 @@ export function VorqiAvatarView({
   // Gemini dizájn: pulzáló cián-magenta-lila gyűrű JS animációval,
   // natív nézet nélkül. Állapotok: idle / listening / thinking.
   const pulse = useRef(new Animated.Value(0)).current;
-  const active = state === 'listening' || state === 'speaking' || state === 'thinking';
+  const active = state === 'listening' || state === 'speaking' || state === 'typing';
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: active ? 700 : 1600, useNativeDriver: true }),
