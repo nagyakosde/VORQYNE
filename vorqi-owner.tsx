@@ -21,7 +21,7 @@ import { VORQI_SHARED_KNOWLEDGE_KEY } from './lib/vorqiSharedKnowledge';
 // @ts-ignore — Veyra figyelő felület OWNER panelben
 import { buildVeyraWatch, veyraWatchSummary, buildVeyraPresence, addVeyraMessage, sanitizeVeyraMessages, veyraActivity, buildVeyraMonitor, VEYRA_MONITOR_LIMIT, chairDecision } from './lib/vorqiVeyraWatch';
 // @ts-ignore — Veyra híd Supabase szinkron, secret kliensben nincs
-import { syncVeyraBridge, sendBridgeMessage, sendBridgeApproval, fetchBridgeMessages, mergeBridgeMessages, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
+import { syncVeyraBridge, sendBridgeMessage, sendBridgeApproval, fetchBridgeMessages, mergeBridgeMessages, sendProposalForReview, fetchVeyraDecisions, applyVeyraDecisions, isPendingProposal, VEYRA_BRIDGE_LIMIT } from './lib/vorqiVeyraBridge';
 // @ts-ignore — Veyra ügyeleti előellenőrzés biztonságos határral
 import { veyraDutyPreReview, appendDutyLog, VEYRA_DUTY_LIMIT } from './lib/vorqiVeyraDuty';
 // @ts-ignore — vegyes gyűjtés óránként, napi naplóval
@@ -36,7 +36,7 @@ const CKEY = '@vorqyne/vorqi-continuity';
 const DKEY = '@vorqyne/veyra-duty-log';
 const VMKEY = '@vorqyne/veyra-messages';
 function proposalFile(x: any) {
-  return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, `Lekérdezve: ${x.createdAt ? new Date(x.createdAt).toLocaleString('hu-HU') + ' (helyi idő)' : 'ismeretlen (régi javaslat)'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${new Date(x.ownerApprovedAt).toLocaleString('hu-HU')} (helyi idő)` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(még nincs — Ákos továbbítja Veyrának)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
+  return ['# VORQI javaslat — OWNER fájl', '', `Cím: ${x.title || 'Javaslat'}`, `Típus: ${x.kind || 'improvement'}`, `Státusz: ${x.status || 'pending_owner_and_veyra'}`, `Lekérdezve: ${x.createdAt ? new Date(x.createdAt).toLocaleString('hu-HU') + ' (helyi idő)' : 'ismeretlen (régi javaslat)'}`, '', '## Pontos javaslat', x.detail || '', '', '## Kód / lefejtés', x.code || '(VORQI még nem küldött kódot — beépítés tilos)', '', '## Ákos jóváhagyása', x.ownerApprovalText || '(még nincs)', x.ownerApprovedAt ? `Jóváhagyva: ${new Date(x.ownerApprovedAt).toLocaleString('hu-HU')} (helyi idő)` : '', '', '## Veyra felülvizsgálata', x.veyraReviewedAt ? `Felülvizsgálva: ${x.veyraReviewedAt}` : '(automatikus ellenőrzésre hídon elküldve, Veyra döntése várható)', '', '## Tesztek', x.testsPassed ? 'Zöld' : '(még nincs zöld teszt)', '', 'Szabály: beépítés csak Ákos jóváhagyása + Veyra felülvizsgálata + zöld tesztek után.'].join('\n');
 }
 export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel' }) {
  useAppTheme();
@@ -90,6 +90,27 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next));
     return { list: next, sent };
   };
+  // Automatikus Veyra-ellenőrzés: függő javaslat hídba megy Ákos továbbítása
+  // nélkül, Veyra döntése visszaolvasva automatikusan alkalmazódik.
+  const autoReviewSync = async (list: any[], oid: string) => {
+    if (!oid) return list;
+    let next = list;
+    try {
+      const dec = await (fetchVeyraDecisions as any)(supabase, oid);
+      if (dec.ok && dec.decisions.length) {
+        const applied = (applyVeyraDecisions as any)(next, dec.decisions);
+        if (applied.applied) { next = applied.proposals; setLearnMsg(`Veyra automatikusan eldöntött ${applied.applied} javaslatot hídon (jóváhagyva/elutasítva), Ákos gombnyomása nélkül alkalmazva.`); }
+      }
+    } catch {}
+    for (let idx = 0; idx < next.length; idx++) {
+      const x = next[idx];
+      if (!(isPendingProposal as any)(x) || x.bridgeReviewSentAt) continue;
+      const sent = await (sendProposalForReview as any)(supabase, oid, x);
+      next = next.map((y: any, j: number) => j === idx ? { ...y, bridgeReviewSentAt: sent.ok ? new Date().toISOString() : y.bridgeReviewSentAt, bridgeReviewError: sent.ok ? '' : sent.error } : y);
+    }
+    if (JSON.stringify(next) !== JSON.stringify(list)) { setProposals(next); await AsyncStorage.setItem(PKEY, JSON.stringify(next)); }
+    return next;
+  };
   const veyraBob = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
@@ -127,7 +148,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
     setSb(p ? 'Supabase: elérhető (csak olvasás)' : 'Supabase: nincs válasz');
     try { const ch = await AsyncStorage.getItem('@vorqyne/vorqi-owner-chat'); if (ch) setChat(JSON.parse(ch)); } catch {}
     try { const pr = await AsyncStorage.getItem(PKEY); if (pr) { const cleaned = pruneHandledDuplicates(JSON.parse(pr)); let list = cleaned.proposals; setProposals(list); if (cleaned.removed) await AsyncStorage.setItem(PKEY, JSON.stringify(list));
-      if (p?.role === 'owner') { for (let idx = 0; idx < list.length; idx++) { if (list[idx]?.bridgeSyncPending) { const r = await syncApprovalToBridge(list, idx, data.user.id); list = r.list; } } } } } catch {}
+      if (p?.role === 'owner') { for (let idx = 0; idx < list.length; idx++) { if (list[idx]?.bridgeSyncPending) { const r = await syncApprovalToBridge(list, idx, data.user.id); list = r.list; } } list = await autoReviewSync(list, data.user.id); } } } catch {}
     try { const mm = await AsyncStorage.getItem(MKEY); const clean = sanitizeVorqiMemory(mm ? JSON.parse(mm) : null); setMemory(clean); setGoalNotes(Object.fromEntries(clean.goals.map((g: any) => [g.id, g.note || '']))); if (!mm) await AsyncStorage.setItem(MKEY, JSON.stringify(clean)); } catch {}
     try { const cc = await AsyncStorage.getItem(CKEY); const touched = touchContinuity(sanitizeContinuity(cc ? JSON.parse(cc) : null)); setContinuity(touched); await AsyncStorage.setItem(CKEY, JSON.stringify(touched)); } catch {}
     try { const dl = await AsyncStorage.getItem(DKEY); if (dl) setDutyLog(JSON.parse(dl)); } catch {}
@@ -187,7 +208,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       try { const pr = await AsyncStorage.getItem(PKEY); if (pr) current = pruneHandledDuplicates(JSON.parse(pr)).proposals; } catch {}
       const roundNo = Object.values(state.days || {}).reduce((a: number, d: any) => a + (Number(d?.runs) || 0), 0);
       const r = await collectOpenWebKnowledge({ existingProposals: current, maxPerGoal: VORQI_MIXED_LIMITS.maxPerGoal, maxTotal: VORQI_MIXED_LIMITS.maxPerRun, round: roundNo } as any);
-      const gatedMixed = gateProposals(r.proposals); if (gatedMixed.accepted.length || gatedMixed.quarantinedItems.length) await saveProposals([...[...gatedMixed.accepted, ...gatedMixed.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...current]);
+      const gatedMixed = gateProposals(r.proposals); if (gatedMixed.accepted.length || gatedMixed.quarantinedItems.length) { const mergedMixed = [...[...gatedMixed.accepted, ...gatedMixed.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...current]; await saveProposals(mergedMixed); if (ownerId) await autoReviewSync(mergedMixed, ownerId); }
       const next = recordMixedRun(state, r);
       setMixed(next); await AsyncStorage.setItem(VORQI_MIXED_COLLECT_KEY, JSON.stringify(next));
       setLearnMsg(`✅ Vegyes gyűjtés kész ${localClock()} helyi időkor: ${r.proposals.length} új javaslat ebben a körben. ` + mixedDailyLogText(next) + (r.proposals.length ? ' Új javaslat lent, kezelésre vár.' : ' Ebben a körben nem volt új forrás; következő nyomásra másik kereséssel próbálja.') + ' Csak javaslat, karanténnal.');
@@ -206,13 +227,13 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   }, [isOwner]);
   const collectSelfLearn = async () => { if (collectBusy) return; setCollectBusy('trusted'); setLearnMsg('⏳ Tudásgyűjtés ellenőrzött forrásokból…');
     try { const r = await collectKnowledge({ existingProposals: proposals } as any);
-      const gated = gateProposals(r.proposals); if (gated.accepted.length || gated.quarantinedItems.length) await saveProposals([...[...gated.accepted, ...gated.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
+      const gated = gateProposals(r.proposals); if (gated.accepted.length || gated.quarantinedItems.length) { const merged = [...[...gated.accepted, ...gated.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...proposals]; await saveProposals(merged); if (ownerId) await autoReviewSync(merged, ownerId); }
       const skippedCount = (r.skipped || []).length;
       setLearnMsg(r.proposals.length ? `Kész: ${r.proposals.length} új tudásjavaslat fájl érkezett ide jóváhagyásra, ${skippedCount} már kezelt forrás kihagyva. Tudásbázisba csak jóváhagyásod + Veyra ellenőrzése után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}` : `Kész: nincs új tudásjavaslat, ${skippedCount} már kezelt forrás kihagyva (jóváhagyott/elutasított/karantén vagy már kezelésre vár).${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
     } catch (e: any) { setLearnMsg('Tudásgyűjtés hiba: ' + String(e?.message || e)); } finally { setCollectBusy(''); } };
   const collectOpenWeb = async () => { if (collectBusy) return; setCollectBusy('openweb'); setLearnMsg('⏳ Szabad internetes tudásgyűjtés célokhoz kötve… (kézi indítás, max 8 javaslat)');
     try { const r = await collectOpenWebKnowledge({ existingProposals: proposals } as any);
-      const gated = gateProposals(r.proposals); if (gated.accepted.length || gated.quarantinedItems.length) await saveProposals([...[...gated.accepted, ...gated.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...proposals]);
+      const gated = gateProposals(r.proposals); if (gated.accepted.length || gated.quarantinedItems.length) { const merged = [...[...gated.accepted, ...gated.quarantinedItems].map((x: any) => bindProposalToGoal(x, memory)), ...proposals]; await saveProposals(merged); if (ownerId) await autoReviewSync(merged, ownerId); }
       const skippedCount = (r.skipped || []).length;
       const quarantined = r.proposals.filter((x: any) => x.status === 'quarantined').length;
       setLearnMsg(`Kész: ${r.proposals.length} szabad webes javaslat fájl érkezett (${quarantined} karanténban), ${skippedCount} már kezelt forrás kihagyva. Szabad web nem ellenőrzött: tudásbázisba csak jóváhagyásod + Veyra ellenőrzése + zöld teszt után kerül, automatikusan semmi.${r.errors.length ? ' Hibák: ' + r.errors.join('; ') : ''}`);
@@ -469,7 +490,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
               {x.goalLabel ? <Text style={{ color:C.muted, marginTop: 2 }}>Cél: {x.goalLabel}</Text> : null}
               {x.veyraDutyStatus ? <Text style={{ color: x.veyraDutyStatus.includes('alacsony') ? '#2EE66B' : '#FFD166', marginTop: 2, fontWeight: '800' }}>{x.veyraDutyStatus.includes('alacsony') ? 'Veyra előellenőrizte · alacsony kockázat' : 'Kritikus · Ákos jóváhagyása kell'}</Text> : null}
               <Text style={{ color: isApproved(x) ? '#2EE66B' : isRejected(x) ? '#FF3B5C' : '#FFD166', marginTop: 3, fontWeight: '800' }}>{statusLabel(x)} · {open ? 'bezárás ▲' : 'fájl megnyitása ▼'}</Text>
-              {x.bridgeSyncPending ? <Text style={{ color: '#FFD166', marginTop: 2, fontWeight: '800' }}>⏳ Hídba küldés függőben — panel nyitásakor újrapróbálja</Text> : x.bridgeSyncedAt ? <Text style={{ color: '#2EE66B', marginTop: 2, fontWeight: '800' }}>✓ Döntés hídba elküldve Veyrának</Text> : null}
+              {x.bridgeSyncPending ? <Text style={{ color: '#FFD166', marginTop: 2, fontWeight: '800' }}>⏳ Hídba küldés függőben — panel nyitásakor újrapróbálja</Text> : x.bridgeSyncedAt ? <Text style={{ color: '#2EE66B', marginTop: 2, fontWeight: '800' }}>✓ Döntés hídba elküldve Veyrának</Text> : x.bridgeReviewSentAt ? <Text style={{ color: '#38BDF8', marginTop: 2, fontWeight: '800' }}>⏳ Veyra ellenőrzésére elküldve hídon — döntése automatikusan érkezik, nem kell továbbítanod</Text> : (!isApproved(x) && !isRejected(x)) ? <Text style={{ color: '#FFD166', marginTop: 2, fontWeight: '800' }}>⏳ Hídba küldés függőben — panel nyitásakor automatikusan megy Veyra ellenőrzésére</Text> : null}
             </View>
           </TouchableOpacity>
           {open ? (<View>
@@ -529,7 +550,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
       </View>);
     })()}
     </View>) : null}
-    <View style={{ marginTop: 16 }}><Text style={{ color: '#EFD59A' }}>Amíg VORQI nem küldi a kódot és te nem továbbítod Veyrának, VORQI nem építheti be. Végleges tiltásról és kódélesítésről soha nem dönt egyedül.</Text></View>
+    <View style={{ marginTop: 16 }}><Text style={{ color: '#EFD59A' }}>Új javaslat automatikusan Veyra ellenőrzésére megy hídon, nem kell továbbítanod: Veyra jóváhagyja vagy elutasítja, a jóváhagyottat tiszta összefoglalóval, teszttel és OTA-val beépíti. Végleges tiltásról és kódélesítésről VORQI soha nem dönt egyedül.</Text></View>
     </View>) : null}
   </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }
