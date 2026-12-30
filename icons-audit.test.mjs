@@ -75,7 +75,16 @@ test('jóváhagyott kinézet geometriája megmaradt a modulokban', () => {
   assert.ok(read('LogoGoogleIcon.tsx').includes('#FFC107'));
   assert.ok(read('LogoGoogleMark.tsx').includes('#FFC107'));
   assert.match(read('LogoAppleIcon.tsx'), /M12\.152 6\.896/);
-  assert.match(read('LogoFacebookIcon.tsx'), /M24 12\.073/);
+  // A belépő felület fehér színt ad át; az Apple-logó ezt a kitöltést
+  // használja, nem a sötét részletszínt, ezért nem fekete a sötét gombon.
+  assert.match(read('LogoAppleIcon.tsx'), /LogoAppleIcon\(\{ fill \}:/);
+  assert.match(read('LogoAppleIcon.tsx'), /fill=\{fill\}/);
+  assert.doesNotMatch(read('LogoAppleIcon.tsx'), /fill=\{detail\}/);
+  // Facebook: gyári kék kör fehér f betűvel, nem sötét részletszínnel.
+  assert.match(read('LogoFacebookIcon.tsx'), /#1877F2/);
+  assert.match(read('LogoFacebookIcon.tsx'), /fill="#FFFFFF"/);
+  assert.match(read('LogoFacebookIcon.tsx'), /M10\.125 23\.2V15\.542/);
+  assert.doesNotMatch(read('LogoFacebookIcon.tsx'), /fill=\{detail\}/);
   const index = fs.readFileSync('index.tsx', 'utf8');
   assert.ok(index.includes("from '@/components/icons/LogoGoogleMark'"));
   assert.doesNotMatch(index, /function GoogleMark/);

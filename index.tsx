@@ -72,15 +72,7 @@ function SocialButton({
       ) : provider === 'google' ? (
         <GoogleMark />
       ) : provider === 'facebook' ? (
-        <View
-          style={{
-            width: 24, height: 24, borderRadius: 12,
-            backgroundColor: '#1877F2',
-            alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="logo-facebook" size={17} color="#FFFFFF" />
-        </View>
+        <Ionicons name="logo-facebook" size={24} color="#FFFFFF" />
       ) : (
         <Ionicons name="logo-apple" size={24} color="#FFFFFF" />
       )}
