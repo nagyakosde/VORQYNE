@@ -46,7 +46,7 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
 });
 
 test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
-  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 14);
+  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 15);
   const urls = VORQI_APPROVED_KNOWLEDGE.map(k => k.sourceUrl);
   assert.ok(urls.includes('https://docs.expo.dev/versions/latest/sdk/updates/'));
   assert.ok(urls.includes('https://docs.expo.dev/eas-update/introduction/'), 'Expo Update bevezetés jóváhagyott tudás');
@@ -54,7 +54,7 @@ test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkü
   assert.ok(urls.includes('https://reactnative.dev/docs/getting-started'));
   assert.ok(urls.includes('https://docs.github.com/en/actions'));
   assert.ok(urls.includes('https://developer.mozilla.org/en-US/docs/Web/JavaScript'));
-  for (const u of ['https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-protection-minors','https://santaclaraprinciples.org/','https://expo.dev/blog/best-practices-for-reducing-lag-in-expo-apps','https://mas.owasp.org/MASTG/0x04e-Testing-Authentication-and-Session-Management/','https://mas.owasp.org/MASTG/best-practices/','https://reactnative.dev/docs/accessibility','https://docs.expo.dev/deploy/send-over-the-air-updates/','https://www.europarl.europa.eu/topics/en/article/20220120STO21428/digital-services-act','https://mas.owasp.org/MASTG/']) assert.ok(urls.includes(u), u);
+  for (const u of ['https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-protection-minors','https://santaclaraprinciples.org/','https://expo.dev/blog/best-practices-for-reducing-lag-in-expo-apps','https://mas.owasp.org/MASTG/0x04e-Testing-Authentication-and-Session-Management/','https://mas.owasp.org/MASTG/best-practices/','https://reactnative.dev/docs/accessibility','https://docs.expo.dev/deploy/send-over-the-air-updates/','https://www.europarl.europa.eu/topics/en/article/20220120STO21428/digital-services-act','https://mas.owasp.org/MASTG/','https://expo.dev/blog/eas-update-best-practices']) assert.ok(urls.includes(u), u);
   for (const k of VORQI_APPROVED_KNOWLEDGE) assert.ok(k.summary.length > 80 && !/\.dotcom|css|navigation/i.test(k.summary), 'tiszta összefoglaló: '+k.id);
   assert.ok(!urls.some(u => u.includes('supabase.com')), 'karanténos Supabase javaslat nem kerülhet be');
   for (const k of VORQI_APPROVED_KNOWLEDGE) {
