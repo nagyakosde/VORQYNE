@@ -291,7 +291,7 @@ export default function LiveStudio(){
     <View style={{flex:1}}><Text style={{color:C.white,fontWeight:'900',fontSize:16}}>Kamera és mikrofon</Text><Text style={{color:C.muted,fontSize:11,marginTop:5,lineHeight:17}}>A LiveKit a közvetítés indításakor kapcsolja be az eszközöket. Az élő felületen vezérelheted őket.</Text></View>
    </View>
    <View style={{flexDirection:'row',gap:8}}>
-    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#00E5FF','#C9A24B','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
+    {['Valós idejű videó','Élő chat','Ajándékértesítés'].map((label,i)=><View key={label} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,backgroundColor:C.panel2,borderRadius:12,paddingHorizontal:4,paddingVertical:9}}><Ionicons name={['videocam','chatbubble-ellipses','gift'][i] as any} size={13} color={['#00FFFF','#C9A24B','#F9C76B'][i]}/><Text style={{color:C.white,fontSize:8,fontWeight:'800'}}>{label}</Text></View>)}
    </View>
   </LinearGradient>
   <GlassCard>

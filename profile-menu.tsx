@@ -67,7 +67,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
       <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(157,78,221,0.30)' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(168,85,247,0.30)' }}>
           <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Vissza")} style={{ flexDirection: 'row', alignItems: 'center', width: 82 }}>
             <Ionicons name="chevron-back" size={27} color="#F5C563" />
             <Text style={{ color: '#F5C563', fontSize: 17 }}>{tr("Vissza")}</Text>
@@ -77,13 +77,13 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#B9C2DC', fontSize: 13, marginTop: 3, textAlign: 'center' }}>{tr("Fiók, egyenleg és beállítások")}</Text>
           </View>
           <View style={{ width: 82, alignItems: 'flex-end' }}>
-            <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(20,24,48,0.82)', alignItems: 'center', justifyContent: 'center' }}>
+            <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,23,42,0.82)', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={21} color="#B9C2DC" />
             </TouchableOpacity>
           </View>
         </View>
 
-        <View style={{ borderRadius: 18, padding: 16, marginBottom: 12, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)' }}>
+        <View style={{ borderRadius: 18, padding: 16, marginBottom: 12, backgroundColor: 'rgba(15,23,42,0.75)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.4)' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ width: 72, height: 72, borderRadius: 16, borderWidth: 1.5, shadowColor: '#F5C563', shadowOpacity: 0.5, shadowRadius: 14, elevation: 6, borderColor: '#F5C563', backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {displayAvatarUri({ role, username, avatar_url: avatarUrl }) && role !== 'owner' ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 72, height: 72 }} /> : <BrandMark size={54} />}
@@ -105,7 +105,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
           const isVorqi = item.label === 'VORQI háttér mód';
           return (
             <TouchableOpacity key={item.label} onPress={() => router.push(item.route as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={item.label}
-              style={{ minHeight: 80, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13, borderRadius: 17, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: isVorqi ? 1.5 : 1, borderColor: isVorqi ? 'rgba(245,197,99,0.85)' : 'rgba(157,78,221,0.35)', marginBottom: 10, shadowColor: isVorqi ? '#F5C563' : '#000000', shadowOpacity: isVorqi ? 0.45 : 0.25, shadowRadius: 14, elevation: isVorqi ? 7 : 3 }}>
+              style={{ minHeight: 80, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13, borderRadius: 17, backgroundColor: 'rgba(15,23,42,0.75)', borderWidth: isVorqi ? 1.5 : 1, borderColor: isVorqi ? 'rgba(245,197,99,0.85)' : 'rgba(168,85,247,0.35)', marginBottom: 10, shadowColor: isVorqi ? '#F5C563' : '#000000', shadowOpacity: isVorqi ? 0.45 : 0.25, shadowRadius: 14, elevation: isVorqi ? 7 : 3 }}>
               {item.coin ? <View style={{ width: 38, alignItems: 'center' }}><CoinMark size={36} /></View> : <View style={{ width: 38, alignItems: 'center' }}><Ionicons name={item.icon as any} size={32} color={item.label === 'Beállítások' ? '#B9C2DC' : '#F5C563'} /></View>}
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 17.5, fontWeight: '800' }}>{item.label}</Text>

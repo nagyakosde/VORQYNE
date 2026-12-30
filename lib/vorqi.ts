@@ -8,7 +8,7 @@ import { DeviceEventEmitter } from 'react-native';
  */
 
 export type VorqiModelState = 'no_model' | 'downloading' | 'loading' | 'ready' | 'error';
-export type VorqiAvatarState = 'idle' | 'listening' | 'typing' | 'speaking' | 'done';
+export type VorqiAvatarState = 'idle' | 'listening' | 'thinking' | 'typing' | 'speaking' | 'done';
 export type VorqiVoiceMode = 'off' | 'dictation' | 'live';
 
 export type VorqiMessage = { role: 'user' | 'assistant' | string; text: string };

@@ -329,7 +329,7 @@ export default function Home() {
         <BrandMark size={58}/>
         <Text style={{ color: C.white, fontWeight: '900', fontSize: 20, marginTop: 16 }}>{tr("Még nincs új videó")}</Text>
         <Text style={{ color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 }}>{tr("Kövess alkotókat, és itt jelennek meg a nyilvános bejegyzéseik.")}</Text>
-        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#141830' }}>
+        <TouchableOpacity onPress={() => router.push('/explore')} style={{ marginTop: 20, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 16, backgroundColor: '#0F172A' }}>
           <Text style={{ color: 'white', fontWeight: '900' }}>{tr("Alkotók felfedezése")}</Text>
         </TouchableOpacity>
       </View>}

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 
 test('egyetlen Gemini dizájn: három témamód törölve', () => {
-  const theme = read('theme.ts');
+  const theme = read('theme.ts') + read('lib/vorqyneTokens.ts');
   assert.match(theme, /export type ThemeMode = 'vorqyne'/);
   assert.doesNotMatch(theme, /light: \{|dark: \{|'light' \| 'dark'/);
-  for (const c of ['#070914','#0D1126','#00E5FF','#FF2E93','#9D4EDD','#F5C563','#C6932C','rgba(20,24,48,0.72)']) assert.ok(theme.includes(c), c);
+  for (const c of ['#070B19','#0D1126','#00FFFF','#FF2A85','#A855F7','#F5C563','#C6932C','rgba(15, 23, 42, 0.75)']) assert.ok(theme.includes(c), c);
   const provider = read('lib/appTheme.tsx');
   assert.match(provider, /applyThemeMode\('vorqyne'\)/);
   assert.doesNotMatch(provider, /AsyncStorage|multiGet|getItem/);
@@ -22,10 +22,10 @@ test('egyetlen Gemini dizájn: három témamód törölve', () => {
 
 test('Gemini felületek: dokk, avatar, gombok, belépés alsó menü nélkül', () => {
   const nav = read('components/PrimaryNav.tsx');
-  assert.ok(nav.includes('#00E5FF') && nav.includes('#FF2E93') && nav.includes('#F5C563'));
-  assert.match(nav, /rgba\(20,24,48,0\.88\)/);
+  assert.ok(nav.includes('#00FFFF') && nav.includes('#FF2A85') && nav.includes('#F5C563'));
+  assert.match(nav, /rgba\(15,23,42,0\.88\)/);
   const avatar = read('components/VorqiAvatar.tsx');
-  assert.ok(avatar.includes('#00E5FF') && avatar.includes('#FF2E93'));
+  assert.ok(avatar.includes('#00FFFF') && avatar.includes('#FF2A85'));
   assert.doesNotMatch(read('login.tsx'), /PrimaryNav/);
   assert.doesNotMatch(read('index.tsx'), /PrimaryNav/);
   assert.match(read('PremiumUI.tsx'), /backgroundColor:C\.glass/);
@@ -35,6 +35,6 @@ test('Gemini felületek: dokk, avatar, gombok, belépés alsó menü nélkül', 
 test('videófelületen fehér szöveg, Alkotás kártyái olvashatók', () => {
   for (const f of ['home.tsx','live-viewer.tsx','components/VideoActionRail.tsx']) assert.match(read(f), /color: ?'white'|color="white"/, f);
   const create = read('create.tsx');
-  assert.match(create, /backgroundColor: 'rgba\(20,24,48,0\.72\)'/);
+  assert.match(create, /backgroundColor: 'rgba\(15,23,42,0\.75\)'/);
   assert.match(create, /color: '#FAFCFE', fontWeight: '800', fontSize: 15/);
 });

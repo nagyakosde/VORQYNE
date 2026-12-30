@@ -78,7 +78,7 @@ test('Felfedezés VORQI Gemini kártya cián kerettel, AI címmel és avatarral'
   assert.match(banner, /VORQI AI segéd/);
   assert.match(banner, /Beszélgetés indítása/);
   assert.match(banner, /VorqiAvatarView/);
-  assert.match(banner, /borderColor: 'rgba\(0,229,255,0\.75\)'/);
+  assert.match(banner, /borderColor: 'rgba\(0,255,255,0\.75\)'/);
 });
 
 test('lebegő ikon: clamp védi a felső sávot, alsó navigációt és jobb műveletsort', () => {

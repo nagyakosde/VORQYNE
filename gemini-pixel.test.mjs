@@ -5,7 +5,7 @@ const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 
 test('Gemini pixel: háttér nem aurora fotó, dokk referencia méret', () => {
   const bg = read('./components/AuroraBackdrop.tsx');
-  assert.match(bg, /#070914/); assert.doesNotMatch(bg, /notificationsBackdrop/);
+  assert.match(bg, /#070B19/); assert.doesNotMatch(bg, /notificationsBackdrop/);
   const nav = read('./components/PrimaryNav.tsx');
   assert.match(nav, /left: 16, right: 16/); assert.match(nav, /height: 64/);
   assert.match(nav, /width: 60, height: 60/); assert.match(nav, /home-outline/);
@@ -72,7 +72,7 @@ test('Videóhiba-javítás: háttérfolt nincs, dokk plusz képernyőnként, kiv
   const bg = read('./components/AuroraBackdrop.tsx');
   assert.doesNotMatch(bg, /#0A1B24/);
   assert.doesNotMatch(bg, /width: 280, height: 280/);
-  assert.match(bg, /rgba\(0,229,255,0\.055\)/);
+  assert.match(bg, /rgba\(0,255,255,0\.055\)/);
   const nav = read('./components/PrimaryNav.tsx');
   assert.match(nav, /pathname === '\/create'/);
   assert.match(nav, /pathname === '\/explore' \|\| pathname === '\/vorqi'/);
@@ -148,4 +148,33 @@ test('Videóhiba-javítás: fotel és háttér mód Gemini paletta', () => {
   }
   assert.match(s, /colors=\{c\.from==='Ákos'\?\['#F5C563','#E8B34B','#C6932C'\]/);
   assert.match(s, /height: 300, borderRadius: 16/);
+});
+
+test('Gemini JSON tokenek, UI kit, strukturált VORQI és OWNER háttér', () => {
+  const tokens = read('lib/vorqyneTokens.ts');
+  for (const c of ['#070B19', '#A855F7', '#00FFFF', '#FF2A85', '#F5B041', '#E74C3C', 'rgba(15, 23, 42, 0.75)']) assert.ok(tokens.includes(c), c);
+  assert.match(tokens, /winged-V logo is deliberately not represented/);
+  const premium = read('PremiumUI.tsx');
+  assert.match(premium, /GeminiDecisionButtons/);
+  assert.match(premium, /GeminiQuickChip/);
+  assert.match(premium, /GeminiSwitch/);
+  assert.match(premium, /BEKAPCSOLVA/);
+  const vorqi = read('vorqi.tsx');
+  assert.match(vorqi, /StructuredAssistantMessage/);
+  assert.match(vorqi, /Trend ötletek/);
+  assert.match(vorqi, /Moderáció/);
+  assert.match(vorqi, /Statisztika/);
+  assert.match(vorqi, /Webshop/);
+  const owner = read('vorqi-owner.tsx');
+  assert.match(owner, /Mai műveletek/);
+  assert.match(owner, /Összes javaslat naplója \(Zöld ✓ \/ Piros ✕\)/);
+  assert.match(owner, /PRIVÁT OWNER-VORQI CHAT/);
+  assert.match(owner, /GeminiSwitch/);
+  const avatar = read('components/VorqiAvatar.tsx');
+  assert.match(avatar, /1600.*3.2s/);
+  assert.match(avatar, /thinking/);
+  const brand = read('Brand.tsx');
+  assert.match(brand, /#FF2E93/);
+  assert.match(brand, /#9D4EDD/);
+  assert.match(brand, /#00E5FF/);
 });

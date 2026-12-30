@@ -52,7 +52,7 @@ export function VideoActionRail(props: VideoActionRailProps) {
         </TouchableOpacity>
         {verified && !showFollow && (<LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginTop: -8, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1, borderColor: '#0D1126' }}><Text style={{ color: '#121212', fontSize: 9, fontWeight: '900' }}>♛ OWNER</Text></LinearGradient>)}
         {showFollow && onToggleFollow && (
-          <TouchableOpacity onPress={onToggleFollow} accessibilityRole="button" accessibilityLabel={following ? 'Követed' : 'Követés'} style={{ marginTop: -11, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FF2E93', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'white' }}>
+          <TouchableOpacity onPress={onToggleFollow} accessibilityRole="button" accessibilityLabel={following ? 'Követed' : 'Követés'} style={{ marginTop: -11, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FF2A85', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'white' }}>
             <Ionicons name={following ? 'checkmark' : 'add'} size={13} color="white" />
           </TouchableOpacity>
         )}
@@ -60,14 +60,14 @@ export function VideoActionRail(props: VideoActionRailProps) {
       <TouchableOpacity onPress={() => router.push('/vorqi' as any)} accessibilityRole="button" accessibilityLabel="VORQI" hitSlop={8} style={{ alignItems: 'center' }}>
         <View>
           <VorqiAvatarView state="idle" size={48} />
-          <View style={{ position: 'absolute', top: -2, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#9D4EDD', borderWidth: 1, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+          <View style={{ position: 'absolute', top: -2, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#A855F7', borderWidth: 1, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
             <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900' }}>+1</Text>
           </View>
         </View>
         <Text style={label}>VORQI</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onLike} accessibilityRole="button" accessibilityLabel="Kedvelés" hitSlop={8} style={{ alignItems: 'center' }}>
-        <Ionicons name="heart" size={34} color={liked ? "#FF2E93" : "#FFFFFF"} />
+        <Ionicons name="heart" size={34} color={liked ? "#FF2A85" : "#FFFFFF"} />
         <Text style={label}>{likeCount}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onComment} accessibilityRole="button" accessibilityLabel="Komment" hitSlop={8} style={{ alignItems: 'center' }}>

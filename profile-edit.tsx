@@ -13,7 +13,7 @@ import {Screen,H,GlassCard,GlowButton} from '@/components/PremiumUI';
 import {supabase} from './supabase';
 import {reservedProfileNameError} from '@/lib/profileName';
 
-const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'rgba(157,78,221,0.55)',backgroundColor:'rgba(13,17,38,0.92)',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
+const field={minHeight:50,borderRadius:14,borderWidth:1,borderColor:'rgba(168,85,247,0.55)',backgroundColor:'rgba(13,17,38,0.92)',paddingHorizontal:14,color:C.white,marginBottom:12,fontSize:14} as const;
 export default function ProfileEdit(){ const tr=useTr();
  useAppTheme();
  const [userId,setUserId]=useState<string|null>(null);
@@ -42,7 +42,7 @@ export default function ProfileEdit(){ const tr=useTr();
       <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
        {avatarUri?<LinearGradient colors={['#F2DCA8','#DDBB72','#B98A3E']} style={{width:124,height:124,borderRadius:62,padding:4,alignItems:'center',justifyContent:'center'}}><Image source={{uri:avatarUri}} style={{width:116,height:116,borderRadius:58}}/></LinearGradient>:<AvatarWithFrame size={116} uri={displayAvatarUri({role,username,avatar_url:avatarUrl})} name={displayName} userId={userId}/>}
       </View>
-      <View style={{position:'absolute',right:8,bottom:8,width:38,height:38,borderRadius:19,backgroundColor:'#1B2142',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:C.bg}}><Ionicons name="camera" size={18} color="white"/></View>
+      <View style={{position:'absolute',right:8,bottom:8,width:38,height:38,borderRadius:19,backgroundColor:'#16213D',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:C.bg}}><Ionicons name="camera" size={18} color="white"/></View>
      </TouchableOpacity>
      <Text style={{color:C.cyan,fontWeight:'800',fontSize:12,marginTop:10}}>{tr("Profilkép módosítása")}</Text>
     </View>

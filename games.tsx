@@ -496,7 +496,7 @@ export default function GamesScreen() { const tr=useTr();
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ width: '100%', textAlign: 'center', color: '#F59E0B', fontSize: 10.5, fontWeight: '800', marginTop: 2 }}>🔥 SOROZAT x{Math.max(1, combo)} ⚡{stars}/6</Text>
             </View>
             <View style={{ alignItems: 'center', width: 140, paddingTop: 8 }}>
-              <LinearGradient colors={seconds <= 10 && playing ? ['#EF4444', '#B91C1C'] : ['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+              <LinearGradient colors={seconds <= 10 && playing ? ['#E74C3C', '#B91C1C'] : ['#F2DCA8', '#DDBB72', '#B98A3E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                 style={{ width: 64, height: 64, borderRadius: 32, padding: 4, shadowColor: '#C6932C', shadowOpacity: 0.8, shadowRadius: 18, elevation: 10 }}>
                 <View style={{ flex: 1, borderRadius: 32, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: C.white, fontSize: 20, fontWeight: '900' }}>{timeText}</Text>

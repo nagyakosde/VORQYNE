@@ -42,7 +42,7 @@ export default function Settings(){
  async function declareAge(){try{const r=await declareBirthdate(birthdate);setAgeBand(r.band);setBirthdate('');Alert.alert('Korcsoport mentve',r.serverStored?'A korcsoportod szerveroldalon rögzítve. A születési dátumodat nem tároljuk.':tr("A korcsoport ezen az eszközön mentve; szerveroldali rögzítés a következő adatbázis-frissítés után élesedik."));}catch(e){Alert.alert('Korcsoport',e instanceof Error?e.message:'Hiba történt.');}}
  useEffect(()=>{let alive=true;loadWellbeing().then(s=>{if(alive)setWellbeing(s);}).catch(()=>{});loadUsageMinutes().then(m=>{if(alive)setUsageToday(m);}).catch(()=>{});return()=>{alive=false;};},[]);
  async function updateWellbeing(patch:Partial<WellbeingSettings>){const next={...wellbeing,...patch};setWellbeing(next);try{await saveWellbeing(next);}catch{Alert.alert('Mentési hiba',tr("A beállítást nem sikerült elmenteni."));}}
- const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#F5C563':'rgba(20,24,48,0.92)'}}><Text style={{color:value===o.value?'#121212':'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
+ const Chips=({options,value,onPick}:{options:{label:string,value:number}[],value:number,onPick:(v:number)=>void})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8}}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onPick(o.value)} style={{borderRadius:999,paddingHorizontal:12,paddingVertical:7,backgroundColor:value===o.value?'#F5C563':'rgba(15,23,42,0.92)'}}><Text style={{color:value===o.value?'#121212':'white',fontWeight:'800',fontSize:11}}>{o.label}</Text></TouchableOpacity>)}</View>;
  const Toggle=({label,description,value,onChange,disabled}:{label:string,description:string,value:boolean,onChange:(v:boolean)=>void,disabled?:boolean})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:11,opacity:disabled?0.45:1}}><View style={{flex:1}}><Text style={{color:disabled?'#9A9AA5':C.white,fontWeight:'800',fontSize:13}}>{label}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3,lineHeight:15}}>{description}</Text></View><Switch value={value} onValueChange={onChange} disabled={!!disabled} trackColor={{false:'#344A5E',true:disabled?'#6E6E7A':'#C9A24B'}} thumbColor={disabled?'#C9C9D1':'#FFFFFF'}/></View>;
  useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:profile}=await supabase.from('profiles').select('role').eq('id',data.user.id).maybeSingle();setIsOwner(profile?.role==='owner');});},[]);
  useEffect(()=>{
@@ -135,7 +135,7 @@ export default function Settings(){
    <GlassCard style={{padding:16,marginBottom:13}}>
     <Text style={{color:'#C6932C',fontSize:10,fontWeight:'900',letterSpacing:1.5,marginBottom:5}}>{tr("VORQI AI SEGÉD")}</Text>
     <View style={{flexDirection:'row',alignItems:'center',paddingVertical:8}}>
-     <View style={{width:52,height:52,borderRadius:26,backgroundColor:'rgba(0,229,255,0.20)',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+     <View style={{width:52,height:52,borderRadius:26,backgroundColor:'rgba(0,255,255,0.20)',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
       <VorqiAvatarView state="listening" style={{width:50,height:50}}/>
      </View>
      <View style={{marginLeft:12,flex:1}}>
@@ -180,7 +180,7 @@ export default function Settings(){
     <Link icon="shield-checkmark-outline" label="Biztonsági központ" description="Fiókvédelem és jelentések" route="/privacy"/>
    </GlassCard>
    <GlassCard style={{padding:16,marginBottom:13}}><Text style={{color:C.cyan,fontSize:10,fontWeight:'900',letterSpacing:1.5}}>{tr("BIZTONSÁGI BEÁLLÍTÁSOK")}</Text><View style={{flexDirection:'row',alignItems:'center',paddingTop:14}}><View style={{flex:1}}><Text style={{color:C.white,fontWeight:'800'}}>{tr("Automatikus belépés")}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>{tr("Kikapcsolva az app nem lép be automatikusan.")}</Text></View><Switch value={autoLogin} onValueChange={toggleAutoLogin}/></View></GlassCard>
-   <TouchableOpacity onPress={signOut} activeOpacity={.82} style={{borderRadius:17,borderWidth:1,borderColor:'rgba(245,197,99,0.65)',padding:16,alignItems:'center',backgroundColor:'rgba(20,24,48,0.72)',flexDirection:'row',justifyContent:'center',gap:9}}>
+   <TouchableOpacity onPress={signOut} activeOpacity={.82} style={{borderRadius:17,borderWidth:1,borderColor:'rgba(245,197,99,0.65)',padding:16,alignItems:'center',backgroundColor:'rgba(15,23,42,0.75)',flexDirection:'row',justifyContent:'center',gap:9}}>
     <Ionicons name="log-out-outline" size={18} color="#F5C563"/>
     <Text style={{color:'#EFD69B',fontWeight:'900',letterSpacing:.5}}>{tr("KIJELENTKEZÉS")}</Text>
    </TouchableOpacity>
