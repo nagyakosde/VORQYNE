@@ -17,6 +17,7 @@ import { PrimaryNav } from '@/components/PrimaryNav';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { VORQI_BG_ENABLED, VEYRA_FOTEL_ENABLED } from '@/lib/featureFlags';
 
 export default function ProfileMenu() { const tr=useTr(); const t=useT();
  useAppTheme();
@@ -54,7 +55,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   }, []));
 
   const items = [
-    ...(role === 'owner' ? [{ icon: 'bed', label: 'Veyra fotel', detail: 'Csak OWNER - Veyra figyel, közösségi tér', route: '/veyra-fotel', coin: false, color: '#F5B041' }, { icon: 'hardware-chip', label: 'VORQI háttér mód', detail: vorqiBackgroundOn ? 'Csak OWNER - BEKAPCSOLVA, shadow javaslatok' : 'Csak OWNER - KIKAPCSOLVA, shadow javaslatok', route: '/vorqi-owner', coin: false, color: '#00FFFF' }, { icon: 'clipboard', label: 'Naplózások', detail: 'Minden jogosult részére szóló naplója', route: '/moderation-log', coin: false, color: '#F5B041' }] : []),
+     ...(role === 'owner' ? [...(VEYRA_FOTEL_ENABLED ? [{ icon: 'bed', label: 'Veyra fotel', detail: 'Csak OWNER - Veyra figyel, közösségi tér', route: '/veyra-fotel', coin: false, color: '#F5B041' }] : []), ...(VORQI_BG_ENABLED ? [{ icon: 'hardware-chip', label: 'VORQI háttér mód', detail: vorqiBackgroundOn ? 'Csak OWNER - BEKAPCSOLVA, shadow javaslatok' : 'Csak OWNER - KIKAPCSOLVA, shadow javaslatok', route: '/vorqi-owner', coin: false, color: '#00FFFF' }] : []), { icon: 'clipboard', label: 'Naplózások', detail: 'Minden jogosult részére szóló naplója', route: '/moderation-log', coin: false, color: '#F5B041' }] : []),
     { icon: 'person', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#FFFFFF' },
     { icon: 'logo-bitcoin', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#F5B041' },
     { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok', route: '/frames', coin: false, color: '#FF2A85' },
