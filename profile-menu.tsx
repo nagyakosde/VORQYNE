@@ -7,7 +7,7 @@ import { formatProfileHandle } from '@/lib/profileName';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -24,7 +24,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [displayName, setDisplayName] = useState('VORQYNE');
   const [username, setUsername] = useState('@felhasználó');
-  const [role, setRole] = useState('member');
+  const [role, setRole] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => {
@@ -66,15 +66,15 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
-      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(157,78,221,0.30)' }}>
           <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Vissza")} style={{ flexDirection: 'row', alignItems: 'center', width: 82 }}>
             <Ionicons name="chevron-back" size={27} color="#F5C563" />
             <Text style={{ color: '#F5C563', fontSize: 17 }}>{tr("Vissza")}</Text>
           </TouchableOpacity>
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ color: '#FAFCFE', fontSize: 22, fontWeight: '900' }}>{t('profile')} {tr("menü")}</Text>
-            <Text style={{ color: '#B9C2DC', fontSize: 13, marginTop: 3 }}>{tr("Fiók, egyenleg és beállítások")}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: '#FAFCFE', fontSize: 22, fontWeight: '900', textAlign: 'center' }}>{t('profile')} {tr("menü")}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={{ color: '#B9C2DC', fontSize: 13, marginTop: 3, textAlign: 'center' }}>{tr("Fiók, egyenleg és beállítások")}</Text>
           </View>
           <View style={{ width: 82, alignItems: 'flex-end' }}>
             <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(20,24,48,0.82)', alignItems: 'center', justifyContent: 'center' }}>
@@ -83,18 +83,20 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
           </View>
         </View>
 
-        <View style={{ borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 12, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)' }}>
-          <View style={{ width: 72, height: 72, borderRadius: 16, borderWidth: 1.5, shadowColor: '#F5C563', shadowOpacity: 0.5, shadowRadius: 14, elevation: 6, borderColor: '#F5C563', backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {displayAvatarUri({ role, username, avatar_url: avatarUrl }) && role !== 'owner' ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 72, height: 72 }} /> : <BrandMark size={54} />}
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 23, fontWeight: '900' }}>{displayName}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Text style={{ color: '#B9C2DC', fontSize: 13 }}>{username}</Text>
-              <VerifiedBadge role={role} height={16}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={16}/>
+        <View style={{ borderRadius: 18, padding: 16, marginBottom: 12, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 72, height: 72, borderRadius: 16, borderWidth: 1.5, shadowColor: '#F5C563', shadowOpacity: 0.5, shadowRadius: 14, elevation: 6, borderColor: '#F5C563', backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {displayAvatarUri({ role, username, avatar_url: avatarUrl }) && role !== 'owner' ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 72, height: 72 }} /> : <BrandMark size={54} />}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 23, fontWeight: '900' }}>{displayName}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
+                <Text style={{ color: '#B9C2DC', fontSize: 13 }}>{username}</Text>
+                <VerifiedBadge role={role} height={16}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={16}/>
+              </View>
             </View>
           </View>
-          <View style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(245,197,99,0.65)', backgroundColor: 'rgba(245,197,99,0.10)', paddingHorizontal: 11, paddingVertical: 7 }}>
+          <View style={{ alignSelf: 'flex-start', marginTop: 12, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(245,197,99,0.65)', backgroundColor: 'rgba(245,197,99,0.10)', paddingHorizontal: 11, paddingVertical: 7 }}>
             <Text numberOfLines={1} style={{ color: '#F5C563', fontSize: 12, fontWeight: '800' }}>{coinBalance === null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')} {tr("COIN egyenleg")}</Text>
           </View>
         </View>
@@ -107,7 +109,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
               {item.coin ? <View style={{ width: 38, alignItems: 'center' }}><CoinMark size={36} /></View> : <View style={{ width: 38, alignItems: 'center' }}><Ionicons name={item.icon as any} size={32} color={item.label === 'Beállítások' ? '#B9C2DC' : '#F5C563'} /></View>}
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 17.5, fontWeight: '800' }}>{item.label}</Text>
-                <Text numberOfLines={1} style={{ color: '#B9C2DC', fontSize: 13, marginTop: 3 }}>{item.detail}</Text>
+                <Text numberOfLines={2} style={{ color: '#B9C2DC', fontSize: 13, lineHeight: 18, marginTop: 3 }}>{item.detail}</Text>
               </View>
               {isVorqi ? (
                 <View style={{ width: 58, height: 32, borderRadius: 16, backgroundColor: 'rgba(245,197,99,0.28)', borderWidth: 1, borderColor: 'rgba(245,197,99,0.7)', justifyContent: 'center', paddingHorizontal: 3 }}>

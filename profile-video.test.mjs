@@ -48,10 +48,11 @@ test('profil-lejátszó: lapozás, pause/resume, play jel csak megállított vid
 });
 
 test('prémium ikonok videók mellett, ajándék nélkül', () => {
-  for (const name of ['heart', 'chatbubble-ellipses', 'bookmark', 'arrow-redo', 'create-outline']) {
+  for (const name of ['heart', 'chatbubble-ellipses', 'bookmark', 'arrow-redo']) {
     assert.ok(rail.includes(name), name);
   }
   assert.doesNotMatch(rail, /gift/i);
+  assert.doesNotMatch(rail, /create-outline/);
   assert.match(home, /<VideoActionRail/);
   assert.match(profileVideo, /<VideoActionRail/);
   assert.match(primaryNav, /Ionicons name=\{\(selected \? item\.activeIcon : item\.icon\)/);

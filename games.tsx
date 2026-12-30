@@ -425,7 +425,7 @@ export default function GamesScreen() { const tr=useTr();
   if (selectedGame !== 'gemstorm') {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <LinearGradient colors={[C.panel2, C.bg, C.bg2]} style={{ flex: 1, paddingHorizontal: 18, paddingTop: Platform.OS === 'ios' ? 58 : 42, paddingBottom: 112 }}>
+        <LinearGradient colors={[C.panel2, C.bg, C.bg2]} style={{ flex: 1, paddingHorizontal: 18, paddingTop: Platform.OS === 'ios' ? 58 : 42, paddingBottom: 140 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <BrandMark size={44} />
             <View>

@@ -13,7 +13,7 @@ test('feed felső sáv: nincs üzenetek ikon, keresés és 3 opció marad',()=>{
   for(const t of ['Követed','Neked','Trending']) assert.ok(home.includes(t));
 });
 test('védett zóna: felső sávban koppintva nem indul/leáll a videó',()=>{
-  assert.ok(home.includes('locationY<72'));
+  assert.ok(home.includes('locationY<104'));
 });
 test('profil: Gemini csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben',()=>{
   assert.ok(profile.includes('notifications-outline'));

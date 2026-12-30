@@ -14,8 +14,10 @@ const GROUP_ICON: Record<string, string> = {
   'VORQYNE Ikon': 'level-vorqyne-ikon',
 };
 export function LevelBadge({ level = 0, compact = false, role }: { level?: number; compact?: boolean; role?: string | null }) {
-  // OWNER-nek nincs szintje/jelvénye, csak OWNER jelzése.
-  if (role === 'owner') return null;
+  // OWNER-nek nincs szintje/jelvénye, csak OWNER jelzése. Ismeretlen
+  // (még betöltődő) szerepnél sem mutatunk LV 0-t: az OWNER profil
+  // betöltésekor villanást okozott az S23-videón.
+  if (!role || role === 'owner') return null;
   const lv = Math.max(0, Math.min(100, Math.round(level || 0)));
   const g = groupForLevel(lv);
   return (

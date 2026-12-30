@@ -6,7 +6,7 @@ import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
 import { XpBar } from '@/components/XpBar';
-import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useFocusEffect } from 'expo-router';
@@ -58,7 +58,7 @@ export default function Profile() {
   const [username, setUsername] = useState(cached?.username ?? '@felhasználó');
   const [bio, setBio] = useState(cached?.bio ?? tr("Üdvözlünk a VORQYNE közösségében!"));
   const [avatarUrl, setAvatarUrl] = useState<string | null>(cached?.avatarUrl ?? null);
-  const [role, setRole] = useState(cached?.role ?? 'member');
+  const [role, setRole] = useState<string | null>(cached?.role ?? null);
   const [followers, setFollowers] = useState(cached?.followers ?? '0');
   const [following, setFollowing] = useState(cached?.following ?? '0');
   const [likes, setLikes] = useState(cached?.likes ?? '0');
@@ -94,7 +94,7 @@ export default function Profile() {
             setUsername('@vendég');
             setBio('Jelentkezz be, hogy megjelenjen a saját profilod.');
             setAvatarUrl(null);
-            setRole('member');
+            setRole(null);
             setMyPosts([]);
             setFollowers('0');
             setFollowing('0');
@@ -116,7 +116,7 @@ export default function Profile() {
           setDisplayName('VORQYNE-felhasználó');
           setUsername('@felhasználó');
           setAvatarUrl(null);
-          setRole('member');
+          setRole(null);
           setFollowers('0'); setFollowing('0'); setLikes('0');
           setUnreadNotifications(0);
         }
@@ -218,6 +218,7 @@ export default function Profile() {
     }
   }
 
+  const displayBio = bio.replace(/\s+([.!?])/g, '$1').replace(/([.!?])([A-ZÁÉÍÓÖŐÚÜŰ])/g, '$1 $2');
   const showPosters = role === 'owner';
   const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : activeTab === 'private' ? myPosts.filter(post => post.visibility === 'private') : myPosts;
   const visibleOwnerVideos = showPosters ? ownerVideoStates.filter(video => video.status === 'published' && (activeTab === 'uploads' || (activeTab === 'private' && video.visibility === 'private'))) : [];
@@ -246,7 +247,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
-      <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 112, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 8, paddingBottom: 140, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
@@ -265,25 +266,25 @@ export default function Profile() {
           <LinearGradient colors={[C.panel2,C.bg2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ paddingTop: 18, paddingBottom: 8, paddingHorizontal: 20, overflow:'visible' }}>
             <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}}/>
             <View style={{ alignItems: 'center' }}>
-              <LinearGradient colors={['#FF2E93', '#9D4EDD', '#00E5FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 156, height: 156, borderRadius: 78, alignItems: 'center', justifyContent: 'center', shadowColor: '#9D4EDD', shadowOpacity: 0.75, shadowRadius: 24, elevation: 12 }}>
-                <View style={{ width: 150, height: 150, borderRadius: 75, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  <AvatarWithFrame size={132} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
+              <LinearGradient colors={['#FF2E93', '#9D4EDD', '#00E5FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 148, height: 148, borderRadius: 74, alignItems: 'center', justifyContent: 'center', shadowColor: '#9D4EDD', shadowOpacity: 0.65, shadowRadius: 22, elevation: 12 }}>
+                <View style={{ width: 142, height: 142, borderRadius: 71, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center' }}>
+                  <AvatarWithFrame size={84} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
                 </View>
               </LinearGradient>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 27, fontWeight: '900', marginTop: 14, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? tr("Profil betöltése…") : displayName}</Text>
-              <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
+              {!profileLoading && <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color:C.muted, fontSize: 15 }}>{username}</Text>
                 <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={20}/>
-              </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 12.5, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 360 }}>{bio}</Text>
+              </View>}
+              {!profileLoading && <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 12.5, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 360 }}>{displayBio}</Text>}
             </View>
           </LinearGradient>
 
           <View style={{ flexDirection: 'row', marginHorizontal: 28, marginTop: 14, paddingVertical: 6 }}>
             {[
-              { value: following, label: t('followingCount'), color:C.white },
-              { value: followers, label: t('followers'), color:C.white },
-              { value: likes, label: t('likes'), color:C.white },
+              { value: profileLoading ? '–' : following, label: t('followingCount'), color:C.white },
+              { value: profileLoading ? '–' : followers, label: t('followers'), color:C.white },
+              { value: profileLoading ? '–' : likes, label: t('likes'), color:C.white },
             ].map((item, idx) => (
               <View key={item.label} style={{ flex: 1, alignItems: 'center', borderLeftWidth: idx ? 1 : 0, borderLeftColor: 'rgba(185,194,220,0.28)' }}>
                 <Text style={{ color: item.color, fontSize: 22, fontWeight: '900' }}>{item.value}</Text>
@@ -292,7 +293,6 @@ export default function Profile() {
             ))}
           </View>
 
-          {!!userId && <XpBar xp={myXp} ownProfile role={role} />}
           <View style={{flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14}}>
             <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:12,overflow:'hidden',shadowColor:'#3D83C1',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
               <LinearGradient colors={['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>
@@ -313,6 +313,8 @@ export default function Profile() {
               </LinearGradient>
             </TouchableOpacity>
           </View>
+
+          {!!userId && !profileLoading && <XpBar xp={myXp} ownProfile role={role} />}
 
           {/* Fülek */}
           <View style={{flexDirection:'row',marginTop:16,paddingHorizontal:10}}>

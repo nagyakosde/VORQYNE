@@ -8,14 +8,15 @@ import { xpProgress } from '@/lib/levelSystem';
 // Rétegelt XP-sáv: csak profilban jelenik meg (saját + más alkotó profilja).
 // Küldetések gomb kizárólag saját profilon; más küldetése nem látható.
 export function XpBar({ xp = 0, ownProfile = false, role }: { xp?: number; ownProfile?: boolean; role?: string | null }) {
-  // OWNER-nek nincs szintje/XP-sávja, csak OWNER jelzése.
-  if (role === 'owner') return null;
   const p = xpProgress(xp);
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(anim, { toValue: p.percent, duration: 700, useNativeDriver: false }).start();
   }, [anim, p.percent]);
   const width = anim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
+  // OWNER-nek nincs szintje/XP-sávja, csak OWNER jelzése. Ismeretlen
+  // (még betöltődő) szerepnél sem mutatunk SZINTEM LV 0 kártyát.
+  if (!role || role === 'owner') return null;
   return (
     <View style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 24, backgroundColor: C.panel, padding: 14, shadowColor: '#6EC1FF', shadowOpacity: 0.22, shadowRadius: 16, elevation: 5, overflow: 'hidden' }}>
       {[{l:18,t:10,r:26,o:.16},{l:72,t:34,r:14,o:.22},{l:150,t:8,r:10,o:.18},{l:238,t:28,r:20,o:.13},{l:305,t:12,r:12,o:.2}].map((b,i)=>(

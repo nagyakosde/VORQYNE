@@ -24,7 +24,7 @@ export default function CreatorCenter(){
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
  const Row=({icon,label,route}:{icon:any,label:string,route:string})=><TouchableOpacity onPress={()=>router.push(route as any)} style={{flexDirection:'row',alignItems:'center',paddingVertical:15,borderBottomWidth:1,borderBottomColor:C.line}}><Ionicons name={icon} size={21} color={C.purple}/><Text style={{color:C.white,fontWeight:'800',marginLeft:12,flex:1}}>{label}</Text><Ionicons name="chevron-forward" size={19} color={C.muted}/></TouchableOpacity>;
- return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:122}}>
+ return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:140}}>
   <TouchableOpacity onPress={()=>router.canGoBack()?router.back():router.replace('/profile')}><Ionicons name="chevron-back" size={25} color={C.white}/></TouchableOpacity>
   <H title="Alkotói központ" sub="Ajándékok, közösségi támogatás és elszámolás."/>
   {loading?<ActivityIndicator color={C.purple} style={{margin:30}}/>:<>

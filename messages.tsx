@@ -16,7 +16,7 @@ export default function MessagesScreen() {
   const t = useT(); const tr=useTr();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <BrandMark size={31} />

@@ -85,7 +85,7 @@ export default function Leaderboard() { const tr=useTr();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><AuroraBackdrop />
-      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <Ionicons name="trophy" size={30} />
           <Text style={{ color: C.white, fontSize: 24, fontWeight: '900', marginLeft: 8, flex: 1 }}>Ranglista</Text>

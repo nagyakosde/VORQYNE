@@ -56,7 +56,7 @@ export function Stat({value,label}:{value:string,label:string}) {
 export function Screen({children}:{children:React.ReactNode}) {
   return <View style={{flex:1,backgroundColor:C.bg}}>
     <LinearGradient pointerEvents="none" colors={[C.panel2,C.bg,C.bg2]} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><AuroraBackdrop />
-        <KeyboardSafeView><PullRefreshScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:16,paddingTop:8,paddingBottom:104}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</PullRefreshScrollView></KeyboardSafeView>
+        <KeyboardSafeView><PullRefreshScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:16,paddingTop:8,paddingBottom:140}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</PullRefreshScrollView></KeyboardSafeView>
   </View>;
 }
 export function SectionTitle({title,action,onAction}:{title:string,action?:string,onAction?:()=>void}) {

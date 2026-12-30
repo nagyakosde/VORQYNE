@@ -28,7 +28,7 @@ test('állapot válasz magyar ékezetekkel, lenient nélkül', () => {
 import { readFileSync } from 'node:fs';
 test('OWNER chat lapozható dobozban, nem telíti el képernyőt', () => {
   const src = readFileSync(new URL('./vorqi-owner.tsx', import.meta.url), 'utf8');
-  assert.match(src, /height: 360/);
+  assert.match(src, /height: 300/);
   assert.match(src, /nestedScrollEnabled/);
   assert.match(src, /Korábbi üzenetek betöltése/);
   assert.match(src, /chat\.slice\(-visibleChatCount\)/);

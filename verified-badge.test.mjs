@@ -32,7 +32,7 @@ test('avatar keret nem vágódik, háttere átlátszó minden témában', () => 
   assert.match(avatar, /backgroundColor:'transparent'/);
   assert.match(avatar, /left:\(size-frameSize\)\/2,top:\(size-frameSize\)\/2/);
   assert.match(avatar, /overflow:'visible'/);
-  assert.match(read('profile.tsx'), /width: 156, height: 156/);
+  assert.match(read('profile.tsx'), /width: 148, height: 148/);
   assert.match(read('profile-edit.tsx'), /width:208,height:208/);
   assert.doesNotMatch(read('profile.tsx'), /#168CEB/);
   assert.match(read('profile.tsx'), /verified=\{role==='owner'\}/);

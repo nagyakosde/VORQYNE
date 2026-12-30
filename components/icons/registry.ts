@@ -62,6 +62,9 @@ import { LevelSztarIcon } from './LevelSztarIcon';
 import { LevelLegendaIcon } from './LevelLegendaIcon';
 import { LevelVorqyneIkonIcon } from './LevelVorqyneIkonIcon';
 import { FallbackIcon } from './FallbackIcon';
+import { FlameIcon } from './FlameIcon';
+import { TvIcon } from './TvIcon';
+import { SlidersIcon } from './SlidersIcon';
 
 // Központi ikon-registry: név -> külön modulban élő ikonkomponens.
 // Egy ikon cseréje = csak a saját components/icons/<Nev>Icon.tsx fájlja;
@@ -119,7 +122,8 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'send': SendIcon,
   'trash': TrashIcon,
   'settings': SettingsIcon,
-  'options': SettingsIcon,
+  'options': SlidersIcon,
+  'tv': TvIcon,
   'image': ImageIcon,
   'images': ImageIcon,
   'camera': ImageIcon,
@@ -133,7 +137,7 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'receipt': WalletIcon,
   'sparkles': SparklesIcon,
   'flash': SparklesIcon,
-  'flame': SparklesIcon,
+  'flame': FlameIcon,
   'trophy': TrophyIcon,
   'music': MusicIcon,
   'musical-notes': MusicIcon,

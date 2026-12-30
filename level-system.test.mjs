@@ -63,8 +63,8 @@ test('prémium szintjelvények csoportonként, rétegelt modulokban, korona nél
 });
 
 test('OWNER-nek nincs szintje/XP jelvénye, csak OWNER jelzés', () => {
-  assert.match(read('components/LevelBadge.tsx'), /if \(role === 'owner'\) return null/);
-  assert.match(read('components/XpBar.tsx'), /if \(role === 'owner'\) return null/);
+  assert.match(read('components/LevelBadge.tsx'), /if \(!role \|\| role === 'owner'\) return null/);
+  assert.match(read('components/XpBar.tsx'), /if \(!role \|\| role === 'owner'\) return null/);
   assert.match(read('leaderboard.tsx'), /role !== 'owner'/);
   assert.match(read('leaderboard.tsx'), /p\.role !== 'owner'/);
   for (const f of ['home.tsx','profile.tsx','creator-profile.tsx','comments.tsx','live.tsx','profile-menu.tsx','notifications.tsx'])
