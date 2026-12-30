@@ -6,7 +6,7 @@ const owner = readFileSync(new URL('./vorqi-owner.tsx', import.meta.url), 'utf8'
 const fotel = readFileSync(new URL('./veyra-fotel.tsx', import.meta.url), 'utf8');
 const route = readFileSync(new URL('./app/veyra-fotel.tsx', import.meta.url), 'utf8');
 test('Veyra fotel külön menüpont Profil menüben, csak OWNER látja', () => {
-  assert.match(profile, /role === 'owner' \? \[\{ icon: 'eye-outline', label: 'Veyra fotel'/);
+  assert.match(profile, /role === 'owner' \? \[\{ icon: 'bed-outline', label: 'Veyra fotel'/);
   assert.match(profile, /route: '\/veyra-fotel'/);
   assert.match(profile, /label: 'VORQI háttér mód'/);
 });

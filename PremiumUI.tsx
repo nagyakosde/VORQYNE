@@ -9,15 +9,15 @@ import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 
 export function GlowButton({title,onPress,icon,secondary=false,disabled=false}:{title:string,onPress:()=>void,icon?:any,secondary?:boolean,disabled?:boolean}) {
   return <TouchableOpacity onPress={onPress} disabled={disabled} activeOpacity={.82} accessibilityRole="button" accessibilityState={{disabled}} style={{marginTop:12,opacity:disabled ? 0.48 : 1,shadowColor:secondary?'#F5C563':'#F5C563',shadowOpacity:secondary ? 0.16 : 0.34,shadowRadius:secondary ? 10 : 18,shadowOffset:{width:0,height:6},elevation:secondary ? 3 : 7}}>
-    <LinearGradient colors={secondary?['rgba(20,24,48,0.72)','rgba(13,17,38,0.9)']:['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:55,borderRadius:18,alignItems:'center',justifyContent:'center',flexDirection:'row',borderWidth:1,borderColor:secondary?'rgba(157,78,221,0.55)':'#F5C563',paddingHorizontal:18,overflow:'hidden'}}>
+    <LinearGradient colors={secondary?['rgba(20,24,48,0.72)','rgba(13,17,38,0.9)']:['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:48,borderRadius:12,alignItems:'center',justifyContent:'center',flexDirection:'row',borderWidth:1,borderColor:secondary?'rgba(157,78,221,0.55)':'#F5C563',paddingHorizontal:18,overflow:'hidden'}}>
       <View pointerEvents="none" style={{position:'absolute',top:0,left:18,right:18,height:1,backgroundColor:'#F2DCA8'}}/><View pointerEvents="none" style={{position:'absolute',top:0,bottom:0,left:'58%',width:34,backgroundColor:'rgba(255,255,255,0.10)',transform:[{skewX:'-18deg'}]}}/>
       {icon&&<Ionicons name={icon} size={19} color={secondary?C.white:'#FFFFFF'} style={{marginRight:9}}/>}
-      <Text style={{color:secondary?C.white:'#121212',fontSize:12,fontWeight:'900',letterSpacing:1.05}}>{title}</Text>
+      <Text style={{color:secondary?C.white:'#121212',fontSize:14,fontWeight:'800',letterSpacing:0.2}}>{title}</Text>
     </LinearGradient>
   </TouchableOpacity>;
 }
 export function GlassCard({children,style}:{children:React.ReactNode,style?:ViewStyle}) {
-  return <View style={[{backgroundColor:C.glass,borderColor:C.line,borderWidth:1,borderRadius:28,padding:17,marginBottom:14,shadowColor:'#000000',shadowOpacity:.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4,overflow:'hidden'},style]}>
+  return <View style={[{backgroundColor:C.glass,borderColor:C.line,borderWidth:1,borderRadius:18,padding:16,marginBottom:12,shadowColor:'#000000',shadowOpacity:.14,shadowRadius:18,shadowOffset:{width:0,height:7},elevation:4,overflow:'hidden'},style]}>
     <LinearGradient pointerEvents="none" colors={['#FFFFFF0B','#FFFFFF00']} style={{position:'absolute',top:0,left:0,right:0,height:92}}/>
     <View pointerEvents="none" style={{position:'absolute',top:0,left:18,right:18,height:1,backgroundColor:'rgba(0,229,255,0.55)'}}/>
     {children}
@@ -56,9 +56,7 @@ export function Stat({value,label}:{value:string,label:string}) {
 export function Screen({children}:{children:React.ReactNode}) {
   return <View style={{flex:1,backgroundColor:C.bg}}>
     <LinearGradient pointerEvents="none" colors={[C.panel2,C.bg,C.bg2]} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><AuroraBackdrop />
-    <View pointerEvents="none" style={{position:'absolute',top:-90,right:-70,width:230,height:230,borderRadius:115,borderWidth:1,borderColor:'#CA972155'}}/>
-    <View pointerEvents="none" style={{position:'absolute',top:180,left:-120,width:240,height:240,borderRadius:120,borderWidth:1,borderColor:'#BFE0EE44'}}/>
-    <KeyboardSafeView><PullRefreshScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:18,paddingTop:7,paddingBottom:122}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</PullRefreshScrollView></KeyboardSafeView>
+        <KeyboardSafeView><PullRefreshScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:16,paddingTop:8,paddingBottom:104}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</PullRefreshScrollView></KeyboardSafeView>
   </View>;
 }
 export function SectionTitle({title,action,onAction}:{title:string,action?:string,onAction?:()=>void}) {

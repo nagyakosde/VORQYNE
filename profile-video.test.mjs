@@ -48,13 +48,13 @@ test('profil-lejátszó: lapozás, pause/resume, play jel csak megállított vid
 });
 
 test('prémium ikonok videók mellett, ajándék nélkül', () => {
-  for (const name of ['heart', 'comment', 'bookmark', 'share', 'edit']) {
-    assert.match(rail, new RegExp(`<PremiumIcon name="${name}"`));
+  for (const name of ['heart', 'chatbubble-ellipses', 'bookmark', 'arrow-redo', 'create-outline']) {
+    assert.ok(rail.includes(name), name);
   }
   assert.doesNotMatch(rail, /gift/i);
   assert.match(home, /<VideoActionRail/);
   assert.match(profileVideo, /<VideoActionRail/);
-  assert.match(primaryNav, /<PremiumIcon name=\{item\.icon\}/);
+  assert.match(primaryNav, /Ionicons name=\{\(selected \? item\.activeIcon : item\.icon\)/);
 });
 
 test('ajándék csak LIVE adásban: sima videón sehol nincs ajándék útvonal', () => {

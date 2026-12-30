@@ -15,8 +15,8 @@ test('feed felső sáv: nincs üzenetek ikon, keresés és 3 opció marad',()=>{
 test('védett zóna: felső sávban koppintva nem indul/leáll a videó',()=>{
   assert.ok(home.includes('locationY<72'));
 });
-test('profil: nincs csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben',()=>{
-  assert.ok(!profile.includes('notifications-outline'));
+test('profil: Gemini csengő, LIVE indítás helyett Üzenetek, LIVE a + menüben',()=>{
+  assert.ok(profile.includes('notifications-outline'));
   assert.ok(!profile.includes('LIVE indítás'));
   assert.ok(profile.includes("router.push('/private-messages')"));
   assert.ok(create.includes("t('startLive')"));
@@ -41,7 +41,7 @@ test('Értesítések fejléc: státuszsor alatt, dupla pipa magyar felirattal',(
   assert.ok(notifications.includes('opacity:unread?1:.4'));
 });
 test('Értesítések prémium v4: teljes háttér, keretek nélkül, modern jelvények',()=>{
-  assert.ok(notifications.includes('notificationsBackdrop'));
+  assert.ok(notifications.includes('AuroraBackdrop'));
   assert.ok(notifications.includes('VORQYNE / COMMUNITY'));
   assert.ok(notifications.includes('Neked szól'));
   assert.ok(notifications.includes('TypeBadge'));

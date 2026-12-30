@@ -9,7 +9,7 @@ import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
 import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
+import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { BrandMark, CoinMark } from './Brand';
 import { supabase } from './supabase';
@@ -51,11 +51,11 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   }, []));
 
   const items = [
-    ...(role === 'owner' ? [{ icon: 'eye-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'shield-checkmark-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'document-text-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
+    ...(role === 'owner' ? [{ icon: 'bed-outline', label: 'Veyra fotel', detail: 'Csak OWNER · Veyra figyel, kommunikáció és jóváhagyás', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'hardware-chip-outline', label: 'VORQI háttér mód', detail: 'Csak OWNER · alapból ki, shadow javaslat', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'clipboard-outline', label: 'Naplózások', detail: 'Minden jogosult névre szóló naplója · csak OWNER', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
     { icon: 'person-outline', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
-    { icon: 'wallet-outline', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
+    { icon: 'logo-bitcoin', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
     { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok · nincs pénzbeli értéke', route: '/frames', coin: false, color: '#FFDA78' },
-    { icon: 'cash-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', route: '/payouts', coin: false, color: '#F1F6FB' },
+    { icon: 'card-outline', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, saját devizanemben', route: '/payouts', coin: false, color: '#F1F6FB' },
     { icon: 'gift-outline', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az élőzőnek', route: '/gifts', coin: false, color: '#CA9721' },
     { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F1F6FB' },
     { icon: 'settings-outline', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
@@ -66,56 +66,59 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
-      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
-          <BrandMark size={46} />
-          <Text style={{ color:C.white, fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
-          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ padding: 7 }}>
-            <Ionicons name="close" size={28} color="white" />
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Vissza")} style={{ flexDirection: 'row', alignItems: 'center', width: 82 }}>
+            <Ionicons name="chevron-back" size={24} color="#F5C563" />
+            <Text style={{ color: '#F5C563', fontSize: 15 }}>{tr("Vissza")}</Text>
           </TouchableOpacity>
-        </View>
-
-        <View style={{flexDirection:'row',alignItems:'flex-end',marginTop:14,marginBottom:16}}>
-          <Text style={{ color:C.white, fontSize: 30, fontWeight: '900' }}>{t('profile')} </Text>
-          <Text style={{ color: '#CA9721', fontSize: 30, fontWeight: '900' }}>{tr("menü")}</Text>
-          <Text style={{ color:C.muted, fontSize: 11, marginLeft: 'auto', textAlign: 'right', maxWidth: 130 }}>{tr("Fiók, egyenleg és beállítások egy helyen")}</Text>
-        </View>
-
-        <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:16,flexDirection:'row',alignItems:'center',gap:13,marginBottom:14}}>
-          {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{width:64,height:64,borderRadius:32}} /> : <View style={{width:64,height:64,borderRadius:32,backgroundColor:'transparent',alignItems:'center',justifyContent:'center'}}><BrandMark size={48} /></View>}
-          <View style={{flex:1}}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:17,fontWeight:'900'}}>{displayName}</Text>
-            <View style={{flexDirection:'row',alignItems:'center',gap:6,marginTop:3}}><Text style={{color:C.muted,fontSize:12}}>{username}</Text><VerifiedBadge role={role} height={17}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={17}/></View>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={{ color: '#FAFCFE', fontSize: 20, fontWeight: '900' }}>{t('profile')} {tr("menü")}</Text>
+            <Text style={{ color: '#B9C2DC', fontSize: 12, marginTop: 3 }}>{tr("Fiók, egyenleg és beállítások")}</Text>
           </View>
-          <View style={{alignItems:'flex-end'}}>
-            <Text style={{color:C.white,fontSize:22,fontWeight:'900'}}>{coinBalance===null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>
-            <Text style={{color:C.muted,fontSize:10,marginTop:2}}>{tr("COIN egyenleg")}</Text>
-          </View>
-        </LinearGradient>
-
-        <LinearGradient colors={[C.panel, C.panel]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 10, shadowColor: '#CA9721', shadowOpacity: 0.22, shadowRadius: 16 }}>
-          {items.map((item, itemIndex) => (
-            <TouchableOpacity
-              key={item.label}
-              onPress={() => router.push(item.route as any)}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel={item.label}
-              style={{ minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: C.panel2, marginBottom: 8 }}
-            >
-              <LinearGradient colors={item.coin ? ['#F5C563','#E8B34B','#C6932C'] : ([['rgba(157,78,221,0.55)','#141830'],['#F2DCA8','#B98A3E'],['#DCEEF6','#A8CBDD'],['#EFE3D2','#D8C3A5'],['#E7EAEE','#B9C0C9']] as const)[itemIndex % 5]} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center'}}>{item.coin ? <CoinMark size={30} /> : <Ionicons name={item.icon as any} size={25} color={item.color} />}</LinearGradient>
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 15, fontWeight: '800' }}>{item.label}</Text>
-                <Text numberOfLines={1} style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{item.detail}</Text>
-              </View>
-              {item.coin && coinBalance !== null && <Text style={{ color: '#FFDA78', fontSize: 15, fontWeight: '900' }}>{unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')}</Text>}
-              <Ionicons name="chevron-forward" size={20} color="#CDDFEF" />
+          <View style={{ width: 82, alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Bezárás")} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(20,24,48,0.82)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close" size={21} color="#B9C2DC" />
             </TouchableOpacity>
-          ))}
-        </LinearGradient>
+          </View>
+        </View>
+
+        <View style={{ borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)' }}>
+          <View style={{ width: 64, height: 64, borderRadius: 14, borderWidth: 1.5, borderColor: '#F5C563', backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {displayAvatarUri({ role, username, avatar_url: avatarUrl }) && role !== 'owner' ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 64, height: 64 }} /> : <BrandMark size={48} />}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 19, fontWeight: '900' }}>{displayName}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+              <Text style={{ color: '#B9C2DC', fontSize: 13 }}>{username}</Text>
+              <VerifiedBadge role={role} height={16}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={16}/>
+            </View>
+          </View>
+          <View style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(245,197,99,0.65)', backgroundColor: 'rgba(245,197,99,0.10)', paddingHorizontal: 11, paddingVertical: 7 }}>
+            <Text numberOfLines={1} style={{ color: '#F5C563', fontSize: 12, fontWeight: '800' }}>{coinBalance === null ? '—' : unlimitedCoins ? '∞' : coinBalance.toLocaleString('hu-HU')} {tr("COIN egyenleg")}</Text>
+          </View>
+        </View>
+
+        {items.map(item => {
+          const isVorqi = item.label === 'VORQI háttér mód';
+          return (
+            <TouchableOpacity key={item.label} onPress={() => router.push(item.route as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={item.label}
+              style={{ minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: isVorqi ? 1.5 : 1, borderColor: isVorqi ? 'rgba(245,197,99,0.85)' : 'rgba(157,78,221,0.35)', marginBottom: 10, shadowColor: isVorqi ? '#F5C563' : '#000000', shadowOpacity: isVorqi ? 0.45 : 0.25, shadowRadius: 14, elevation: isVorqi ? 7 : 3 }}>
+              {item.coin ? <CoinMark size={34} /> : <Ionicons name={item.icon as any} size={29} color="#F5C563" />}
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 16, fontWeight: '800' }}>{item.label}</Text>
+                <Text numberOfLines={1} style={{ color: '#B9C2DC', fontSize: 12, marginTop: 3 }}>{item.detail}</Text>
+              </View>
+              {isVorqi ? (
+                <View style={{ width: 52, height: 30, borderRadius: 15, backgroundColor: 'rgba(245,197,99,0.28)', borderWidth: 1, borderColor: 'rgba(245,197,99,0.7)', justifyContent: 'center', paddingHorizontal: 3 }}>
+                  <View style={{ width: 24, height: 24, borderRadius: 12, alignSelf: 'flex-end', backgroundColor: '#F5C563' }} />
+                </View>
+              ) : <Ionicons name="chevron-forward" size={21} color="#F5C563" />}
+            </TouchableOpacity>
+          );
+        })}
       </PullRefreshScrollView>
       <PrimaryNav />
     </SafeAreaView>
   );
 }
-

@@ -23,6 +23,9 @@ import * as Updates from 'expo-updates';
 import { C } from '@/lib/theme';
 import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeView';
 import { VorqiAvatarView, VorqiWaveView } from '@/components/VorqiAvatar';
+import { Ionicons } from '@expo/vector-icons';
+import { PrimaryNav } from '@/components/PrimaryNav';
+import { Wordmark } from '@/components/Brand';
 import {
   isVorqiAvailable,
   loadVorqiSettings,
@@ -379,45 +382,26 @@ export default function VorqiScreen() {
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
       <KeyboardSafeView>
-        {/* Fejléc */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: Math.max(22, insets.top + 12) }}>
-          <TouchableOpacity style={headerButton} onPress={() => setPanel('chats')} accessibilityLabel={t('chats')}>
-            <Text style={{ fontSize: 19 }}>💬</Text>
+        {/* Fejléc — Gemini referencia: Vissza / VORQI AI SEGÉD / info */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: Math.max(14, insets.top + 6), paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(157,78,221,0.25)' }}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Vissza" style={{ flexDirection: 'row', alignItems: 'center', width: 82 }}>
+            <Ionicons name="chevron-back" size={23} color="#B9C2DC" />
+            <Text style={{ color: '#B9C2DC', fontSize: 15 }}>Vissza</Text>
           </TouchableOpacity>
-          <Text style={{ flex: 1, textAlign: 'center', color: C.white, fontSize: 17, fontWeight: '900', letterSpacing: 1.2 }}>VORQI AI SEGÉD</Text>
-          <TouchableOpacity style={headerButton} onPress={() => setPanel('settings')} accessibilityLabel={t('settings')}>
-            <Text style={{ fontSize: 19 }}>⚙️</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[headerButton, { marginLeft: 10 }]}
-            onPress={() => setPanel('language')}
-            accessibilityLabel={t('languageTitle')}
-          >
-            <Text style={{ fontSize: 19 }}>🌐</Text>
-          </TouchableOpacity>
+          <Text style={{ flex: 1, textAlign: 'center', color: C.white, fontSize: 17, fontWeight: '900', letterSpacing: 0.6 }}>VORQI AI SEGÉD</Text>
+          <View style={{ width: 82, flexDirection: 'row', justifyContent: 'flex-end', gap: 14 }}>
+            <TouchableOpacity onPress={() => setPanel('chats')} accessibilityLabel={t('chats')}><Ionicons name="chatbubbles-outline" size={22} color="#B9C2DC" /></TouchableOpacity>
+            <TouchableOpacity onPress={() => setPanel('settings')} accessibilityLabel={t('settings')}><Ionicons name="information-circle-outline" size={24} color="#B9C2DC" /></TouchableOpacity>
+          </View>
         </View>
 
         {/* Avatar + név + állapot */}
         <View style={{ alignItems: 'center', marginTop: keyboardHeight > 0 ? 2 : 10 }}>
-          <Text style={{ color: '#9D4EDD', fontSize: 15, fontWeight: '900', letterSpacing: 3, marginBottom: 6 }}>VORQYNE</Text>
-          <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 58 : 132} />
-          <Text style={{ color: '#FF2E93', fontSize: 26, fontWeight: '900', letterSpacing: 3, marginTop: 8 }}>VORQI</Text>
+          <Wordmark small />
+          <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 58 : 150} />
+          <Text style={{ color: '#9D4EDD', fontSize: 28, fontWeight: '900', letterSpacing: 2, marginTop: 6 }}>VOR<Text style={{ color: '#00E5FF' }}>QI</Text></Text>
           <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{`VORQI v2 • Alkotói asszisztens • VORQYNE ${Constants.expoConfig?.version ?? '0.4.15'}`}</Text>
           <Text style={{ color: '#22C55E', fontSize: 12, fontWeight: '800', marginTop: 3 }}>{`● Online • ${avatarStatus}`}</Text>
-          <TouchableOpacity
-            onPress={async () => { setInput(''); setLocalMessages([]); setLocalOptions([]); apply(await vorqi.newChat()); }}
-            style={{
-              marginTop: 10,
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 999,
-              backgroundColor: C.glass,
-              borderWidth: 1,
-              borderColor: 'rgba(82,229,242,0.45)',
-            }}
-          >
-            <Text style={{ color: '#52E5F2', fontWeight: '800', fontSize: 13 }}>{t('newChat')}</Text>
-          </TouchableOpacity>
           {snap?.status ? (
             <Text style={{ color: C.muted, fontSize: 11.5, marginTop: 8, paddingHorizontal: 24, textAlign: 'center' }}>
               {snap.status}
@@ -500,8 +484,8 @@ export default function VorqiScreen() {
             <View
               style={{
                 alignSelf: 'flex-start',
-                maxWidth: '88%',
-                borderRadius: 20,
+                maxWidth: '82%',
+                borderRadius: 16,
                 borderBottomLeftRadius: 6,
                 paddingHorizontal: 15,
                 paddingVertical: 11,
@@ -525,8 +509,8 @@ export default function VorqiScreen() {
                   alignSelf: 'flex-end',
                   borderWidth: 1,
                   borderColor: '#F5C563',
-                  maxWidth: '85%',
-                  borderRadius: 20,
+                  maxWidth: '82%',
+                  borderRadius: 16,
                   borderBottomRightRadius: 6,
                   paddingHorizontal: 15,
                   paddingVertical: 11,
@@ -539,8 +523,8 @@ export default function VorqiScreen() {
                 key={i}
                 style={{
                   alignSelf: 'flex-start',
-                  maxWidth: '88%',
-                  borderRadius: 20,
+                  maxWidth: '82%',
+                  borderRadius: 16,
                   borderBottomLeftRadius: 6,
                   paddingHorizontal: 15,
                   paddingVertical: 11,
@@ -612,7 +596,7 @@ export default function VorqiScreen() {
         </ScrollView>
 
         {/* Starter chipek (billentyűzetnél rejtve) */}
-        {keyboardHeight === 0 ? (<View><Text style={{ color: C.muted, fontSize: 12, paddingHorizontal: 16, marginBottom: 6 }}>Gyors parancsok:</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>{[['💡 Trend ötletek','Milyen videótrend pörög most a közösségben? Adj 3 ötletet!'],['⚙️ Moderáció','Hogyan működik a moderáció a VORQYNE-on?'],['📊 Statisztika','Milyen statisztikákat tudsz mutatni a VORQYNE-ról?'],['🛍️ Webshop','Mutasd a VORQYNE Webshop kínálatát!']].map(([label,prompt]) => (<TouchableOpacity key={label} disabled={!canSend} onPress={() => send(prompt)} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(0,229,255,0.65)', opacity: canSend ? 1 : 0.5 }}><Text style={{ color: C.white, fontWeight: '800', fontSize: 13 }}>{label}</Text></TouchableOpacity>))}</View></View>) : null}
+        {keyboardHeight === 0 ? (<View><Text style={{ color: C.muted, fontSize: 12, paddingHorizontal: 16, marginBottom: 6 }}>Gyors parancsok:</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>{[['💡 Trend ötletek','Milyen videótrend pörög most a közösségben? Adj 3 ötletet!'],['⚙️ Moderáció','Hogyan működik a moderáció a VORQYNE-on?'],['📊 Statisztika','Milyen statisztikákat tudsz mutatni a VORQYNE-ról?'],['🛍️ Webshop','Mutasd a VORQYNE Webshop kínálatát!']].map(([label,prompt]) => (<TouchableOpacity key={label} disabled={!canSend} onPress={() => send(prompt)} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(20,24,48,0.92)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.65)', opacity: canSend ? 1 : 0.5 }}><Text style={{ color: C.white, fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>))}</ScrollView></View>) : null}
         {false ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>
             {snap?.starterChips.map((chip) => (
@@ -645,79 +629,41 @@ export default function VorqiScreen() {
           </View>
         ) : null}
 
-        {/* Beviteli sáv – mindig a billentyűzet felett */}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-end',
-            gap: 8,
-            paddingHorizontal: 12,
-            paddingTop: 8,
-            // Samsung rendszer-gombsor fölé emeljük: safe-area bottom
-            // inset + térköz; billentyűzetnél a KeyboardSafeView emel.
-            paddingBottom: Math.max(14, insets.bottom + 10),
-            backgroundColor: C.input,
-            borderTopWidth: 1,
-            borderTopColor: 'rgba(56,121,178,0.25)',
-          }}
-        >
-          <TouchableOpacity
-            style={[headerButton, { width: 46, height: 46 }]}
-            onPress={startLive}
-            accessibilityLabel={t('voice_liveChat')}
-          >
-            <WaveIcon />
-          </TouchableOpacity>
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            placeholder={'Kérdezz a VORQI-tól...'}
-            placeholderTextColor={C.muted}
-            editable={!generating}
-            multiline
-            style={{
-              flex: 1,
-              minHeight: 46,
-              maxHeight: 120,
-              borderRadius: 23,
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              color: C.white,
-              fontSize: 15,
-              backgroundColor: C.glass,
-              borderWidth: 1,
-              borderColor: 'rgba(157,78,221,0.55)',
-              opacity: generating ? 0.55 : 1,
-            }}
-          />
-          <TouchableOpacity
-            style={[
-              headerButton,
-              { width: 46, height: 46 },
-              snap?.voiceMode === 'dictation' ? { borderColor: '#CA9721', backgroundColor: 'rgba(202,151,33,0.22)' } : null,
-            ]}
-            onPress={startDictation}
-            accessibilityLabel={t('voice_dictation')}
-          >
-            <Text style={{ fontSize: 19 }}>🎙️</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            disabled={!canSend || input.trim().length === 0}
-            onPress={() => send()}
-            accessibilityLabel="Küldés"
-            style={{ borderRadius: 999, overflow: 'hidden', opacity: !canSend || input.trim().length === 0 ? 0.45 : 1 }}
-          >
-            <LinearGradient
-              colors={['#00E5FF', '#9D4EDD', '#FF2E93']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ color:C.white, fontSize: 20, fontWeight: '900' }}>↑</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+        {/* Beviteli pill — Gemini referencia: mikrofon + Hangminta, mező, hullám/küldés */}
+        <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: keyboardHeight > 0 ? Math.max(10, insets.bottom + 6) : 92 }}>
+          <LinearGradient colors={['#00E5FF', '#9D4EDD', '#FF2E93']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 34, padding: 1.5 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 33, backgroundColor: '#0D1126', paddingHorizontal: 12, paddingVertical: 8 }}>
+              <TouchableOpacity onPress={startDictation} accessibilityLabel={t('voice_dictation')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                <Ionicons name="mic-outline" size={23} color="#B9C2DC" />
+                <View>
+                  <Text style={{ color: '#B9C2DC', fontSize: 10 }}>Hangminta:</Text>
+                  <Text style={{ color: '#FAFCFE', fontSize: 12, fontWeight: '800' }}>Férfi/Női</Text>
+                </View>
+              </TouchableOpacity>
+              <TextInput
+                value={input}
+                onChangeText={setInput}
+                placeholder={'Kérdezz a VORQI-tól...'}
+                placeholderTextColor={C.muted}
+                editable={!generating}
+                multiline
+                style={{ flex: 1, minHeight: 46, maxHeight: 110, borderRadius: 23, paddingHorizontal: 15, paddingVertical: 12, color: C.white, fontSize: 14, backgroundColor: 'rgba(20,24,48,0.92)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)', opacity: generating ? 0.55 : 1 }}
+              />
+              <TouchableOpacity
+                disabled={input.trim().length > 0 && !canSend}
+                onPress={() => input.trim().length > 0 ? send() : startLive()}
+                accessibilityLabel={input.trim().length > 0 ? 'Küldés' : t('voice_liveChat')}
+                style={{ borderRadius: 999, overflow: 'hidden', opacity: input.trim().length > 0 && !canSend ? 0.45 : 1 }}
+              >
+                <LinearGradient colors={['#00E5FF', '#9D4EDD', '#FF2E93']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' }}>
+                  {input.trim().length > 0 ? <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900' }}>↑</Text> : <WaveIcon color="#FFFFFF" />}
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </LinearGradient>
         </View>
       </KeyboardSafeView>
+      {keyboardHeight === 0 ? <PrimaryNav /> : null}
 
       {panel !== 'none' ? renderPanel() : null}
       {live ? renderLive() : null}

@@ -4,14 +4,15 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, SafeAreaView, TouchableOpacity, ActivityIndicator, Image, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
-import { BrandMark } from '@/components/Brand';
+import { BrandMark, Wordmark } from '@/components/Brand';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router } from 'expo-router';
 import { supabase } from './supabase';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { PrimaryNav } from '@/components/PrimaryNav';
-import { exploreCreatorsArtwork, exploreHashtagArtwork, exploreHeroArtwork, exploreShopArtwork, exploreWheelArtwork } from '@/components/ExploreConceptArtwork';
+import { exploreCreatorsArtwork, exploreHashtagArtwork, exploreShopArtwork, exploreWheelArtwork } from '@/components/ExploreConceptArtwork';
 import { gamesBannerArtwork } from '@/components/GamesArtwork';
 import { loadVorqiSettings } from '@/lib/vorqi';
 import { VorqiAvatarView } from '@/components/VorqiAvatar';
@@ -111,95 +112,89 @@ export default function Explore() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}>
-      <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <SafeAreaView style={{ flex: 1, backgroundColor:C.bg }}><AuroraBackdrop />
+      <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: (Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 28) : 0) + 14, paddingBottom: 132 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <BrandMark size={42} />
-            <Text style={{ color:C.white, fontSize: 23, fontWeight: '900', letterSpacing: 1.1, marginLeft: 9 }}>VORQYNE</Text>
+            <VorqiAvatarView state="idle" size={40} />
+            <View style={{ marginLeft: 8 }}><Wordmark small /></View>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 12 }}>
+            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel="Értesítések" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor:'transparent', alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOpacity: 0.45, shadowRadius: 12 }}>
               <Ionicons name="notifications-outline" size={22} color="white" />
-              <View style={{ position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#CA9721' }} />
+              <View style={{ position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF2E93' }} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor:C.panel2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#CA9721', shadowOpacity: 0.45, shadowRadius: 12 }}>
+            <TouchableOpacity onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profil" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor:'transparent', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#CA9721', shadowOpacity: 0.45, shadowRadius: 12 }}>
               <BrandMark size={34} />
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={{ color:C.white, fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>{t('explore')}</Text>
-        <Text style={{ color: '#B9B0C9', fontSize: 13, marginTop: 2, marginBottom: 8 }}>{tr("Fedezd fel, ami inspirál.")}</Text>
-
-        <LinearGradient colors={[C.panel2, C.panel, C.bg2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 15, paddingRight: 5, marginBottom: 8, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 6 }}>
-          <Ionicons name="search" size={21} color="#CA9721" />
-          <TextInput value={query} onChangeText={setQuery} placeholder={t('search')+'...'} placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
+        <LinearGradient colors={[C.panel2, C.panel, C.bg2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6, marginTop: 8, marginBottom: 12, marginRight: 58, borderWidth: 1, borderColor: 'rgba(157,78,221,0.35)' }}>
+          <Ionicons name="search" size={21} color="#B9C2DC" />
+          <TextInput value={query} onChangeText={setQuery} placeholder={tr('Keress alkotókat, trendeket...')} placeholderTextColor="#B7AAC9" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ color: C.white, marginLeft: 9, flex: 1, fontSize: 13, height: 50, paddingVertical: 0 }} />
           {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={tr("Keresés törlése")} style={{ padding: 6 }}><Ionicons name="close-circle" size={20} color="#BFD1E0" /></TouchableOpacity>}
           <TouchableOpacity onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Beállítások" activeOpacity={0.85}>
-            <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="options-outline" size={23} color="white" />
+            <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', right: -58, top: -5, width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', shadowColor: '#F5C563', shadowOpacity: 0.55, shadowRadius: 14, elevation: 8 }}>
+              <Ionicons name="options-outline" size={24} color="#121212" />
             </LinearGradient>
           </TouchableOpacity>
         </LinearGradient>
-
-        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("Fedezd fel, élő adások megnyitása")} style={{ height: 208, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
-          <Image source={exploreHeroArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '84%', height: '100%' }} />
-          <LinearGradient colors={['#020406', '#020406E8', '#02040655', 'transparent']} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-          <View style={{ flex: 1, padding: 14, justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ backgroundColor: '#CA9721', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 11, fontWeight: '900' }}>● LIVE</Text></View>
-              <Text style={{ color:'white', fontSize: 12, fontWeight: '700' }}>{tr("12,4 E néző")}</Text>
-              <Ionicons name="eye-outline" size={15} color="white" />
-            </View>
-            <View>
-              <Text style={{ color:'white', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>CREATE</Text>
-              <Text style={{ color: '#CA9721', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>CONNECT</Text>
-              <Text style={{ color: '#38BDF8', fontSize: 25, lineHeight: 27, fontWeight: '900', fontStyle: 'italic' }}>INSPIRE</Text>
-              <Text style={{ color:'white', fontSize: 12.5, marginTop: 5 }}>{tr("Fedezd fel a pillanatot")}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9 }}>
-                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 15, paddingVertical: 8 }}>
-                  <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>{tr("Fedezd fel  →")}</Text>
-                </LinearGradient>
-                <Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>{tr("Alkotók most élőben")}</Text>
-              </View>
-            </View>
-          </View>
-        </TouchableOpacity>
 
         <View style={{ flexDirection: 'row', gap: 7, marginBottom: 8 }}>
           {filters.map(item => {
             const selected = active === item.label;
             return (
               <TouchableOpacity key={item.label} onPress={() => chooseFilter(item.label)} accessibilityRole="button" accessibilityState={{ selected }} activeOpacity={0.85} style={{ flex: item.label === 'Hashtag' ? 1.18 : 1 }}>
-                <LinearGradient colors={selected ? ['#F5C563', '#E8B34B', '#C6932C'] : item.label === 'LIVE' ? ['#40351A', '#1B3A56'] : ['#172938', '#1B2A6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 40, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6, shadowColor: selected ? '#CA9721' : 'transparent', shadowOpacity: selected ? 0.45 : 0, shadowRadius: 14, elevation: selected ? 6 : 0 }}>
+                <LinearGradient colors={['rgba(20,24,48,0.92)', 'rgba(13,17,38,0.92)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 44, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8, borderWidth: 1, borderColor: selected ? 'rgba(0,229,255,0.75)' : 'rgba(157,78,221,0.35)' }}>
                   {item.label === 'Hashtag' ? <Text style={{ color:'white', fontSize: 17, fontWeight: '900' }}>#</Text> : <Ionicons name={item.icon as any} size={17} color="white" />}
                   <Text numberOfLines={1} style={{ color:'white', fontSize: 13, fontWeight: '800' }}>{tr(item.label)}</Text>
-                  {item.label === 'LIVE' && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#CA9721' }} />}
+                  {item.label === 'LIVE' && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF2E93' }} />}
                 </LinearGradient>
               </TouchableOpacity>
             );
           })}
         </View>
 
+        <TouchableOpacity onPress={() => router.push('/live-grid' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("Fedezd fel, élő adások megnyitása")} style={{ minHeight: 168, borderRadius: 18, overflow: 'hidden', marginBottom: 12, backgroundColor:'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.35)', shadowColor: '#000000', shadowOpacity: 0.4, shadowRadius: 18, elevation: 8 }}>
+          
+          <LinearGradient colors={['rgba(20,24,48,0.72)', 'rgba(13,17,38,0.88)']} locations={[0, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ backgroundColor: '#FF2E93', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}><Text style={{ color:'white', fontSize: 11, fontWeight: '900' }}>● LIVE</Text></View>
+              <Text style={{ color:'white', fontSize: 12, fontWeight: '700' }}>{tr("12,4 E néző")}</Text>
+              <Ionicons name="eye-outline" size={15} color="white" />
+            </View>
+            <View>
+              <Text style={{ color:'white', fontSize: 23, lineHeight: 28, fontWeight: '900' }}>CREATE • CONNECT • INSPIRE</Text>
+              <Text style={{ color:'#B9C2DC', fontSize: 14, marginTop: 5 }}>{tr("Fedezd fel a pillanatot! Alkotók most élőben")}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9 }}>
+                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 12, paddingHorizontal: 16, paddingVertical: 11 }}>
+                  <Text style={{ color:'#121212', fontSize: 14, fontWeight: '800' }}>{tr("Fedezd fel  →")}</Text>
+                </LinearGradient>
+                
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+
         {vorqiEnabled && (
-          <TouchableOpacity onPress={() => router.push('/vorqi' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("VORQI AI segéd, beszélgetés indítása")} style={{ height: 178, borderRadius: 16, overflow: 'hidden', marginBottom: 8, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
-            <LinearGradient colors={['#785A14', '#1D3F5C', '#12306B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
+          <TouchableOpacity onPress={() => router.push('/vorqi' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("VORQI AI segéd, beszélgetés indítása")} style={{ height: 178, borderRadius: 18, overflow: 'hidden', marginBottom: 12, borderWidth: 1.5, borderColor: 'rgba(0,229,255,0.75)', shadowColor: '#9D4EDD', shadowOpacity: 0.5, shadowRadius: 18, elevation: 7 }}>
+            <LinearGradient colors={['#0D1126', '#141830', '#1B0F2E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
               {[[34,26],[88,18],[150,34],[210,16],[58,62],[180,58],[120,84],[250,44]].map(([x,y],i) => (
                 <View key={i} style={{ position: 'absolute', left: x, top: y, width: i % 3 === 0 ? 4 : 3, height: i % 3 === 0 ? 4 : 3, borderRadius: 99, backgroundColor: '#FFFFFF', opacity: 0.75 }} />
               ))}
               <View style={{ position: 'absolute', right: 12, top: 14 }}>
-                <VorqiAvatarView state="listening" size={150} />
+                <VorqiAvatarView state="listening" size={146} />
               </View>
               <LinearGradient colors={['transparent', '#0B141BCC']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 92 }} />
-              <View style={{ position: 'absolute', left: 14, top: 12, backgroundColor: '#CA9721', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 4 }}>
-                <Text style={{ color: 'white', fontSize: 12, fontWeight: '900', letterSpacing: 1 }}>AI</Text>
+              <View style={{ position: 'absolute', left: 14, top: 12, backgroundColor: 'transparent', paddingHorizontal: 0, paddingVertical: 0 }}>
+                <Text style={{ color: 'white', fontSize: 19, fontWeight: '900' }}>AI • {tr('VORQI AI segéd')}</Text>
               </View>
               <View style={{ position: 'absolute', left: 14, bottom: 13, right: 150 }}>
-                <Text style={{ color:'white', fontSize: 23, fontWeight: '900' }}>{tr("VORQI AI segéd")}</Text>
-                <Text style={{ color: '#ECF3F9', fontSize: 12.5, marginTop: 3, lineHeight: 17 }}>{tr("Kérdezz bármit – magyarul is ért.")}</Text>
-                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 9 }}>
-                  <Text style={{ color:'white', fontSize: 12.5, fontWeight: '800' }}>{tr("Beszélgetés indítása")}</Text>
+                <Text style={{ color: '#B9C2DC', fontSize: 13.5, lineHeight: 19 }}>{tr("Kérdezz bármit – magyarul is ért. Tartalomötletek, segítség a boltban.")}</Text>
+                <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ alignSelf: 'flex-start', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 11, marginTop: 12 }}>
+                  <Text style={{ color:'#121212', fontSize: 14, fontWeight: '800' }}>{tr("Beszélgetés indítása")}</Text>
                 </LinearGradient>
               </View>
             </LinearGradient>
@@ -243,7 +238,7 @@ export default function Explore() {
           </>
         ) : (
           <>
-            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ height: 128, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/shop')} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel="VORQYNE Webshop" style={{ height: 128, borderRadius: 18, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={exploreShopArtwork as any} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, width: '80%', height: '100%' }} />
               <LinearGradient colors={['#020406', '#020406D9', '#02040644', 'transparent']} locations={[0, 0.36, 0.64, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ position: 'absolute', left: 14, bottom: 13 }}>
@@ -256,7 +251,7 @@ export default function Explore() {
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/games' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("Játékok, párbajozz VORQYNE COIN tétben")} style={{ height: 150, borderRadius: 16, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+            <TouchableOpacity onPress={() => router.push('/games' as any)} activeOpacity={0.94} accessibilityRole="button" accessibilityLabel={tr("Játékok, GEMSTORM tét nélkül")} style={{ height: 150, borderRadius: 18, overflow: 'hidden', marginBottom: 8, backgroundColor:C.panel2, shadowColor: '#D8A52F', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
               <Image source={gamesBannerArtwork as any} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
             </TouchableOpacity>
 

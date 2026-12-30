@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
-import { PremiumIcon } from '@/components/PremiumIcons';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { VorqiAvatarView } from './VorqiAvatar';
 import { C } from '@/lib/theme';
 
 // Közös jobb oldali akciósáv feedhez és profilvideó-lejátszóhoz.
@@ -40,12 +41,12 @@ export function VideoActionRail(props: VideoActionRailProps) {
     canEdit, canOwnerDelete, onOwnerDelete, showFollow, following, onProfile, onToggleFollow,
     onLike, onComment, onSave, onShare, onEdit,
   } = props;
-  const label = { color: 'white', fontSize: 10, textAlign: 'center' as const };
+  const label = { color: 'white', fontSize: 11, textAlign: 'center' as const, marginTop: 3, fontWeight: '600' as const };
   return (
-    <View style={{ position: 'absolute', right: 12, bottom: 110, alignItems: 'center', gap: 17, zIndex: 20 }}>
+    <View style={{ position: 'absolute', right: 14, bottom: 104, alignItems: 'center', gap: 18, zIndex: 20 }}>
       <View style={{ alignItems: 'center' }}>
         <TouchableOpacity onPress={onProfile} accessibilityRole="button" accessibilityLabel="Alkotó profilja" hitSlop={8}>
-          <AvatarWithFrame size={48} uri={avatarUri} name={authorName} userId={authorId} verified={verified} />
+          <AvatarWithFrame size={54} uri={avatarUri} name={authorName} userId={authorId} verified={verified} />
         </TouchableOpacity>
         {showFollow && onToggleFollow && (
           <TouchableOpacity onPress={onToggleFollow} accessibilityRole="button" accessibilityLabel={following ? 'Követed' : 'Követés'} style={{ marginTop: -11, width: 20, height: 20, borderRadius: 10, backgroundColor: '#CA9721', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'white' }}>
@@ -53,20 +54,29 @@ export function VideoActionRail(props: VideoActionRailProps) {
           </TouchableOpacity>
         )}
       </View>
+      <TouchableOpacity onPress={() => router.push('/vorqi' as any)} accessibilityRole="button" accessibilityLabel="VORQI" hitSlop={8} style={{ alignItems: 'center' }}>
+        <View>
+          <VorqiAvatarView state="idle" size={54} />
+          <View style={{ position: 'absolute', top: -2, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#9D4EDD', borderWidth: 1, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900' }}>+1</Text>
+          </View>
+        </View>
+        <Text style={label}>VORQI</Text>
+      </TouchableOpacity>
       <TouchableOpacity onPress={onLike} accessibilityRole="button" accessibilityLabel="Kedvelés" hitSlop={8} style={{ alignItems: 'center' }}>
-        <PremiumIcon name="heart" size={34} active={liked} tone="pink" />
+        <Ionicons name={liked ? "heart" : "heart-outline"} size={36} color={liked ? "#FF2E93" : "#FFFFFF"} />
         <Text style={label}>{likeCount}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onComment} accessibilityRole="button" accessibilityLabel="Komment" hitSlop={8} style={{ alignItems: 'center' }}>
-        <PremiumIcon name="comment" size={32} tone="purple" />
+        <Ionicons name="chatbubble-ellipses" size={34} color="#FFFFFF" />
         <Text style={label}>{props.commentLabel ?? 'Komment'}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onSave} accessibilityRole="button" accessibilityLabel="Mentés" hitSlop={8} style={{ alignItems: 'center' }}>
-        <PremiumIcon name="bookmark" size={30} active={saved} tone="cyan" />
+        <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={33} color={saved ? "#F5C563" : "#FFFFFF"} />
         <Text style={label}>{saved ? (props.savedLabel ?? 'Mentve') : (props.saveLabel ?? 'Mentés')}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onShare} accessibilityRole="button" accessibilityLabel="Megosztás" hitSlop={8} style={{ alignItems: 'center' }}>
-        <PremiumIcon name="share" size={32} tone="purple" />
+        <Ionicons name="arrow-redo" size={34} color="#FFFFFF" />
         <Text style={label}>{props.shareLabel ?? 'Megosztás'}</Text>
       </TouchableOpacity>
       {canOwnerDelete && onOwnerDelete && (
@@ -79,7 +89,7 @@ export function VideoActionRail(props: VideoActionRailProps) {
       )}
       {canEdit && onEdit && (
         <TouchableOpacity onPress={onEdit} accessibilityRole="button" accessibilityLabel="Videó módosítása" hitSlop={8} style={{ alignItems: 'center' }}>
-          <PremiumIcon name="edit" size={32} tone="cyan" />
+          <Ionicons name="create-outline" size={32} color="#FFFFFF" />
           <Text style={label}>Módosítás</Text>
         </TouchableOpacity>
       )}

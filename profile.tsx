@@ -11,8 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { C } from '@/lib/theme';
-import { BrandMark } from '@/components/Brand';
-import { stageArtwork } from '@/components/PremiumArtwork';
+import { BrandMark, Wordmark, CoinMark } from '@/components/Brand';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { vorqynePosters } from '@/components/VorqynePosters';
@@ -223,7 +222,7 @@ export default function Profile() {
   const tabPosts: Post[] = activeTab === 'reposts' ? repostedPosts : activeTab === 'saved' ? savedPosts : activeTab === 'liked' ? likedPosts : activeTab === 'private' ? myPosts.filter(post => post.visibility === 'private') : myPosts;
   const visibleOwnerVideos = showPosters ? ownerVideoStates.filter(video => video.status === 'published' && (activeTab === 'uploads' || (activeTab === 'private' && video.visibility === 'private'))) : [];
   const gridWidth = Math.min(width, 520);
-  const cell = Math.floor((gridWidth - 40) / 3);
+  const cell = Math.floor((gridWidth - 40) / 2);
   const tabs = [
     { key:'uploads', icon:'grid', label:'Feltöltött videók' },
     { key:'private', icon:'lock-closed-outline', label:'Privát videók' },
@@ -234,7 +233,7 @@ export default function Profile() {
   const emptyText = activeTab==='private' ? tr("Nincs privát videód.") : activeTab==='reposts' ? tr("Még nincs újraközlésed.") : activeTab==='saved' ? tr("Még nincs mentett videód.") : activeTab==='liked' ? tr("Még nincs kedvelt videód.") : tr("A közzétett videóid itt jelennek majd meg.");
 
   const renderPost = (post: Post) => (
-    <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/profile-video', params: { postId: post.id } } as any)} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*1.34), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
+    <TouchableOpacity key={post.id} onPress={() => router.push({ pathname: '/profile-video', params: { postId: post.id } } as any)} activeOpacity={0.88} style={{ width: cell, height: Math.round(cell*0.92), backgroundColor: '#090816', overflow: 'hidden', borderRadius: 14 }}>
       {post.thumbnail_url ? <Image source={{ uri: post.thumbnail_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : post.media_type === 'image' ? <Image source={{ uri: post.media_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
         <LinearGradient colors={['#192D3E','#071B3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="play-circle-outline" size={36} color="#F4E2B8" /></LinearGradient>
       )}
@@ -251,31 +250,36 @@ export default function Profile() {
         <View style={{ width: gridWidth }}>
           {/* Fejléc: eredeti logó belül, mellette VORQYNE, jobbra értesítés + lenyitható menü */}
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
-            <BrandMark size={46} />
-            <Text style={{ color:C.white, fontSize: 19, fontWeight: '900', letterSpacing: 1.2, marginLeft: 8, flex: 1 }}>VORQYNE</Text>
+            <View style={{ flex: 1 }}><Wordmark small /></View>
+            <TouchableOpacity onPress={() => router.push('/notification-center' as any)} accessibilityRole="button" accessibilityLabel={tr("Értesítések")} style={{ padding: 7 }}>
+              <Ionicons name="notifications-outline" size={25} color={C.white} />
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/profile-menu')} accessibilityRole="button" accessibilityLabel={tr("Profil menü")} style={{ padding: 7 }}>
-              <Ionicons name="menu-outline" size={28} color={C.white} />
+              <Ionicons name="menu-outline" size={27} color={C.white} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/wallet' as any)} accessibilityRole="button" accessibilityLabel={tr("COIN egyenleg")} style={{ padding: 4 }}>
+              <CoinMark size={30} />
             </TouchableOpacity>
           </View>
 
-          <LinearGradient colors={[C.panel2,C.bg2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ paddingTop: 14, paddingBottom: 22, paddingHorizontal: 20, overflow:'hidden' }}>
-            <Image source={stageArtwork as any} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,opacity:.28}}/>
+          <LinearGradient colors={[C.panel2,C.bg2,C.panel]} start={{x:0,y:0}} end={{x:1,y:1}} style={{ paddingTop: 18, paddingBottom: 8, paddingHorizontal: 20, overflow:'visible' }}>
             <View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'transparent'}}/>
-            <Text style={{color:'#CA9721',fontSize:9,fontWeight:'900',letterSpacing:3,textAlign:'center',marginBottom:12}}>CREATE · CONNECT · INSPIRE</Text>
             <View style={{ alignItems: 'center' }}>
-              <View style={{width:208,height:208,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
-                <AvatarWithFrame size={116} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
-              </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 26, fontWeight: '900', marginTop: 10, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? tr("Profil betöltése…") : displayName}</Text>
+              <LinearGradient colors={['#FF2E93', '#9D4EDD', '#00E5FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 156, height: 156, borderRadius: 78, alignItems: 'center', justifyContent: 'center', shadowColor: '#9D4EDD', shadowOpacity: 0.75, shadowRadius: 24, elevation: 12 }}>
+                <View style={{ width: 148, height: 148, borderRadius: 74, backgroundColor: '#070914', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  <AvatarWithFrame size={132} uri={displayAvatarUri({ role, username, avatar_url: avatarUrl })} name={displayName} userId={userId} verified={role==='owner'}/>
+                </View>
+              </LinearGradient>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 27, fontWeight: '900', marginTop: 14, textAlign: 'center', paddingHorizontal: 8 }}>{profileLoading ? tr("Profil betöltése…") : displayName}</Text>
               <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:5}}>
                 <Text style={{ color:C.muted, fontSize: 15 }}>{username}</Text>
                 <VerifiedBadge role={role} height={20}/><LevelBadge level={0} compact role={role}/><OwnerBadge role={role} height={20}/>
               </View>
-              <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 320 }}>{bio}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 12.5, lineHeight: 18, textAlign: 'center', marginTop: 10, maxWidth: 360 }}>{bio}</Text>
             </View>
           </LinearGradient>
 
-          <View style={{ flexDirection: 'row', marginHorizontal: 16, marginTop: 16, paddingVertical: 6 }}>
+          <View style={{ flexDirection: 'row', marginHorizontal: 28, marginTop: 14, paddingVertical: 6 }}>
             {[
               { value: following, label: t('followingCount'), color:C.white },
               { value: followers, label: t('followers'), color:C.white },
@@ -290,37 +294,33 @@ export default function Profile() {
 
           {!!userId && <XpBar xp={myXp} ownProfile role={role} />}
           <View style={{flexDirection:'row',gap:8,marginHorizontal:16,marginTop:14}}>
-            <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:16,overflow:'hidden',shadowColor:'#3D83C1',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
-              <LinearGradient colors={['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>
+            <TouchableOpacity onPress={() => userId ? router.push('/profile-edit') : router.push('/login')} activeOpacity={0.85} style={{flex:1.35,borderRadius:12,overflow:'hidden',shadowColor:'#3D83C1',shadowOpacity:0.45,shadowRadius:14,elevation:6}}>
+              <LinearGradient colors={['#F5C563','#E8B34B','#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.55)'}}/>
-                <Ionicons name="create-outline" size={16} color="white" />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontWeight:'900',fontSize:12}}>{userId ? t('profileEdit') : t('login')}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#121212',fontWeight:'800',fontSize:13}}>{userId ? t('profileEdit') : t('login')}</Text>
               </LinearGradient>
             </TouchableOpacity>
-            <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+            <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
               <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
-                <Ionicons name="share-social-outline" size={16} color={C.white} />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:C.white,fontSize:12,fontWeight:'900'}}>{t('share')}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FAFCFE',fontSize:13,fontWeight:'800'}}>{t('share')}</Text>
               </LinearGradient>
             </TouchableOpacity>
-            <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:46,borderRadius:16,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+            <TouchableOpacity onPress={()=>router.push('/private-messages')} activeOpacity={0.85} style={{flex:1,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
               <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
-                <Ionicons name="chatbubble" size={15} color="#CA9721" />
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#CA9721',fontSize:12,fontWeight:'900'}}>{t('messages')}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FAFCFE',fontSize:13,fontWeight:'800'}}>{t('messages')}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>
 
           {/* Fülek */}
           <View style={{flexDirection:'row',marginTop:16,paddingHorizontal:10}}>
-            <LinearGradient pointerEvents="none" colors={[C.nav2,C.nav]} start={{x:0,y:0}} end={{x:0,y:1}} style={{position:'absolute',top:0,bottom:0,left:10,right:10,borderRadius:18,shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:3}}/>
-            <View pointerEvents="none" style={{position:'absolute',top:0,left:24,right:24,height:1,backgroundColor:'rgba(255,255,255,0.25)'}}/>
+<View pointerEvents="none" style={{position:'absolute',bottom:0,left:10,right:10,height:1,backgroundColor:'rgba(157,78,221,0.35)'}} />
             {tabs.map(tab=>{ const selected=activeTab===tab.key; return (
               <TouchableOpacity key={tab.key} onPress={()=>setActiveTab(tab.key)} accessibilityRole="button" accessibilityLabel={tab.label} accessibilityState={{selected}} style={{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:9,borderRadius:16}}>
-                {selected && <LinearGradient pointerEvents="none" colors={['#F5C563', '#E8B34B', '#C6932C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:3,bottom:3,left:3,right:3,borderRadius:14,shadowColor:'#000000',shadowOpacity:0.45,shadowRadius:9,elevation:4}}/>}
-                <Ionicons name={tab.icon as any} size={23} color={selected?'#1A1405':C.muted} />
+                {selected && <View pointerEvents="none" style={{position:'absolute',bottom:0,left:14,right:14,height:2,borderRadius:2,backgroundColor:'#F5C563'}} />}
+                <Ionicons name={tab.icon as any} size={23} color={selected?'#F5C563':'#B9C2DC'} />
               </TouchableOpacity>);})}
           </View>
 
@@ -328,7 +328,7 @@ export default function Profile() {
           {postsLoading ? <ActivityIndicator color="#CA9721" style={{ margin: 24 }} /> : (
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:8,paddingHorizontal:12}}>
               {visibleOwnerVideos.map(video=>(
-                <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/profile-video',params:{movieIndex:String(video.index)}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*1.34),overflow:'hidden',backgroundColor:'#090816',borderRadius:14}}>
+                <TouchableOpacity key={video.id} onPress={()=>router.push({pathname:'/profile-video',params:{movieIndex:String(video.index)}} as any)} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={video.title + ' · ' + video.author} style={{width:cell,height:Math.round(cell*0.92),overflow:'hidden',backgroundColor:'#090816',borderRadius:14,borderWidth:1,borderColor:'rgba(157,78,221,0.35)'}}>
                   <Image source={video.thumbnailUrl ? { uri: video.thumbnailUrl } : vorqynePosters[video.index] as any} style={{width:'100%',height:'100%'}} resizeMode="cover"/>{video.canEdit && <TouchableOpacity onPress={()=>router.push({pathname:'/video-edit',params:{movieIndex:String(video.index)}} as any)} accessibilityRole="button" accessibilityLabel={tr("Videó módosítása")} style={{position:'absolute',top:7,right:7,width:30,height:30,borderRadius:15,backgroundColor:'#141830',alignItems:'center',justifyContent:'center'}}><Ionicons name="create-outline" size={16} color="white"/></TouchableOpacity>}
                   <LinearGradient colors={['transparent','#03040DEB']} style={{position:'absolute',left:0,right:0,bottom:0,height:54,justifyContent:'flex-end',padding:7}}>
                     <Text numberOfLines={2} style={{color:'white',fontWeight:'700',fontSize:10}}>{video.title}</Text>

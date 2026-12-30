@@ -72,13 +72,13 @@ test('avatar képelemként, natív nézet nincs az indulási útban', () => {
   assert.doesNotMatch(avatar, /BrandMark/);
 });
 
-test('Felfedezés VORQI banner keret nélkül, AI jelvénnyel és avatarral', () => {
+test('Felfedezés VORQI Gemini kártya cián kerettel, AI címmel és avatarral', () => {
   const banner = explore.slice(explore.indexOf('{vorqiEnabled && ('), explore.indexOf('{query.trim()'));
-  assert.match(banner, />AI</);
+  assert.match(banner, /AI •/);
   assert.match(banner, /VORQI AI segéd/);
   assert.match(banner, /Beszélgetés indítása/);
   assert.match(banner, /VorqiAvatarView/);
-  assert.doesNotMatch(banner, /borderWidth|borderColor/);
+  assert.match(banner, /borderColor: 'rgba\(0,229,255,0\.75\)'/);
 });
 
 test('lebegő ikon: clamp védi a felső sávot, alsó navigációt és jobb műveletsort', () => {
@@ -165,7 +165,7 @@ test('modellbetöltés: összeomlás-jelző, nincs automatikus újrapróbálás'
 
 test('alsó sáv és lebegő ikon a Samsung gombsor felett (safe-area)', () => {
   assert.match(screen, /useSafeAreaInsets/);
-  assert.match(screen, /Math\.max\(14, insets\.bottom \+ 10\)/);
+  assert.match(screen, /keyboardHeight > 0 \? Math\.max\(10, insets\.bottom \+ 6\) : 92/);
   assert.match(floating, /useSafeAreaInsets/);
   assert.match(floating, /BOTTOM_PROTECTED \+ bottomInset/);
 });
@@ -245,7 +245,7 @@ test('VORQI természetes válaszok: beszélgetésre modell, tényre ellenőrzöt
 });
 
 test('VORQI fejléc ikonjai lejjebb, Wikipédia-kapcsoló elrejtve', () => {
-  assert.match(screen, /paddingTop: Math\.max\(22, insets\.top \+ 12\)/);
+  assert.match(screen, /paddingTop: Math\.max\(14, insets\.top \+ 6\)/);
   assert.doesNotMatch(screen, /setWikipedia/);
   assert.doesNotMatch(screen, /wikipediaEnabled \? t\('wikipediaOn'\)/);
   assert.match(screen, /t\('infoSourceTitle'\)/);

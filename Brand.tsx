@@ -4,10 +4,9 @@ import { productLogo } from './components/ProductLogo';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, {
   Defs,
-  Ellipse,
   LinearGradient as SvgLinearGradient,
-  Path,
   Stop,
+  Text as SvgText,
 } from 'react-native-svg';
 import { C } from '@/lib/theme';
 
@@ -26,35 +25,23 @@ export function Wordmark({
   small?: boolean;
   compact?: boolean;
 }) {
-  const fontSize = compact ? 12 : small ? 19 : 30;
-  const letterSpacing = compact ? 2 : small ? 2.8 : 4.1;
-
+  const fontSize = compact ? 17 : small ? 22 : 30;
+  const width = Math.ceil(fontSize * 5.55);
+  const height = Math.ceil(fontSize * 1.28);
   return (
     <View style={{ alignItems: 'center' }}>
-      <Text
-        style={{
-          color: '#FBF8FF',
-          fontSize,
-          lineHeight: fontSize * 1.24,
-          fontWeight: '600',
-          letterSpacing,
-          textShadowColor: '#B94EFF',
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: compact ? 5 : small ? 8 : 13,
-        }}
-      >
-        VORQYNE<Text style={{ fontSize: Math.max(6, fontSize * 0.28), fontWeight: '500' }}>™</Text>
-      </Text>
+      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} accessibilityLabel="VORQYNE">
+        <Defs>
+          <SvgLinearGradient id="vorqyneWordmark" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#FF2E93" />
+            <Stop offset="0.45" stopColor="#9D4EDD" />
+            <Stop offset="1" stopColor="#00E5FF" />
+          </SvgLinearGradient>
+        </Defs>
+        <SvgText x={width / 2} y={fontSize} textAnchor="middle" fontSize={fontSize} fontWeight="900" letterSpacing={compact ? 0.4 : 1} fill="url(#vorqyneWordmark)">VORQYNE</SvgText>
+      </Svg>
       {!small && !compact && (
-        <Text
-          style={{
-            color: '#D9CBEA',
-            fontSize: 8.5,
-            fontWeight: '600',
-            letterSpacing: 2.5,
-            marginTop: 6,
-          }}
-        >
+        <Text style={{ color: '#D9CBEA', fontSize: 8.5, fontWeight: '600', letterSpacing: 2.5, marginTop: 2 }}>
           CREATE · CONNECT · INSPIRE
         </Text>
       )}

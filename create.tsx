@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, View, Text, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
-import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
+import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { C } from '@/lib/theme';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -68,49 +68,67 @@ export default function Create() {
     router.push(routes[action]);
   }
 
+  const cards = items.filter(item => item.action !== 'live' && item.action !== 'drafts');
+  const drafts = items.find(item => item.action === 'drafts')!;
   return <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
     <Screen>
-      <View style={{ paddingTop: 12, paddingBottom: 18 }}>
-        <Text style={{ color: C.cyan, fontSize: 10, fontWeight: '900', letterSpacing: 3.5 }}>V O R Q Y N E  /  C R E A T E</Text>
-        <Text style={{ color: C.white, fontSize: 31, fontWeight: '900', letterSpacing: -1, marginTop: 9 }}>{t('createContent')}</Text>
-        <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 6 }}>{tr("A következő pillanatod itt kezdődik.")}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 10, marginBottom: 18 }}>
+        <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr('Vissza')} style={{ flexDirection: 'row', alignItems: 'center', width: 86 }}>
+          <Ionicons name="chevron-back" size={24} color="#FAFCFE" />
+          <Text style={{ color: '#FAFCFE', fontSize: 15 }}>{tr('Vissza')}</Text>
+        </TouchableOpacity>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 20, fontWeight: '900' }}>{t('createContent')}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#B9C2DC', fontSize: 12.5, marginTop: 3 }}>{tr("A következő pillanatod itt kezdődik.")}</Text>
+        </View>
+        <View style={{ width: 86 }} />
       </View>
 
-      <TouchableOpacity onPress={() => open('live')} activeOpacity={0.88} disabled={busy} style={{ marginBottom: 18, borderRadius: 23, overflow: 'hidden' }}>
-        <LinearGradient colors={['#3D83C1', '#306899', '#20204A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 126, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={{ color: '#F9F0DA', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 }}>VORQYNE LIVE</Text>
-            <Text style={{ color: '#FFFFFF', fontSize: 23, fontWeight: '900', marginTop: 7 }}>{t('startLive')}</Text>
-            <Text style={{ color: '#D7E6F3', fontSize: 12, marginTop: 5 }}>{tr("Kapcsolódj a közösségedhez valós időben.")}</Text>
+      <View style={{ borderRadius: 18, borderWidth: 1, borderColor: 'rgba(157,78,221,0.65)', backgroundColor: 'rgba(20,24,48,0.72)', padding: 16, marginBottom: 20, shadowColor: '#00E5FF', shadowOpacity: 0.35, shadowRadius: 16, elevation: 7 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Ionicons name="radio-outline" size={38} color="#FF2E93" />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <LinearGradient colors={['#00E5FF', '#9D4EDD', '#FF2E93']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900' }}>VORQYNE LIVE</Text>
+              </LinearGradient>
+              <Text style={{ color: '#FAFCFE', fontSize: 16, fontWeight: '800' }}>• {tr('Indíts élő adást')}</Text>
+            </View>
+            <Text style={{ color: '#B9C2DC', fontSize: 12.5, marginTop: 6 }}>{tr("Kapcsolódj a közösségedhez valós időben.")}</Text>
           </View>
-          <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: '#FFFFFF24', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF55' }}>
-            <Ionicons name="radio" size={29} color="white" />
-          </View>
-        </LinearGradient>
-      </TouchableOpacity>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
-        <Text style={{ color: C.white, fontSize: 18, fontWeight: '900' }}>{t('createContent')}</Text>
-        <Text style={{ color: C.muted, fontSize: 10, fontWeight: '800' }}>{tr("VÁLASSZ FORMÁTUMOT")}</Text>
+        </View>
+        <TouchableOpacity onPress={() => open('live')} activeOpacity={0.88} disabled={busy} accessibilityRole="button" accessibilityLabel={t('startLive')} style={{ marginTop: 16, borderRadius: 12, overflow: 'hidden', shadowColor: '#F5C563', shadowOpacity: 0.55, shadowRadius: 16, elevation: 8 }}>
+          <LinearGradient colors={['#F5C563', '#E8B34B', '#C6932C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: '#121212', fontSize: 16, fontWeight: '800' }}>{tr('Élő adás indítása')}</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </View>
 
+      <Text style={{ color: '#B9C2DC', fontSize: 12, fontWeight: '800', letterSpacing: 0.6, marginBottom: 12 }}>{tr('TARTALOM LÉTREHOZÁSA • VÁLASSZ FORMÁTUMOT')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        {items.filter(item => item.action !== 'live').map((item, index) => (
-          <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy}
-            accessibilityRole="button" accessibilityLabel={t(item.titleKey as TKey)}
-            style={{ width: '48.2%', minHeight: 145, marginBottom: 11, padding: 15, borderRadius: 21, backgroundColor: '#111528', borderWidth: 1, borderColor: '#51416F', justifyContent: 'space-between' }}>
-            <View style={{ width: 47, height: 47, borderRadius: 16, backgroundColor: index === 0 ? '#CA972122' : '#F5C56322', borderWidth: 1, borderColor: index === 0 ? '#CA972177' : '#F5C56366', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={item.icon as any} size={23} color={index === 0 ? '#EED394' : '#A8C7E3'} />
+        {cards.map(item => (
+          <TouchableOpacity key={item.action} activeOpacity={0.84} onPress={() => open(item.action)} disabled={busy} accessibilityRole="button" accessibilityLabel={t(item.titleKey as TKey)}
+            style={{ width: '48.4%', minHeight: 142, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={(item.icon === 'videocam' ? 'videocam-outline' : item.icon === 'cloud-upload' ? 'cloud-upload-outline' : item.icon === 'images' ? 'image-outline' : 'cut-outline') as any} size={27} color="#FAFCFE" />
             </View>
-            <View>
-              <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 14 }}>{t(item.titleKey as TKey)}</Text>
-              <Text style={{ color: '#B9C2DC', fontSize: 10, lineHeight: 15, marginTop: 4 }}>{item.subtitle}</Text>
-            </View>
-            {busy && index < 3 ? <ActivityIndicator color="#F5C563" style={{ position: 'absolute', top: 24, right: 20 }} /> : <Ionicons name="arrow-up-right-box" size={17} color="#8BACC8" style={{ position: 'absolute', top: 19, right: 17 }} />}
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontWeight: '800', fontSize: 15, marginTop: 12, textAlign: 'center' }}>{t(item.titleKey as TKey)}</Text>
+            <Text style={{ color: '#B9C2DC', fontSize: 11.5, lineHeight: 16, marginTop: 4, textAlign: 'center' }}>{item.action === 'camera' ? tr('Kamera • effektek') : tr(item.subtitle)}</Text>
+            {busy && <ActivityIndicator color="#F5C563" style={{ position: 'absolute', top: 12, right: 12 }} />}
           </TouchableOpacity>
         ))}
       </View>
-      <Text style={{ color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 5, marginBottom: 15 }}>{tr("A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.")}</Text>
+
+      <TouchableOpacity onPress={() => open('drafts')} activeOpacity={0.84} accessibilityRole="button" accessibilityLabel={t(drafts.titleKey as TKey)} style={{ minHeight: 76, borderRadius: 18, backgroundColor: 'rgba(20,24,48,0.72)', borderWidth: 1, borderColor: 'rgba(157,78,221,0.4)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 14, marginBottom: 16 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="document-outline" size={27} color="#FAFCFE" />
+        </View>
+        <View>
+          <Text style={{ color: '#FAFCFE', fontSize: 16, fontWeight: '800' }}>{t(drafts.titleKey as TKey)}</Text>
+          <Text style={{ color: '#B9C2DC', fontSize: 12, marginTop: 3 }}>{tr(drafts.subtitle)}</Text>
+        </View>
+      </TouchableOpacity>
+      <Text style={{ color: '#B9C2DC', fontSize: 12, lineHeight: 18, textAlign: 'center', paddingHorizontal: 12 }}>{tr("A feltöltött tartalmak közzététele előtt még szerkesztheted a leírást és a láthatóságot.")}</Text>
     </Screen>
     <PrimaryNav />
   </SafeAreaView>;

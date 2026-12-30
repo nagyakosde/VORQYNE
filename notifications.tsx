@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
-import { notificationsBackdrop } from '@/components/NotificationsBackdrop';
+import { AuroraBackdrop } from '@/components/AuroraBackdrop';
 import { supabase } from './supabase';
 import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
@@ -105,7 +105,7 @@ export function NotificationsPanel({embedded=false}:{embedded?:boolean}={}){
  }
  return <View style={{flex:1,backgroundColor:C.bg}}>
   {!embedded&&<>
-   <Image source={{uri:notificationsBackdrop}} resizeMode="cover" style={{position:'absolute',top:0,left:0,right:0,bottom:0,width:'100%',height:'100%'}}/>
+   <AuroraBackdrop />
    <LinearGradient colors={['rgba(5,4,16,.18)','rgba(5,4,16,.34)','rgba(5,4,16,.62)']} locations={[0,.55,1]} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
   </>}
   <KeyboardSafeView><PullRefreshScrollView refreshing={refreshing} onRefresh={onRefresh} style={{flex:1}} contentContainerStyle={{flexGrow:1,paddingHorizontal:18,paddingTop:embedded?12:insets.top+12,paddingBottom:embedded?24:122+insets.bottom}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>

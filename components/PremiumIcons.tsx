@@ -55,8 +55,8 @@ export function PremiumIonicon({ name, size = 24, color, style, onPress }: { nam
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, '');
   const gradId = `px${rawId}`;
   const key = normalizeIconName(String(name || 'sparkles'));
-  const stops: [string, string, string] = color === '#FFFFFF' || color === 'white'
-    ? ['#FFFFFF', '#F0D9A0', '#D9A83C'] : ['#F0D9A0', '#F5C563', '#8A6D2F'];
+  const base = !color || color === 'white' ? '#FFFFFF' : color;
+  const stops: [string, string, string] = [base, base, base];
   const Shape = resolveIcon(key);
   return (
     <View pointerEvents={onPress ? 'auto' : 'none'} onTouchEnd={onPress} style={[{ width: size, height: size }, style]}>
@@ -66,7 +66,7 @@ export function PremiumIonicon({ name, size = 24, color, style, onPress }: { nam
             <Stop offset="0" stopColor={stops[0]} /><Stop offset="0.55" stopColor={stops[1]} /><Stop offset="1" stopColor={stops[2]} />
           </LinearGradient>
         </Defs>
-        <Shape fill={`url(#${gradId})`} detail={color === '#FFFFFF' || color === 'white' ? '#FFFFFF' : '#141830'} variant={key} />
+        <Shape fill={`url(#${gradId})`} detail={'#0D1126'} variant={key} />
       </Svg>
     </View>
   );

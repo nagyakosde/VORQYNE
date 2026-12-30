@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='node_modules'?[]:walk(path.join(d,e.name))):[path.join(d,e.name)]);}
-test('minden ikon egyedi prémium, nincs generikus Ionicons',()=>{
-  const bad=walk('.').filter(f=>f.endsWith('.tsx')).filter(f=>fs.readFileSync(f,'utf8').includes('@expo/vector-icons'));
+test('Gemini körvonal ikonok a fő képernyőkön, rétegelt ikonmodulok megmaradnak',()=>{
+  const allowed=new Set(['components/PrimaryNav.tsx','components/VideoActionRail.tsx','create.tsx','profile-menu.tsx','vorqi.tsx']);
+  const bad=walk('.').filter(f=>f.endsWith('.tsx')).filter(f=>fs.readFileSync(f,'utf8').includes('@expo/vector-icons')).filter(f=>!allowed.has(f));
   assert.deepEqual(bad,[]);
   // rétegelt szerkezet: az egyedi ikonok külön modulokban élnek
   const modules=walk('components/icons').filter(f=>f.endsWith('Icon.tsx'));

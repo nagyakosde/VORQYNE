@@ -23,7 +23,7 @@ test('egyetlen Gemini dizájn: három témamód törölve', () => {
 test('Gemini felületek: dokk, avatar, gombok, belépés alsó menü nélkül', () => {
   const nav = read('components/PrimaryNav.tsx');
   assert.ok(nav.includes('#00E5FF') && nav.includes('#FF2E93') && nav.includes('#F5C563'));
-  assert.match(nav, /colors=\{\[C\.nav2, C\.nav\]\}/);
+  assert.match(nav, /rgba\(20,24,48,0\.88\)/);
   const avatar = read('components/VorqiAvatar.tsx');
   assert.ok(avatar.includes('#00E5FF') && avatar.includes('#FF2E93'));
   assert.doesNotMatch(read('login.tsx'), /PrimaryNav/);
@@ -35,6 +35,6 @@ test('Gemini felületek: dokk, avatar, gombok, belépés alsó menü nélkül', 
 test('videófelületen fehér szöveg, Alkotás kártyái olvashatók', () => {
   for (const f of ['home.tsx','live-viewer.tsx','components/VideoActionRail.tsx']) assert.match(read(f), /color: ?'white'|color="white"/, f);
   const create = read('create.tsx');
-  assert.match(create, /backgroundColor: '#111528'/);
-  assert.match(create, /color: '#FAFCFE', fontWeight: '900', fontSize: 14/);
+  assert.match(create, /backgroundColor: 'rgba\(20,24,48,0\.72\)'/);
+  assert.match(create, /color: '#FAFCFE', fontWeight: '800', fontSize: 15/);
 });

@@ -1,1 +1,1 @@
-export { BrandMark, Wordmark } from '../Brand';
+export { BrandMark, Wordmark, CoinMark } from '../Brand';

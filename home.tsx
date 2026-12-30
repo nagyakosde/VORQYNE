@@ -309,13 +309,13 @@ export default function Home() {
       </View>}
 
       {userPaused&&<View pointerEvents="none" style={{position:'absolute',top:'42%',alignSelf:'center',width:84,height:84,borderRadius:42,backgroundColor:'#00000088',alignItems:'center',justifyContent:'center',zIndex:20}}><Ionicons name="play" size={44} color="white"/></View>}
-      <View style={{ position: 'absolute', top: 8, left: 15, right: 15, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#070C10C9', borderWidth: 1, borderColor: '#CA972166', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><BrandMark size={24}/><Wordmark compact/></View>
-        <View style={{flexDirection:'row',alignItems:'center',gap:11}}>
+      <View style={{ position: 'absolute', top: 10, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 25 }}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:6}}><BrandMark size={30}/><Wordmark compact/></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
           {(['Követed', 'Neked', 'Trending'] as const).map(item => (
             <TouchableOpacity key={item} onPress={() => {setTab(item);setPaused(false);setUserPaused(false);}} style={{alignItems:'center',paddingVertical:4}}>
-              <Text style={{color:tab===item?'white':'#AFA6C4',fontWeight:'900',fontSize:12}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
-              {tab===item&&<View style={{height:2,backgroundColor:item==='Neked'?'#CA9721':item==='Trending'?'#F6C453':C.cyan,borderRadius:2,marginTop:5,width:'82%'}}/>}
+              <Text style={{color:tab===item?'white':'#C7CEDD',fontWeight:tab===item?'900':'600',fontSize:14}}>{item==='Követed'?t('following'):item==='Neked'?t('forYou'):t('trending')}</Text>
+              {tab===item&&<View style={{height:2,backgroundColor:'#F5C563',borderRadius:2,marginTop:5,width:'82%'}}/>}
             </TouchableOpacity>
           ))}
           <TouchableOpacity onPress={() => router.push('/explore')} style={{padding:3}} accessibilityRole="button" accessibilityLabel="Keresés">
@@ -343,9 +343,9 @@ export default function Home() {
         onEdit={() => router.push({ pathname: '/video-edit', params: post ? { postId: post.id } : { movieIndex: String(movieIndex) } } as any)}
       />
 
-      {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 98, right: 82 }}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 16, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><LevelBadge level={0} compact role={(postMovieIndex!==null||!post||authorVerified)?'owner':null}/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
-        <Text style={{ color: 'white', fontSize: 13, marginTop: 5 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
+      {(!!post || tab === 'Neked') && <View style={{ position: 'absolute', left: 17, bottom: 104, right: 86 }}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}><TouchableOpacity onPress={openAuthorProfile}><Text style={{ color: 'white', fontSize: 17, fontWeight: '900' }}>{post ? (postMovieIndex!==null ? (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)) : authorName) : (ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}</Text></TouchableOpacity><VerifiedBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/><LevelBadge level={0} compact role={(postMovieIndex!==null||!post||authorVerified)?'owner':null}/><OwnerBadge role={(postMovieIndex!==null||!post||authorVerified)?'owner':null} height={19}/></View>
+        <Text style={{ color: 'white', fontSize: 14, marginTop: 6 }}>{post ? post.caption : (ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)}</Text>
         <Text style={{ color: 'white', fontSize: 11, marginTop: 4 }}>{tr("#VORQYNE #közösség")}</Text>
       </View>}
 

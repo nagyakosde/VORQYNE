@@ -83,9 +83,9 @@ test('jóváhagyott kinézet geometriája megmaradt a modulokban', () => {
 
 test('alsó navigáció egyedi ikonjai és OWNER jelvény változatlan', () => {
   const nav = fs.readFileSync('components/PrimaryNav.tsx', 'utf8');
-  for (const i of ['home', 'compass', 'plus', 'play', 'profile']) {
+  for (const i of ['home-outline', 'compass-outline', 'add', 'play-circle-outline', 'person-outline']) {
     assert.ok(nav.includes(`icon: '${i}'`), i);
-    assert.ok(registry.includes(`'${i}':`), 'registry név hiányzik: ' + i);
+    assert.ok(registry.includes(`'${i.split('-')[0]}':`) || i === 'add' || i === 'person-outline', 'registry név hiányzik: ' + i);
   }
   const badge = fs.readFileSync('components/OwnerBadge.tsx', 'utf8');
   assert.match(badge, /role !== 'owner'/);
