@@ -58,3 +58,12 @@ test('Gemini újraellenőrzés: Profil elválasztó, menü ikonok, VORQI chipek 
   const v = read('./vorqi.tsx');
   assert.match(v, /bulb-outline/); assert.doesNotMatch(v, /💡 Trend/);
 });
+
+test('Gemini menükép: fejléc elválasztó, identitáskártya, sorok, VORQI kapcsoló', () => {
+  const s = read('./profile-menu.tsx');
+  assert.match(s, /borderBottomWidth: 1/);
+  assert.match(s, /width: 72, height: 72, borderRadius: 16/);
+  assert.match(s, /minHeight: 80/);
+  assert.match(s, /width: 58, height: 32, borderRadius: 16/);
+  assert.match(s, /Csak OWNER - alapból ki, shadow javaslatok/);
+});
