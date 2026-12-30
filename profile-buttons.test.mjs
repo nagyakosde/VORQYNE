@@ -16,7 +16,7 @@ test('fülek szegmentált üvegsávban, eredeti pozícióban', () => {
   assert.match(profile, /borderRadius:18/);
 });
 test('alsó navigáció lebegő dokk, Profil jobb alsó, eredeti méret és alsó pozíció', () => {
-  assert.match(nav, /left: 12, right: 12, bottom: Platform\.OS === 'ios' \? 10 : 30, height: 64/);
+  assert.match(nav, /left: 14, right: 14, bottom: Platform\.OS === 'ios' \? 12 : 30, height: 68/);
   const labels = [...nav.matchAll(/labelKey: '([^']+)'/g)].map(m => m[1]);
   assert.deepEqual(labels, ['home','explore','create','videos','profile']);
 });

@@ -85,16 +85,16 @@ test('téma minden fő felületen egyformán vált, videószöveg fehér marad',
   assert.match(read('components/VorqyneDialog.tsx'), /colors=\{\[C\.panel2,C\.panel,C\.bg2\]\}/);
 });
 
-test('prémium gombvilág mindhárom módban: grafit-arany-jégkék, rózsaszín nélkül, északi fény alapértelmezett', () => {
+test('Gemini gombvilág: neon cián-magenta-lila, prémium arany, sötét kozmikus alapértelmezett', () => {
   const theme = read('theme.ts');
   assert.doesNotMatch(theme, /#FF55A8|#FF55B8|#D81B74|#E11D63/);
-  assert.match(theme, /pink: '#E3B95C'/);
+  assert.match(theme, /pink: '#FF2E93'/);
   assert.match(theme, /pink: '#9A6B00'/);
   const icons = read('components/PremiumIcons.tsx');
   assert.doesNotMatch(icons, /#F02BAF|#FF7AD9/);
   const nav = read('components/PrimaryNav.tsx');
   assert.doesNotMatch(nav, /#E82DBB|#FF38C2/);
-  assert.match(nav, /#C9A24B/);
+  assert.match(nav, /#F5C563/);
   const aurora = read('components/AuroraBackdrop.tsx');
   assert.match(aurora, /mode !== 'vorqyne'/);
   assert.match(aurora, /notificationsBackdrop/);
@@ -103,10 +103,10 @@ test('prémium gombvilág mindhárom módban: grafit-arany-jégkék, rózsaszín
   }
 });
 
-test('első képsor gombdizájn: grafit elsődleges, pezsgőarany színátmenet, nincs kék-arany', () => {
+test('Gemini gombdizájn: arany elsődleges, neon színátmenet', () => {
   const theme = read('theme.ts');
-  assert.match(theme, /purple: \['#3A414D', '#23272F', '#12161D'\]/);
-  assert.match(theme, /pink: \['#F2DCA8', '#DDBB72', '#B98A3E'\]/);
+  assert.match(theme, /purple: \['#F5C563', '#E8B34B', '#C6932C'\]/);
+  assert.match(theme, /pink: \['#00E5FF', '#9D4EDD', '#FF2E93'\]/);
   assert.doesNotMatch(theme, /#2E7CF6|#536DFF/);
   for (const f of ['profile.tsx','login.tsx','index.tsx','videos.tsx','explore.tsx','shop.tsx','vorqi.tsx','PremiumUI.tsx']) {
     assert.doesNotMatch(read(f), /#3879B2|#2563EB/, f);
