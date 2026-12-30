@@ -16,6 +16,7 @@ import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ProfileMenu() { const tr=useTr(); const t=useT();
  useAppTheme();
@@ -26,6 +27,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   const [username, setUsername] = useState('@felhasználó');
   const [role, setRole] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [vorqiBackgroundOn, setVorqiBackgroundOn] = useState(false);
 
   useFocusEffect(useCallback(() => {
     let alive = true;
@@ -36,6 +38,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
         if (alive) { setCoinBalance(null); setUnlimitedCoins(false); setUnreadNotifications(0); }
         return;
       }
+      try { const raw = await AsyncStorage.getItem('@vorqyne/vorqi-shadow-config'); if (alive) setVorqiBackgroundOn(Boolean(raw && JSON.parse(raw).mode === 'shadow')); } catch {}
       const [{ data: wallet }, { count: unreadCount }, { data: profile }] = await Promise.all([
         supabase.from('coin_wallets').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null),
@@ -51,17 +54,17 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
   }, []));
 
   const items = [
-    ...(role === 'owner' ? [{ icon: 'bed', label: 'Veyra fotel', detail: 'Csak OWNER - Veyra figyel, közösségi tér', route: '/veyra-fotel', coin: false, color: '#EFD59A' }, { icon: 'hardware-chip', label: 'VORQI háttér mód', detail: 'Csak OWNER - alapból ki, shadow javaslatok', route: '/vorqi-owner', coin: false, color: '#BFE0EE' }, { icon: 'clipboard', label: 'Naplózások', detail: 'Minden jogosult részére szóló naplója', route: '/moderation-log', coin: false, color: '#EFD59A' }] : []),
-    { icon: 'person', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#F1F6FB' },
-    { icon: 'logo-bitcoin', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#FFDA78' },
-    { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok', route: '/frames', coin: false, color: '#FFDA78' },
-    { icon: 'card', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, devizaszámlára', route: '/payouts', coin: false, color: '#F1F6FB' },
-    { icon: 'gift', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az előzőekből', route: '/gifts', coin: false, color: '#C6932C' },
-    { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#F1F6FB' },
-    { icon: 'settings', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#F1F6FB' },
-    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : tr("Nincs új értesítés"), route: '/notifications', coin: false, color: '#F1F6FB' },
-    { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#BFE0EE' },
-    { icon: 'trophy-outline', label: 'Ranglista és szintem', detail: 'LV1–100 · küldetések, jelvények, ranglista', route: '/leaderboard', coin: false, color: '#EFD59A' },
+    ...(role === 'owner' ? [{ icon: 'bed', label: 'Veyra fotel', detail: 'Csak OWNER - Veyra figyel, közösségi tér', route: '/veyra-fotel', coin: false, color: '#F5B041' }, { icon: 'hardware-chip', label: 'VORQI háttér mód', detail: vorqiBackgroundOn ? 'Csak OWNER - BEKAPCSOLVA, shadow javaslatok' : 'Csak OWNER - KIKAPCSOLVA, shadow javaslatok', route: '/vorqi-owner', coin: false, color: '#00FFFF' }, { icon: 'clipboard', label: 'Naplózások', detail: 'Minden jogosult részére szóló naplója', route: '/moderation-log', coin: false, color: '#F5B041' }] : []),
+    { icon: 'person', label: 'Saját profil', detail: 'Profiladatok és bemutatkozás', route: '/profile-edit', coin: false, color: '#FFFFFF' },
+    { icon: 'logo-bitcoin', label: 'COIN egyenleg', detail: coinBalance === null ? tr("Bejelentkezés szükséges") : unlimitedCoins ? tr("∞ COIN · LIVE ajándékokhoz") : coinBalance.toLocaleString('hu-HU') + ' COIN · LIVE ajándékokhoz', route: '/wallet', coin: true, color: '#F5B041' },
+    { icon: 'sparkles-outline', label: 'VORQYNE COIN extra', detail: 'Keretek, szerencsekerék, játékok', route: '/frames', coin: false, color: '#FF2A85' },
+    { icon: 'card', label: 'Egyenleg kiutalása', detail: 'Kiutalás bankszámlára, devizaszámlára', route: '/payouts', coin: false, color: '#FFFFFF' },
+    { icon: 'gift', label: 'LIVE ajándékok', detail: 'LIVE ajándékok az előzőekből', route: '/gifts', coin: false, color: '#FF2A85' },
+    { icon: 'bar-chart-outline', label: 'Bevételeim', detail: 'Alkotói központ és kimutatások', route: '/creator-center', coin: false, color: '#A855F7' },
+    { icon: 'settings', label: 'Beállítások', detail: 'Fiók, adatvédelem és megjelenés', route: '/settings', coin: false, color: '#FFFFFF' },
+    { icon: 'notifications-outline', label: 'Értesítések', detail: unreadNotifications ? unreadNotifications + ' olvasatlan' : tr("Nincs új értesítés"), route: '/notifications', coin: false, color: '#FF2A85' },
+    { icon: 'stats-chart-outline', label: 'Statisztika', detail: 'Profil- és tartalomstatisztikák', route: '/stats', coin: false, color: '#00FFFF' },
+    { icon: 'trophy-outline', label: 'Ranglista és szintem', detail: 'LV1–100 · küldetések, jelvények, ranglista', route: '/leaderboard', coin: false, color: '#F5B041' },
   ];
 
   return (
@@ -86,7 +89,7 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
         <View style={{ borderRadius: 18, padding: 16, marginBottom: 12, backgroundColor: 'rgba(15,23,42,0.75)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.4)' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ width: 72, height: 72, borderRadius: 16, borderWidth: 1.5, shadowColor: '#F5C563', shadowOpacity: 0.5, shadowRadius: 14, elevation: 6, borderColor: '#F5C563', backgroundColor: '#0D1126', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {displayAvatarUri({ role, username, avatar_url: avatarUrl }) && role !== 'owner' ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 72, height: 72 }} /> : <BrandMark size={54} />}
+              {displayAvatarUri({ role, username, avatar_url: avatarUrl }) ? <Image source={{ uri: displayAvatarUri({ role, username, avatar_url: avatarUrl })! }} style={{ width: 72, height: 72 }} /> : <BrandMark size={54} />}
             </View>
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 23, fontWeight: '900' }}>{displayName}</Text>
@@ -106,14 +109,14 @@ export default function ProfileMenu() { const tr=useTr(); const t=useT();
           return (
             <TouchableOpacity key={item.label} onPress={() => router.push(item.route as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={item.label}
               style={{ minHeight: 80, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13, borderRadius: 17, backgroundColor: 'rgba(15,23,42,0.75)', borderWidth: isVorqi ? 1.5 : 1, borderColor: isVorqi ? 'rgba(245,197,99,0.85)' : 'rgba(168,85,247,0.35)', marginBottom: 10, shadowColor: isVorqi ? '#F5C563' : '#000000', shadowOpacity: isVorqi ? 0.45 : 0.25, shadowRadius: 14, elevation: isVorqi ? 7 : 3 }}>
-              {item.coin ? <View style={{ width: 38, alignItems: 'center' }}><CoinMark size={36} /></View> : <View style={{ width: 38, alignItems: 'center' }}><Ionicons name={item.icon as any} size={32} color={item.label === 'Beállítások' ? '#B9C2DC' : '#F5C563'} /></View>}
+              {item.coin ? <View style={{ width: 38, alignItems: 'center' }}><CoinMark size={36} /></View> : <View style={{ width: 38, alignItems: 'center' }}><Ionicons name={item.icon as any} size={32} color={item.color} /></View>}
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: '#FAFCFE', fontSize: 17.5, fontWeight: '800' }}>{item.label}</Text>
                 <Text numberOfLines={2} style={{ color: '#B9C2DC', fontSize: 13, lineHeight: 18, marginTop: 3 }}>{item.detail}</Text>
               </View>
               {isVorqi ? (
-                <View style={{ width: 58, height: 32, borderRadius: 16, backgroundColor: 'rgba(245,197,99,0.28)', borderWidth: 1, borderColor: 'rgba(245,197,99,0.7)', justifyContent: 'center', paddingHorizontal: 3 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, alignSelf: 'flex-end', backgroundColor: '#F5C563' }} />
+                <View style={{ width: 58, height: 32, borderRadius: 16, backgroundColor: vorqiBackgroundOn ? 'rgba(245,176,65,0.28)' : 'rgba(15,23,42,0.88)', borderWidth: 1, borderColor: vorqiBackgroundOn ? '#F5B041' : 'rgba(255,255,255,0.18)', justifyContent: 'center', paddingHorizontal: 3 }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, alignSelf: vorqiBackgroundOn ? 'flex-end' : 'flex-start', backgroundColor: vorqiBackgroundOn ? '#F5B041' : '#64748B' }} />
                 </View>
               ) : <Ionicons name="chevron-forward" size={23} color="#F5C563" />}
             </TouchableOpacity>

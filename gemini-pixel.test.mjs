@@ -65,7 +65,7 @@ test('Gemini menükép: fejléc elválasztó, identitáskártya, sorok, VORQI ka
   assert.match(s, /width: 72, height: 72, borderRadius: 16/);
   assert.match(s, /minHeight: 80/);
   assert.match(s, /width: 58, height: 32, borderRadius: 16/);
-  assert.match(s, /Csak OWNER - alapból ki, shadow javaslatok/);
+  assert.match(s, /Csak OWNER - KIKAPCSOLVA, shadow javaslatok/);
 });
 
 test('Videóhiba-javítás: háttérfolt nincs, dokk plusz képernyőnként, kiválasztott finom', () => {
@@ -177,4 +177,14 @@ test('Gemini JSON tokenek, UI kit, strukturált VORQI és OWNER háttér', () =>
   assert.match(brand, /#FF2E93/);
   assert.match(brand, /#9D4EDD/);
   assert.match(brand, /#00E5FF/);
+});
+
+test('Gemini ProfileMenu: valódi VORQI kapcsolóállapot és ikon színek', () => {
+  const menu = read('./profile-menu.tsx');
+  assert.match(menu, /@vorqyne\/vorqi-shadow-config/);
+  assert.match(menu, /vorqiBackgroundOn \? 'Csak OWNER - BEKAPCSOLVA/);
+  assert.match(menu, /KIKAPCSOLVA, shadow javaslatok/);
+  assert.match(menu, /color=\{item\.color\}/);
+  assert.doesNotMatch(menu, /role !== 'owner' \? <Image/);
+  assert.match(menu, /paddingBottom: 140/);
 });
