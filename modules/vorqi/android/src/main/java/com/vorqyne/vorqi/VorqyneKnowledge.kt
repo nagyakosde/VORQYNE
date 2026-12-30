@@ -541,15 +541,15 @@ object VorqyneKnowledge {
                 "meg, és értesítést kérhetsz a LIVE-jairól a Beállításokban."
         ),
         KnowledgeEntry(
-            id = "owner-nagyakos",
+            id = "vorqyne-csapat",
             title = "Ki készíti a VORQYNE-t",
             keywords = listOf(
-                "ki kesziti", "tulajdonos", "owner", "nagyakos", "fejleszto",
+                "ki kesziti", "fejleszto",
                 "keszito", "csapat"
             ),
             status = "tesztelés alatt",
-            content = "A VORQYNE-t Ákos és csapata fejleszti; Ákos felhasználóneve az " +
-                "appban @nagyakos. A VORQYNE egyedi tervezésű, nem a TikTok másolata: " +
+            content = "A VORQYNE-t a VORQYNE csapata fejleszti. A VORQYNE egyedi " +
+                "tervezésű, nem a TikTok másolata: " +
                 "saját neon arculata, profilkép-keretei, szerencsekereke és " +
                 "GEMSTORM játéka van."
         ),

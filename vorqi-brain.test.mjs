@@ -94,3 +94,20 @@ test('felhasználói sík: nincs belső tényblokk, OWNER síkon megmarad', asyn
   assert.doesNotMatch(src, /statusFactBlock/);
   assert.match(src, /commandReplyForPlane\(intent\.command, \{ plane: 'user' \}\)/);
 });
+
+test('belső téma kapu: OWNER/alkotói kérdés felhasználónak nem szivárog', async () => {
+  const { isInternalTopic, userInternalTopicReply } = await import('./lib/vorqiBrain.js');
+  const fs = await import('node:fs');
+  for (const q of ['Ezek OWNER dolgok!', 'Ki készíti a VORQYNE-t?', 'Ki a tulajdonos?', 'Mi a háttér mód?', 'nagyakos ki?'])
+    assert.equal(isInternalTopic(q), true, q);
+  for (const q of ['Ki készítette ezt a videót?', 'Milyen trend pörög?', 'Szia'])
+    assert.equal(isInternalTopic(q), false, q);
+  assert.doesNotMatch(userInternalTopicReply(), /owner|nagyakos|ákos|github|supabase|karantén|háttér/i);
+  // Elavult belső tudásbázis-bejegyzés rendezve mindkét forrásban
+  const json = fs.readFileSync(new URL('./modules/vorqi/android/src/main/assets/vorqyne-knowledge.json', import.meta.url), 'utf8');
+  const kt = fs.readFileSync(new URL('./modules/vorqi/android/src/main/java/com/vorqyne/vorqi/VorqyneKnowledge.kt', import.meta.url), 'utf8');
+  assert.doesNotMatch(json, /nagyakos/);
+  assert.doesNotMatch(kt, /nagyakos/);
+  const src = fs.readFileSync(new URL('./vorqi.tsx', import.meta.url), 'utf8');
+  assert.match(src, /isInternalTopic\(value\)/);
+});
