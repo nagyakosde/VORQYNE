@@ -670,8 +670,11 @@ export default function VorqiScreen() {
           </View>
         ) : null}
 
-        {/* Beviteli pill — Gemini referencia: mikrofon + Hangminta, mező, hullám/küldés */}
-        <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: keyboardHeight > 0 ? Math.max(10, insets.bottom + 6) : 92 }}>
+        {/* Beviteli pill — Gemini referencia: mikrofon + Hangminta, mező, hullám/küldés.
+            Alsó távolság = dokk alja (max(14, insets.bottom+6)) + dokkmagasság (64) + 12 rés,
+            különben a dokk belóg a beviteli sávba (Ákos S23, 2026-12-30). Billentyűzetnél
+            a dokk eltűnik, a KeyboardSafeView emeli a sávot a billentyűzet fölé. */}
+        <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: keyboardHeight > 0 ? Math.max(10, insets.bottom + 6) : Math.max(14, insets.bottom + 6) + 64 + 12 }}>
           <LinearGradient colors={['#00FFFF', '#A855F7', '#FF2A85']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 34, padding: 1.5 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 33, backgroundColor: '#0D1126', paddingHorizontal: 12, paddingVertical: 8 }}>
               <TouchableOpacity onPress={startDictation} accessibilityLabel={t('voice_dictation')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
