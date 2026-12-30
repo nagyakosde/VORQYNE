@@ -74,14 +74,15 @@ test('memória-tűzfal: user sík nem írhat közös/OWNER memóriát', () => {
   const r = validateVorqiOutput({ memory_update: { shared_notes: ['a'], owner_only_notes: ['b'], mark_done: ['task-1', 'rossz id!'] } }, USER);
   assert.deepEqual(r.memory_update.shared_notes, []);
   assert.deepEqual(r.memory_update.owner_only_notes, []);
-  assert.deepEqual(r.memory_update.mark_done, ['task-1']);
+  assert.deepEqual(r.memory_update.mark_done, []);
 });
 
 test('jóváhagyás nem hamisítható proposal flagekkel', () => {
   const forged = { status: 'approved', approved_by_owner: true, verified_by_veyra: true, testsPassed: true, ownerApprovedAt: '2026-12-29', veyraReviewedAt: '2026-12-29' };
   assert.equal(canPromoteProposal(forged, {}), false);
   assert.equal(canPromoteProposal(forged, { ownerApproved: true, veyraReviewed: true }), false);
-  assert.equal(canPromoteProposal(forged, { ownerApproved: true, veyraReviewed: true, testsPassed: true }), true);
+  assert.equal(canPromoteProposal(forged, { ownerApproved: true, veyraReviewed: true, testsPassed: true }), false);
+  assert.equal(canPromoteProposal(forged, { ownerApproved: true, veyraReviewed: true, testsPassed: true, evidence: { ownerDecisionId: 'owner-decision-1', veyraReviewId: 'veyra-review-1', testRunId: 'ci-run-803', commitSha: '276f52a5ecdb071ec895c17a6bde7ad1b8925633' } }), true);
   assert.equal(canPromoteProposal({ status: 'quarantined' }, { ownerApproved: true, veyraReviewed: true, testsPassed: true }), false);
   assert.equal(canPromoteProposal({ status: 'rejected_by_owner' }, { ownerApproved: true, veyraReviewed: true, testsPassed: true }), false);
 });
@@ -116,7 +117,7 @@ test('gateProposals külön accepted/quarantinedItems, allowed jelöléssel', ()
   assert.equal(r.accepted.length, 1); assert.equal(r.accepted[0].allowed, true);
   assert.equal(r.quarantinedItems.length, 1); assert.equal(r.quarantinedItems[0].allowed, false);
   assert.equal(r.quarantinedItems[0].status, 'quarantined');
-  assert.equal(r.quarantined, 1); assert.equal(r.gate, 'vorqi-controller-v2');
+  assert.equal(r.quarantined, 1); assert.equal(r.gate, 'vorqi-controller-v9'); assert.equal('detail' in r.quarantinedItems[0], false);
 });
 
 test('titokszűrés normalizálással: URL/Unicode/Base64/Hex trükk blokk', () => {
@@ -149,4 +150,13 @@ test('URL és fetch policy: port/punycode tilos, redirect manual ellenőrzéssel
   assert.equal(isSafeFinalUrl('https://127.0.0.1/admin'), false);
   assert.equal(isSafeFinalUrl('https://docs.expo.dev/x'), true);
   assert.equal(isSafeFinalUrl(''), true);
+});
+
+
+test('Gemini javított controller v9: kötelező arg, enum, USER tűzfal, karanténjel', () => {
+  assert.equal(validateVorqiOutput({ action: { tool: 'search_approved_kb', args: {} } }, USER).ok, false);
+  assert.equal(validateVorqiOutput({ action: { tool: 'flag_for_review', args: { target_type: 'database', target_id: 'x', reason: 'y' } } }, BG).ok, false);
+  assert.equal(validateVorqiOutput({ action: { tool: 'fetch_web_quarantine', quarantine: false, args: { url: 'https://example.com' } } }, BG).ok, false);
+  assert.equal(validateVorqiOutput({ proposal_file: { title: 'x' } }, USER).ok, false);
+  assert.equal(validateVorqiOutput({ self_state: { confidence: 'high' } }, BG).ok, false);
 });
