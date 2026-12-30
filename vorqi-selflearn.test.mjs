@@ -46,9 +46,11 @@ test('gyűjtés injektált fetch-csel, hibás forrás nem állítja meg', async 
 });
 
 test('jóváhagyott tudásbázis: Expo + React Native, Ákos+Veyra, kód nélkül', () => {
-  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 4);
+  assert.equal(VORQI_APPROVED_KNOWLEDGE.length, 5);
   const urls = VORQI_APPROVED_KNOWLEDGE.map(k => k.sourceUrl);
   assert.ok(urls.includes('https://docs.expo.dev/versions/latest/sdk/updates/'));
+  assert.ok(urls.includes('https://docs.expo.dev/eas-update/introduction/'), 'Expo Update bevezetés jóváhagyott tudás');
+  assert.equal(new Set(urls).size, urls.length, 'nincs duplikált jóváhagyott forrás');
   assert.ok(urls.includes('https://reactnative.dev/docs/getting-started'));
   assert.ok(urls.includes('https://docs.github.com/en/actions'));
   assert.ok(urls.includes('https://developer.mozilla.org/en-US/docs/Web/JavaScript'));
