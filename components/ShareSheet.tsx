@@ -15,8 +15,8 @@ export default function ShareSheet({visible,onClose,actions,people}:{visible:boo
  //     mellett a ScrollView a tartalom szélességét rosszul méri, ettől
  //     csúszik el a kezdőpozíció) — a térközt az elemek jobb margója adja;
  //  2) kinyitáskor mindkét listát kifejezetten az elejére (x=0) állítjuk.
- const peopleScrollRef=useRef<ScrollView>(null);
- const actionsScrollRef=useRef<ScrollView>(null);
+ const peopleScrollRef=useRef<any>(null);
+ const actionsScrollRef=useRef<any>(null);
  useEffect(()=>{
   if(!visible)return;
   const t=setTimeout(()=>{
