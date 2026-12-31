@@ -35,10 +35,10 @@ test('méretek és animáció a spec szerint', () => {
   assert.ok(compact.outerGlowPadding < 44 * 0.22);
 });
 
-test('komponens: csak külső réteg forog, belső átlátszó, pipa nincs beleégetve', () => {
+test('komponens: videó animáció átlátszó háttérrel, pipa nincs beleégetve', () => {
   const src = readFileSync(new URL('./components/OwnerNeonAuraFrame.tsx', import.meta.url), 'utf8');
-  assert.match(src, /Easing\.linear/);
-  assert.match(src, /Animated\.loop/);
+  assert.match(src, /autoplay=\{!reducedMotion\}/);
+  assert.match(src, /backgroundColor: 'transparent'/);
   assert.match(src, /reduceMotion/);
   assert.doesNotMatch(src, /verified-check|#FFFFFF.*fill.*rect|backgroundColor:\s*'#fff/i);
   const avatar = readFileSync(new URL('./components/AvatarWithFrame.tsx', import.meta.url), 'utf8');
@@ -49,11 +49,13 @@ test('komponens: csak külső réteg forog, belső átlátszó, pipa nincs bele�
 test('tényleges referencia artwork, nem kódból rajzolt gyűrű', () => {
   const src = readFileSync(new URL('./components/OwnerNeonAuraFrame.tsx', import.meta.url), 'utf8');
   assert.match(src, /ownerNeonAuraArtwork/);
-  assert.match(src, /ownerNeonAuraGlow/);
   assert.doesNotMatch(src, /SegmentedRing|react-native-svg/);
   const art = readFileSync(new URL('./components/OwnerFrameArtwork.ts', import.meta.url), 'utf8');
-  assert.match(art, /data:image\/webp;base64,UklGR/);
-  assert.ok(art.length > 200000);
+  assert.match(art, /data:image\/webp;base64,/);
+  assert.match(art, /OwnerFrameAnimPart0/);
+  const part0 = readFileSync(new URL('./components/OwnerFrameAnimPart0.ts', import.meta.url), 'utf8');
+  assert.match(part0, /UklGR/);
+  assert.ok(part0.length > 400000);
 });
 
 test('Lángörvény érintetlen: prem1 mapping és ár változatlan', () => {
