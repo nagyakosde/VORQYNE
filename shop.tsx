@@ -446,7 +446,7 @@ export default function Shop() { const tr=useTr();
         {showHelp && (
           <View style={{marginBottom: 18, backgroundColor: C.panel, borderRadius: 24, padding: 16, shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
             <Text style={{color:C.white, fontSize: 19, fontWeight: '900', marginBottom: 4}}>{tr("Webshop Súgó / Infó")}</Text>
-            <Text style={{color:C.muted, lineHeight: 19, marginBottom: 12}}>{tr("Szállítás, gyártás, hibás termék és visszaküldés — a gyártó jelenlegi szabályai alapján, röviden.")}</Text>
+            <Text style={{color:C.muted, lineHeight: 19, marginBottom: 12}}>{tr("Szállítás, gyártás, hibás termék és visszaküldés — a rendelés menete, röviden.")}</Text>
             {SHOP_HELP_SECTIONS.map((section) => {
               const open = openHelpId === section.id;
               return (
@@ -750,7 +750,7 @@ export default function Shop() { const tr=useTr();
         <VorqyneDialog
           visible={checkoutDialog}
           title="A rendelés még nem éles"
-          message="A kosarad megmarad. A valódi fizetés és rendelés a Gewerbe-bejelentés, az ELSTER adóügyi regisztráció és a biztonságos szerveroldali Stripe–Printful kapcsolat után nyílik meg."
+          message="A kosarad megmarad. A VORQYNE Webshop hamarosan indul; a valódi fizetés és rendelés az indulástól lesz elérhető."
           options={[{label: 'Értem', icon: 'checkmark-circle-outline', onPress: () => {}}]}
           onClose={() => setCheckoutDialog(false)}
         />
