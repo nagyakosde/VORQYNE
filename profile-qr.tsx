@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -7,44 +7,113 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Share,
+  Image,
   useWindowDimensions,
 } from 'react-native';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { C } from '@/lib/theme';
 import { GlassCard } from '@/components/PremiumUI';
-import ProfileQrCard, {
-  PROFILE_QR_CARD_WIDTH,
-  PROFILE_QR_CARD_HEIGHT,
-} from '@/components/ProfileQrCard';
+import { supabase } from './supabase';
+import { formatProfileHandle } from '@/lib/profileName';
+import ProfileQrCard from '@/components/ProfileQrCard';
 import { buildProfileLink } from '@/lib/profileQr';
 
-// QR-profil képernyő (Ákos kérése, 2026-12-31): a saját profil felületén
-// a „QR-profilom" gomb ide visz. A kártyán lévő QR-kód a felhasználó
-// SAJÁT profiljának egyedi deep linkjét kódolja
-// (vorqyne://creator-profile?userId=...), beolvasva közvetlenül az
-// illető profilja nyílik meg — nem az app általános linkje.
-//
-// Megosztás: a „Kép megosztása" a kártya SVG-jéből PNG-képet készít
-// (react-native-svg toDataURL, natív modul nélkül), fájlba írja
-// (expo-file-system legacy, a telepített build része) és a rendszer
-// megosztólapjára adja képként; ha bármelyik lépés nem elérhető, a
-// megosztás szövegként megy a deep linkkel, hogy Androidon is minden
-// külső app megkapja legalább a profil linkjét. A „Link megosztása"
-// mindig a szöveges utat használja.
+// QR-profil képernyő (Ákos kérése és javított sablonja, 2026-12-31):
+// a saját profil felületén a „QR-profilom" gomb ide visz. A képernyő
+// felépítése a javított sablon szerinti: felül a sablon-kép (valódi QR,
+// valódi @név, valódi profilkép — a sablon helykitöltő felirata sosem
+// jelenik meg, a név paraméter hiányában a profiles táblából töltődik),
+// alatta működő megosztási lehetőségek:
+//   - ikonsor (Messenger, Facebook, Instagram, TikTok, WhatsApp,
+//     megosztás-nyíl): minden ikon a rendszer-megosztót nyitja a kész
+//     képpel, ahol a felhasználó kiválasztja a célappot (közvetlen,
+//     képet is átvivő app-útvonal ezekhez nincs, ezért a rendszer-
+//     megosztó az irányadó);
+//   - MEGOSZTÁS gomb: rendszer-megosztás a kész képpel;
+//   - LINK MÁSOLÁSA gomb: a profil egyedi deep linkjét másolja a
+//     vágólapra (vorqyne://creator-profile?userId=... — kifejezetten a
+//     saját profilra mutat, nem az app általános linkje).
+// A kép exportja a kártya SVG-jéből készül PNG-be (react-native-svg
+// toDataURL, natív modul nélkül), fájlba írva (expo-file-system legacy)
+// kerül a megosztólapra; ha a képút bármely lépése nem elérhető, a
+// megosztás szövegként megy a deep linkkel.
+// Az ikonsor a repó saját rétegelt ikonrendszerét használja (a fő
+// képernyőkön csak ez engedélyezett): Messenger = send (papírrepülő),
+// Facebook = a valódi logo-facebook modul, Instagram = camera,
+// TikTok = music, WhatsApp = chatbubble, megosztás = share (a sablon
+// görbe nyila). Alattuk felirat teszi egyértelművé, melyik appot jelölik.
+const SHARE_APPS: Array<{
+  key: string;
+  label: string;
+  icon: string;
+  color: string;
+}> = [
+  { key: 'messenger', label: 'Messenger', icon: 'send', color: '#22D3EE' },
+  { key: 'facebook', label: 'Facebook', icon: 'logo-facebook', color: '#60A5FA' },
+  { key: 'instagram', label: 'Instagram', icon: 'camera', color: '#EC4899' },
+  { key: 'tiktok', label: 'TikTok', icon: 'music', color: '#FAFCFE' },
+  { key: 'whatsapp', label: 'WhatsApp', icon: 'chatbubble', color: '#22C55E' },
+  { key: 'share', label: 'Megosztás', icon: 'share', color: '#F59E0B' },
+];
+
 export default function ProfileQr() {
-  const params = useLocalSearchParams<{ userId?: string; username?: string }>();
+  const params = useLocalSearchParams<{
+    userId?: string;
+    username?: string;
+    avatarUrl?: string;
+    owner?: string;
+  }>();
   const userId = params.userId ?? '';
-  const username = params.username || '@felhasználó';
+  const [fetched, setFetched] = useState<{
+    username: string;
+    avatarUrl: string | null;
+    isOwner: boolean;
+  } | null>(null);
+  const username = params.username || fetched?.username || '';
+  const avatarUrl = params.avatarUrl || fetched?.avatarUrl || null;
+  const isOwner = params.owner === '1' || !!fetched?.isOwner;
   const { width: windowWidth } = useWindowDimensions();
   const cardRef = useRef<any>(null);
   const [busy, setBusy] = useState(false);
   const [errorText, setErrorText] = useState('');
+  const [copyState, setCopyState] = useState<'idle' | 'done' | 'manual'>('idle');
 
   const link = useMemo(() => buildProfileLink(Linking.createURL, userId), [userId]);
   const shareMessage = `Csatlakozz hozzám a VORQYNE-on: ${username}\n${link}`;
-  const cardWidth = Math.min(windowWidth - 36, 340);
+  const cardWidth = Math.min(windowWidth - 36, 360);
+
+  // Ha a navigációs paraméterekből hiányzik a valódi @név vagy a
+  // profilkép, a profiles táblából töltjük be — a sablon helykitöltő
+  // szövege így sosem jelenhet meg.
+  useEffect(() => {
+    if (!userId || (params.username && params.avatarUrl)) return;
+    let alive = true;
+    void supabase
+      .from('profiles')
+      .select('username,display_name,avatar_url,role')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        setFetched({
+          username: formatProfileHandle(data),
+          avatarUrl: data.role === 'owner' ? null : data.avatar_url || null,
+          isOwner: data.role === 'owner',
+        });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId, params.username, params.avatarUrl]);
+
+  // A profilképet előre betöltjük, hogy a kártya SVG-exportjában (a
+  // megosztott PNG-ben) is élesen benne legyen, ne utólag töltődjön.
+  useEffect(() => {
+    if (avatarUrl) void Image.prefetch(avatarUrl).catch(() => undefined);
+  }, [avatarUrl]);
 
   function exportCardPng(): Promise<string | null> {
     return new Promise((resolve) => {
@@ -53,7 +122,8 @@ export default function ProfileQr() {
       try {
         node.toDataURL(
           (base64: string) => resolve(base64 || null),
-          { width: PROFILE_QR_CARD_WIDTH, height: PROFILE_QR_CARD_HEIGHT },
+          // Éles export: a sablon arányában, 1080 px szélességgel.
+          { width: 1080, height: 1212 },
         );
       } catch {
         resolve(null);
@@ -90,17 +160,38 @@ export default function ProfileQr() {
           : { title: 'VORQYNE QR-profilom', message: shareMessage },
       );
     } catch {
-      setErrorText('A megosztás nem sikerült. Próbáld a link megosztását.');
+      setErrorText('A megosztás nem sikerült. Próbáld újra.');
     } finally {
       setBusy(false);
     }
   }
 
-  async function shareLink() {
+  async function copyLink() {
+    if (!link) return;
     try {
-      await Share.share({ title: 'VORQYNE QR-profilom', message: shareMessage });
+      // Elsődlegesen az expo-clipboard (ha egy későbbi buildben elérhető),
+      // egyébként a React Native magban lévő Clipboard — mindkettő
+      // védelemmel, hogy hiányzó natív modulnál se omoljon össze.
+      let copied = false;
+      try {
+        const EC: any = require('expo-clipboard');
+        if (EC && typeof EC.setStringAsync === 'function') {
+          await EC.setStringAsync(link);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      if (!copied) {
+        const RN: any = require('react-native');
+        if (RN.Clipboard && typeof RN.Clipboard.setString === 'function') {
+          RN.Clipboard.setString(link);
+          copied = true;
+        }
+      }
+      setCopyState(copied ? 'done' : 'manual');
     } catch {
-      setErrorText('A megosztás nem sikerült.');
+      setCopyState('manual');
     }
   }
 
@@ -132,6 +223,11 @@ export default function ProfileQr() {
               <Text style={{ color: '#121212', fontWeight: '900' }}>Bejelentkezés</Text>
             </TouchableOpacity>
           </GlassCard>
+        ) : !username ? (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator color="#F59E0B" />
+            <Text style={{ color: C.muted, marginTop: 12 }}>A profilod betöltése…</Text>
+          </View>
         ) : (
           <>
             <Text style={{ color: C.muted, lineHeight: 21 }}>
@@ -140,8 +236,145 @@ export default function ProfileQr() {
             </Text>
 
             <View style={{ alignItems: 'center', marginTop: 20 }}>
-              <ProfileQrCard ref={cardRef} userId={userId} username={username} width={cardWidth} />
+              <ProfileQrCard
+                ref={cardRef}
+                userId={userId}
+                username={username}
+                avatarUrl={avatarUrl}
+                isOwner={isOwner}
+                width={cardWidth}
+              />
             </View>
+
+            {/* Ikonsor a sablon szerint: a célapp a rendszer-megosztóban választható */}
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                marginTop: 22,
+                paddingHorizontal: 2,
+              }}
+            >
+              {SHARE_APPS.map((app) => (
+                <TouchableOpacity
+                  key={app.key}
+                  onPress={() => void shareImage()}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Megosztás: ${app.label}`}
+                  style={{ alignItems: 'center', width: 54 }}
+                >
+                  <View
+                    style={{
+                      width: 50,
+                      height: 50,
+                      borderRadius: 25,
+                      backgroundColor: C.panel,
+                      borderWidth: 1,
+                      borderColor: 'rgba(226,232,240,0.16)',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name={app.icon} size={23} color={app.color} />
+                  </View>
+                  <Text style={{ color: C.muted, fontSize: 9.5, marginTop: 5 }} numberOfLines={1}>
+                    {app.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* MEGOSZTÁS / LINK MÁSOLÁSA gombok a sablon szerint */}
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+              <TouchableOpacity
+                onPress={() => void shareImage()}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel="Megosztás"
+                style={{ flex: 1, opacity: busy ? 0.6 : 1 }}
+              >
+                <LinearGradient
+                  colors={['#22D3EE', '#9D4EDD', '#EC4899']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{ borderRadius: 15, padding: 1.6 }}
+                >
+                  <View
+                    style={{
+                      backgroundColor: '#0D1326',
+                      borderRadius: 13.5,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      paddingVertical: 14,
+                    }}
+                  >
+                    {busy ? (
+                      <ActivityIndicator color="#FAFCFE" size="small" />
+                    ) : (
+                      <Ionicons name="share" size={19} color="#FAFCFE" />
+                    )}
+                    <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 14 }}>
+                      MEGOSZTÁS
+                    </Text>
+                  </View>
+                </LinearGradient>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => void copyLink()}
+                accessibilityRole="button"
+                accessibilityLabel="Link másolása"
+                style={{ flex: 1 }}
+              >
+                <LinearGradient
+                  colors={['#22D3EE', '#9D4EDD', '#EC4899']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{ borderRadius: 15, padding: 1.6 }}
+                >
+                  <View
+                    style={{
+                      backgroundColor: '#0D1326',
+                      borderRadius: 13.5,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      paddingVertical: 14,
+                    }}
+                  >
+                    <Ionicons
+                      name={copyState === 'done' ? 'checkmark' : 'link'}
+                      size={19}
+                      color="#FAFCFE"
+                    />
+                    <Text style={{ color: '#FAFCFE', fontWeight: '900', fontSize: 14 }}>
+                      LINK MÁSOLÁSA
+                    </Text>
+                  </View>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+
+            {copyState === 'done' && (
+              <Text style={{ color: '#34D399', marginTop: 12, textAlign: 'center', fontSize: 13 }}>
+                A profilod linkje a vágólapra másolva.
+              </Text>
+            )}
+            {copyState === 'manual' && (
+              <Text style={{ color: '#EFD69B', marginTop: 12, textAlign: 'center', fontSize: 13, lineHeight: 19 }}>
+                A közvetlen másolás ezen a verzión nem érhető el — tartsd nyomva az alábbi
+                linket, és másold ki kézzel.
+              </Text>
+            )}
+            {!!errorText && (
+              <Text style={{ color: '#EFD69B', marginTop: 12, textAlign: 'center' }}>
+                {errorText}
+              </Text>
+            )}
 
             <Text
               selectable
@@ -149,54 +382,6 @@ export default function ProfileQr() {
             >
               {link}
             </Text>
-
-            {!!errorText && (
-              <Text style={{ color: '#EFD69B', marginTop: 12, textAlign: 'center' }}>
-                {errorText}
-              </Text>
-            )}
-
-            <TouchableOpacity
-              disabled={busy}
-              onPress={() => void shareImage()}
-              style={{
-                backgroundColor: '#F59E0B',
-                borderRadius: 16,
-                padding: 16,
-                alignItems: 'center',
-                marginTop: 20,
-                opacity: busy ? 0.6 : 1,
-              }}
-            >
-              {busy ? (
-                <ActivityIndicator color="#121212" />
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Ionicons name="image-outline" size={20} color="#121212" />
-                  <Text style={{ color: '#121212', fontWeight: '900', fontSize: 16 }}>
-                    Kép megosztása
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => void shareLink()}
-              style={{
-                backgroundColor: C.panel,
-                borderRadius: 16,
-                padding: 16,
-                alignItems: 'center',
-                marginTop: 10,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="link-outline" size={20} color={C.white} />
-                <Text style={{ color: C.white, fontWeight: '900', fontSize: 16 }}>
-                  Link megosztása
-                </Text>
-              </View>
-            </TouchableOpacity>
           </>
         )}
       </ScrollView>

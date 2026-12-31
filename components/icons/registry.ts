@@ -24,6 +24,7 @@ import { HeartIcon } from './HeartIcon';
 import { HomeIcon } from './HomeIcon';
 import { ImageIcon } from './ImageIcon';
 import { LayersIcon } from './LayersIcon';
+import { LinkIcon } from './LinkIcon';
 import { LockIcon } from './LockIcon';
 import { LogOutIcon } from './LogOutIcon';
 import { LogoAppleIcon } from './LogoAppleIcon';
@@ -110,6 +111,7 @@ export const iconRegistry: Record<string, IconShapeComponent> = {
   'level-vorqyne-ikon': LevelVorqyneIkonIcon,
   'leaderboard': TrophyIcon,
   'checkbox': CheckmarkIcon,
+  'link': LinkIcon,
   'lock': LockIcon,
   'lock-closed': LockIcon,
   'shield': ShieldIcon,

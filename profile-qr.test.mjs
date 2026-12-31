@@ -81,31 +81,102 @@ test('a képernyő a saját profil deep linkjét építi Linking.createURL-lel',
   assert.match(card, /getQrMatrix\(link\)/);
 });
 
-test('a kártya VORQYNE témájú: eredeti logó, QR, alatta a @név', () => {
+test('a kártya Ákos sablonját követi: logó, cím, profilképes sáv, QR-keret, alsó sáv, lábléc', () => {
   const card = read('./components/ProfileQrCard.tsx');
-  // Az eredeti szárnyas V a változatlan productLogo fájlból jön.
+  // Az eredeti szárnyas V a változatlan productLogo fájlból jön (a sablon
+  // AI-logója csak elrendezési referencia).
   assert.match(card, /import \{ productLogo \} from '\.\/ProductLogo'/);
   assert.match(card, /href=\{productLogo\.uri\}/);
-  assert.match(card, /VORQYNE/);
-  assert.match(card, /YOUR WORLD\. YOUR STAGE\./);
-  // A @név a QR-panel UTÁN (alatta) szerepel a kártyán.
-  const qrIdx = card.indexOf('QR_PANEL.y');
+  // A javított sablon szövegei sorrendben: fejléc → cím → sáv → QR → alsó sáv.
+  const parts = [
+    'VORQYNE',
+    'CREATE · CONNECT · INSPIRE',
+    'OSZD MEG A PROFILOD!',
+    'Csatlakozz hozzám a VORQYNE-on!',
+    'OLVASD BE A QR-KÓDOT',
+    'Nézd a videóimat, kövess és pörgessünk együtt!',
+  ];
+  let last = -1;
+  for (const part of parts) {
+    const idx = card.indexOf(part);
+    assert.ok(idx > last, `hiányzó vagy rossz sorrendű sablonelem: ${part}`);
+    last = idx;
+  }
+  // A javított sablonban a VIDEOS / LIVE / COMMUNITY lábléc nincs — nem
+  // kerülhet vissza a kártyára.
+  assert.doesNotMatch(card, /COMMUNITY/);
+  assert.doesNotMatch(card, /VIDEOS/);
+  // A sávban a valódi profilkép körbe vágva és a valódi @név szerepel.
+  assert.match(card, /ClipPath/);
+  assert.match(card, /href=\{avatarUrl\}/);
+  assert.match(card, /\{username\}/);
   const nameIdx = card.indexOf('{username}');
-  assert.ok(qrIdx > -1 && nameIdx > qrIdx, 'a @név a QR alatt van');
+  const qrIdx = card.indexOf('qrModulesToPath');
+  assert.ok(nameIdx > -1 && qrIdx > -1, 'a @név és a QR is a kártyán van');
+});
+
+test('a képernyő átadja a profilképet a kártyának és előtölti az exporthoz', () => {
+  const screen = read('./profile-qr.tsx');
+  assert.match(screen, /avatarUrl=\{avatarUrl\}/);
+  assert.match(screen, /isOwner=\{isOwner\}/);
+  assert.match(screen, /Image\.prefetch\(avatarUrl\)/);
 });
 
 test('megosztás: képként (PNG export + rendszer-megosztás) és linkként is', () => {
   const screen = read('./profile-qr.tsx');
   assert.match(screen, /toDataURL/);
-  assert.match(screen, /Kép megosztása/);
-  assert.match(screen, /Link megosztása/);
   assert.match(screen, /Share\.share/);
   assert.match(screen, /expo-file-system\/legacy/);
 });
 
+test('a képernyőn a sablon ikonsora és a MEGOSZTÁS / LINK MÁSOLÁSA gombok működnek', () => {
+  const screen = read('./profile-qr.tsx');
+  // Ikonsor: Messenger, Facebook, Instagram, TikTok, WhatsApp, megosztás —
+  // a repó rétegelt ikonrendszeréből (a fő képernyőkön csak ez mehet).
+  const pairs = [
+    ['messenger', 'send'],
+    ['facebook', 'logo-facebook'],
+    ['instagram', 'camera'],
+    ['tiktok', 'music'],
+    ['whatsapp', 'chatbubble'],
+    ['share', 'share'],
+  ];
+  for (const [key, icon] of pairs) {
+    assert.match(
+      screen,
+      new RegExp(`key: '${key}', label: '[^']+', icon: '${icon}'`),
+      'hiányzó ikonsor-elem: ' + key,
+    );
+  }
+  assert.doesNotMatch(screen, /@expo\/vector-icons/);
+  // A link ikon új modul a rétegelt rendszerben, regisztrálva.
+  assert.ok(existsSync(new URL('./components/icons/LinkIcon.tsx', import.meta.url)));
+  const registry = read('./components/icons/registry.ts');
+  assert.match(registry, /'link': LinkIcon/);
+  // Mindkét gomb felirata a sablon szerinti.
+  assert.match(screen, /MEGOSZTÁS/);
+  assert.match(screen, /LINK MÁSOLÁSA/);
+  // A LINK MÁSOLÁSA a profil deep linkjét másolja vágólapra (védett hívásokkal).
+  assert.match(screen, /copyLink/);
+  assert.match(screen, /expo-clipboard/);
+  assert.match(screen, /Clipboard\.setString\(link\)/);
+});
+
+test('a helykitöltő @FELHASZNÁLÓNÉV sosem jelenik meg: a név valós forrásból jön', () => {
+  const screen = read('./profile-qr.tsx');
+  const card = read('./components/ProfileQrCard.tsx');
+  assert.doesNotMatch(screen, /FELHASZNÁLÓNÉV/);
+  assert.doesNotMatch(card, /FELHASZNÁLÓNÉV/);
+  assert.doesNotMatch(screen, /'@felhasználó'/);
+  // Paraméter hiányában a profiles táblából töltődik a valódi név.
+  assert.match(screen, /supabase[\s\S]*\.from\('profiles'\)/);
+  assert.match(screen, /formatProfileHandle\(data\)/);
+});
+
 test('a saját profil felületén jól látható QR-profilom gomb van', () => {
   const profile = read('./profile.tsx');
-  assert.match(profile, /pathname: '\/profile-qr', params: \{ userId, username \}/);
+  assert.match(profile, /pathname: '\/profile-qr', params: \{ userId, username, avatarUrl:/);
+  assert.match(profile, /owner: role === 'owner' \? '1' : ''/);
   assert.match(profile, /qr-code-outline/);
   assert.match(profile, /tr\('QR-profilom'\)/);
 });
