@@ -145,8 +145,8 @@ test("shop UI persists cart, uses VORQYNE dialog and has no fake shipping total"
   assert.match(source, /@vorqyne\/shop-cart-v1/);
   assert.match(source, /AsyncStorage\.setItem/);
   assert.match(source, /<VorqyneDialog/);
-  assert.match(source, /Gewerbe-bejelentés/);
-  assert.match(source, /ELSTER adóügyi regisztráció/);
+  assert.match(source, /hamarosan indul/);
+  assert.doesNotMatch(source, /Gewerbe|ELSTER/);
   assert.doesNotMatch(source, /alert\(/);
   assert.doesNotMatch(source, /4\.99|4,99/);
   assert.match(source, /design háttérszín nélkül, csak a szárnyas V logóval/);
