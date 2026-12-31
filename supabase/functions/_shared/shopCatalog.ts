@@ -167,6 +167,54 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       },
     ],
   },
+  {
+    id: "vorqi-kids-t-shirt",
+    printfulProductId: 514679508,
+    name: "VORQI Gyerek Póló",
+    colorOptions: [
+      { id: "white", label: "Fehér", confirmed: true },
+      { id: "black", label: "Fekete", confirmed: true },
+      { id: "navy", label: "Navy", confirmed: true },
+      { id: "azalea", label: "Azalea", confirmed: true },
+    ],
+    colorListPending: false,
+    variants: variants(["XS", "S", "M", "L", "XL"]),
+  },
+  {
+    id: "vorqi-kids-hoodie",
+    printfulProductId: 514693573,
+    name: "VORQI Gyerek Kapucnis",
+    colorOptions: [
+      { id: "white", label: "Fehér", confirmed: true },
+      { id: "black", label: "Fekete", confirmed: true },
+    ],
+    colorListPending: false,
+    variants: variants(["XS", "S", "M", "L", "XL"]),
+  },
+  {
+    id: "winged-v-kids-t-shirt",
+    printfulProductId: 514695683,
+    name: "VORQYNE Gyerek Póló",
+    colorOptions: [
+      { id: "white", label: "Fehér", confirmed: true },
+      { id: "black", label: "Fekete", confirmed: true },
+      { id: "navy", label: "Navy", confirmed: true },
+      { id: "azalea", label: "Azalea", confirmed: true },
+    ],
+    colorListPending: false,
+    variants: variants(["XS", "S", "M", "L", "XL"]),
+  },
+  {
+    id: "winged-v-kids-hoodie",
+    printfulProductId: 514697415,
+    name: "VORQYNE Gyerek Kapucnis",
+    colorOptions: [
+      { id: "white", label: "Fehér", confirmed: true },
+      { id: "black", label: "Fekete", confirmed: true },
+    ],
+    colorListPending: false,
+    variants: variants(["XS", "S", "M", "L", "XL"]),
+  },
 ];
 
 export const SHOP_SHOE_TYPES = [

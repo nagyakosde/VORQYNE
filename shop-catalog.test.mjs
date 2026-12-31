@@ -24,10 +24,10 @@ const {
 } = catalog;
 
 test("shop catalogue has one transparent sticker and exact shoe types", () => {
-  assert.equal(SHOP_PRODUCTS.length, 24);
+  assert.equal(SHOP_PRODUCTS.length, 28);
   assert.deepEqual(
     SHOP_CATEGORIES.map((category) => category.name),
-    ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica", "Táskák", "Nyári"],
+    ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica", "Táskák", "Nyári", "Gyerek"],
   );
   const stickers = SHOP_PRODUCTS.filter((product) => product.categoryId === "stickers");
   assert.equal(stickers.length, 1);
@@ -246,6 +246,7 @@ test("expanded catalogue stays inside each category with real variants", () => {
   assert.equal(expandedCatalogEntries("stickers").length, 2);
   assert.equal(expandedCatalogEntries("bags").length, 2);
   assert.equal(expandedCatalogEntries("summer").length, 1);
+  assert.equal(expandedCatalogEntries("kids").length, 12);
   for (const category of SHOP_CATEGORIES) {
     for (const entry of expandedCatalogEntries(category.id)) {
       assert.equal(entry.product.categoryId, category.id);
@@ -292,6 +293,7 @@ test("full category audit: products, expanded entries and images never mix", () 
     stickers: ["winged-v-sticker-transparent"],
     bags: ["winged-v-cotton-tote", "winged-v-backpack"],
     summer: ["winged-v-beach-towel"],
+    kids: ["vorqi-kids-t-shirt", "vorqi-kids-hoodie", "winged-v-kids-t-shirt", "winged-v-kids-hoodie"],
   };
   const imageOwners = new Map();
   for (const [categoryId, productIds] of Object.entries(expected)) {
@@ -317,7 +319,7 @@ test("full category audit: products, expanded entries and images never mix", () 
       }
     }
   }
-  assert.equal(imageOwners.size, 45);
+  assert.equal(imageOwners.size, 57);
 
   // Each shoe type is isolated: black/white only, one own image per colour,
   // and no image is shared with another shoe type.
@@ -351,6 +353,8 @@ test("full category audit: products, expanded entries and images never mix", () 
   assert.match(source, /selectedCategory === 'gifts'[\s\S]*shopCoupleBanner/);
   assert.match(source, /selectedCategory === 'shoes'[\s\S]*winged-v-athletic-shoes'\), 'white'\)/);
   assert.match(source, /selectedCategory === 'stickers'[\s\S]*shopCarSticker/);
+  assert.match(source, /kids: \['vorqi-kids-t-shirt', 'white'\]/);
+  assert.match(source, /selectedCategory === 'kids'[\s\S]*vorqi-kids-hoodie'\), 'white'\)/);
   assert.match(source, /winged-v-hoodie'\), 'black'\)/);
   // Cross-category search results must not show a category banner underneath.
   assert.match(source, /\{!query && \(\s*<View style=\{\{marginTop: 3, height: 210/);
@@ -415,4 +419,70 @@ test("new categories appear exactly once, without duplication", () => {
   const source = readFileSync(new URL("./shop.tsx", import.meta.url), "utf8");
   assert.ok(!SHOP_CATEGORIES.some((c) => c.id === "women" || c.id === "home"));
   assert.match(source, /banner-\$\{selectedCategory\}/);
+});
+
+test("kids products live in their own Gyerek category with EU cm sizes", () => {
+  const kids = SHOP_PRODUCTS.filter((product) => product.categoryId === "kids");
+  assert.deepEqual(kids.map((product) => product.id), [
+    "vorqi-kids-t-shirt",
+    "vorqi-kids-hoodie",
+    "winged-v-kids-t-shirt",
+    "winged-v-kids-hoodie",
+  ]);
+  assert.deepEqual(kids.map((product) => product.printfulProductId), [
+    514679508, 514693573, 514695683, 514697415,
+  ]);
+  // Kids products must not leak into the adult clothing category.
+  assert.ok(!expandedCatalogEntries("clothing").some((entry) => entry.product.categoryId === "kids"));
+
+  const expectedSizeLabels = [
+    "Gyerek 110 cm (XS)",
+    "Gyerek 116 cm (S)",
+    "Gyerek 122–128 cm (M)",
+    "Gyerek 134–152 cm (L)",
+    "Ifjúsági 158–176 cm (XL)",
+  ];
+  for (const product of kids) {
+    assert.deepEqual(product.variants.map((variant) => variant.id), ["xs", "s", "m", "l", "xl"]);
+    assert.deepEqual(product.variants.map((variant) => variant.displayLabel), expectedSizeLabels);
+    for (const color of product.colorOptions) {
+      assert.equal(colorGalleryImages(product, color.id).length, 1, `${product.id}/${color.id}`);
+      for (const variant of product.variants) {
+        assert.equal(isVariantAvailable(product, color.id, variant.id), true, `${product.id}/${color.id}/${variant.id}`);
+      }
+    }
+  }
+
+  const vorqiTee = findProduct("vorqi-kids-t-shirt");
+  assert.deepEqual(vorqiTee.colorOptions.map((color) => color.id), ["white", "black", "navy", "azalea"]);
+  assert.equal(variantPriceCents(vorqiTee, "white", "l"), 1100);
+  assert.equal(variantPriceCents(vorqiTee, "azalea", "l"), 1200);
+  assert.equal(variantPriceCents(vorqiTee, "azalea", "m"), 1100);
+  assert.equal(formatPriceRange(vorqiTee), "11,00 €–12,00 €");
+
+  const wingedTee = findProduct("winged-v-kids-t-shirt");
+  assert.deepEqual(wingedTee.colorOptions.map((color) => color.id), ["white", "black", "navy", "azalea"]);
+  assert.equal(variantPriceCents(wingedTee, "azalea", "l"), 1200);
+  assert.equal(formatPriceRange(wingedTee), "11,00 €–12,00 €");
+
+  for (const hoodieId of ["vorqi-kids-hoodie", "winged-v-kids-hoodie"]) {
+    const hoodie = findProduct(hoodieId);
+    assert.deepEqual(hoodie.colorOptions.map((color) => color.id), ["white", "black"]);
+    assert.equal(variantPriceCents(hoodie, "black", "xl"), 2250);
+    assert.equal(formatPriceRange(hoodie), "22,50 €");
+  }
+
+  // Server mirror carries the same kids products and Printful sync ids.
+  const shared = readFileSync(
+    new URL("./supabase/functions/_shared/shopCatalog.ts", import.meta.url),
+    "utf8",
+  );
+  for (const [id, syncId] of [
+    ["vorqi-kids-t-shirt", 514679508],
+    ["vorqi-kids-hoodie", 514693573],
+    ["winged-v-kids-t-shirt", 514695683],
+    ["winged-v-kids-hoodie", 514697415],
+  ]) {
+    assert.match(shared, new RegExp(`id: "${id}",\\s*printfulProductId: ${syncId}`));
+  }
 });

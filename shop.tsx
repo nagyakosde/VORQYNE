@@ -59,6 +59,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   stickers: 'layers-outline',
   bags: 'bag-handle-outline',
   summer: 'sunny-outline',
+  kids: 'happy-outline',
 };
 
 type CartItem = {productId: string; variantId: string; colorId: string; quantity: number};
@@ -301,6 +302,7 @@ export default function Shop() { const tr=useTr();
       stickers: ['winged-v-sticker-transparent', 'transparent'],
       bags: ['winged-v-backpack', 'white'],
       summer: ['winged-v-beach-towel', 'white'],
+      kids: ['vorqi-kids-t-shirt', 'white'],
     };
     const [productId, colorId] = representative[categoryId] || representative.clothing;
     return productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === productId), colorId);
@@ -596,7 +598,9 @@ export default function Shop() { const tr=useTr();
                   ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-athletic-shoes'), 'white')
                   : selectedCategory === 'stickers'
                     ? shopCarSticker
-                    : productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie'), 'black')
+                    : selectedCategory === 'kids'
+                      ? productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'vorqi-kids-hoodie'), 'white')
+                      : productCardImage(SHOP_PRODUCTS.find((product: any) => product.id === 'winged-v-hoodie'), 'black')
               }
               style={{position: 'absolute', top: 0, right: 0, width: '58%', height: '100%'}}
               resizeMode="cover"
