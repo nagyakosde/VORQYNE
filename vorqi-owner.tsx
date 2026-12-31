@@ -290,7 +290,7 @@ export default function VorqiOwner({ view = 'panel' }: { view?: 'panel' | 'fotel
   const smallBtn = (label: string, onPress: () => void) => (
     <TouchableOpacity key={label} onPress={onPress} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, marginBottom: 8, backgroundColor: 'rgba(13,19,38,0.72)', borderWidth: 1, borderColor: 'rgba(157,77,221,0.55)' }}>
       <Text style={{ color: '#FAFCFE', fontWeight: '700', fontSize: 13 }}>{label}</Text></TouchableOpacity>);
-  return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><AuroraBackdrop /><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor:C.bg, paddingTop: topPad }}><AuroraBackdrop /><KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={topPad} style={{ flex: 1 }}><ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, paddingBottom: bottomPad }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
     {isFotel ? (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
       <Animated.View style={{ width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 3, borderColor: '#F59E0B', backgroundColor:C.panel2, transform: [{ translateY: veyraBob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
         <Image source={{ uri: VEYRA_AVATAR_URI }} resizeMode="cover" accessibilityLabel="Veyra avatar" style={{ width: '100%', height: '100%', aspectRatio: 1 }} />

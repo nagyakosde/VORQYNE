@@ -22,7 +22,10 @@ test('fotel átlátható szakaszok, mozgó Veyra, buborék, jóváhagyás, monit
   assert.ok(!owner.includes('Veyra figyelő jelentés küldése'));
   assert.match(owner, /m\.from === 'Veyra' \? 'flex-start' : 'flex-end'/);
   assert.ok(owner.includes("rgba(157,77,221,0.28)") && owner.includes('SanitizedMessageText') && owner.includes('Részletek'));
-  assert.match(owner, /KeyboardAvoidingView behavior=\{Platform.OS === 'ios' \? 'padding' : 'height'\}/);
+  // 2026-12-31 billentyűzet-javítás: Androidon is 'padding' viselkedés kell,
+  // különben a fotel írómezeje a billentyűzet alatt marad (a korábbi
+  // 'height' minta ezt az állítást írta elő, tudatosan frissítve).
+  assert.match(owner, /KeyboardAvoidingView behavior="padding"/);
   assert.match(owner, /useSafeAreaInsets/);
 });
 test('fotel nincs VORQI háttér panelben, panel szakaszokra bontva', () => {

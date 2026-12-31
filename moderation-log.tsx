@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './supabase';
 import { ACTION_LABELS, auditDocumentText, formatAuditTime, formatAuditValueChange, groupAuditByPerson, type AuditEntry } from './lib/auditLog';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 export default function ModerationLog() {
  useAppTheme();
@@ -72,7 +73,10 @@ export default function ModerationLog() {
   };
 
   return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
-    <PullRefreshScrollView contentContainerStyle={{padding:18,paddingTop:insets.top+12,paddingBottom:110}} keyboardShouldPersistTaps="handled">
+    {/* KeyboardSafeView: a kereső- és dátummezők írás közben a billentyűzet
+        felett maradnak (korábban semmi nem védte őket). */}
+    <KeyboardSafeView>
+    <PullRefreshScrollView contentContainerStyle={{padding:18,paddingTop:insets.top+12,paddingBottom:110}} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:16}}>
         <TouchableOpacity onPress={()=>selectedPerson?setSelectedActor(null):router.back()} accessibilityLabel="Vissza" style={{padding:6}}><Ionicons name="chevron-back" size={28} color="white"/></TouchableOpacity>
         <View style={{flex:1}}>
@@ -112,5 +116,6 @@ export default function ModerationLog() {
           <Text selectable style={{color:'#776C8F',fontSize:10,marginTop:9}}>Naplóazonosító: {e.id}</Text>
         </View>)}
     </PullRefreshScrollView>
+    </KeyboardSafeView>
   </SafeAreaView>;
 }

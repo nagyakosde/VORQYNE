@@ -10,6 +10,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { supabase } from './supabase';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { LevelBadge } from '@/components/LevelBadge';
@@ -85,7 +86,10 @@ export default function Leaderboard() { const tr=useTr();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}><AuroraBackdrop />
-      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+      {/* KeyboardSafeView: az OWNER szint-szerkesztő számmezői írás közben
+          a billentyűzet felett maradnak (korábban semmi nem védte őket). */}
+      <KeyboardSafeView>
+      <PullRefreshScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
           <Ionicons name="trophy" size={30} />
           <Text style={{ color: C.white, fontSize: 24, fontWeight: '900', marginLeft: 8, flex: 1 }}>Ranglista</Text>
@@ -195,6 +199,7 @@ export default function Leaderboard() { const tr=useTr();
           </View>
         )}
       </PullRefreshScrollView>
+      </KeyboardSafeView>
       <PrimaryNav />
     </SafeAreaView>
   );

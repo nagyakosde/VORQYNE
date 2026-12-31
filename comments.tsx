@@ -1,6 +1,6 @@
 import {useAppTheme} from '@/lib/appTheme';
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, FlatList, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { C } from '@/lib/theme';
@@ -14,10 +14,13 @@ import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '@/components/KeyboardSafeView';
 
 type Comment = { id: string; body: string; created_at: string; user_id: string; parent_id?: string|null; avatar_url?: string|null; author_name?: string; author_role?: string|null };
 export default function Comments() {
  useAppTheme(); const insets = useSafeAreaInsets();
+ const { height: windowHeight } = useWindowDimensions();
+ const keyboardHeight = useKeyboardHeight();
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const [items, setItems] = useState<Comment[]>([]);
   const [body, setBody] = useState('');
@@ -149,10 +152,18 @@ export default function Comments() {
     if (error) Alert.alert('Nem sikerült elküldeni', error.message);
     else { setBody(''); setReplyTo(null); await load(); }
   }
+  // Billentyűzet: a fix magasságú alsó panelt a billentyűzet fölé emeljük
+  // (Ákos kérése: látszódjon, ahova ír). Nyitott billentyűzetnél a panel a
+  // billentyűzet magasságával feljebb ül és annyival alacsonyabb, hogy a
+  // fejléc is képernyőn maradjon; bezáráskor a magasság 0-ra áll vissza,
+  // nem marad üres sáv. A korábbi, csak az írósort burkoló
+  // KeyboardAvoidingView ('height') a fix panelen belül ezt nem tudta.
+  const sheetBaseHeight = postId ? windowHeight * 0.72 : windowHeight * 0.42;
+  const sheetHeight = keyboardHeight > 0 ? Math.max(sheetBaseHeight - keyboardHeight, windowHeight * 0.34) : sheetBaseHeight;
   return <View style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end' }}>
     <Stack.Screen options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }}/>
     <Pressable onPress={() => router.back()} style={{ flex: 1 }}/>
-    <View style={{ height: postId ? '72%' : '42%', backgroundColor: C.panel, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#4A769D', overflow: 'hidden' }}>
+    <View style={{ height: sheetHeight, marginBottom: keyboardHeight, backgroundColor: C.panel, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#4A769D', overflow: 'hidden' }}>
       <View style={{ alignSelf: 'center', width: 42, height: 4, borderRadius: 4, backgroundColor: '#667085', marginTop: 9, marginBottom: 8 }}/>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
         <View style={{ flex: 1 }}>
@@ -174,12 +185,10 @@ export default function Comments() {
             <TouchableOpacity onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: C.line, flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><LevelBadge level={0} compact role={item.author_role}/><OwnerBadge role={item.author_role} height={15}/><View style={{flex:1}}/><TouchableOpacity onPress={()=>longPress(item)} hitSlop={10} style={{padding:3}}><Ionicons name="ellipsis-horizontal" size={19} color={C.muted}/></TouchableOpacity></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text><View style={{flexDirection:'row',alignItems:'center',gap:20,marginTop:7}}><TouchableOpacity onPress={()=>toggleLike(item)} hitSlop={8} style={{flexDirection:'row',alignItems:'center',gap:5}}><Ionicons name={myLikes.includes(item.id)?'heart':'heart-outline'} size={17} color={myLikes.includes(item.id)?'#FB7185':C.muted}/><Text style={{ color:C.muted, fontSize: 12, fontWeight: '700' }}>{likeCounts[item.id]||0}</Text></TouchableOpacity><TouchableOpacity onPress={()=>startReply(item)} hitSlop={8}><Text style={{ color:C.muted, fontSize: 12, fontWeight: '700' }}>Válasz</Text></TouchableOpacity></View></View></TouchableOpacity>} />}
         {!!editingId&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan,fontWeight:'700'}}>Hozzászólás szerkesztése</Text><View style={{flex:1}}/><TouchableOpacity onPress={()=>{setEditingId(null);setBody('');}}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><View style={{marginLeft:6,flex:1,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={replyTo.author_role} height={15}/><LevelBadge level={0} compact role={replyTo.author_role}/><OwnerBadge role={replyTo.author_role} height={15}/></View><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: Math.max(12, insets.bottom + 8), borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
-            <TextInput value={body} onChangeText={setBody} placeholder={editingId?'Hozzászólás szerkesztése...':'Írj hozzászólást...'} placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
-            <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: Math.max(12, insets.bottom + 8), borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
+          <TextInput value={body} onChangeText={setBody} placeholder={editingId?'Hozzászólás szerkesztése...':'Írj hozzászólást...'} placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
+          <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
+        </View>
       </>}
     </View>
     {!!reportOther&&<KeyboardAvoidingView behavior="padding" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#000000B8',alignItems:'center',justifyContent:'center',padding:24}}><View style={{width:'100%',maxWidth:380,backgroundColor:C.bg,borderRadius:24,padding:20,borderWidth:1,borderColor:'#C9A24B66'}}><Text style={{color:C.white,fontSize:19,fontWeight:'900'}}>Jelentés · Egyéb</Text><Text style={{color:C.muted,marginTop:8}}>Írd le saját szavaiddal, mi a probléma.</Text><TextInput value={reportText} onChangeText={setReportText} multiline maxLength={1000} placeholder="Indoklás" placeholderTextColor={C.muted} style={{color:C.white,backgroundColor:C.input,borderRadius:16,padding:14,minHeight:110,marginTop:14,textAlignVertical:'top'}}/><TouchableOpacity disabled={!reportText.trim()} onPress={()=>{const item=reportOther;setReportOther(null);void submitReport(item,'Egyéb',reportText);}} style={{backgroundColor:reportText.trim()?'#23272F':'#344A5E',borderRadius:16,padding:14,alignItems:'center',marginTop:14}}><Text style={{color:'white',fontWeight:'900'}}>Jelentés elküldése</Text></TouchableOpacity><TouchableOpacity onPress={()=>setReportOther(null)} style={{alignItems:'center',padding:12}}><Text style={{color:C.muted,fontWeight:'800'}}>Mégsem</Text></TouchableOpacity></View></KeyboardAvoidingView>}
