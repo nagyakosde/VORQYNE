@@ -27,6 +27,7 @@ export type ShopVariant = {
 
 export type ShopProduct = {
   id: string;
+  printfulProductId?: number;
   name: string;
   colorOptions: ShopColor[];
   colorListPending: boolean;
@@ -90,6 +91,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
   },
   {
     id: "vorqi-t-shirt",
+    printfulProductId: 514620602,
     name: "VORQI Póló",
     colorOptions: [
       { id: "white", label: "Fehér", confirmed: true },
@@ -104,6 +106,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
   },
   {
     id: "vorqi-hoodie",
+    printfulProductId: 514622237,
     name: "VORQI Kapucnis",
     colorOptions: [
       { id: "white", label: "Fehér", confirmed: true },
@@ -119,6 +122,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
   },
   {
     id: "vorqi-mug",
+    printfulProductId: 514628636,
     name: "VORQI Bögre",
     colorOptions: confirmedColor("white", "Fehér"),
     colorListPending: false,
