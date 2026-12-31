@@ -60,9 +60,15 @@ test('a jelentés az OWNER Bejelentések felületére megy (complaints, video t�
 test('a jelentés a VORQI shadow sorába is bekerül, csak javaslatként, szankció nélkül', () => {
   const screen = read('./video-report.tsx');
   assert.match(screen, /from\('vorqi_shadow_cases'\)\.insert\(\{/);
+  // Az élő tábla valós sémája: case_type + input jsonb (nincs action_taken
+  // oszlop); a „szankció nélkül" jelzés az input része, a kiértékelési
+  // mezőket (expected/actual/passed) a kliens nem küldi.
+  assert.match(screen, /case_type: 'video_report'/);
+  assert.match(screen, /input: \{/);
   assert.match(screen, /action_taken: 'none'/);
   assert.match(screen, /severity: reason\?\.severity/);
   assert.match(screen, /suggestion:/);
+  assert.doesNotMatch(screen, /passed:|expected:|actual:/);
 });
 
 test('a shadow-beszúrás adatbázis-oldalát előkészített, additív migráció adja (nem fut élesen)', () => {
@@ -73,7 +79,12 @@ test('a shadow-beszúrás adatbázis-oldalát előkészített, additív migráci
   assert.match(migration, /add column if not exists reporter_id/);
   assert.match(migration, /grant insert on public\.vorqi_shadow_cases to authenticated/);
   assert.match(migration, /vorqi_shadow_cases_report_insert/);
-  assert.match(migration, /action_taken = 'none'/);
+  // A valós élő sémához igazított feltételek: csak video_report eset,
+  // kiértékelési mezők (expected/actual/passed) kötelezően üresek.
+  assert.match(migration, /case_type = 'video_report'/);
+  assert.match(migration, /expected is null/);
+  assert.match(migration, /actual is null/);
+  assert.match(migration, /passed is null/);
   assert.doesNotMatch(migration, /drop table|delete from|truncate/i);
 });
 

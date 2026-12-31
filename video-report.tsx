@@ -13,12 +13,17 @@ import { supabase } from './supabase';
 //  1) a public.complaints táblába kerül → az OWNER „Panaszok · OWNER"
 //     (Bejelentések) felületén azonnal megjelenik (meglévő owner-read policy);
 //  2) legjobb tudás szerint (best-effort) bekerül a VORQI háttér-moderáció
-//     shadow sorába is (public.vorqi_shadow_cases), CSAK javaslatként,
-//     action_taken='none' — szankció sosem történik automatikusan.
+//     shadow sorába is (public.vorqi_shadow_cases), CSAK javaslatként —
+//     szankció sosem történik automatikusan. FIGYELEM: az élő tábla valós
+//     sémája (case_type + input jsonb; expected/actual/passed a
+//     kiértékelésé) eltér a repó 202612300001-es definíciójától, ezért a
+//     beszúrás case_type='video_report' + input jsonb formában megy, a
+//     kiértékelési mezőket üresen hagyva.
 // A 2. pont adatbázis-oldali engedélyét a
 // supabase/migrations/202612310003_video_reports_shadow_queue.sql
-// ELŐKÉSZÍTETT migráció adja meg; amíg Ákos azt élesen nem futtatja,
-// a shadow-beszúrás csendben elmarad, az OWNER-felület attól még működik.
+// ELŐKÉSZÍTETT (javított) migráció adja meg; amíg Ákos azt élesen nem
+// futtatja, a shadow-beszúrás csendben elmarad, az OWNER-felület attól
+// még működik.
 
 export const VIDEO_REPORT_REASONS: { label: string; severity: number }[] = [
   { label: 'Spam', severity: 40 },
@@ -70,18 +75,24 @@ export default function VideoReport() {
       return;
     }
     // 2) VORQI shadow sor — csak javaslat, szankció nélkül. Best-effort:
-    //    a 202612310003-as előkészített migráció éles futtatásáig az RLS
-    //    ezt visszautasíthatja; a jelentés attól még az OWNER-hez eljutott.
+    //    a 202612310003-as előkészített (javított) migráció éles
+    //    futtatásáig az RLS ezt visszautasíthatja; a jelentés attól még
+    //    az OWNER-hez eljutott. Az élő tábla valós sémája szerinti alak:
+    //    case_type + input jsonb; az expected/actual/passed kiértékelési
+    //    mezőket a jelentő nem töltheti ki (a policy is kikényszeríti).
     try {
       await supabase.from('vorqi_shadow_cases').insert({
         reporter_id: auth.user.id,
-        content_type: 'video',
-        content_id: postId,
-        author_id: authorId || null,
-        category,
-        severity: reason?.severity ?? 20,
-        suggestion: ('Felhasználói videóbejelentés (' + category + '): ' + details).slice(0, 2000),
-        action_taken: 'none',
+        case_type: 'video_report',
+        input: {
+          content_type: 'video',
+          content_id: postId,
+          author_id: authorId || null,
+          category,
+          severity: reason?.severity ?? 20,
+          suggestion: ('Felhasználói videóbejelentés (' + category + '): ' + details).slice(0, 2000),
+          action_taken: 'none',
+        },
       });
     } catch {
       // Csendben elmarad — az OWNER-felület a mérvadó csatorna.
