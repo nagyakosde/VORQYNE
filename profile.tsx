@@ -316,6 +316,17 @@ export default function Profile() { const insets=useSafeAreaInsets();
             </TouchableOpacity>
           </View>
 
+          {!!userId && (
+            <TouchableOpacity onPress={() => router.push({ pathname: '/profile-qr', params: { userId, username } } as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={tr('QR-profilom')} style={{marginHorizontal:16,marginTop:8,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+              <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:12,gap:7}}>
+                <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
+                <Ionicons name="qr-code-outline" size={19} color="#F59E0B" />
+                <Text style={{color:'#FAFCFE',fontSize:13,fontWeight:'800'}}>{tr('QR-profilom')}</Text>
+                <Ionicons name="chevron-forward" size={16} color={C.muted} />
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
+
           {!!userId && !profileLoading && <XpBar xp={myXp} ownProfile role={role} />}
 
           {/* Fülek */}
