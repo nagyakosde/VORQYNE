@@ -46,6 +46,16 @@ test('komponens: csak külső réteg forog, belső átlátszó, pipa nincs bele�
   assert.match(avatar, /resolveAvatarFrameId/);
 });
 
+test('tényleges referencia artwork, nem kódból rajzolt gyűrű', () => {
+  const src = readFileSync(new URL('./components/OwnerNeonAuraFrame.tsx', import.meta.url), 'utf8');
+  assert.match(src, /ownerNeonAuraArtwork/);
+  assert.match(src, /ownerNeonAuraGlow/);
+  assert.doesNotMatch(src, /SegmentedRing|react-native-svg/);
+  const art = readFileSync(new URL('./components/OwnerFrameArtwork.ts', import.meta.url), 'utf8');
+  assert.match(art, /data:image\/webp;base64,UklGR/);
+  assert.ok(art.length > 200000);
+});
+
 test('Lángörvény érintetlen: prem1 mapping és ár változatlan', () => {
   const index = readFileSync(new URL('./components/frame8/index.ts', import.meta.url), 'utf8');
   assert.match(index, /prem1:framePrem1/);
