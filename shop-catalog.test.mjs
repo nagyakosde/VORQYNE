@@ -24,7 +24,7 @@ const {
 } = catalog;
 
 test("shop catalogue has one transparent sticker and exact shoe types", () => {
-  assert.equal(SHOP_PRODUCTS.length, 21);
+  assert.equal(SHOP_PRODUCTS.length, 24);
   assert.deepEqual(
     SHOP_CATEGORIES.map((category) => category.name),
     ["Ruházat", "Hímzett", "Cipő", "Ajándéktárgyak", "Matrica", "Táskák", "Nyári"],
@@ -239,10 +239,10 @@ test("clothing sizes display EU labels while Printful variant ids stay stable", 
 });
 
 test("expanded catalogue stays inside each category with real variants", () => {
-  assert.equal(expandedCatalogEntries("clothing").length, 16);
+  assert.equal(expandedCatalogEntries("clothing").length, 29);
   assert.equal(expandedCatalogEntries("embroidered").length, 2);
   assert.equal(expandedCatalogEntries("shoes").length, 8);
-  assert.equal(expandedCatalogEntries("gifts").length, 8);
+  assert.equal(expandedCatalogEntries("gifts").length, 11);
   assert.equal(expandedCatalogEntries("stickers").length, 2);
   assert.equal(expandedCatalogEntries("bags").length, 2);
   assert.equal(expandedCatalogEntries("summer").length, 1);
@@ -280,7 +280,7 @@ test("product galleries never contain another product image", () => {
 
 test("full category audit: products, expanded entries and images never mix", () => {
   const expected = {
-    clothing: ["winged-v-t-shirt", "winged-v-hoodie", "winged-v-cap", "winged-v-women-t-shirt", "winged-v-women-crop-hoodie"],
+    clothing: ["winged-v-t-shirt", "winged-v-hoodie", "vorqi-t-shirt", "vorqi-hoodie", "winged-v-cap", "winged-v-women-t-shirt", "winged-v-women-crop-hoodie"],
     embroidered: ["winged-v-embroidered-cap", "winged-v-embroidered-hoodie"],
     shoes: [
       "winged-v-athletic-shoes",
@@ -288,7 +288,7 @@ test("full category audit: products, expanded entries and images never mix", () 
       "winged-v-slip-on-shoes",
       "winged-v-lace-up-shoes",
     ],
-    gifts: ["winged-v-mug", "winged-v-iphone-case", "winged-v-samsung-case", "winged-v-blanket", "winged-v-pillow", "winged-v-apron"],
+    gifts: ["winged-v-mug", "vorqi-mug", "winged-v-iphone-case", "winged-v-samsung-case", "winged-v-blanket", "winged-v-pillow", "winged-v-apron"],
     stickers: ["winged-v-sticker-transparent"],
     bags: ["winged-v-cotton-tote", "winged-v-backpack"],
     summer: ["winged-v-beach-towel"],
@@ -317,7 +317,7 @@ test("full category audit: products, expanded entries and images never mix", () 
       }
     }
   }
-  assert.equal(imageOwners.size, 36);
+  assert.equal(imageOwners.size, 50);
 
   // Each shoe type is isolated: black/white only, one own image per colour,
   // and no image is shared with another shoe type.
