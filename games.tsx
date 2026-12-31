@@ -12,7 +12,7 @@ import { BrandMark } from '@/components/Brand';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import AvatarWithFrame from '@/components/AvatarWithFrame';
 import { gemstormCardArtwork } from '@/components/GameCardArtwork';
-import { vorqyneCoinArtwork } from '@/components/GamesArtwork';
+import { vorqyneCoinArtwork } from '@/components/VorqyneCoinArtwork';
 import { gemstormGemArtwork } from '@/components/GemstormGemArtwork';
 import { gemstormSounds } from '@/components/GemstormSounds';
 import { gemstormScreenArtwork } from '@/components/GemstormScreenArtwork';

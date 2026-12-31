@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
 import { productLogo } from './components/ProductLogo';
-import { LinearGradient } from 'expo-linear-gradient';
+import { vorqyneCoinArtwork } from './components/VorqyneCoinArtwork';
 import Svg, {
   Defs,
   LinearGradient as SvgLinearGradient,
@@ -50,40 +50,5 @@ export function Wordmark({
 }
 
 export function CoinMark({ size = 24 }: { size?: number }) {
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <LinearGradient
-        colors={['#FFF0A8', '#F6BD43', '#B97718']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{
-          width: size * 0.78,
-          height: size * 0.78,
-          borderRadius: size * 0.2,
-          transform: [{ rotate: '45deg' }],
-          borderWidth: 1.4,
-          borderColor: '#FFE7A3',
-          shadowColor: '#D99B2B',
-          shadowOpacity: 0.5,
-          shadowRadius: size * 0.22,
-          shadowOffset: { width: 0, height: 1 },
-          elevation: 4,
-        }}
-      />
-      <Text
-        style={{
-          position: 'absolute',
-          color: '#542B16',
-          fontSize: size * 0.62,
-          fontWeight: '900',
-          fontStyle: 'italic',
-          lineHeight: size * 0.75,
-          textShadowColor: '#FFF0A8',
-          textShadowRadius: 2,
-        }}
-      >
-        V
-      </Text>
-    </View>
-  );
+  return <Image source={vorqyneCoinArtwork} accessibilityLabel="VORQYNE COIN" style={{ width: size, height: size }} resizeMode="contain" />;
 }

@@ -9,9 +9,9 @@ import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {Image} from 'react-native';
 import {Image as ExpoImage} from 'expo-image';
-import {wheelDiscArtwork} from '@/components/WheelDiscArtwork';
-import {wheelStandArtwork} from '@/components/WheelStandArtwork';
-import {wheelPointerArtwork} from '@/components/WheelPointerArtwork';
+import {wheelDiscV2Artwork} from '@/components/WheelDiscV2Artwork';
+import {wheelStandV2Artwork} from '@/components/WheelStandV2Artwork';
+import {wheelPointerV2Artwork} from '@/components/WheelPointerV2Artwork';
 import {frameArtworkFor} from '@/components/frame8';
 import {supabase} from './supabase';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
@@ -30,7 +30,7 @@ const FRAMES=[
 ];
 // A tárcsa szeleteinek közepe fokban, a fenti mutatótól az óramutató járásával mérve,
 // az eredeti tárcsa-képről lemérve: 1 COIN, 3 COIN, MODERN KERET, 5 COIN, PRÉMIUM KERET.
-const WHEEL_SEGMENT_CENTER={coin1:3,coin3:75,modern:147,coin5:215,premium:292};
+const WHEEL_SEGMENT_CENTER={coin1:0,coin3:23,coin5:46,modern:68.5,premium:91.5};
 function wheelTargetCenter(data:any):number{
  if(data?.prize_type==='frame')return data.frame_id==='prem1'?WHEEL_SEGMENT_CENTER.premium:WHEEL_SEGMENT_CENTER.modern;
  if(data?.prize_type==='duplicate_frame_coin')return WHEEL_SEGMENT_CENTER.coin5;
@@ -118,10 +118,10 @@ export default function Frames(){ const tr=useTr();
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
   <Text style={{color:C.white,fontWeight:'900',fontSize:18}}>{tr("Szerencsekerék")}</Text>
   <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · VORQYNE COIN egyenleg: {unlimited?'∞':balance??'—'} VORQYNE COIN</Text>
-  <View style={{width:230,height:230,marginVertical:16}}>
-   <Image source={wheelStandArtwork} style={{position:'absolute',left:0,top:0,width:230,height:230,zIndex:1}}/>
-   <Animated.View style={{position:'absolute',left:22.24,top:10.78,width:185.55,height:185.55,zIndex:2,transform:[{rotate}]}}><Image source={wheelDiscArtwork} style={{width:185.55,height:185.55}}/></Animated.View>
-   <Image source={wheelPointerArtwork} pointerEvents="none" style={{position:'absolute',left:97.93,top:1.8,width:34.14,height:42.23,zIndex:3}}/>
+  <View style={{width:300,height:330.43,marginVertical:16}}>
+   <Image source={wheelStandV2Artwork} style={{position:'absolute',left:0,top:0,width:300,height:330.43,zIndex:1}}/>
+   <Animated.View style={{position:'absolute',left:8.04,top:2.61,width:282.61,height:282.61,zIndex:2,transform:[{rotate}]}}><Image source={wheelDiscV2Artwork} style={{width:282.61,height:282.61}}/></Animated.View>
+   <Image source={wheelPointerV2Artwork} pointerEvents="none" style={{position:'absolute',left:133.7,top:8.7,width:31.52,height:29.35,zIndex:3}}/>
   </View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
   <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#344A5E':'#23272F',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:tr("Pörgetés ingyen")}</Text></TouchableOpacity>
