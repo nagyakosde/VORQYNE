@@ -8,6 +8,8 @@ import {supabase} from '../supabase';
 import {productLogo} from './ProductLogo';
 import {isOwnerAccount} from '../lib/avatarIdentity';
 import {FRAME_SELECTED_KEY,getCachedFrame,setFrameForUser,subscribeFrameChanges,resolveFrameId} from '../lib/frameSync';
+import OwnerNeonAuraFrame from './OwnerNeonAuraFrame';
+import {resolveAvatarFrameId} from '../lib/ownerFrame';
 
 const ownerCache=new Map<string,boolean>();
 export function frameSource(frameId?:string|null){
@@ -45,8 +47,9 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
    try{
     const [{data:auth},{data}]=await Promise.all([
      supabase.auth.getUser(),
-     supabase.from('profiles').select('frame_id').eq('id',userId).maybeSingle(),
+     supabase.from('profiles').select('frame_id,role,username').eq('id',userId).maybeSingle(),
     ]);
+    if(alive&&data){const value=isOwnerAccount((data as any)?.role,(data as any)?.username);ownerCache.set(userId,value);setOwner(value);}
     const own=auth.user?.id===userId;
     const local=own?await AsyncStorage.getItem(FRAME_SELECTED_KEY):null;
     const value=resolveFrameId((data as any)?.frame_id,local);
@@ -57,7 +60,11 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
   })();
   return ()=>{alive=false;};
  },[userId,frameId]);
- const source=frameSource(resolved);
+ // OWNER aktív slotja: az új neon aura keret lép a régi helyére minden
+ // felületen; nem-OWNER owner_neon_aura ID-val sem viselheti (fallback: nincs).
+ const effectiveFrameId=resolveAvatarFrameId(owner?'owner':null,resolved);
+ const showOwnerFrame=effectiveFrameId==='owner_neon_aura';
+ const source=showOwnerFrame?null:frameSource(effectiveFrameId);
  const frameSize=Math.round(size*1.69);
  return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
   {effectiveUri?<Image source={{uri:effectiveUri}} style={{width:size,height:size,borderRadius:size/2}}/>:
@@ -65,6 +72,7 @@ export default function AvatarWithFrame({size=44,uri,name,userId,frameId,verifie
     <Image source={productLogo} style={{width:size*0.92,height:size*0.92}} resizeMode="contain"/>
    </View>}
   {!!source&&<ExpoImage source={source as any} contentFit="contain" autoplay style={{position:'absolute',left:(size-frameSize)/2,top:(size-frameSize)/2,width:frameSize,height:frameSize,backgroundColor:'transparent'}}/>}
+  {showOwnerFrame&&<OwnerNeonAuraFrame size={size}/>}
   {!!verified&&<View pointerEvents="none" accessibilityLabel="Ellenőrzött fiók" accessible style={{position:'absolute',right:-(verifiedBadgeOffset??2),bottom:-(verifiedBadgeOffset??2),zIndex:3}}><Ionicons name="verified-check" size={verifiedBadgeSize??Math.max(14,Math.round(size*0.34))}/></View>}
  </View>;
 }

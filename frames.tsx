@@ -14,6 +14,8 @@ import {frameArtworkFor} from '@/components/frame8';
 import {supabase} from './supabase';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
 import {FRAME_SELECTED_KEY,setFrameForUser} from '@/lib/frameSync';
+import OwnerNeonAuraFrame from '@/components/OwnerNeonAuraFrame';
+import {productLogo} from '@/components/ProductLogo';
 const FRAMES=[
  {id:'basic1',group:'Alap dizájnos',name:'Neon Kristály',price:50,color:'#38BDF8'},
  {id:'basic2',group:'Alap dizájnos',name:'Rózsaszín Fénykorona',price:80,color:'#F02BAF'},
@@ -60,6 +62,9 @@ export default function Frames(){ const tr=useTr();
   if(auth.user)setFrameForUser(auth.user.id,id);
  }
  async function buy(f:any){
+  // OWNER aktív slotjában az új neon aura keret van; a bolti keretek
+  // a felhasználóknak érhetők el, OWNER avatarján nem cserélik le.
+  if(unlimited){Alert.alert('OWNER keret aktív','Az OWNER neon aura keret az aktív kereted minden felületen. Ez a keret a felhasználóknak érhető el.');return;}
   if(owned.includes(f.id))return choose(f.id);
   Alert.alert('Keret vásárlása',unlimited?`${f.name} · OWNER ∞ VORQYNE COIN (teszt, nem fogy)`:`${f.name} · ${f.price} VORQYNE COIN`,[{text:'Mégsem',style:'cancel'},{text:'Megveszem',onPress:async()=>{
    setBusy(true);const {data,error}=await supabase.rpc('buy_frame',{p_frame_id:f.id});setBusy(false);
@@ -100,13 +105,24 @@ export default function Frames(){ const tr=useTr();
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
   <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#344A5E':'#23272F',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:tr("Pörgetés ingyen")}</Text></TouchableOpacity>
  </GlassCard>
+ {unlimited&&<View>
+  <Text style={{color:C.cyan,fontWeight:'900',marginVertical:12}}>OWNER</Text>
+  <View style={{width:'47%',backgroundColor:C.panel,borderRadius:20,padding:16,alignItems:'center',borderWidth:2,borderColor:'#EC4899'}}>
+   <View style={{width:96,height:96,alignItems:'center',justifyContent:'center',overflow:'visible'}}>
+    <Image source={productLogo} style={{width:82,height:82}} resizeMode="contain"/>
+    <OwnerNeonAuraFrame size={96}/>
+   </View>
+   <Text style={{color:C.white,fontWeight:'900',marginTop:14,textAlign:'center'}}>OWNER Neon Aura</Text>
+   <Text style={{color:C.muted,marginTop:4}}>Kiválasztva · OWNER jogosultság</Text>
+  </View>
+ </View>}
  {[tr("Alap dizájnos"),tr("Közepes"),tr("Haladó"),tr("Prémium")].map(group=><View key={group}>
   <Text style={{color:C.cyan,fontWeight:'900',marginVertical:12}}>{group}</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
-  {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:C.panel,borderRadius:20,padding:16,alignItems:'center',borderWidth:selected===f.id?2:1,borderColor:selected===f.id?f.color:C.line}}>
+  {FRAMES.filter(f=>f.group===group).map(f=><TouchableOpacity key={f.id} onPress={()=>buy(f)} style={{width:'47%',backgroundColor:C.panel,borderRadius:20,padding:16,alignItems:'center',borderWidth:!unlimited&&selected===f.id?2:1,borderColor:!unlimited&&selected===f.id?f.color:C.line}}>
    <ExpoImage source={frameArtworkFor(f.id) as any} autoplay contentFit="contain" style={{width:96,height:96}}/>
    <Text style={{color:C.white,fontWeight:'900',marginTop:10,textAlign:'center'}}>{f.name}</Text>
-   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(selected===f.id?'Kiválasztva':tr("Leltárban · választás")):unlimited?f.price+' VORQYNE COIN · ∞ OWNER':f.price+' VORQYNE COIN'}</Text>
+   <Text style={{color:C.muted,marginTop:4}}>{owned.includes(f.id)?(!unlimited&&selected===f.id?'Kiválasztva':tr("Leltárban · választás")):unlimited?f.price+' VORQYNE COIN · ∞ OWNER':f.price+' VORQYNE COIN'}</Text>
   </TouchableOpacity>)}
   </View></View>)}
  </PullRefreshScrollView></SafeAreaView>;
