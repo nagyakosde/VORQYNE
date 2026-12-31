@@ -26,24 +26,69 @@ export default function Comments() {
   const [myId,setMyId]=useState<string|null>(null);
   const [editingId,setEditingId]=useState<string|null>(null);
   const [replyTo,setReplyTo]=useState<Comment|null>(null);
+  const [likeCounts,setLikeCounts]=useState<Record<string,number>>({});
+  const [myLikes,setMyLikes]=useState<string[]>([]);
+  const [likesLive,setLikesLive]=useState(false);
   const [reportOther,setReportOther]=useState<Comment|null>(null);
   const [reportText,setReportText]=useState('');
   const [menu,setMenu]=useState<{title:string;message?:string;options:any[]}|null>(null);
   const [videoAuthor,setVideoAuthor]=useState<{id?:string;name:string;title:string;avatar?:string|null;verified?:boolean}|null>(null);
   useEffect(()=>{supabase.auth.getUser().then(({data})=>setMyId(data.user?.id??null));},[]);
   async function persist(next:Comment[]){setItems(next);if(postId?.startsWith('movie-'))await AsyncStorage.setItem('@vorqyne/comments-'+postId,JSON.stringify(next));}
+  function startReply(item:Comment){
+    setEditingId(null);
+    setReplyTo(item.parent_id?items.find(x=>x.id===item.parent_id)||item:item);
+  }
+  async function doDelete(item:Comment){
+    if(postId&&!postId.startsWith('movie-')){const {data,error}=await supabase.from('comments').delete().eq('id',item.id).eq('user_id',myId).select('id');if(error||!data?.length){setMenu({title:'Nem sikerült törölni',message:error?.message||'A hozzászólás nem található.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});return;}}
+    if(editingId===item.id){setEditingId(null);setBody('');}
+    if(replyTo&&(replyTo.id===item.id||replyTo.id===item.parent_id))setReplyTo(null);
+    await persist(items.filter(x=>x.id!==item.id&&x.parent_id!==item.id));
+  }
+  function confirmDelete(item:Comment){
+    setMenu({title:'Törlés megerősítése',message:'Biztosan törlöd ezt a hozzászólást? A rá érkezett válaszok is törlődnek.',options:[
+      {label:'Törlés',icon:'trash-outline',destructive:true,onPress:()=>{void doDelete(item);}},
+      {label:'Mégsem',icon:'close',onPress:()=>{}},
+    ]});
+  }
   function longPress(item:Comment){
     if(item.user_id===myId){
       setMenu({title:'Saját hozzászólás',message:item.body,options:[
-        {label:'Módosítás',icon:'create-outline',onPress:()=>{setBody(item.body);setEditingId(item.id);}},
-        {label:'Törlés',icon:'trash-outline',destructive:true,onPress:async()=>{if(postId&&!postId.startsWith('movie-')){const {data,error}=await supabase.from('comments').delete().eq('id',item.id).eq('user_id',myId).select('id');if(error||!data?.length){setMenu({title:'Nem sikerült törölni',message:error?.message||'A hozzászólás nem található.',options:[{label:'Rendben',icon:'checkmark',onPress:()=>{}}]});return;}}await persist(items.filter(x=>x.id!==item.id&&x.parent_id!==item.id));}},
+        {label:'Válasz',icon:'arrow-undo-outline',onPress:()=>startReply(item)},
+        {label:'Módosítás',icon:'create-outline',onPress:()=>{setReplyTo(null);setBody(item.body);setEditingId(item.id);}},
+        {label:'Törlés',icon:'trash-outline',destructive:true,onPress:()=>confirmDelete(item)},
       ]});
     } else {
       setMenu({title:'Hozzászólás',message:item.body,options:[
-        {label:'Válasz',icon:'arrow-undo-outline',onPress:()=>{setReplyTo(item.parent_id?items.find(x=>x.id===item.parent_id)||item:item);setBody((item.author_name||'@VORQYNE-tag')+' ');}},
+        {label:'Válasz',icon:'arrow-undo-outline',onPress:()=>startReply(item)},
         {label:'Jelentés',icon:'flag-outline',destructive:true,onPress:()=>report(item)},
       ]});
     }
+  }
+  async function loadLikes(rows:Comment[]){
+    if(!postId||!rows.length){setLikeCounts({});setMyLikes([]);return;}
+    if(postId.startsWith('movie-')){
+      try{const raw=await AsyncStorage.getItem('@vorqyne/comment-likes-'+postId);const saved=raw?JSON.parse(raw):{};setLikeCounts(saved.counts||{});setMyLikes(saved.mine||[]);setLikesLive(true);}catch{setLikeCounts({});setMyLikes([]);setLikesLive(true);}
+      return;
+    }
+    const {data:auth}=await supabase.auth.getUser();
+    const {data,error}=await supabase.from('comment_likes').select('comment_id,user_id').in('comment_id',rows.map(r=>r.id));
+    if(error){setLikeCounts({});setMyLikes([]);setLikesLive(false);return;}
+    const counts:Record<string,number>={};const mine:string[]=[];
+    (data??[]).forEach((r:any)=>{counts[r.comment_id]=(counts[r.comment_id]||0)+1;if(auth.user&&r.user_id===auth.user.id)mine.push(r.comment_id);});
+    setLikeCounts(counts);setMyLikes(mine);setLikesLive(true);
+  }
+  async function toggleLike(item:Comment){
+    if(!myId){Alert.alert('Bejelentkezés szükséges','Kedveléshez jelentkezz be.');return;}
+    const liked=myLikes.includes(item.id);
+    const prevMine=myLikes;const prevCounts=likeCounts;
+    const nextMine=liked?myLikes.filter(x=>x!==item.id):[...myLikes,item.id];
+    const nextCounts={...likeCounts,[item.id]:Math.max(0,(likeCounts[item.id]||0)+(liked?-1:1))};
+    setMyLikes(nextMine);setLikeCounts(nextCounts);
+    if(!postId)return;
+    if(postId.startsWith('movie-')){await AsyncStorage.setItem('@vorqyne/comment-likes-'+postId,JSON.stringify({counts:nextCounts,mine:nextMine}));return;}
+    const res=liked?await supabase.from('comment_likes').delete().eq('comment_id',item.id).eq('user_id',myId):await supabase.from('comment_likes').insert({comment_id:item.id,user_id:myId});
+    if(res.error){setMyLikes(prevMine);setLikeCounts(prevCounts);if(likesLive)Alert.alert('Nem sikerült',res.error.message);}
   }
   async function submitReport(item:Comment,category:string,details:string){
     const {data:auth}=await supabase.auth.getUser();
@@ -80,14 +125,14 @@ export default function Comments() {
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
         rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr); r.author_role=pr?.role||null;}); }
-      setItems(rows); setLoading(false); return; }
+      setItems(rows); await loadLikes(rows); setLoading(false); return; }
     const { data, error } = await supabase.from('comments').select('id,body,created_at,user_id,parent_id').eq('post_id', postId).order('created_at', { ascending: true });
     if (error) Alert.alert('Kommentek', error.message);
     else { const rows=(data ?? []) as Comment[]; const ids=[...new Set(rows.map(r=>r.user_id))];
       if(ids.length){ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name,avatar_url,role').in('id',ids);
         const byId=new Map((profiles??[]).map((pr:any)=>[pr.id,pr]));
         rows.forEach(r=>{const pr=byId.get(r.user_id); r.avatar_url=pr?.avatar_url||null; r.author_name=formatProfileHandle(pr); r.author_role=pr?.role||null;}); }
-      setItems(rows); }
+      setItems(rows); await loadLikes(rows); }
     setLoading(false);
   }
   useEffect(() => { setLoading(true); load(); }, [postId]);
@@ -126,11 +171,12 @@ export default function Comments() {
       </View> : <>
         {loading ? <ActivityIndicator color={C.purple} style={{ flex: 1 }}/> :
           <FlatList keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets data={[...items.filter(x=>!x.parent_id),...items.filter(x=>x.parent_id)].sort((a,b)=>{const root=(x:Comment)=>x.parent_id||x.id;const ra=items.find(x=>x.id===root(a));const rb=items.find(x=>x.id===root(b));return String(ra?.created_at||a.created_at).localeCompare(String(rb?.created_at||b.created_at))||String(a.created_at).localeCompare(String(b.created_at));})} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, flexGrow: 1 }} ListEmptyComponent={<Text style={{ color: C.muted, textAlign: 'center', marginTop: 32 }}>Még nincs hozzászólás. Légy te az első!</Text>} renderItem={({ item }) =>
-            <TouchableOpacity delayLongPress={3000} onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: C.line, flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><LevelBadge level={0} compact role={item.author_role}/><OwnerBadge role={item.author_role} height={15}/></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text></View></TouchableOpacity>} />}
+            <TouchableOpacity onLongPress={()=>longPress(item)} style={{ paddingVertical: 11, paddingLeft:item.parent_id?42:0, borderBottomWidth: 1, borderColor: C.line, flexDirection:'row', gap:10 }}><AvatarWithFrame size={34} uri={item.avatar_url} name={item.author_name||"V"} userId={item.user_id}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{ color: C.cyan, fontWeight: '800', fontSize: 12 }}>{item.author_name||'VORQYNE-tag'}</Text><VerifiedBadge role={item.author_role} height={15}/><LevelBadge level={0} compact role={item.author_role}/><OwnerBadge role={item.author_role} height={15}/><View style={{flex:1}}/><TouchableOpacity onPress={()=>longPress(item)} hitSlop={10} style={{padding:3}}><Ionicons name="ellipsis-horizontal" size={19} color={C.muted}/></TouchableOpacity></View><Text style={{ color:C.white, marginTop: 4, lineHeight: 20 }}>{item.body}</Text><View style={{flexDirection:'row',alignItems:'center',gap:20,marginTop:7}}><TouchableOpacity onPress={()=>toggleLike(item)} hitSlop={8} style={{flexDirection:'row',alignItems:'center',gap:5}}><Ionicons name={myLikes.includes(item.id)?'heart':'heart-outline'} size={17} color={myLikes.includes(item.id)?'#FB7185':C.muted}/><Text style={{ color:C.muted, fontSize: 12, fontWeight: '700' }}>{likeCounts[item.id]||0}</Text></TouchableOpacity><TouchableOpacity onPress={()=>startReply(item)} hitSlop={8}><Text style={{ color:C.muted, fontSize: 12, fontWeight: '700' }}>Válasz</Text></TouchableOpacity></View></View></TouchableOpacity>} />}
+        {!!editingId&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan,fontWeight:'700'}}>Hozzászólás szerkesztése</Text><View style={{flex:1}}/><TouchableOpacity onPress={()=>{setEditingId(null);setBody('');}}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         {!!replyTo&&<View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingTop:10}}><Text style={{color:C.cyan}}>Válasz: {replyTo.author_name||'VORQYNE-tag'}</Text><View style={{marginLeft:6,flex:1,flexDirection:'row',alignItems:'center',gap:5}}><VerifiedBadge role={replyTo.author_role} height={15}/><LevelBadge level={0} compact role={replyTo.author_role}/><OwnerBadge role={replyTo.author_role} height={15}/></View><TouchableOpacity onPress={()=>setReplyTo(null)}><Ionicons name="close-circle" size={20} color={C.muted}/></TouchableOpacity></View>}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, paddingBottom: Math.max(12, insets.bottom + 8), borderTopWidth: 1, borderColor: C.line, gap: 8 }}>
-            <TextInput value={body} onChangeText={setBody} placeholder="Írj hozzászólást..." placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
+            <TextInput value={body} onChangeText={setBody} placeholder={editingId?'Hozzászólás szerkesztése...':'Írj hozzászólást...'} placeholderTextColor={C.muted} multiline style={{ flex: 1, color:C.white, backgroundColor: C.input, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 90 }}/>
             <TouchableOpacity onPress={send} disabled={sending || !body.trim()} style={{ padding: 10 }}><Ionicons name="send" size={22} color={body.trim() ? C.purple : C.muted}/></TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
