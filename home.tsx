@@ -386,7 +386,7 @@ export default function Home() {
       {label:'Privát üzenetben',icon:'chatbubble-ellipses',color:'#F59E0B',onPress:()=>router.push({pathname:'/private-messages',params:{postId:post?.id??''}})},
       {label:'Külső megosztás',icon:'share-social',color:'#237BFF',onPress:()=>void Share.share({message:post?.caption?post.caption+'\n\nVORQYNE':(ownerVideoStates[movieIndex]?.title || ownerVideoByIndex(movieIndex).title)+' · '+(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))+'\n\nVORQYNE'})},
       {label:'Mentés',icon:'bookmark',color:'#0EA5A4',onPress:()=>void toggleBookmark()},
-      {label:'Bejelentés',icon:'warning',color:'#A57C1D',onPress:()=>router.push('/report')},
+      {label:'Bejelentés',icon:'warning',color:'#A57C1D',onPress:()=>router.push({pathname:'/video-report',params:{postId:post?post.id:'movie-'+movieIndex,authorId:post?post.user_id:(ownerProfile?.id??''),caption:post?(post.caption??''):(ownerVideoStates[movieIndex]?.title||ownerVideoByIndex(movieIndex).title)}})},
     ]}/>
     <PrimaryNav />
   </SafeAreaView>;
