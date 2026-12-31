@@ -22,11 +22,13 @@ import ProfileQrCard from '@/components/ProfileQrCard';
 import { buildProfileLink } from '@/lib/profileQr';
 
 // QR-profil képernyő (Ákos kérése és javított sablonja, 2026-12-31):
-// a saját profil felületén a „QR-profilom" gomb ide visz. A képernyő
-// felépítése a javított sablon szerinti: felül a sablon-kép (valódi QR,
-// valódi @név, valódi profilkép — a sablon helykitöltő felirata sosem
-// jelenik meg, a név paraméter hiányában a profiles táblából töltődik),
-// alatta működő megosztási lehetőségek:
+// a saját profil felületén a „Megosztás" gomb ide visz (a külön
+// QR-menügombot Ákos kérésére töröltük, ne legyen dupla).
+// A képernyő maga Ákos sablonja: felül a sablon artworkje a VALÓDI
+// adatokkal kitöltve (valódi QR, valódi @név, valódi profilkép — a
+// sablon helykitöltő felirata sosem jelenik meg, a név paraméter
+// hiányában a profiles táblából töltődik), alatta működő megosztási
+// lehetőségek:
 //   - ikonsor (Messenger, Facebook, Instagram, TikTok, WhatsApp,
 //     megosztás-nyíl): minden ikon a rendszer-megosztót nyitja a kész
 //     képpel, ahol a felhasználó kiválasztja a célappot (közvetlen,
@@ -123,7 +125,7 @@ export default function ProfileQr() {
         node.toDataURL(
           (base64: string) => resolve(base64 || null),
           // Éles export: a sablon arányában, 1080 px szélességgel.
-          { width: 1080, height: 1212 },
+          { width: 1080, height: 1220 },
         );
       } catch {
         resolve(null);
@@ -198,12 +200,15 @@ export default function ProfileQr() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ padding: 18 }}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={26} color="white" />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Vissza"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }}
+        >
+          <Ionicons name="chevron-back" size={26} color="#67E8F9" />
+          <Text style={{ color: '#67E8F9', fontSize: 19, fontWeight: '700' }}>Vissza</Text>
         </TouchableOpacity>
-        <Text style={{ color: C.white, fontSize: 28, fontWeight: '900', marginVertical: 16 }}>
-          QR-profilom
-        </Text>
 
         {!userId ? (
           <GlassCard style={{ padding: 16 }}>
@@ -230,12 +235,7 @@ export default function ProfileQr() {
           </View>
         ) : (
           <>
-            <Text style={{ color: C.muted, lineHeight: 21 }}>
-              Ez a kód közvetlenül a profilodra visz: aki beolvassa, a te profilodat
-              nyitja meg a VORQYNE-ban. Oszd meg a képet bárhol, külső appokban is.
-            </Text>
-
-            <View style={{ alignItems: 'center', marginTop: 20 }}>
+            <View style={{ alignItems: 'center', marginTop: 14 }}>
               <ProfileQrCard
                 ref={cardRef}
                 userId={userId}

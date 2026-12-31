@@ -6,7 +6,7 @@ import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
 import { XpBar } from '@/components/XpBar';
-import { SafeAreaView, View, Text, TouchableOpacity, Share, Alert, ActivityIndicator, Image, useWindowDimensions, Platform, StatusBar } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, Alert, ActivityIndicator, Image, useWindowDimensions, Platform, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PremiumIonicon as Ionicons } from '@/components/PremiumIcons';
 import { router, useFocusEffect } from 'expo-router';
@@ -212,12 +212,13 @@ export default function Profile() { const insets=useSafeAreaInsets();
     return () => { void supabase.removeChannel(channel); };
   }, [userId]));
 
-  async function shareProfile() {
-    try {
-      await Share.share({ message: 'Csatlakozz hozzám a VORQYNE-on: ' + username });
-    } catch {
-      Alert.alert('Megosztás', tr("A megosztás most nem sikerült."));
-    }
+  // Ákos kérése (2026-12-31): a QR-kód megosztás a „Megosztás" gomb
+  // helyére kerüljön, külön QR-menügomb ne legyen (dupla volt). A Megosztás tehát a QR-profil képernyőt nyitja, ahol a
+  // sablonon a valódi QR, @név és profilkép szerepel, onnan megy a
+  // kép- és linkmegosztás.
+  function openQrProfile() {
+    if (!userId) { router.push('/login'); return; }
+    router.push({ pathname: '/profile-qr', params: { userId, username, avatarUrl: displayAvatarUri({ role, username, avatar_url: avatarUrl }) || '', owner: role === 'owner' ? '1' : '' } } as any);
   }
 
   const displayBio = bio.replace(/\s+([.!?])/g, '$1').replace(/([.!?])([A-ZÁÉÍÓÖŐÚÜŰ])/g, '$1 $2');
@@ -302,7 +303,7 @@ export default function Profile() { const insets=useSafeAreaInsets();
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#121212',fontWeight:'800',fontSize:13}}>{userId ? t('profileEdit') : t('login')}</Text>
               </LinearGradient>
             </TouchableOpacity>
-            <TouchableOpacity onPress={shareProfile} activeOpacity={0.85} style={{flex:1,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
+            <TouchableOpacity onPress={openQrProfile} activeOpacity={0.85} style={{flex:1,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
               <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:4,gap:5}}>
                 <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'#FAFCFE',fontSize:13,fontWeight:'800'}}>{t('share')}</Text>
@@ -315,17 +316,6 @@ export default function Profile() { const insets=useSafeAreaInsets();
               </LinearGradient>
             </TouchableOpacity>
           </View>
-
-          {!!userId && (
-            <TouchableOpacity onPress={() => router.push({ pathname: '/profile-qr', params: { userId, username, avatarUrl: displayAvatarUri({ role, username, avatar_url: avatarUrl }) || '', owner: role === 'owner' ? '1' : '' } } as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={tr('QR-profilom')} style={{marginHorizontal:16,marginTop:8,minHeight:48,borderRadius:12,overflow:'hidden',shadowColor:'#000000',shadowOpacity:0.35,shadowRadius:10,elevation:4}}>
-              <LinearGradient colors={[C.panel2,C.panel]} start={{x:0,y:0}} end={{x:0,y:1}} style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:12,gap:7}}>
-                <View pointerEvents="none" style={{position:'absolute',top:0,left:10,right:10,height:1,backgroundColor:'rgba(255,255,255,0.28)'}}/>
-                <Ionicons name="qr-code-outline" size={19} color="#F59E0B" />
-                <Text style={{color:'#FAFCFE',fontSize:13,fontWeight:'800'}}>{tr('QR-profilom')}</Text>
-                <Ionicons name="chevron-forward" size={16} color={C.muted} />
-              </LinearGradient>
-            </TouchableOpacity>
-          )}
 
           {!!userId && !profileLoading && <XpBar xp={myXp} ownProfile role={role} />}
 
