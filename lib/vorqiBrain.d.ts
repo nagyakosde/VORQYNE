@@ -36,3 +36,6 @@ export function conversationReply(raw: string, state?: any, now?: number): any;
 export function clearConversationState(): any;
 export const CONVERSATION_EVAL_CASES: readonly any[];
 export function runConversationEval(): any;
+export function identityGuard(raw: string, candidate?: string, retry?: number): any;
+export const IDENTITY_EVAL_CASES: readonly any[];
+export function runIdentityEval(): any;

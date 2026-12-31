@@ -44,3 +44,11 @@ test('app-kérdés nem társalgás', () => {
   assert.equal(conversationReply('hogyan töltsek fel videót?', {}), null);
   assert.equal(conversationReply('Statisztika', {}), null);
 });
+
+import { runIdentityEval, identityGuard, answerFromKnowledgeBoxes } from './lib/vorqiBrain.js';
+test('app_identity hallucináció regresszió: mire jó a VORQYNE', () => {
+  const r = runIdentityEval();
+  assert.equal(r.passed, r.total, JSON.stringify(r.results.filter((x) => !x.pass)));
+  assert.match(answerFromKnowledgeBoxes('ki a fonokod').text, /VORQI vagyok/);
+  assert.ok(identityGuard('mire jo a vorqyne', 'termékek szállításához való eszköz').blocked);
+});
