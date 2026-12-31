@@ -47,6 +47,7 @@ import {
   updateCartQuantity,
   variantPriceCents,
 } from '@/lib/shopCatalog';
+import {SHOP_HELP_SECTIONS} from '@/lib/shopHelp';
 
 const CART_STORAGE_KEY = '@vorqyne/shop-cart-v1';
 const FAVORITES_STORAGE_KEY = '@vorqyne/shop-favorites-v1';
@@ -81,6 +82,8 @@ export default function Shop() { const tr=useTr();
   const [cart, setCart] = React.useState<CartItem[]>([]);
   const [cartLoaded, setCartLoaded] = React.useState(false);
   const [showCart, setShowCart] = React.useState(false);
+  const [showHelp, setShowHelp] = React.useState(false);
+  const [openHelpId, setOpenHelpId] = React.useState<string | null>('status');
   const [checkoutDialog, setCheckoutDialog] = React.useState(false);
   const [galleryPage, setGalleryPage] = React.useState(0);
   const [expandedCategory, setExpandedCategory] = React.useState<string | null>(null);
@@ -384,6 +387,15 @@ export default function Shop() { const tr=useTr();
               <Ionicons name="search-outline" size={21} color="white" />
             </TouchableOpacity>
           </View>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+          <TouchableOpacity
+              accessibilityLabel={tr("Webshop súgó és információk")}
+              onPress={() => setShowHelp(!showHelp)}
+              style={{height: 42, borderRadius: 21, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: showHelp ? 'rgba(34,211,238,0.22)' : 'rgba(16,28,38,0.92)', shadowColor: '#000000', shadowOpacity: 0.55, shadowRadius: 10, shadowOffset: {width: 0, height: 3}, elevation: 6}}
+            >
+              <Ionicons name="information-circle-outline" size={20} color="#22D3EE" />
+              <Text style={{color: 'white', fontWeight: '900', fontSize: 13}}>{tr("Súgó / Infó")}</Text>
+          </TouchableOpacity>
           <TouchableOpacity
               accessibilityLabel={`Kosaram, ${totalQuantity} termék`}
               onPress={() => setShowCart(!showCart)}
@@ -396,6 +408,7 @@ export default function Shop() { const tr=useTr();
                 </View>
               )}
           </TouchableOpacity>
+          </View>
         </View>
 
         {searchOpen && (
@@ -429,6 +442,31 @@ export default function Shop() { const tr=useTr();
             <LinearGradient pointerEvents="none" colors={['#B98A3E', 'transparent']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width: 52, height: 1}} />
           </View>
         </View>
+
+        {showHelp && (
+          <View style={{marginBottom: 18, backgroundColor: C.panel, borderRadius: 24, padding: 16, shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
+            <Text style={{color:C.white, fontSize: 19, fontWeight: '900', marginBottom: 4}}>{tr("Webshop Súgó / Infó")}</Text>
+            <Text style={{color:C.muted, lineHeight: 19, marginBottom: 12}}>{tr("Szállítás, gyártás, hibás termék és visszaküldés — a gyártó jelenlegi szabályai alapján, röviden.")}</Text>
+            {SHOP_HELP_SECTIONS.map((section) => {
+              const open = openHelpId === section.id;
+              return (
+                <View key={section.id} style={{marginBottom: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, overflow: 'hidden'}}>
+                  <TouchableOpacity
+                    accessibilityLabel={section.title}
+                    accessibilityState={{expanded: open}}
+                    onPress={() => setOpenHelpId(open ? null : section.id)}
+                    style={{flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13}}
+                  >
+                    <Ionicons name={section.icon as any} size={20} color="#22D3EE" />
+                    <Text style={{color:C.white, fontWeight: '900', flex: 1, lineHeight: 20}}>{section.title}</Text>
+                    <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#EC4899" />
+                  </TouchableOpacity>
+                  {open && <Text style={{color:C.muted, lineHeight: 21, paddingHorizontal: 13, paddingBottom: 13}}>{section.body}</Text>}
+                </View>
+              );
+            })}
+          </View>
+        )}
 
         {showCart && (
           <View style={{marginBottom: 18, backgroundColor: C.panel, borderRadius: 24, padding: 16, shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: {width: 0, height: 6}, elevation: 8}}>
