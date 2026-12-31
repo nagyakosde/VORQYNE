@@ -239,7 +239,7 @@ test("clothing sizes display EU labels while Printful variant ids stay stable", 
 });
 
 test("expanded catalogue stays inside each category with real variants", () => {
-  assert.equal(expandedCatalogEntries("clothing").length, 29);
+  assert.equal(expandedCatalogEntries("clothing").length, 24);
   assert.equal(expandedCatalogEntries("embroidered").length, 2);
   assert.equal(expandedCatalogEntries("shoes").length, 8);
   assert.equal(expandedCatalogEntries("gifts").length, 11);
@@ -317,7 +317,7 @@ test("full category audit: products, expanded entries and images never mix", () 
       }
     }
   }
-  assert.equal(imageOwners.size, 50);
+  assert.equal(imageOwners.size, 45);
 
   // Each shoe type is isolated: black/white only, one own image per colour,
   // and no image is shared with another shoe type.

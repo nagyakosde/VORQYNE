@@ -111,11 +111,6 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     colorOptions: [
       { id: "white", label: "Fehér", confirmed: true },
       { id: "black", label: "Fekete", confirmed: true },
-      { id: "navy", label: "Navy", confirmed: true },
-      { id: "purple", label: "Purple", confirmed: true },
-      { id: "royal", label: "Royal", confirmed: true },
-      { id: "heliconia", label: "Heliconia", confirmed: true },
-      { id: "light-pink", label: "Light Pink", confirmed: true },
     ],
     colorListPending: false,
     variants: variants(["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"]),
