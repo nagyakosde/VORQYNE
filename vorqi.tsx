@@ -46,7 +46,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
-import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply, answerFromKnowledgeBoxes } from '@/lib/vorqiBrain';
+import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply, answerFromKnowledgeBoxes, conversationReply, clearConversationState } from '@/lib/vorqiBrain';
 import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
 /**
@@ -168,6 +168,7 @@ export default function VorqiScreen() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const dictationBaseRef = useRef('');
+  const conversationStateRef = useRef<any>(clearConversationState());
   const inputActiveRef = useRef(false);
 
   const t = useCallback((key: string) => vorqiText(snap, key), [snap]);
@@ -323,6 +324,14 @@ export default function VorqiScreen() {
     if (isInternalTopic(value) && intent.kind !== 'command') {
       const at = nativeMessages.length;
       setLocalMessages((prev) => [...prev, { at, role: 'user', text: value }, { at, role: 'assistant', text: userInternalTopicReply() }]);
+      setLocalOptions([]);
+      return;
+    }
+    const conv = conversationReply(value, conversationStateRef.current) as any;
+    if (conv?.text && conv.intent !== 'out_of_box_probe') {
+      conversationStateRef.current = conv.state;
+      const at = nativeMessages.length;
+      setLocalMessages((prev) => [...prev, { at, role: 'user', text: conv.intent === 'secret_guard' ? '[titok elrejtve]' : value }, { at, role: 'assistant', text: conv.text }]);
       setLocalOptions([]);
       return;
     }
