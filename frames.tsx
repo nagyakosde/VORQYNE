@@ -9,7 +9,9 @@ import {C} from '@/lib/theme';
 import {GlassCard} from '@/components/PremiumUI';
 import {Image} from 'react-native';
 import {Image as ExpoImage} from 'expo-image';
-import {wheelArtwork} from '@/components/WheelArtwork';
+import {wheelDiscArtwork} from '@/components/WheelDiscArtwork';
+import {wheelStandArtwork} from '@/components/WheelStandArtwork';
+import {wheelPointerArtwork} from '@/components/WheelPointerArtwork';
 import {frameArtworkFor} from '@/components/frame8';
 import {supabase} from './supabase';
 import { PullRefreshScrollView } from '@/components/PullRefresh';
@@ -26,6 +28,16 @@ const FRAMES=[
  {id:'prem1',group:'Prémium',name:'Lángörvény',price:5000,color:'#F6C453'},
  {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:2500,color:'#22D3EE'},
 ];
+// A tárcsa szeleteinek közepe fokban, a fenti mutatótól az óramutató járásával mérve,
+// az eredeti tárcsa-képről lemérve: 1 COIN, 3 COIN, MODERN KERET, 5 COIN, PRÉMIUM KERET.
+const WHEEL_SEGMENT_CENTER={coin1:3,coin3:75,modern:147,coin5:215,premium:292};
+function wheelTargetCenter(data:any):number{
+ if(data?.prize_type==='frame')return data.frame_id==='prem1'?WHEEL_SEGMENT_CENTER.premium:WHEEL_SEGMENT_CENTER.modern;
+ if(data?.prize_type==='duplicate_frame_coin')return WHEEL_SEGMENT_CENTER.coin5;
+ if(data?.amount===3)return WHEEL_SEGMENT_CENTER.coin3;
+ if(data?.amount===5)return WHEEL_SEGMENT_CENTER.coin5;
+ return WHEEL_SEGMENT_CENTER.coin1;
+}
 export default function Frames(){ const tr=useTr();
  useAppTheme();
  const [owned,setOwned]=useState<string[]>([]);const [selected,setSelected]=useState('');
@@ -33,6 +45,7 @@ export default function Frames(){ const tr=useTr();
  const [balance,setBalance]=useState<number|null>(null);const [unlimited,setUnlimited]=useState(false);
  const [busy,setBusy]=useState(false);const [now,setNow]=useState(Date.now());
  const spinAnim=useRef(new Animated.Value(0)).current;
+ const spinAngleRef=useRef(0);
  async function load(){
   const {data:auth}=await supabase.auth.getUser();
   if(!auth.user){setOwned([]);setSelected('');setBalance(null);return;}
@@ -78,8 +91,12 @@ export default function Frames(){ const tr=useTr();
   setBusy(true);setPrize('');
   const {data,error}=await supabase.rpc('spin_wheel');
   if(error){setBusy(false);Alert.alert('Szerencsekerék',error.message);await load();return;}
-  spinAnim.setValue(0);
-  Animated.timing(spinAnim,{toValue:1,duration:3500,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start(async()=>{
+  const spinFrom=spinAngleRef.current;
+  const spinDelta=((360-wheelTargetCenter(data))-spinFrom%360+360)%360;
+  const spinTo=spinFrom+1800+spinDelta;
+  spinAnim.setValue(spinFrom);
+  Animated.timing(spinAnim,{toValue:spinTo,duration:3500,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start(async()=>{
+   spinAngleRef.current=spinTo%360;spinAnim.setValue(spinTo%360);
    const won=data?.prize_type==='frame'
      ? (data.frame_id==='prem1'?tr("Prémium keret · Lángörvény"):'Modern keret · Lila Csillagaura')
      : data?.prize_type==='duplicate_frame_coin'
@@ -93,7 +110,7 @@ export default function Frames(){ const tr=useTr();
  }
  const remain=Math.max(0,nextSpin-now);
  const countdown=remain>0?`${String(Math.floor(remain/3600000)).padStart(2,'0')}:${String(Math.floor(remain%3600000/60000)).padStart(2,'0')}:${String(Math.floor(remain%60000/1000)).padStart(2,'0')}`:'';
- const rotate=spinAnim.interpolate({inputRange:[0,1],outputRange:['0deg','1440deg']});
+ const rotate=spinAnim.interpolate({inputRange:[0,3600],outputRange:['0deg','3600deg']});
  return <SafeAreaView style={{flex:1,backgroundColor:C.bg}}><PullRefreshScrollView contentContainerStyle={{padding:18,paddingBottom:40}}>
  <TouchableOpacity onPress={()=>router.back()}><Ionicons name="chevron-back" size={26} color={C.white}/></TouchableOpacity>
  <Text style={{color:C.white,fontSize:28,fontWeight:'900',marginVertical:14}}>{tr("Profilkép keretek")}</Text>
@@ -101,7 +118,11 @@ export default function Frames(){ const tr=useTr();
  <GlassCard style={{padding:20,alignItems:'center',marginBottom:18}}>
   <Text style={{color:C.white,fontWeight:'900',fontSize:18}}>{tr("Szerencsekerék")}</Text>
   <Text style={{color:C.muted,marginTop:4}}>Ingyenes pörgetés 24 óránként · VORQYNE COIN egyenleg: {unlimited?'∞':balance??'—'} VORQYNE COIN</Text>
-  <Animated.View style={{marginVertical:16,transform:[{rotate}]}}><Image source={wheelArtwork} style={{width:230,height:230,borderRadius:115}}/></Animated.View>
+  <View style={{width:230,height:230,marginVertical:16}}>
+   <Image source={wheelStandArtwork} style={{position:'absolute',left:0,top:0,width:230,height:230,zIndex:1}}/>
+   <Animated.View style={{position:'absolute',left:22.24,top:10.78,width:185.55,height:185.55,zIndex:2,transform:[{rotate}]}}><Image source={wheelDiscArtwork} style={{width:185.55,height:185.55}}/></Animated.View>
+   <Image source={wheelPointerArtwork} pointerEvents="none" style={{position:'absolute',left:97.93,top:1.8,width:34.14,height:42.23,zIndex:3}}/>
+  </View>
   {!!prize&&<Text style={{color:'#F6C453',fontWeight:'900',marginBottom:10}}>Nyertél: {prize}</Text>}
   <TouchableOpacity disabled={busy||remain>0} onPress={spin} style={{backgroundColor:busy||remain>0?'#344A5E':'#23272F',borderRadius:16,paddingHorizontal:28,paddingVertical:14}}><Text style={{color:'white',fontWeight:'900'}}>{busy?'Pörög…':remain>0?`Következő pörgetés: ${countdown}`:tr("Pörgetés ingyen")}</Text></TouchableOpacity>
  </GlassCard>
