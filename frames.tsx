@@ -28,12 +28,22 @@ const FRAMES=[
  {id:'prem1',group:'Prémium',name:'Lángörvény',price:5000,color:'#F6C453'},
  {id:'prem2',group:'Prémium',name:'Jégkristály Korona',price:2500,color:'#22D3EE'},
 ];
-// A tárcsa szeleteinek közepe fokban, a fenti mutatótól az óramutató járásával mérve,
-// az eredeti tárcsa-képről lemérve: 1 COIN, 3 COIN, MODERN KERET, 5 COIN, PRÉMIUM KERET.
-const WHEEL_SEGMENT_CENTER={coin1:0,coin3:23,coin5:46,modern:68.5,premium:91.5};
+// A tárcsa 16 szeletének közepe fokban, a fenti mutatótól az óramutató járásával mérve,
+// az eredeti tárcsa-képről lemérve (szeletenként ~22,9 fok). Sorrend felülről:
+// 1 COIN (0), 3 COIN (23), 5 COIN (46), Modern keret (68,5), Prémium keret (91,5),
+// Mystery keret (114,5), 5 COIN (137), sima COIN (160), 3 COIN (183), sima COIN (206),
+// 5 COIN (229), 1 COIN (251,5), Prémium keret (274,5), Mystery keret (297),
+// "?" meglepetés (320), 1 COIN (343). Minden nyereménytípushoz a saját szelete tartozik.
+const WHEEL_SEGMENT_CENTER={coin1:0,coin3:23,coin5:46,modern:68.5,premium:91.5,coin2:160,mystery:114.5,surprise:320};
 function wheelTargetCenter(data:any):number{
+ // A szerver minden nyereményhez megadja a cél-szegmenst; ez az elsődleges forrás.
+ const seg=(WHEEL_SEGMENT_CENTER as any)?.[data?.segment];
+ if(typeof seg==='number')return seg;
+ if(data?.prize_type==='mystery_frame')return WHEEL_SEGMENT_CENTER.mystery;
+ if(data?.prize_type==='surprise')return WHEEL_SEGMENT_CENTER.surprise;
  if(data?.prize_type==='frame')return data.frame_id==='prem1'?WHEEL_SEGMENT_CENTER.premium:WHEEL_SEGMENT_CENTER.modern;
  if(data?.prize_type==='duplicate_frame_coin')return WHEEL_SEGMENT_CENTER.coin5;
+ if(data?.amount===2)return WHEEL_SEGMENT_CENTER.coin2;
  if(data?.amount===3)return WHEEL_SEGMENT_CENTER.coin3;
  if(data?.amount===5)return WHEEL_SEGMENT_CENTER.coin5;
  return WHEEL_SEGMENT_CENTER.coin1;
@@ -97,11 +107,16 @@ export default function Frames(){ const tr=useTr();
   spinAnim.setValue(spinFrom);
   Animated.timing(spinAnim,{toValue:spinTo,duration:3500,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start(async()=>{
    spinAngleRef.current=spinTo%360;spinAnim.setValue(spinTo%360);
+   const frameName=FRAMES.find(f=>f.id===data?.frame_id)?.name||'';
    const won=data?.prize_type==='frame'
      ? (data.frame_id==='prem1'?tr("Prémium keret · Lángörvény"):'Modern keret · Lila Csillagaura')
-     : data?.prize_type==='duplicate_frame_coin'
-       ? `${data.amount} VORQYNE COIN (már megvolt a keret)`
-       : `${data?.amount||0} VORQYNE COIN`;
+     : data?.prize_type==='mystery_frame'
+       ? `Mystery keret · ${frameName}`
+       : data?.prize_type==='surprise'
+         ? (data.surprise_kind==='free_spin'?tr("Meglepetés: +1 ingyen pörgetés"):`${tr("Meglepetés")}: ${data.amount||0} VORQYNE COIN`)
+         : data?.prize_type==='duplicate_frame_coin'
+           ? `${data.amount} VORQYNE COIN (már megvolt a keret)`
+           : `${data?.amount||0} VORQYNE COIN`;
    setPrize(won);
    if(typeof data?.balance==='number')setBalance(data.balance);
    if(data?.next_spin_at)setNextSpin(new Date(data.next_spin_at).getTime());

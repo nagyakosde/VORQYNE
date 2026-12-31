@@ -32,13 +32,13 @@ test("new wheel lands on the segment matching the server prize", () => {
   const frames = read("./frames.tsx");
   // 16-segment new design, centres measured from Akos's final artwork:
   // 1 COIN top, then clockwise 3 COIN, 5 COIN, Modern keret, Premium keret.
-  assert.match(frames, /WHEEL_SEGMENT_CENTER=\{coin1:0,coin3:23,coin5:46,modern:68\.5,premium:91\.5\}/);
+  assert.match(frames, /WHEEL_SEGMENT_CENTER=\{coin1:0,coin3:23,coin5:46,modern:68\.5,premium:91\.5,coin2:160,mystery:114\.5,surprise:320\}/);
   assert.match(frames, /function wheelTargetCenter\(data:any\)/);
   assert.match(frames, /prize_type==='frame'\)return data\.frame_id==='prem1'\?WHEEL_SEGMENT_CENTER\.premium:WHEEL_SEGMENT_CENTER\.modern/);
   assert.match(frames, /prize_type==='duplicate_frame_coin'\)return WHEEL_SEGMENT_CENTER\.coin5/);
   assert.match(frames, /spinTo=spinFrom\+1800\+spinDelta/);
   assert.match(frames, /spinAngleRef\.current=spinTo%360/);
-  const centers = { coin1: 0, coin3: 23, coin5: 46, modern: 68.5, premium: 91.5 };
+  const centers = { coin1: 0, coin3: 23, coin5: 46, modern: 68.5, premium: 91.5, coin2: 160, mystery: 114.5, surprise: 320 };
   for (const center of Object.values(centers)) {
     let from = 0;
     for (let spin = 0; spin < 3; spin++) {
