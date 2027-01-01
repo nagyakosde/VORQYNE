@@ -7,6 +7,10 @@ import Svg, {
   Path,
   Text as SvgText,
   Image as SvgImage,
+  Filter,
+  FeGaussianBlur,
+  FeMerge,
+  FeMergeNode,
 } from 'react-native-svg';
 import * as Linking from 'expo-linking';
 import { buildProfileLink, getQrMatrix, qrModulesToPath, qrGridSize } from '@/lib/profileQr';
@@ -48,13 +52,21 @@ export const PROFILE_QR_CARD_HEIGHT = 1440;
 //   panel 470×470-es sablonméretben → 330×330, a QR-felület 300×300.
 const AV = { cx: 286, cy: 503, r: 79 };
 const NAME = { x: 391, baseline: 498 };
+// Látható „‹ Vissza" felirat a bal felső sarokban, Ákos sablonképének
+// (13660_22_99ks.jpg) stílusában: világos cián, neon fénnyel. A mintán
+// mért helye (1536×2048): a szöveg x≈62-től, alapvonala y≈125 →
+// kártyában x≈44, alapvonal ≈88, betűméret ≈48. A felirat a kártya
+// része (a megosztott PNG-ben is látszik), és a 'back' érintési zóna
+// pontosan fölötte van — maga a felirat a vissza-gomb.
+const BACK_LABEL = { chevronX: 40, textX: 106, baseline: 90, fontSize: 50 };
 const PANEL = { x: 377, y: 656, size: 330, radius: 16 };
 const QR_AREA = 300;
 
 // Átlátszó érintési felületek a sablon SAJÁT elemei fölött (a kártya
 // 1080×1440-es koordinátáiban, a sablonból mérve) — a képernyő ezeket
 // teszi a komplett kép fölé, külön kezelőelemek nélkül:
-// - back: a bal felső sarok (a sablon Vissza-jelzésének helye);
+// - back: a bal felső sarok, a kártyára renderelt látható „‹ Vissza"
+//   felirat fölött (a felirat maga a vissza-gomb);
 // - az ikonsor hat ikonja (középpontjaik sablonban x = 457, 580, 705,
 //   832, 957, 1082; y ≈ 1770 → kártyában y ≈ 1245);
 // - a MEGOSZTÁS gomb (sablonban x 284–751, y 1851–1955) és a
@@ -70,7 +82,7 @@ export type QrTouchZone = {
   h: number;
 };
 export const QR_TOUCH_ZONES: QrTouchZone[] = [
-  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 250, h: 115 },
+  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 300, h: 115 },
   { key: 'messenger', label: 'Messenger', action: 'share', x: 271, y: 1188, w: 100, h: 115 },
   { key: 'facebook', label: 'Facebook', action: 'share', x: 358, y: 1188, w: 100, h: 115 },
   { key: 'instagram', label: 'Instagram', action: 'share', x: 446, y: 1188, w: 100, h: 115 },
@@ -118,6 +130,15 @@ const ProfileQrCard = forwardRef<any, ProfileQrCardProps>(function ProfileQrCard
         <ClipPath id="qrAvatarClip">
           <Circle cx={AV.cx} cy={AV.cy} r={AV.r} />
         </ClipPath>
+        {/* Neon fény a „‹ Vissza" felirat körül, a sablon stílusában */}
+        <Filter id="qrBackGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <FeGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
+          <FeMerge>
+            <FeMergeNode in="blur" />
+            <FeMergeNode in="blur" />
+            <FeMergeNode in="SourceGraphic" />
+          </FeMerge>
+        </Filter>
       </Defs>
 
       {/* Ákos sablonjának artworkje, teljes felületen */}
@@ -129,6 +150,31 @@ const ProfileQrCard = forwardRef<any, ProfileQrCardProps>(function ProfileQrCard
         href={qrTemplateImage.uri}
         preserveAspectRatio="xMidYMid meet"
       />
+
+      {/* Látható „‹ Vissza" felirat a bal felső sarokban (Ákos kérése,
+          2027-01-01): a sablon stílusában, cián neon fénnyel. Maga a
+          felirat a vissza-gomb: a 'back' érintési zóna pontosan rajta
+          van (QR_TOUCH_ZONES). */}
+      <SvgText
+        x={BACK_LABEL.chevronX}
+        y={BACK_LABEL.baseline}
+        fontSize={BACK_LABEL.fontSize}
+        fontWeight="800"
+        fill="#9FF8FF"
+        filter="url(#qrBackGlow)"
+      >
+        {'‹'}
+      </SvgText>
+      <SvgText
+        x={BACK_LABEL.textX}
+        y={BACK_LABEL.baseline}
+        fontSize={BACK_LABEL.fontSize}
+        fontWeight="800"
+        fill="#9FF8FF"
+        filter="url(#qrBackGlow)"
+      >
+        {'Vissza'}
+      </SvgText>
 
       {/* Valódi profilkép a sablon bal oldali körében */}
       {avatarUrl ? (

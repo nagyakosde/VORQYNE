@@ -167,6 +167,20 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   assert.match(screen, /height: PROFILE_QR_CARD_HEIGHT/);
 });
 
+test('látható „‹ Vissza" felirat a kártya bal felső sarkában, a sablon stílusában — ez a vissza-gomb', () => {
+  const card = read('./components/ProfileQrCard.tsx');
+  // A felirat a kártya SVG-jének része (így a megosztott PNG-ben is
+  // látszik), cián neon fénnyel, ahogy Ákos sablonképén (13660) szerepel.
+  assert.match(card, /BACK_LABEL/);
+  assert.match(card, /\{'‹'\}/);
+  assert.match(card, /\{'Vissza'\}/);
+  assert.match(card, /fill="#9FF8FF"/);
+  assert.match(card, /filter="url\(#qrBackGlow\)"/);
+  assert.match(card, /FeGaussianBlur/);
+  // A 'back' érintési zóna a felirat fölött van és lefedi azt.
+  assert.match(card, /key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 300, h: 115/);
+});
+
 test('a nyers profillink szövegként sehol nem jelenik meg a képernyőn', () => {
   const screen = read('./profile-qr.tsx');
   // Nincs kijelölhető/megjelenített link-szöveg, és a link séma
