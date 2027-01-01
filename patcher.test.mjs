@@ -292,7 +292,7 @@ test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-ki
   assert.match(bar, /playToEnd/); // a záróeffekt lejátszása a belépés kapuja
 });
 
-test('patcher panel: az alsó szakasz a terv szerinti keretezett panel, háttérlemez és feather nélkül', () => {
+test('patcher panel: az alsó szakasz a terv szerinti keretezett panel, háttérlemez nélkül, keskeny biztonsági élhalványítással', () => {
   // A korábbi csillagos háttérlemez megszűnt: a sáv a keretezett
   // panel belső eleme, nem lebegő blokk egy hátteren.
   assert.equal(existsSync(new URL('./components/PatcherBackdropArtwork.ts', import.meta.url)), false);
@@ -316,12 +316,17 @@ test('patcher panel: az alsó szakasz a terv szerinti keretezett panel, háttér
   assert.match(panel, /react-native-svg/);
   assert.match(panel, /patcherPanelStroke/);
   assert.match(panel, /rgba\(10,14,34,0\.88\)/);
-  // A sávvideón nincs feather: az asset a sáv keretére szorosan
-  // vágott, a téglalap-határ kérdése ezzel szűnik meg.
+  // A sávvideó assetje gépi precíziós vágással pontosan a sáv
+  // keretére vágott (1128×222), körülötte nincs klip-háttérsáv.
+  // Biztonsági élhalványítás: keskeny, a panel kitöltésének
+  // tónusával egyező átmenet a négy élen, csak a hajszálnyi
+  // peremre — a keret végig élesen látszik.
   const bar = read('./components/PatcherBarVideo.tsx');
-  assert.doesNotMatch(bar, /FEATHER/);
-  assert.doesNotMatch(bar, /LinearGradient/);
-  assert.match(bar, /PATCHER_BAR_ASPECT = 1140 \/ 230/);
+  assert.match(bar, /PATCHER_BAR_ASPECT = 1128 \/ 222/);
+  assert.match(bar, /LinearGradient/);
+  assert.match(bar, /PATCHER_BAR_EDGE_FADE_VERTICAL = '6%'/);
+  assert.match(bar, /PATCHER_BAR_EDGE_FADE_HORIZONTAL = '1.2%'/);
+  assert.match(bar, /rgba\(10,14,34,0\.88\)/);
 });
 
 test('patcher lépésfeliratok: a terv szövegei, a fázistartományok változatlanok', () => {

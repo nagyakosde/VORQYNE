@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   PATCHER_BAR_VIDEO_DURATION_SEC,
   patcherBarTimeForPercent,
@@ -24,14 +25,26 @@ import {
 // kemény időkorlát akkor is továbbengedi a belépést, a patcher
 // sosem tartja vissza a felhasználót.
 //
-// Illeszkedés: az asset Ákos saját vágása a sávról (1140×230) —
-// csak a sáv kerete és belseje maradt meg, a klip csillagos
-// hátteréből semmi nincs a sáv körül, ezért a réteg nem lebegő
-// blokk, hanem a patcher terv szerinti, keretezett „BETÖLTÉS &
-// FRISSÍTÉS" paneljének belső eleme: a panel sötét kitöltésén
-// ül, külön háttérlemez és él-feather nélkül. A klip eredeti
-// idővonala maradt meg; a töltési szakaszra képezés állandói
-// ehhez a változathoz kimértek (lib/patcher: HEAD/FINALE).
+// Illeszkedés: az asset Ákos saját vágásából gépi precíziós
+// vágással készült (1128×222): a sáv keretének fényes élét
+// képkockákon kimérve az asset pontosan a keretre van vágva
+// (a fényes mag határai az eredeti 1140×230-as vágásban:
+// bal 7, jobb 1131, fent 8, lent 226 px; a vágás ~2 px
+// derengési ráhagyással cols 5..1132, rows 6..227), így a
+// keret körül nem marad klip-háttérsáv, és a peremre eső
+// szikra sem lóg ki. A réteg a patcher terv szerinti,
+// keretezett „BETÖLTÉS & FRISSÍTÉS" paneljének belső eleme:
+// a panel sötét kitöltésén ül, külön háttérlemez nélkül.
+// Biztonsági élhalványítás: a videó négy élén keskeny
+// (függőlegesen a magasság 6%-a, vízszintesen a szélesség
+// 1,2%-a, ≈4 dp), lágy átmenetű, a panel kitöltésével
+// (rgba(10,14,34)) egyező tónusú halványítás fut, hogy az
+// esetleg maradó hajszálnyi eltérés se látszódjon — a
+// halványítás csak a kereten kívüli hajszálsávot érinti, a
+// sáv kerete végig élesen és teljesen látszik. A klip
+// eredeti idővonala maradt meg; a töltési szakaszra képezés
+// állandói ehhez a változathoz kimértek (lib/patcher:
+// HEAD/FINALE).
 //
 // Simaság: a nyers % egy 50 ms-os hajtóval, exponenciálisan
 // közelítve jut el a lejátszóhoz, és keresés csak akkor történik,
@@ -42,7 +55,24 @@ import {
 // intró saját hangja marad.
 const BAR_VIDEO = require('../assets/intro/vorqyne-patcher-bar.mp4');
 
-export const PATCHER_BAR_ASPECT = 1140 / 230;
+const styles = StyleSheet.create({
+  edgeFadeBase: {
+    position: 'absolute',
+  },
+});
+
+export const PATCHER_BAR_ASPECT = 1128 / 222;
+
+// Biztonsági élhalványítás méretei: függőlegesen a sáv
+// magasságának, vízszintesen a szélességének arányában —
+// mindkét irányban ≈4 dp, csak a hajszálnyi peremre hat.
+export const PATCHER_BAR_EDGE_FADE_VERTICAL = '6%';
+export const PATCHER_BAR_EDGE_FADE_HORIZONTAL = '1.2%';
+// A halványítás színe a panel kitöltése (PatcherPanel:
+// rgba(10,14,34,0.88)); az átmenet a külső élen a legerősebb
+// (0,88), befelé nullára fut ki.
+const EDGE_FADE_SOLID = 'rgba(10,14,34,0.88)';
+const EDGE_FADE_CLEAR = 'rgba(10,14,34,0)';
 
 const DRIVER_TICK_MS = 50;
 const SEEK_EPSILON_SEC = 1 / 24;
@@ -221,6 +251,48 @@ export default function PatcherBarVideo({
           nativeControls={false}
           fullscreenOptions={{ enable: false }}
           allowsPictureInPicture={false}
+        />
+        {/* Biztonsági élhalványítás a négy élen: a panel
+            kitöltésének tónusával, csak a hajszálnyi peremre. */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={[EDGE_FADE_SOLID, EDGE_FADE_CLEAR]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[
+            styles.edgeFadeBase,
+            { top: 0, left: 0, right: 0, height: PATCHER_BAR_EDGE_FADE_VERTICAL },
+          ]}
+        />
+        <LinearGradient
+          pointerEvents="none"
+          colors={[EDGE_FADE_CLEAR, EDGE_FADE_SOLID]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[
+            styles.edgeFadeBase,
+            { bottom: 0, left: 0, right: 0, height: PATCHER_BAR_EDGE_FADE_VERTICAL },
+          ]}
+        />
+        <LinearGradient
+          pointerEvents="none"
+          colors={[EDGE_FADE_SOLID, EDGE_FADE_CLEAR]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[
+            styles.edgeFadeBase,
+            { top: 0, bottom: 0, left: 0, width: PATCHER_BAR_EDGE_FADE_HORIZONTAL },
+          ]}
+        />
+        <LinearGradient
+          pointerEvents="none"
+          colors={[EDGE_FADE_CLEAR, EDGE_FADE_SOLID]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[
+            styles.edgeFadeBase,
+            { top: 0, bottom: 0, right: 0, width: PATCHER_BAR_EDGE_FADE_HORIZONTAL },
+          ]}
         />
       </Animated.View>
     </View>
