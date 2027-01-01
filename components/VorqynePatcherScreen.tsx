@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  Image,
   Pressable,
   StatusBar,
   Text,
@@ -22,6 +23,7 @@ import {
 } from '../lib/patcher';
 import { useRealPatcherRunner } from './useRealPatcherRunner';
 import PatcherBarVideo from './PatcherBarVideo';
+import { patcherBackdropArtwork } from './PatcherBackdropArtwork';
 
 // VorqynePatcherScreen — valós idejű frissítő-töltőképernyő
 // (előkészítő ág: feature/native-share; Ákos kérése és a Geminivel
@@ -44,6 +46,14 @@ import PatcherBarVideo from './PatcherBarVideo';
 // egyébként session esetén a fő shellre (/home), session nélkül a
 // belépési folyamatra (/welcome). Az app felülete csak ezután
 // jelenik meg.
+//
+// Az alsó szakasz háttere a sávklip saját csillagos világából
+// készült lemez (PatcherBackdropArtwork): a lépéscím, a sáv és a
+// lépéslista mögött ugyanaz a tónus és csillagmező fut, mint a
+// videóban, így a sáv téglalapja nem különálló blokként áll a
+// sima sötét felületen, hanem beleolvad az alsó részbe (a videó
+// élein a PatcherBarVideo gradient-featherje végzi a finom
+// átmenetet). Az intróvideó megjelenítéséhez ez a kör nem nyúl.
 const BG = '#070B19';
 const INTRO_VIDEO = require('../assets/intro/vorqi-patcher-intro.mp4');
 
@@ -162,14 +172,20 @@ export default function VorqynePatcherScreen() {
           />
         </View>
 
-        <View
-          style={{
-            flex: 1,
-            paddingHorizontal: 26,
-            paddingTop: 10,
-            paddingBottom: Math.max(insets.bottom, 16) + 8,
-          }}
-        >
+        <View style={{ flex: 1 }}>
+          <Image
+            source={patcherBackdropArtwork as any}
+            resizeMode="cover"
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          />
+          <View
+            style={{
+              flex: 1,
+              paddingHorizontal: 26,
+              paddingTop: 10,
+              paddingBottom: Math.max(insets.bottom, 16) + 8,
+            }}
+          >
           <Text style={{ color: '#D8CCE8', fontSize: 12.5, textAlign: 'center' }}>
             {phase === 'error' ? 'A frissítés elakadt' : activeStep?.label || 'Indítás...'}
           </Text>
@@ -284,6 +300,7 @@ export default function VorqynePatcherScreen() {
           >
             CREATE · CONNECT · INSPIRE
           </Text>
+          </View>
         </View>
       </Animated.View>
     </SafeAreaView>

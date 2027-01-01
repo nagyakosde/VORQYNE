@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   PATCHER_BAR_VIDEO_DURATION_SEC,
   patcherBarTimeForPercent,
@@ -24,6 +25,13 @@ import {
 // kemény időkorlát akkor is továbbengedi a belépést, a patcher
 // sosem tartja vissza a felhasználót.
 //
+// Beolvadás: a képernyő alsó szakaszát a klip saját csillagos
+// világából készült háttérlemez tölti ki (PatcherBackdropArtwork),
+// a videó négy élén pedig vékony gradient-feather fut a klip
+// hátterének mért átlagos színéből (#070B11) átlátszóba, így a
+// téglalap határán nem marad fényerő- vagy tónuslépcső — a sáv
+// az alsó rész egységes világának része, nem különálló blokk.
+//
 // Simaság: a nyers % egy 50 ms-os hajtóval, exponenciálisan
 // közelítve jut el a lejátszóhoz, és keresés csak akkor történik,
 // ha a célpozíció legalább egy képkockányit (1/24 mp) mozdult — a
@@ -39,6 +47,10 @@ const DRIVER_TICK_MS = 50;
 const SEEK_EPSILON_SEC = 1 / 24;
 const FINALE_CAP_MS = 1600;
 const BG = '#070B19';
+// A klip hátterének képkockákból mért átlagos színe: ebből a
+// tónusból futnak ki az él-feather gradientek átlátszóba.
+const FEATHER_COLOR = '#070B11';
+const FEATHER_SIZE = 20;
 
 export default function PatcherBarVideo({
   percent,
@@ -212,6 +224,30 @@ export default function PatcherBarVideo({
           allowsPictureInPicture={false}
         />
       </Animated.View>
+      <LinearGradient
+        colors={[FEATHER_COLOR, 'transparent']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: FEATHER_SIZE }}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={['transparent', FEATHER_COLOR]}
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: FEATHER_SIZE }}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={[FEATHER_COLOR, 'transparent']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: FEATHER_SIZE }}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={['transparent', FEATHER_COLOR]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: FEATHER_SIZE }}
+        pointerEvents="none"
+      />
     </View>
   );
 }

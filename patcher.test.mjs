@@ -283,6 +283,23 @@ test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-ki
   assert.match(bar, /playToEnd/); // a záróeffekt lejátszása a belépés kapuja
 });
 
+test('patcher háttér: az alsó szakasz a sávklip világából készült lemezt kap, a sáv élei featherrel olvadnak bele', () => {
+  // A háttérlemez beágyazott WebP data URI (nincs külön bináris
+  // asset), és a képernyő az alsó szakasz háttereként használja.
+  const artwork = read('./components/PatcherBackdropArtwork.ts');
+  assert.match(artwork, /patcherBackdropArtwork/);
+  assert.match(artwork, /data:image\/webp;base64,/);
+  const screen = read('./components/VorqynePatcherScreen.tsx');
+  assert.match(screen, /PatcherBackdropArtwork/);
+  assert.match(screen, /patcherBackdropArtwork/);
+  // A sávvideó élein gradient-feather fut a klip hátterének
+  // átlagos színéből — a téglalap határa nem maradhat lépcsős.
+  const bar = read('./components/PatcherBarVideo.tsx');
+  assert.match(bar, /LinearGradient/);
+  assert.match(bar, /FEATHER_COLOR = '#070B11'/);
+  assert.match(bar, /FEATHER_SIZE/);
+});
+
 test('patcher bekötés: az intró asset megvan, a képernyő hanggal és duckOthers fókusszal játszik', () => {
   assert.ok(existsSync(new URL('./assets/intro/vorqi-patcher-intro.mp4', import.meta.url)));
   const screen = read('./components/VorqynePatcherScreen.tsx');
