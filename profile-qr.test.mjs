@@ -177,8 +177,15 @@ test('látható „‹ Vissza" felirat a kártya bal felső sarkában, a sablon 
   assert.match(card, /fill="#9FF8FF"/);
   assert.match(card, /filter="url\(#qrBackGlow\)"/);
   assert.match(card, /FeGaussianBlur/);
+  // A felirat mérete és helye Ákos mintájáról (13660) pixelre mérve:
+  // kisebb, visszafogott betű (36, 700), a logótól tisztán elkülönülve
+  // (a minta 1536×2048-as doboza x 62–257 / y 61–109, a logó csúcsa
+  // x≈283 / y≈165 → kártyában a felirat jobb széle ≈181, a logóé
+  // (199, 116); átfedés nincs).
+  assert.match(card, /BACK_LABEL = \{ chevronX: 44, textX: 82, baseline: 77, fontSize: 36 \}/);
+  assert.match(card, /fontWeight="700"/);
   // A 'back' érintési zóna a felirat fölött van és lefedi azt.
-  assert.match(card, /key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 300, h: 115/);
+  assert.match(card, /key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 235, h: 100/);
 });
 
 test('a nyers profillink szövegként sehol nem jelenik meg a képernyőn', () => {

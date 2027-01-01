@@ -54,11 +54,19 @@ const AV = { cx: 286, cy: 503, r: 79 };
 const NAME = { x: 391, baseline: 498 };
 // Látható „‹ Vissza" felirat a bal felső sarokban, Ákos sablonképének
 // (13660_22_99ks.jpg) stílusában: világos cián, neon fénnyel. A mintán
-// mért helye (1536×2048): a szöveg x≈62-től, alapvonala y≈125 →
-// kártyában x≈44, alapvonal ≈88, betűméret ≈48. A felirat a kártya
-// része (a megosztott PNG-ben is látszik), és a 'back' érintési zóna
-// pontosan fölötte van — maga a felirat a vissza-gomb.
-const BACK_LABEL = { chevronX: 40, textX: 106, baseline: 90, fontSize: 50 };
+// PIXELRE MÉRT helye (1536×2048): a felirat doboza x 62–257,
+// y 61–109 (chevron x 62–89, a szó x 116–257, betűmagasság ~38);
+// a szárnyas V logó bal csúcsa x≈283, y≈165 — a felirat tehát a
+// logótól jobbra és lefelé is tisztán elkülönül. Kártyakoordinátákban
+// (skala 0,703125): chevron x=44, szó x=82, alapvonal=77, a felirat
+// jobb széle ≈181, a logó csúcsa (199, 116) — függőlegesen ~39,
+// vízszintesen ~18 egység a távolság, átfedés nélkül. Ákos kérte
+// (2027-01-01), hogy a felirat KISEBB, visszafogottabb legyen: a
+// betűméret ezért a mintabeli arányhoz igazított 36 (nem 50), a
+// betűvastagság 700. A felirat a kártya része (a megosztott PNG-ben
+// is látszik), és a 'back' érintési zóna pontosan fölötte van —
+// maga a felirat a vissza-gomb.
+const BACK_LABEL = { chevronX: 44, textX: 82, baseline: 77, fontSize: 36 };
 const PANEL = { x: 377, y: 656, size: 330, radius: 16 };
 const QR_AREA = 300;
 
@@ -82,7 +90,7 @@ export type QrTouchZone = {
   h: number;
 };
 export const QR_TOUCH_ZONES: QrTouchZone[] = [
-  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 300, h: 115 },
+  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 235, h: 100 },
   { key: 'messenger', label: 'Messenger', action: 'share', x: 271, y: 1188, w: 100, h: 115 },
   { key: 'facebook', label: 'Facebook', action: 'share', x: 358, y: 1188, w: 100, h: 115 },
   { key: 'instagram', label: 'Instagram', action: 'share', x: 446, y: 1188, w: 100, h: 115 },
@@ -159,7 +167,7 @@ const ProfileQrCard = forwardRef<any, ProfileQrCardProps>(function ProfileQrCard
         x={BACK_LABEL.chevronX}
         y={BACK_LABEL.baseline}
         fontSize={BACK_LABEL.fontSize}
-        fontWeight="800"
+        fontWeight="700"
         fill="#9FF8FF"
         filter="url(#qrBackGlow)"
       >
@@ -169,7 +177,7 @@ const ProfileQrCard = forwardRef<any, ProfileQrCardProps>(function ProfileQrCard
         x={BACK_LABEL.textX}
         y={BACK_LABEL.baseline}
         fontSize={BACK_LABEL.fontSize}
-        fontWeight="800"
+        fontWeight="700"
         fill="#9FF8FF"
         filter="url(#qrBackGlow)"
       >
