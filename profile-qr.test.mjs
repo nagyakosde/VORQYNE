@@ -84,10 +84,13 @@ test('a képernyő a saját profil deep linkjét építi Linking.createURL-lel',
 test('a kártya Ákos sablonja: az artwork a háttér, rárenderelve a valódi profilkép, @név és QR', () => {
   const card = read('./components/ProfileQrCard.tsx');
   // A háttér maga Ákos javított sablonjának artworkje, előkészített
-  // modulként (a helykitöltő név kitakarva, az OLVASD BE sáv alatt vágva).
+  // modulként: a KOMPLETT sablon vágás nélkül (1080×1440), csak a
+  // helykitöltő névfelirat kitisztítva.
   assert.ok(existsSync(new URL('./components/QrTemplateImage.ts', import.meta.url)));
   const tpl = read('./components/QrTemplateImage.ts');
   assert.match(tpl, /data:image\/jpeg;base64,/);
+  assert.match(card, /PROFILE_QR_CARD_WIDTH = 1080/);
+  assert.match(card, /PROFILE_QR_CARD_HEIGHT = 1440/);
   assert.match(card, /import \{ qrTemplateImage \} from '\.\/QrTemplateImage'/);
   assert.match(card, /href=\{qrTemplateImage\.uri\}/);
   // A valódi profilkép körbe vágva a sablon körébe, a valódi @név a
@@ -120,37 +123,58 @@ test('megosztás: képként (PNG export + rendszer-megosztás) és linkként is'
   assert.match(screen, /expo-file-system\/legacy/);
 });
 
-test('a képernyőn a sablon ikonsora és a MEGOSZTÁS / LINK MÁSOLÁSA gombok működnek', () => {
+test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érintési felületek kerülnek', () => {
   const screen = read('./profile-qr.tsx');
-  // Ikonsor: Messenger, Facebook, Instagram, TikTok, WhatsApp, megosztás —
-  // a repó rétegelt ikonrendszeréből (a fő képernyőkön csak ez mehet).
-  const pairs = [
-    ['messenger', 'send'],
-    ['facebook', 'logo-facebook'],
-    ['instagram', 'camera'],
-    ['tiktok', 'music'],
-    ['whatsapp', 'chatbubble'],
-    ['share', 'share'],
+  const card = read('./components/ProfileQrCard.tsx');
+  // Nincs külön kezelőelem: se külön Vissza gomb, se élő ikonsor, se
+  // külön gombok a kép alatt.
+  assert.doesNotMatch(screen, /chevron-back/);
+  assert.doesNotMatch(screen, /SHARE_APPS/);
+  assert.doesNotMatch(screen, /LinearGradient/);
+  assert.doesNotMatch(screen, /@expo\/vector-icons/);
+  // Az érintési zónák a kártyában, a sablon mért pozícióin: Vissza,
+  // az ikonsor hat ikonja, MEGOSZTÁS és LINK MÁSOLÁSA.
+  assert.match(card, /export const QR_TOUCH_ZONES/);
+  const zones = [
+    ['back', 'back'],
+    ['messenger', 'share'],
+    ['facebook', 'share'],
+    ['instagram', 'share'],
+    ['tiktok', 'share'],
+    ['whatsapp', 'share'],
+    ['shareIcon', 'share'],
+    ['shareMain', 'share'],
+    ['copy', 'copy'],
   ];
-  for (const [key, icon] of pairs) {
+  for (const [key, action] of zones) {
     assert.match(
-      screen,
-      new RegExp(`key: '${key}', label: '[^']+', icon: '${icon}'`),
-      'hiányzó ikonsor-elem: ' + key,
+      card,
+      new RegExp(`key: '${key}', label: '[^']+', action: '${action}'`),
+      'hiányzó érintési zóna: ' + key,
     );
   }
-  assert.doesNotMatch(screen, /@expo\/vector-icons/);
-  // A link ikon új modul a rétegelt rendszerben, regisztrálva.
-  assert.ok(existsSync(new URL('./components/icons/LinkIcon.tsx', import.meta.url)));
-  const registry = read('./components/icons/registry.ts');
-  assert.match(registry, /'link': LinkIcon/);
-  // Mindkét gomb felirata a sablon szerinti.
-  assert.match(screen, /MEGOSZTÁS/);
-  assert.match(screen, /LINK MÁSOLÁSA/);
+  // A képernyő a zónákat átlátszó, abszolút pozíciójú felületekként
+  // teszi a komplett kép fölé, és a műveletekre köti őket.
+  assert.match(screen, /QR_TOUCH_ZONES\.map/);
+  assert.match(screen, /position: 'absolute'/);
+  assert.match(screen, /router\.back\(\)/);
+  assert.match(screen, /void shareImage\(\)/);
+  assert.match(screen, /void copyLink\(\)/);
   // A LINK MÁSOLÁSA a profil deep linkjét másolja vágólapra (védett hívásokkal).
-  assert.match(screen, /copyLink/);
   assert.match(screen, /expo-clipboard/);
   assert.match(screen, /Clipboard\.setString\(link\)/);
+  // Az export a komplett sablon méretében készül.
+  assert.match(screen, /height: PROFILE_QR_CARD_HEIGHT/);
+});
+
+test('a nyers profillink szövegként sehol nem jelenik meg a képernyőn', () => {
+  const screen = read('./profile-qr.tsx');
+  // Nincs kijelölhető/megjelenített link-szöveg, és a link séma
+  // literálként sem szerepel a képernyő forrásában — a link csak a QR
+  // tartalma és a másolás funkciója.
+  assert.doesNotMatch(screen, /selectable/);
+  assert.doesNotMatch(screen, />\s*\{link\}/);
+  assert.doesNotMatch(screen, /vorqyne:\/\//);
 });
 
 test('a helykitöltő szövegek sosem jelennek meg: a név valós forrásból jön', () => {

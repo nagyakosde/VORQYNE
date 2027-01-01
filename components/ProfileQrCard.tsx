@@ -15,12 +15,15 @@ import { qrTemplateImage } from './QrTemplateImage';
 
 // QR-megosztó kártya Ákos JAVÍTOTT sablonja alapján (2026-12-31,
 // workspace/user/files/13654_11_m8z1.jpg — ez az irányadó változat).
-// Ákos utasítása: „cseréld le erre a QR kódos felületet és köss mindent
-// a helyére, hagytunk helyet a profilképnek, profil mellett a
-// felhasználónévnek". A kártya ezért maga a sablon artworkje
-// (QrTemplateImage — a helykitöltő @név kitakarva, a kép az OLVASD BE
-// sáv alatt vágva, mert az ikonsor és a két gomb a képernyőn élő
-// kezelőelem), amire az app élesen rárendereli a VALÓDI adatokat:
+// Ákos utasításai: „cseréld le erre a QR kódos felületet és köss
+// mindent a helyére, hagytunk helyet a profilképnek, profil mellett a
+// felhasználónévnek"; majd: „a sablonkép MINDENT tartalmaz — a bal
+// felső Vissza is a kép része; a képernyőn ne legyen külön kezelőelem,
+// a komplett sablonkép töltse ki a felületet, és a kép saját elemeire
+// kerüljenek az átlátszó érintési felületek".
+// A kártya ezért maga a sablon artworkje (QrTemplateImage) — a
+// KOMPLETT sablon, vágás nélkül, amire az app élesen rárendereli a
+// VALÓDI adatokat:
 //   - a bal oldali körbe a felhasználó valódi profilképét (owner-nél a
 //     változatlan szárnyas V logót; fotó nélkül a sablon saját
 //     személy-glyphje marad, nem rajzolunk rá semmit),
@@ -34,10 +37,10 @@ import { qrTemplateImage } from './QrTemplateImage';
 // A kártya egyetlen SVG: a képernyőn látott kép és a megosztott PNG
 // (toDataURL export) pontosan ugyanaz.
 export const PROFILE_QR_CARD_WIDTH = 1080;
-export const PROFILE_QR_CARD_HEIGHT = 1220;
+export const PROFILE_QR_CARD_HEIGHT = 1440;
 
-// A sablon-geometria az 1080×1220-as artwork koordinátáiban (az eredeti
-// 1536×2048-as sablonból mért arányokkal):
+// A sablon-geometria az 1080×1440-es artwork koordinátáiban (az eredeti
+// 1536×2048-as sablonból mért arányokkal, skála 0,703125):
 // - avatárkör középpontja (407, 715) / 1536-széles sablon → (286, 503);
 //   a kör belső, képpel tölthető sugara 112 → 79.
 // - a @név a sávban x=556-tól indul → 391; alapvonala ~712 → 501.
@@ -47,6 +50,36 @@ const AV = { cx: 286, cy: 503, r: 79 };
 const NAME = { x: 391, baseline: 498 };
 const PANEL = { x: 377, y: 656, size: 330, radius: 16 };
 const QR_AREA = 300;
+
+// Átlátszó érintési felületek a sablon SAJÁT elemei fölött (a kártya
+// 1080×1440-es koordinátáiban, a sablonból mérve) — a képernyő ezeket
+// teszi a komplett kép fölé, külön kezelőelemek nélkül:
+// - back: a bal felső sarok (a sablon Vissza-jelzésének helye);
+// - az ikonsor hat ikonja (középpontjaik sablonban x = 457, 580, 705,
+//   832, 957, 1082; y ≈ 1770 → kártyában y ≈ 1245);
+// - a MEGOSZTÁS gomb (sablonban x 284–751, y 1851–1955) és a
+//   LINK MÁSOLÁSA gomb (sablonban x 783–1247, y 1851–1955).
+export type QrTouchAction = 'back' | 'share' | 'copy';
+export type QrTouchZone = {
+  key: string;
+  label: string;
+  action: QrTouchAction;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+export const QR_TOUCH_ZONES: QrTouchZone[] = [
+  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 250, h: 115 },
+  { key: 'messenger', label: 'Messenger', action: 'share', x: 271, y: 1188, w: 100, h: 115 },
+  { key: 'facebook', label: 'Facebook', action: 'share', x: 358, y: 1188, w: 100, h: 115 },
+  { key: 'instagram', label: 'Instagram', action: 'share', x: 446, y: 1188, w: 100, h: 115 },
+  { key: 'tiktok', label: 'TikTok', action: 'share', x: 535, y: 1188, w: 100, h: 115 },
+  { key: 'whatsapp', label: 'WhatsApp', action: 'share', x: 623, y: 1188, w: 100, h: 115 },
+  { key: 'shareIcon', label: 'Megosztás', action: 'share', x: 711, y: 1188, w: 100, h: 115 },
+  { key: 'shareMain', label: 'MEGOSZTÁS', action: 'share', x: 192, y: 1292, w: 344, h: 90 },
+  { key: 'copy', label: 'LINK MÁSOLÁSA', action: 'copy', x: 544, y: 1292, w: 342, h: 90 },
+];
 
 type ProfileQrCardProps = {
   userId: string;
