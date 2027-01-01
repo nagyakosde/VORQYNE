@@ -133,15 +133,18 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   assert.doesNotMatch(screen, /LinearGradient/);
   assert.doesNotMatch(screen, /@expo\/vector-icons/);
   // Az érintési zónák a kártyában, a sablon mért pozícióin: Vissza,
-  // az ikonsor hat ikonja, MEGOSZTÁS és LINK MÁSOLÁSA.
+  // az ikonsor hat ikonja, MEGOSZTÁS és LINK MÁSOLÁSA. Ákos kérése
+  // (2027-01-01): az ikonsor ikonjai a SAJÁT alkalmazásukat nyissák,
+  // ezért mindegyik ikon a saját akciónevét viseli; csak a
+  // megosztás-nyíl és a MEGOSZTÁS gomb megy a rendszer-megosztóra.
   assert.match(card, /export const QR_TOUCH_ZONES/);
   const zones = [
     ['back', 'back'],
-    ['messenger', 'share'],
-    ['facebook', 'share'],
-    ['instagram', 'share'],
-    ['tiktok', 'share'],
-    ['whatsapp', 'share'],
+    ['messenger', 'messenger'],
+    ['facebook', 'facebook'],
+    ['instagram', 'instagram'],
+    ['tiktok', 'tiktok'],
+    ['whatsapp', 'whatsapp'],
     ['shareIcon', 'share'],
     ['shareMain', 'share'],
     ['copy', 'copy'],
@@ -163,8 +166,72 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   // A LINK MÁSOLÁSA a profil deep linkjét másolja vágólapra (védett hívásokkal).
   assert.match(screen, /expo-clipboard/);
   assert.match(screen, /Clipboard\.setString\(link\)/);
-  // Az export a komplett sablon méretében készül.
-  assert.match(screen, /height: PROFILE_QR_CARD_HEIGHT/);
+  // Az export a sablon EREDETI felbontásán készül (1536×2048), nem
+  // a kártya 1080×1440-es koordinátaméretén — így nem pixeles.
+  assert.match(screen, /width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT/);
+  assert.match(card, /PROFILE_QR_EXPORT_WIDTH = 1536/);
+  assert.match(card, /PROFILE_QR_EXPORT_HEIGHT = 2048/);
+});
+
+test('teljes képernyő: a sablon artworkje fedi az egész felületet, fekete sáv nélkül', () => {
+  const screen = read('./profile-qr.tsx');
+  // A háttér maga a sablon képe: teljes felületre fektetve (cover),
+  // elmosva — így a magasabb képernyőkön sem marad fekete sáv fent
+  // vagy lent, és semmi nem lóg túl a képernyőn.
+  assert.match(screen, /import \{ qrTemplateImage \} from '@\/components\/QrTemplateImage'/);
+  assert.match(screen, /source=\{\{ uri: qrTemplateImage\.uri \}\}/);
+  assert.match(screen, /resizeMode="cover"/);
+  assert.match(screen, /blurRadius=\{22\}/);
+  assert.match(screen, /position: 'absolute', left: 0, top: 0, right: 0, bottom: 0/);
+  // Az éles kártya továbbra is EGÉSZBEN fér el a felületen (a méretezés
+  // a képernyő szélességéhez ÉS magasságához is igazodik), tehát a
+  // sablon tartalma, feliratai és a QR nem vágódnak le és nem torzulnak.
+  assert.match(screen, /Math\.min\(\s*windowWidth,\s*Math\.floor\(\(windowHeight \* PROFILE_QR_CARD_WIDTH\) \/ PROFILE_QR_CARD_HEIGHT\),\s*\)/);
+});
+
+test('a beágyazott sablon az eredeti 1536×2048 felbontású, nem lebutított', () => {
+  const tpl = read('./components/QrTemplateImage.ts');
+  const b64 = tpl.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
+  assert.ok(b64, 'a sablon JPEG data-URI-ként ágyazódik be');
+  const buf = Buffer.from(b64[1], 'base64');
+  // JPEG SOF marker kiolvasása: a kép valódi pixelmérete.
+  let size = null;
+  let i = 2;
+  while (i < buf.length - 9) {
+    if (buf[i] !== 0xff) {
+      i++;
+      continue;
+    }
+    const marker = buf[i + 1];
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      size = { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      break;
+    }
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
+      i += 2;
+      continue;
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  assert.deepEqual(size, { width: 1536, height: 2048 });
+});
+
+test('az ikonsor ikonjai a saját alkalmazásukat nyitják, tartalékkal', () => {
+  const screen = read('./profile-qr.tsx');
+  // Alkalmazásonkénti deep linkek: Messenger küldés-felület,
+  // WhatsApp névjegyválasztó, Facebook megosztási felület.
+  assert.match(screen, /fb-messenger:\/\/share\?link=/);
+  assert.match(screen, /whatsapp:\/\/send\?text=/);
+  assert.match(screen, /facebook\.com\/sharer\/sharer\.php\?u=/);
+  // A megnyitás Linking.openURL-lel történik, a zónák az openAppShare
+  // útra kötnek.
+  assert.match(screen, /async function openAppShare/);
+  assert.match(screen, /Linking\.openURL\(url\)/);
+  assert.match(screen, /void openAppShare\(action\)/);
+  // Tartalék: ha az app nem érhető el (vagy nincs deep linkje, mint az
+  // Instagramnak és a TikToknak), a rendszer-megosztó jön a kártyaképpel.
+  const openFn = screen.slice(screen.indexOf('async function openAppShare'));
+  assert.match(openFn, /void shareImage\(\)/);
 });
 
 test('látható „‹ Vissza" felirat a kártya bal felső sarkában, a sablon stílusában — ez a vissza-gomb', () => {

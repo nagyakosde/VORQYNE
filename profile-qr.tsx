@@ -17,9 +17,37 @@ import { formatProfileHandle } from '@/lib/profileName';
 import ProfileQrCard, {
   PROFILE_QR_CARD_WIDTH,
   PROFILE_QR_CARD_HEIGHT,
+  PROFILE_QR_EXPORT_WIDTH,
+  PROFILE_QR_EXPORT_HEIGHT,
   QR_TOUCH_ZONES,
 } from '@/components/ProfileQrCard';
+import { qrTemplateImage } from '@/components/QrTemplateImage';
 import { buildProfileLink } from '@/lib/profileQr';
+
+// Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
+// az ikonsor minden ikonja a saját alkalmazásának üzenet/megosztási
+// felületét nyitja, ahol az ismerősök közül lehet választani. Ahol az
+// app nyilvános deep linket ad, azt használjuk; ahol nem (Instagram,
+// TikTok), vagy ha az app nincs telepítve / a link nem nyílik meg, a
+// tartalék a rendszer-megosztó a kész kártyaképpel.
+type AppShareKind = 'messenger' | 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
+
+function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): string | null {
+  switch (kind) {
+    case 'messenger':
+      // A Messenger „küldés" felülete (ismerős-választó), a profillinkkel.
+      return `fb-messenger://share?link=${encodeURIComponent(link)}`;
+    case 'whatsapp':
+      // A WhatsApp névjegy-/csevegésválasztója, előre kitöltött szöveggel.
+      return `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
+    case 'facebook':
+      // A Facebook megosztási felülete a profillinkkel.
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+    default:
+      // Instagram, TikTok: nincs nyilvános üzenet-deep-linkjük.
+      return null;
+  }
+}
 
 // QR-profil képernyő (Ákos kérése és javított sablonja, 2026-12-31):
 // a saját profil felületén a „Megosztás" gomb ide visz (a külön
@@ -27,23 +55,45 @@ import { buildProfileLink } from '@/lib/profileQr';
 // Ákos pontosítása (2027-01-01): a sablonkép MINDENT tartalmaz, a
 // képernyőn ezért nincs semmilyen külön kezelőelem — se külön Vissza
 // gomb, se élő ikonsor vagy gombok a kép alatt. A komplett, kitöltött
-// sablonkép tölti ki a felületet, és a kép saját elemeire (bal felső
-// Vissza, az ikonsor hat ikonja, MEGOSZTÁS, LINK MÁSOLÁSA) átlátszó
-// érintési felületek kerülnek (QR_TOUCH_ZONES a ProfileQrCardból):
-//   - Vissza: visszalépés;
-//   - ikonok és MEGOSZTÁS: rendszer-megosztás a kész kártyaképpel
-//     (a célapp a megosztólapon választható — közvetlen, képet is
-//     átvivő app-útvonal ezekhez nincs, ezért a rendszer-megosztó az
-//     irányadó);
-//   - LINK MÁSOLÁSA: a profil egyedi deep linkje a vágólapra.
+// sablonkép a felület, és a kép saját elemeire (bal felső Vissza, az
+// ikonsor hat ikonja, MEGOSZTÁS, LINK MÁSOLÁSA) átlátszó érintési
+// felületek kerülnek (QR_TOUCH_ZONES a ProfileQrCardból).
+// TELJES KÉPERNYŐ (Ákos, 2027-01-01): a kártya korábban fekete sávok
+// között, középen ült. Most a képernyő EGÉSZÉT a sablon saját
+// artworkje tölti ki: a háttérben ugyanaz a kép fut végig fektetve
+// (cover), elmosva és enyhén sötétítve, előtte pedig a komplett,
+// éles sablon áll teljes szélességben — így sehol nincs fekete sáv,
+// semmi nem lóg túl felül vagy alul, és a sablon tartalma (feliratok,
+// QR, ikonsor, gombok) vágás nélkül, torzítás nélkül marad egészben.
+// (A sablon 3:4-es képaránya magasabb képernyőn élesben nem töltené
+// ki a teljes magasságot vágás vagy nyújtás nélkül — a vágás a
+// feliratokat/QR-t sértené, a nyújtás a QR-t olvashatatlanná tenné,
+// ezért a kitöltést maga az artwork adja, elmosott folytatásként.)
+// KÜLSŐ APPOK (Ákos, 2027-01-01): az ikonsor ikonjai a SAJÁT
+// alkalmazásukat nyitják, nem mind a rendszer-megosztót:
+//   - Messenger: fb-messenger://share — a Messenger „küldés"
+//     felülete, ahol az ismerősök közül választhat, a profillinkkel;
+//   - WhatsApp: whatsapp://send — a WhatsApp névjegyválasztója,
+//     előre kitöltött szöveggel és a profillinkkel;
+//   - Facebook: a facebook.com/sharer megosztási felülete a linkkel;
+//   - Instagram és TikTok: ezekhez az appok nem adnak nyilvános,
+//     linket/képet átvivő üzenet-deep-linket, ezért az ikon a
+//     rendszer-megosztót nyitja a kész kártyaképpel (ott az adott app
+//     célként választható) — ez a tartalék út minden appnál él, ha az
+//     alkalmazás nincs telepítve vagy a deep link nem nyílik meg.
+//   - a megosztás-nyíl ikon és a MEGOSZTÁS gomb: rendszer-megosztás a
+//     kész kártyaképpel;
+//   - LINK MÁSOLÁSA: a profil egyedi deep linkje a vágólapra;
+//   - Vissza: visszalépés.
 // A nyers profillink szövegként SEHOL nem jelenik meg a képernyőn
 // (Ákos kérése): csak a QR tartalmaként és a másolás funkcióban él.
 // A visszajelzések (másolva, hiba) ToastAndroid üzenetben jönnek,
 // nem képernyőelemként.
 // A kép exportja a kártya SVG-jéből készül PNG-be (react-native-svg
-// toDataURL, natív modul nélkül), fájlba írva (expo-file-system legacy)
-// kerül a megosztólapra; ha a képút bármely lépése nem elérhető, a
-// megosztás szövegként megy a deep linkkel.
+// toDataURL, natív modul nélkül), a sablon EREDETI felbontásán
+// (1536×2048 — Ákos kérése: ne legyen pixeles), fájlba írva
+// (expo-file-system legacy) kerül a megosztólapra; ha a képút bármely
+// lépése nem elérhető, a megosztás szövegként megy a deep linkkel.
 export default function ProfileQr() {
   const params = useLocalSearchParams<{
     userId?: string;
@@ -120,8 +170,9 @@ export default function ProfileQr() {
       try {
         node.toDataURL(
           (base64: string) => resolve(base64 || null),
-          // Éles export: a komplett sablon arányában, 1080 px szélességgel.
-          { width: PROFILE_QR_CARD_WIDTH, height: PROFILE_QR_CARD_HEIGHT },
+          // Éles export: a sablon EREDETI felbontásán (1536×2048),
+          // lebutítás nélkül — a kép így nagyban sem pixeles.
+          { width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT },
         );
       } catch {
         resolve(null);
@@ -161,6 +212,24 @@ export default function ProfileQr() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // Az ikonsor alkalmazás-ikonjai: a SAJÁT app üzenet/megosztási
+  // felületét nyitják (ismerős-választóval), nem a rendszer-megosztót.
+  // Ha az app nincs telepítve, vagy a deep link megnyitása hibát ad,
+  // tartalékként a rendszer-megosztó jön a kész kártyaképpel.
+  async function openAppShare(kind: AppShareKind) {
+    if (busy || !userId) return;
+    const url = appShareUrl(kind, link, shareMessage);
+    if (url) {
+      try {
+        await Linking.openURL(url);
+        return;
+      } catch {
+        // Az app nem érhető el ezen az úton — tartalék megosztás.
+      }
+    }
+    void shareImage();
   }
 
   async function copyLink() {
@@ -204,6 +273,14 @@ export default function ProfileQr() {
       router.back();
     } else if (action === 'copy') {
       void copyLink();
+    } else if (
+      action === 'messenger' ||
+      action === 'facebook' ||
+      action === 'instagram' ||
+      action === 'tiktok' ||
+      action === 'whatsapp'
+    ) {
+      void openAppShare(action);
     } else {
       void shareImage();
     }
@@ -218,6 +295,27 @@ export default function ProfileQr() {
         justifyContent: 'center',
       }}
     >
+      {/* Teljes képernyős háttér: a sablon saját artworkje fedi az
+          egész felületet (cover, elmosva, enyhén sötétítve), hogy
+          sehol ne maradjon fekete sáv — az éles, komplett sablon
+          előtte áll, vágás és torzítás nélkül. */}
+      <Image
+        source={{ uri: qrTemplateImage.uri }}
+        resizeMode="cover"
+        blurRadius={22}
+        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+      />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(7,11,25,0.38)',
+        }}
+      />
       {!userId ? (
         <TouchableOpacity
           onPress={() => router.push('/login')}
@@ -250,7 +348,7 @@ export default function ProfileQr() {
             <TouchableOpacity
               key={zone.key}
               onPress={() => onZone(zone.action)}
-              disabled={zone.action === 'share' && busy}
+              disabled={busy && zone.action !== 'back' && zone.action !== 'copy'}
               accessibilityRole="button"
               accessibilityLabel={zone.label}
               style={{

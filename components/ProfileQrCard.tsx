@@ -43,6 +43,14 @@ import { qrTemplateImage } from './QrTemplateImage';
 export const PROFILE_QR_CARD_WIDTH = 1080;
 export const PROFILE_QR_CARD_HEIGHT = 1440;
 
+// Az export (a megosztott PNG) a sablon EREDETI felbontásán készül
+// (Ákos kérése, 2027-01-01: ha pixeles, javítsunk rajta — ne butítsuk
+// le): a kártya SVG-je 1536×2048-as méretben renderelődik ki, így a
+// beágyazott artwork (QrTemplateImage, szintén 1536×2048) és a vektoros
+// elemek (QR, @név, Vissza felirat) is élesen kerülnek a képbe.
+export const PROFILE_QR_EXPORT_WIDTH = 1536;
+export const PROFILE_QR_EXPORT_HEIGHT = 2048;
+
 // A sablon-geometria az 1080×1440-es artwork koordinátáiban (az eredeti
 // 1536×2048-as sablonból mért arányokkal, skála 0,703125):
 // - avatárkör középpontja (407, 715) / 1536-széles sablon → (286, 503);
@@ -79,7 +87,21 @@ const QR_AREA = 300;
 //   832, 957, 1082; y ≈ 1770 → kártyában y ≈ 1245);
 // - a MEGOSZTÁS gomb (sablonban x 284–751, y 1851–1955) és a
 //   LINK MÁSOLÁSA gomb (sablonban x 783–1247, y 1851–1955).
-export type QrTouchAction = 'back' | 'share' | 'copy';
+// Ákos kérése (2027-01-01): az ikonsor ikonjai NE mind a
+// rendszer-megosztót nyissák — mindegyik a SAJÁT alkalmazását nyissa
+// meg (Messenger, Facebook, Instagram, TikTok, WhatsApp külön-külön),
+// ezért minden ikon a saját akciónevét kapja; a képernyő (profile-qr)
+// köti őket alkalmazásonkénti deep linkre / tartalék megosztásra. A
+// megosztás-nyíl ikon és a MEGOSZTÁS gomb marad a rendszer-megosztó.
+export type QrTouchAction =
+  | 'back'
+  | 'share'
+  | 'copy'
+  | 'messenger'
+  | 'facebook'
+  | 'instagram'
+  | 'tiktok'
+  | 'whatsapp';
 export type QrTouchZone = {
   key: string;
   label: string;
@@ -91,11 +113,11 @@ export type QrTouchZone = {
 };
 export const QR_TOUCH_ZONES: QrTouchZone[] = [
   { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 235, h: 100 },
-  { key: 'messenger', label: 'Messenger', action: 'share', x: 271, y: 1188, w: 100, h: 115 },
-  { key: 'facebook', label: 'Facebook', action: 'share', x: 358, y: 1188, w: 100, h: 115 },
-  { key: 'instagram', label: 'Instagram', action: 'share', x: 446, y: 1188, w: 100, h: 115 },
-  { key: 'tiktok', label: 'TikTok', action: 'share', x: 535, y: 1188, w: 100, h: 115 },
-  { key: 'whatsapp', label: 'WhatsApp', action: 'share', x: 623, y: 1188, w: 100, h: 115 },
+  { key: 'messenger', label: 'Messenger', action: 'messenger', x: 271, y: 1188, w: 100, h: 115 },
+  { key: 'facebook', label: 'Facebook', action: 'facebook', x: 358, y: 1188, w: 100, h: 115 },
+  { key: 'instagram', label: 'Instagram', action: 'instagram', x: 446, y: 1188, w: 100, h: 115 },
+  { key: 'tiktok', label: 'TikTok', action: 'tiktok', x: 535, y: 1188, w: 100, h: 115 },
+  { key: 'whatsapp', label: 'WhatsApp', action: 'whatsapp', x: 623, y: 1188, w: 100, h: 115 },
   { key: 'shareIcon', label: 'Megosztás', action: 'share', x: 711, y: 1188, w: 100, h: 115 },
   { key: 'shareMain', label: 'MEGOSZTÁS', action: 'share', x: 192, y: 1292, w: 344, h: 90 },
   { key: 'copy', label: 'LINK MÁSOLÁSA', action: 'copy', x: 544, y: 1292, w: 342, h: 90 },
