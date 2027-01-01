@@ -138,8 +138,10 @@ test('VORQI képernyő: billentyűzet feletti bevitel, vissza gomb, panelek, él
   assert.match(screen, /voiceMode === 'live'/);
   assert.match(screen, /starterChips/);
   assert.match(screen, /selectOption/);
-  // generálás alatt a bevitel letiltva
-  assert.match(screen, /editable=\{!generating\}/);
+  // A bevitel NINCS a generating jelzőhöz zárva: a zár miatt a
+  // billentyűzet néha sosem nyílt meg újra (Ákos, 2027-01-01) — a
+  // részletes rögzítés a keyboard-visibility.test.mjs-ben van.
+  assert.doesNotMatch(screen, /editable=\{!generating\}/);
   // app/vorqi.tsx csak re-export
   assert.equal(read('./app/vorqi.tsx').trim(), "export { default } from '../vorqi';");
 });

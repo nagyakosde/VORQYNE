@@ -7,6 +7,7 @@ import {
   Linking,
   PermissionsAndroid,
   Platform,
+  Pressable,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -48,6 +49,7 @@ import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vor
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
 import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply, answerFromKnowledgeBoxes, conversationReply, clearConversationState } from '@/lib/vorqiBrain';
+import { vorqiRespondingReleaseDelayMs } from '@/lib/vorqiReactions';
 import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
 /**
@@ -168,6 +170,7 @@ export default function VorqiScreen() {
   const keyboardHeight = useKeyboardHeight();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const dictationBaseRef = useRef('');
   const conversationStateRef = useRef<any>(clearConversationState());
   const inputActiveRef = useRef(false);
@@ -298,11 +301,45 @@ export default function VorqiScreen() {
   const modelState = snap?.modelState ?? 'loading';
   const canSend = !generating && modelState !== 'no_model' && modelState !== 'error';
 
+  // Gépelő (responding) reakció vezérlése (Ákos, 2027-01-01): a jelzés
+  // kiváltója maga a felhasználói művelet — a küldés gomb, a gyors
+  // parancs vagy a gyors opció megnyomásának pillanatában indul, és a
+  // válasz teljes megjelenéséig él. A natív generating jelző csak
+  // kiegészítő forrás: az azonnali (helyi, sablon- vagy tudásbázis-)
+  // válaszoknál fel sem villan, ezért a jelzést a képernyő tartja fenn
+  // legalább VORQI_MIN_RESPONDING_MS (1,2 mp) ideig; valódi generálás
+  // alatt végig a generating jelzőt követi.
+  const [respondingHold, setRespondingHold] = useState(false);
+  const [respondingPulse, setRespondingPulse] = useState(0);
+  const respondingSinceRef = useRef(0);
+  const beginResponding = useCallback(() => {
+    respondingSinceRef.current = Date.now();
+    setRespondingHold(true);
+    // Új küldés újraindítja a minimum-idő számlálását akkor is, ha a
+    // jelzés már élt (két gyors küldés egymás után).
+    setRespondingPulse((n) => n + 1);
+  }, []);
+  useEffect(() => {
+    if (!respondingHold) return;
+    const delay = vorqiRespondingReleaseDelayMs(respondingSinceRef.current, Date.now(), generating);
+    if (delay === null) return; // a natív generálás végéig marad a jelzés
+    if (delay <= 0) {
+      setRespondingHold(false);
+      return;
+    }
+    const timer = setTimeout(() => setRespondingHold(false), delay);
+    return () => clearTimeout(timer);
+  }, [respondingHold, respondingPulse, generating]);
+  const avatarResponding = generating || respondingHold;
+
   async function send(text?: string) {
     const value = (text ?? input).trim();
     if (!value || !canSend) return;
     setInput('');
     setNotice('');
+    // A gépelő animáció a küldés pillanatában indul, bármelyik
+    // válaszút (helyi, sablon, tudásbázis vagy natív generálás) jön.
+    beginResponding();
     // Köszönésre és ismert kérdésre azonnali, ellenőrzött magyar válasz
     // jár, felesleges visszakérdezés nélkül; mást a modell kap meg.
     // Gemini intentRouter, felhasználói sík: belső parancs (állapot/GitHub/
@@ -386,6 +423,8 @@ export default function VorqiScreen() {
   function chooseLocalOption(option: VorqiOption) {
     const reply = vorqiOptionReply(option.id);
     if (!reply) { setLocalOptions([]); return; }
+    // Gyors opció: a gépelő animáció a kattintás pillanatában indul.
+    beginResponding();
     const at = nativeMessages.length;
     setLocalMessages((prev) => [
       ...prev,
@@ -491,7 +530,7 @@ export default function VorqiScreen() {
           {messages.length === 0 && keyboardHeight === 0 ? <Wordmark small /> : null}
           <VorqiReactionAvatar
             userTyping={input.trim().length > 0}
-            responding={generating}
+            responding={avatarResponding}
             activitySignal={messages.length}
             size={keyboardHeight > 0 ? 48 : messages.length > 0 ? 64 : 120}
           />
@@ -652,7 +691,12 @@ export default function VorqiScreen() {
                   <TouchableOpacity
                     key={option.id}
                     disabled={generating}
-                    onPress={async () => apply(await vorqi.selectOption(option.id))}
+                    onPress={async () => {
+                      // Natív gyors opció: a gépelő animáció a kattintás
+                      // pillanatában indul, a válasz megjelenéséig él.
+                      beginResponding();
+                      apply(await vorqi.selectOption(option.id));
+                    }}
                     style={{
                       paddingHorizontal: 14,
                       paddingVertical: 9,
@@ -732,7 +776,12 @@ export default function VorqiScreen() {
             a dokk eltűnik, a KeyboardSafeView emeli a sávot a billentyűzet fölé. */}
         <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: keyboardHeight > 0 ? Math.max(10, insets.bottom + 6) : dockClearance(insets.bottom) }}>
           <LinearGradient colors={['#22D3EE', '#9D4EDD', '#EC4899']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 28, padding: 1.5 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 27, backgroundColor: '#0D1326', paddingHorizontal: 12, paddingVertical: 6 }}>
+            {/* A sáv bármely pontjára koppintva (a gombok kivételével,
+                azok a saját koppintásukat kezelik) a mező fókuszt kap,
+                így a billentyűzet minden állapotban feljön — korábban a
+                pill keretére/párnájára eső koppintás elveszett
+                (Ákos S23, 2027-01-01). */}
+            <Pressable onPress={() => inputRef.current?.focus()} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 27, backgroundColor: '#0D1326', paddingHorizontal: 12, paddingVertical: 6 }}>
               <TouchableOpacity onPress={startDictation} accessibilityLabel={t('voice_dictation')} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                 <Ionicons name="mic-outline" size={23} color="#B9C2DC" />
                 <View>
@@ -740,12 +789,20 @@ export default function VorqiScreen() {
                   <Text style={{ color: '#FAFCFE', fontSize: 12, fontWeight: '800' }}>Férfi/Női</Text>
                 </View>
               </TouchableOpacity>
+              {/* Nincs szerkeszthetőségi zár a generating jelzőn:
+                  korábban a mező a jelzőhöz kötött editable kapcsoló
+                  miatt a (készüléken futó modellnél akár hosszú)
+                  generálás alatt, egy elmaradt állapotfrissítésnél
+                  pedig végleg nem volt szerkeszthető, és a billentyűzet
+                  sem nyílt meg (Ákos S23, 2027-01-01). A küldés
+                  védelmét a canSend őrzi, a natív motor a generálás
+                  közben érkező kérdést amúgy is sorba teszi. */}
               <TextInput
+                ref={inputRef}
                 value={input}
                 onChangeText={setInput}
                 placeholder={'Kérdezz a VORQI-tól...'}
                 placeholderTextColor={C.muted}
-                editable={!generating}
                 multiline
                 style={{ flex: 1, minHeight: 40, maxHeight: 100, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, color: C.white, fontSize: 14, backgroundColor: 'rgba(15,23,42,0.92)', borderWidth: 1, borderColor: 'rgba(157,77,221,0.4)', opacity: generating ? 0.55 : 1 }}
               />
@@ -759,7 +816,7 @@ export default function VorqiScreen() {
                   {input.trim().length > 0 ? <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900' }}>↑</Text> : <WaveIcon color="#FFFFFF" />}
                 </LinearGradient>
               </TouchableOpacity>
-            </View>
+            </Pressable>
           </LinearGradient>
         </View>
       </KeyboardSafeView>

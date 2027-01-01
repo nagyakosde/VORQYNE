@@ -47,6 +47,20 @@ test('OWNER panel és Veyra fotel padding viselkedést használ Androidon is', (
   assert.match(owner, /automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"/);
 });
 
+test('VORQI chat beviteli mezője nem ragadhat letiltva, a sáv koppintásra fókuszál', () => {
+  // Ákos hibajelzése (2027-01-01): néha nem nyílt meg a billentyűzet a
+  // VORQI chatben. Ok: a mező editable={!generating} mellett a generálás
+  // alatt (és egy elmaradt állapotfrissítésnél végleg) nem volt
+  // szerkeszthető. A zár megszűnt; a küldést továbbra is a canSend őrzi.
+  const vorqi = read('./vorqi.tsx');
+  assert.doesNotMatch(vorqi, /editable=\{!generating\}/);
+  // A beviteli sáv koppintásra kifejezetten fókuszálja a mezőt, így a
+  // billentyűzet a pill keretére eső koppintásnál is feljön.
+  assert.match(vorqi, /const inputRef = useRef<React\.ElementRef<typeof TextInput>>\(null\);/);
+  assert.match(vorqi, /<TextInput\s+ref=\{inputRef\}/);
+  assert.match(vorqi, /onPress=\{\(\) => inputRef\.current\?\.focus\(\)\}/);
+});
+
 test('a már védett fő felületek megőrzik a közös burkolót', () => {
   // Bejelentkezés, üzenetek, VORQI chat, felfedezés, shop, beállítások:
   // ezek eddig is a KeyboardSafeView / Screen burkolót használták.

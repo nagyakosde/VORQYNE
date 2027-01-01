@@ -8,7 +8,10 @@ import {
   VorqiReactionEvent as E,
   type VorqiReactionStateName,
 } from '@/lib/vorqiReactions';
-import { VORQI_REACTION_CLIPS } from './VorqiReactionClips';
+import {
+  ensureVorqiReactionClipsCached,
+  resolveVorqiReactionClipSource,
+} from './VorqiReactionClipCache';
 import { VorqiAvatarView, VorqiErrorBoundary } from './VorqiAvatar';
 import type { VorqiAvatarState } from '@/lib/vorqi';
 
@@ -18,11 +21,16 @@ import type { VorqiAvatarState } from '@/lib/vorqi';
  * Külön klipfájlok állapotonként (lib/vorqiReactions állapotgép),
  * minden klip azonos alapállásból indul és oda érkezik; a váltás
  * két lejátszó közötti rövid (180 ms) keresztáttűnéssel történik,
- * így az illesztésnél nincs látható törés/ugrás.
+ * így az illesztésnél nincs látható törés/ugrás. Az áttűnés csak az
+ * új klip readyToPlay állapota után indul (pufferelés közben nincs
+ * fekete villanás), a klipek pedig az első betöltéskor a készülék
+ * gyorsítótárába kerülnek (VorqiReactionClipCache), onnan játszódnak.
  *
  * Eseményforrások (a vorqi.tsx képernyő adja át propként):
  *  - userTyping:  van szöveg a beviteli mezőben (onChangeText alapján)
- *  - responding:  a natív snapshot generating jelzője
+ *  - responding:  a képernyő responding-vezérlése (a felhasználói
+ *    művelettől a válasz megjelenéséig él, min. ~1,2 mp; a natív
+ *    generating jelzőt is magában foglalja)
  *  - activitySignal: pl. üzenetek száma; változása újraindítja a
  *    tétlenségi visszaszámlálást idle állapotban
  *
@@ -60,6 +68,12 @@ export function VorqiReactionAvatar({
   const machineRef = useRef(createVorqiReactionMachine((next) => setReaction(next)));
   const dispatch = (event: (typeof E)[keyof typeof E]) => machineRef.current.dispatch(event);
 
+  // A klipek az első betöltéskor a készülék gyorsítótárába töltődnek,
+  // hogy a váltások ne a hálózattól függjenek (lásd a cache-modult).
+  useEffect(() => {
+    void ensureVorqiReactionClipsCached();
+  }, []);
+
   // --- Események a képernyőtől -------------------------------------------
   const typingRef = useRef(false);
   useEffect(() => {
@@ -88,7 +102,7 @@ export function VorqiReactionAvatar({
   const opacityA = useRef(new Animated.Value(1)).current;
   const opacityB = useRef(new Animated.Value(0)).current;
 
-  const playerA = useVideoPlayer(VORQI_REACTION_CLIPS.enter, (p) => {
+  const playerA = useVideoPlayer(resolveVorqiReactionClipSource('enter'), (p) => {
     p.muted = true;
     p.loop = false;
   });
@@ -115,9 +129,15 @@ export function VorqiReactionAvatar({
   }, [frontPlayer]);
 
   // Állapotváltás: a hátsó lejátszó kapja az új klipet, áttűnés, régi áll.
+  // Az áttűnés CSAK akkor indul, amikor a hátsó lejátszó az új forrásra
+  // readyToPlay állapotot jelez — addig az elülső réteg marad teljesen
+  // látható. Korábban az áttűnés a replaceAsync után azonnal indult, és
+  // amíg a távoli klip pufferelt, a hátsó VideoView fekete volt: ez
+  // villant át a váltásoknál (Ákos S23, 2027-01-01). Minden klip
+  // alapállásból indul és oda érkezik, ezért a várakozás törésmentes.
   const firstRunRef = useRef(true);
   useEffect(() => {
-    const source = VORQI_REACTION_CLIPS[reaction];
+    const source = resolveVorqiReactionClipSource(reaction);
     if (source == null) {
       setFailed(true);
       return;
@@ -133,10 +153,28 @@ export function VorqiReactionAvatar({
       return;
     }
     let cancelled = false;
+    const readySub: { current: { remove: () => void } | null } = { current: null };
     (async () => {
       try {
         await backPlayer.replaceAsync(source);
         if (cancelled) return;
+        const ready = await new Promise<boolean>((resolve) => {
+          if (backPlayer.status === 'readyToPlay') {
+            resolve(true);
+            return;
+          }
+          readySub.current = backPlayer.addListener('statusChange', ({ status, error }) => {
+            if (status === 'readyToPlay') resolve(true);
+            else if (status === 'error' || error) resolve(false);
+          });
+        });
+        readySub.current?.remove();
+        readySub.current = null;
+        if (cancelled) return;
+        if (!ready) {
+          setFailed(true);
+          return;
+        }
         backPlayer.loop = isLoopingReaction(reaction);
         backPlayer.currentTime = 0;
         backPlayer.play();
@@ -166,6 +204,7 @@ export function VorqiReactionAvatar({
     })();
     return () => {
       cancelled = true;
+      readySub.current?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reaction]);

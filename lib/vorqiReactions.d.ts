@@ -18,6 +18,12 @@ export type VorqiReactionEventName =
 export declare const VorqiReactionState: Readonly<Record<'ENTER' | 'IDLE' | 'LISTENING' | 'RESPONDING' | 'YAWN' | 'PINGPONG', VorqiReactionStateName>>;
 export declare const VorqiReactionEvent: Readonly<Record<VorqiReactionEventName, VorqiReactionEventName>>;
 export declare const VORQI_IDLE_TO_YAWN_MS: number;
+export declare const VORQI_MIN_RESPONDING_MS: number;
+export declare function vorqiRespondingReleaseDelayMs(
+  startedAtMs: number,
+  nowMs: number,
+  generating: boolean,
+): number | null;
 export declare const VORQI_REACTION_CLIP_KEYS: Readonly<Record<VorqiReactionStateName, string>>;
 export declare function isLoopingReaction(state: VorqiReactionStateName): boolean;
 export declare function nextVorqiReaction(state: VorqiReactionStateName, event: VorqiReactionEventName): VorqiReactionStateName;
