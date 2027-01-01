@@ -7,6 +7,8 @@ import {
   qrModulesToPath,
   qrGridSize,
   QR_QUIET_ZONE,
+  CARD_EXPORT_TIMEOUT_MS,
+  exportCardPngWithTimeout,
 } from './lib/profileQr.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -119,7 +121,12 @@ test('a képernyő átadja a profilképet a kártyának és előtölti az export
 
 test('megosztás: képként (PNG export + rendszer-megosztás) és linkként is', () => {
   const screen = read('./profile-qr.tsx');
-  assert.match(screen, /toDataURL/);
+  // A toDataURL hívás maga a lib/profileQr időkorlátos export-
+  // segédében él, a képernyő azt hívja (lásd a kártyaexport-teszteket
+  // lejjebb).
+  const lib = read('./lib/profileQr.js');
+  assert.match(lib, /toDataURL/);
+  assert.match(screen, /exportCardPngWithTimeout/);
   assert.match(screen, /Share\.share/);
   assert.match(screen, /expo-file-system\/legacy/);
 });
@@ -315,4 +322,80 @@ test('a qrcode csomag a függőségek között van (tisztán JS, OTA-képes)', (
   const pkg = JSON.parse(read('./package.json'));
   assert.ok(pkg.dependencies.qrcode, 'a qrcode függőség szerepel');
   assert.match(pkg.dependencies.qrcode, /1\.5/);
+});
+
+// EXPORT-IDŐKORLÁT (javítás, 2027-01-01): Ákos az éles buildről
+// jelentette, hogy a Messenger/Facebook/Instagram/TikTok ikonokra
+// kattintva nem történik semmi, csak a WhatsApp és a LINK MÁSOLÁSA
+// működik. Ok: a négy ikon a shareImage útra esik, amelynek első
+// lépése a kártya SVG-exportja (toDataURL) volt időkorlát nélkül —
+// ha a natív visszahívás elakadt, a Promise sosem oldódott fel, a
+// busy zár örökre bent maradt, és minden további koppintás némán
+// eldobódott. Az alábbi tesztek az időkorlátos segéd viselkedését
+// rögzítik.
+
+test('kártyaexport: az alapértelmezett időkorlát 6 másodperc', () => {
+  assert.equal(CARD_EXPORT_TIMEOUT_MS, 6000);
+});
+
+test('kártyaexport: sikeres callback esetén a base64 érkezik meg', async () => {
+  const node = { toDataURL: (cb) => setTimeout(() => cb('BASE64DATA'), 5) };
+  const out = await exportCardPngWithTimeout(node, { width: 1, height: 1 }, 500);
+  assert.equal(out, 'BASE64DATA');
+});
+
+test('kártyaexport: elakadt callbacknál az időkorlát null-lal old fel, nem ragad be', async () => {
+  // A callback sosem érkezik meg — ez a készüléken tapasztalt hiba.
+  const node = { toDataURL: () => {} };
+  const started = Date.now();
+  const out = await exportCardPngWithTimeout(node, {}, 40);
+  assert.equal(out, null);
+  assert.ok(Date.now() - started < 1000, 'az időkorlát oldotta fel a várakozást');
+});
+
+test('kártyaexport: a későn érkező callback az időkorlát után már nem írja felül az eredményt', async () => {
+  let savedCallback;
+  const node = {
+    toDataURL: (cb) => {
+      savedCallback = cb;
+    },
+  };
+  const out = await exportCardPngWithTimeout(node, {}, 30);
+  assert.equal(out, null);
+  // A késői callback nem dobhat hibát, és az eredmény null marad.
+  savedCallback('KESOI_BASE64');
+});
+
+test('kártyaexport: hiányzó node/toDataURL, kivétel és üres eredmény esetén is null', async () => {
+  assert.equal(await exportCardPngWithTimeout(null, {}, 50), null);
+  assert.equal(await exportCardPngWithTimeout(undefined, {}, 50), null);
+  assert.equal(await exportCardPngWithTimeout({}, {}, 50), null);
+  assert.equal(
+    await exportCardPngWithTimeout(
+      {
+        toDataURL: () => {
+          throw new Error('natív hiba');
+        },
+      },
+      {},
+      50,
+    ),
+    null,
+  );
+  assert.equal(await exportCardPngWithTimeout({ toDataURL: (cb) => cb('') }, {}, 50), null);
+});
+
+test('megosztás: a képernyő a sikertelen exportot a munkamenetre megjegyzi, a busy zár mindig visszaáll', () => {
+  const screen = read('./profile-qr.tsx');
+  // Munkamenet-szintű emlékezet: hibás export után a képernyő
+  // kihagyja az exportot, és egyből a szöveges megosztás jön.
+  assert.match(screen, /cardExportBrokenRef = useRef\(false\)/);
+  assert.match(screen, /if \(!cardExportBrokenRef\.current\)/);
+  assert.match(screen, /cardExportBrokenRef\.current = true/);
+  // A shareImage a busy zárat a finally ágban minden úton visszaállítja.
+  const shareFn = screen.slice(screen.indexOf('async function shareImage'));
+  assert.match(shareFn, /finally \{\s*setBusy\(false\)/);
+  // A WhatsApp közvetlen útja és a másolás változatlan.
+  assert.match(screen, /whatsapp:\/\/send\?text=/);
+  assert.match(screen, /void copyLink\(\)/);
 });

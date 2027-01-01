@@ -21,7 +21,7 @@ import ProfileQrCard, {
   PROFILE_QR_EXPORT_HEIGHT,
   QR_TOUCH_ZONES,
 } from '@/components/ProfileQrCard';
-import { buildProfileLink } from '@/lib/profileQr';
+import { buildProfileLink, exportCardPngWithTimeout } from '@/lib/profileQr';
 
 // Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
 // az ikonsor minden ikonja az adott alkalmazásban való megosztást
@@ -107,6 +107,15 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 // (1536×3328 — Ákos kérése: ne legyen pixeles), fájlba írva
 // (expo-file-system legacy) kerül a megosztólapra; ha a képút bármely
 // lépése nem elérhető, a megosztás szövegként megy a deep linkkel.
+// EXPORT-IDŐKORLÁT (javítás, 2027-01-01, Ákos hibajelzése alapján):
+// a toDataURL visszahívása a készüléken elakadhat; időkorlát nélkül
+// a megosztás busy zára örökre bent ragadt, és a négy app-ikon
+// (Messenger, Facebook, Instagram, TikTok) meg a MEGOSZTÁS gomb
+// minden további koppintása némán eldobódott — csak a közvetlen
+// úton járó WhatsApp és a másolás működött. Az export ezért 6 mp-es
+// időkorláttal fut (lib/profileQr: exportCardPngWithTimeout), a
+// sikertelen exportot pedig a képernyő a munkamenetre megjegyzi, és
+// a további megosztásoknál egyből a szöveges utat használja.
 export default function ProfileQr() {
   const params = useLocalSearchParams<{
     userId?: string;
@@ -126,6 +135,13 @@ export default function ProfileQr() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const cardRef = useRef<any>(null);
   const [busy, setBusy] = useState(false);
+  // Ha a kártyaexport egyszer elakad (időkorlát) vagy hibázik, a
+  // képernyő az adott munkamenetben megjegyzi, és a további
+  // megosztásoknál kihagyja az exportot — egyből a szöveges
+  // megosztás jön, nem kell minden koppintásnál újra kivárni az
+  // időkorlátot. A képernyő újranyitásakor (új munkamenet) az
+  // export újra megpróbálható.
+  const cardExportBrokenRef = useRef(false);
 
   const link = useMemo(() => buildProfileLink(Linking.createURL, userId), [userId]);
   const shareMessage = `Csatlakozz hozzám a VORQYNE-on: ${username}\n${link}`;
@@ -181,19 +197,16 @@ export default function ProfileQr() {
   }
 
   function exportCardPng(): Promise<string | null> {
-    return new Promise((resolve) => {
-      const node = cardRef.current;
-      if (!node || typeof node.toDataURL !== 'function') return resolve(null);
-      try {
-        node.toDataURL(
-          (base64: string) => resolve(base64 || null),
-          // Éles export: a sablon EREDETI felbontásán (1536×3328),
-          // lebutítás nélkül — a kép így nagyban sem pixeles.
-          { width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT },
-        );
-      } catch {
-        resolve(null);
-      }
+    // Időkorlátos export (lib/profileQr, 6 mp): a toDataURL
+    // visszahívása a készüléken elakadhat, és időkorlát nélkül a
+    // Promise sosem oldódna fel — a busy zár örökre bent ragadna,
+    // és minden további megosztás-koppintás némán eldobódna (Ákos
+    // hibajelzése, 2027-01-01). Az időkorlát után null a
+    // visszatérés, és a megosztás a szöveges úton folytatódik.
+    return exportCardPngWithTimeout(cardRef.current, {
+      // Éles export: a sablon EREDETI felbontásán (1536×3328),
+      // lebutítás nélkül — a kép így nagyban sem pixeles.
+      width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT,
     });
   }
 
@@ -201,7 +214,15 @@ export default function ProfileQr() {
     if (busy || !userId) return;
     setBusy(true);
     try {
-      const base64 = await exportCardPng();
+      // Az export időkorlátos, ezért ez a várakozás mindig véget ér,
+      // és a finally ágban a busy zár minden úton visszaáll. Ha az
+      // export egyszer már megbukott ebben a munkamenetben, ki is
+      // hagyjuk: egyből a szöveges megosztás jön.
+      let base64: string | null = null;
+      if (!cardExportBrokenRef.current) {
+        base64 = await exportCardPng();
+        if (!base64) cardExportBrokenRef.current = true;
+      }
       let fileUri: string | undefined;
       if (base64) {
         try {
