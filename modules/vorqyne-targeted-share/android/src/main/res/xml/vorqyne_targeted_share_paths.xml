@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A FileProvider csak a célzott megosztás saját gyorsítótár-
+     alkönyvtárát teheti elérhetővé a célalkalmazás számára; az app
+     többi fájljához ezen az úton senki nem fér hozzá. -->
+<paths>
+    <cache-path name="vorqyne_targeted_share" path="vorqyne-targeted-share/" />
+</paths>

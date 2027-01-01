@@ -22,6 +22,7 @@ import ProfileQrCard, {
   QR_TOUCH_ZONES,
 } from '@/components/ProfileQrCard';
 import { buildProfileLink, exportCardPngWithTimeout, profileWebShareUrl } from '@/lib/profileQr';
+import { shareCardNatively } from '@/lib/nativeShare';
 
 // Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
 // az ikonsor minden ikonja az adott alkalmazásban való megosztást
@@ -37,9 +38,10 @@ import { buildProfileLink, exportCardPngWithTimeout, profileWebShareUrl } from '
 // a két app közvetlen megosztása visszakapcsolva: a Messenger a
 // fb-messenger://share, a Facebook a sharer felületét nyitja,
 // mindkettő a WEBES profillinkkel. Az Instagram és a TikTok
-// továbbra sem ad nyilvános üzenet-deep-linket, ezért azok az
-// ikonok a rendszer-megosztóra esnek, ahol célként választhatók,
-// és a kártyakép a meghívószöveggel hiba nélkül átmegy.
+// továbbra sem ad nyilvános üzenet-deep-linket; azok az ikonok a
+// natív célzott megosztást próbálják a kártyaképpel (lásd lent a
+// shareNativeImage leírást), és csak annak hiányában esnek a
+// rendszer-megosztóra, ahol célként választhatók.
 type AppShareKind = 'messenger' | 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
 
 function appShareUrl(kind: AppShareKind, webLink: string, shareMessage: string): string | null {
@@ -106,6 +108,14 @@ function appShareUrl(kind: AppShareKind, webLink: string, shareMessage: string):
 //     rendszer-megosztót nyitja a kész kártyaképpel (ott az adott app
 //     célként választható) — ez a tartalék út minden appnál él, ha az
 //     alkalmazás nincs telepítve vagy a deep link nem nyílik meg.
+//     NATÍV MEGOSZTÓ ELŐKÉSZÍTÉS (feature/native-share ág,
+//     2027-01-01): az új, natív modulokat is tartalmazó buildben ez
+//     a két ikon előbb közvetlenül a célalkalmazásnak adja át a
+//     kártyaképet (Instagram: react-native-share shareSingle;
+//     TikTok: saját VorqyneTargetedShare modul — lásd
+//     lib/nativeShare), és csak a natív út hiányában vagy hibájánál
+//     esik vissza a rendszer-megosztóra. A natív modulok nélküli
+//     (jelenlegi OTA) buildben a viselkedés változatlan.
 //   - a megosztás-nyíl ikon és a MEGOSZTÁS gomb: rendszer-megosztás a
 //     kész kártyaképpel;
 //   - LINK MÁSOLÁSA: a profil webes linkje a vágólapra (mindenhol
@@ -270,13 +280,43 @@ export default function ProfileQr() {
     }
   }
 
+  // Natív célzott megosztás (Ákos kérése, 2027-01-01): az
+  // Instagram és a TikTok ikonja a kártya exportált PNG-képét
+  // közvetlenül a célalkalmazásnak adja át (lib/nativeShare) —
+  // Instagramnál a react-native-share shareSingle hívásával,
+  // TikToknál a saját VorqyneTargetedShare natív modullal —, ha a
+  // futó build tartalmazza a natív modulokat. A képforrás ugyanaz
+  // az időkorlátos SVG-export, mint a rendszer-megosztónál; ha az
+  // export nem ad képet, a natív út szóba sem jön (a sikertelen
+  // exportot a munkamenet itt is megjegyzi). OTA-only környezetben
+  // (natív modulok nélküli buildben) a lib/nativeShare hamissal
+  // tér vissza, és a hívó a megszokott rendszer-megosztóra esik —
+  // ott a viselkedés változatlan.
+  async function shareNativeImage(kind: 'instagram' | 'tiktok'): Promise<boolean> {
+    if (cardExportBrokenRef.current) return false;
+    setBusy(true);
+    try {
+      const base64 = await exportCardPng();
+      if (!base64) {
+        cardExportBrokenRef.current = true;
+        return false;
+      }
+      return await shareCardNatively(kind, base64);
+    } catch {
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // Az ikonsor alkalmazás-ikonjai közül a WhatsApp, a Messenger és
   // a Facebook közvetlen úton nyílik a saját felületére (a Messenger
   // és a Facebook a WEBES profillinkkel — lásd a KÜLSŐ APPOK
-  // leírást a fájl tetején); az Instagramnál és a TikToknál az
-  // appShareUrl null-t ad, így egyből a rendszer-megosztó jön a
-  // kész kártyaképpel. Ha egy app nincs telepítve és a közvetlen
-  // megnyitás hibát ad, tartalékként szintén a rendszer-megosztó jön.
+  // leírást a fájl tetején). Az Instagram és a TikTok ikonja előbb a
+  // natív célzott megosztást próbálja (shareNativeImage), és csak
+  // annak hiányában vagy hibájánál esik a rendszer-megosztóra. Ha
+  // egy app nincs telepítve és a közvetlen megnyitás hibát ad,
+  // tartalékként szintén a rendszer-megosztó jön.
   async function openAppShare(kind: AppShareKind) {
     if (busy || !userId) return;
     const url = appShareUrl(kind, webLink, shareMessage);
@@ -287,6 +327,10 @@ export default function ProfileQr() {
       } catch {
         // Az app nem érhető el ezen az úton — tartalék megosztás.
       }
+    }
+    if (kind === 'instagram' || kind === 'tiktok') {
+      const handed = await shareNativeImage(kind);
+      if (handed) return;
     }
     void shareImage();
   }

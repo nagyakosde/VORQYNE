@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Csomagláthatóság (Android 11+): a célzott megosztás csak akkor
+         tudja feloldani és elindítani a célalkalmazást, ha az app
+         „látja" a csomagját. A TikTok két régiós csomagneve és az
+         Instagram szerepel itt; ugyanezek a react-native-share Expo
+         config plugin android-listájában is benne vannak az app
+         fő manifesztjében. -->
+    <queries>
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.instagram.android" />
+    </queries>
+
+    <application>
+        <!-- Saját FileProvider a megosztott kártyaképhez: a célapp
+             csak ehhez az egy fájlhoz kap olvasási engedélyt, és csak
+             a megosztás idejére (grantUriPermission). Az authority az
+             app csomagnevéből képződik, ezért több VORQYNE-telepítés
+             (pl. eltérő build) sem ütközik. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.vorqynetargetedshare.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/vorqyne_targeted_share_paths" />
+        </provider>
+    </application>
+</manifest>
