@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   PATCHER_BAR_VIDEO_DURATION_SEC,
   patcherBarTimeForPercent,
@@ -25,12 +24,14 @@ import {
 // kemény időkorlát akkor is továbbengedi a belépést, a patcher
 // sosem tartja vissza a felhasználót.
 //
-// Beolvadás: a képernyő alsó szakaszát a klip saját csillagos
-// világából készült háttérlemez tölti ki (PatcherBackdropArtwork),
-// a videó négy élén pedig vékony gradient-feather fut a klip
-// hátterének mért átlagos színéből (#070B11) átlátszóba, így a
-// téglalap határán nem marad fényerő- vagy tónuslépcső — a sáv
-// az alsó rész egységes világának része, nem különálló blokk.
+// Illeszkedés: az asset Ákos saját vágása a sávról (1140×230) —
+// csak a sáv kerete és belseje maradt meg, a klip csillagos
+// hátteréből semmi nincs a sáv körül, ezért a réteg nem lebegő
+// blokk, hanem a patcher terv szerinti, keretezett „BETÖLTÉS &
+// FRISSÍTÉS" paneljének belső eleme: a panel sötét kitöltésén
+// ül, külön háttérlemez és él-feather nélkül. A klip eredeti
+// idővonala maradt meg; a töltési szakaszra képezés állandói
+// ehhez a változathoz kimértek (lib/patcher: HEAD/FINALE).
 //
 // Simaság: a nyers % egy 50 ms-os hajtóval, exponenciálisan
 // közelítve jut el a lejátszóhoz, és keresés csak akkor történik,
@@ -41,16 +42,14 @@ import {
 // intró saját hangja marad.
 const BAR_VIDEO = require('../assets/intro/vorqyne-patcher-bar.mp4');
 
-export const PATCHER_BAR_ASPECT = 1280 / 570;
+export const PATCHER_BAR_ASPECT = 1140 / 230;
 
 const DRIVER_TICK_MS = 50;
 const SEEK_EPSILON_SEC = 1 / 24;
 const FINALE_CAP_MS = 1600;
-const BG = '#070B19';
-// A klip hátterének képkockákból mért átlagos színe: ebből a
-// tónusból futnak ki az él-feather gradientek átlátszóba.
-const FEATHER_COLOR = '#070B11';
-const FEATHER_SIZE = 20;
+// A panel kitöltésével egyező tónus a videó betöltődése előtti
+// pillanatra (a réteg readyToPlay után amúgy is áttűnik).
+const BG = '#0A0E22';
 
 export default function PatcherBarVideo({
   percent,
@@ -224,30 +223,6 @@ export default function PatcherBarVideo({
           allowsPictureInPicture={false}
         />
       </Animated.View>
-      <LinearGradient
-        colors={[FEATHER_COLOR, 'transparent']}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: FEATHER_SIZE }}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={['transparent', FEATHER_COLOR]}
-        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: FEATHER_SIZE }}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={[FEATHER_COLOR, 'transparent']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: FEATHER_SIZE }}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={['transparent', FEATHER_COLOR]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: FEATHER_SIZE }}
-        pointerEvents="none"
-      />
     </View>
   );
 }

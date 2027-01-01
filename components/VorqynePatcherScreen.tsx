@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
-  Image,
+  Easing,
   Pressable,
   StatusBar,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -20,10 +20,11 @@ import {
   PATCHER_INTRO_BASE_VOLUME,
   PATCHER_STEPS,
   patcherFadeVolume,
+  patcherStepDetail,
 } from '../lib/patcher';
 import { useRealPatcherRunner } from './useRealPatcherRunner';
 import PatcherBarVideo from './PatcherBarVideo';
-import { patcherBackdropArtwork } from './PatcherBackdropArtwork';
+import PatcherPanel from './PatcherPanel';
 
 // VorqynePatcherScreen — valós idejű frissítő-töltőképernyő
 // (előkészítő ág: feature/native-share; Ákos kérése és a Geminivel
@@ -47,15 +48,57 @@ import { patcherBackdropArtwork } from './PatcherBackdropArtwork';
 // belépési folyamatra (/welcome). Az app felülete csak ezután
 // jelenik meg.
 //
-// Az alsó szakasz háttere a sávklip saját csillagos világából
-// készült lemez (PatcherBackdropArtwork): a lépéscím, a sáv és a
-// lépéslista mögött ugyanaz a tónus és csillagmező fut, mint a
-// videóban, így a sáv téglalapja nem különálló blokként áll a
-// sima sötét felületen, hanem beleolvad az alsó részbe (a videó
-// élein a PatcherBarVideo gradient-featherje végzi a finom
-// átmenetet). Az intróvideó megjelenítéséhez ez a kör nem nyúl.
+// Az alsó szakasz Ákos Gemini-terve szerint épül fel: a sáv nem
+// lebegő blokk egy háttéren, hanem a keretezett „BETÖLTÉS &
+// FRISSÍTÉS" panel (PatcherPanel: lecsapott sarkú SVG-keret,
+// színátmenetes vonal, sarokdíszek) belsejében ül — a sávasset
+// ezért a sáv saját keretére van szorosan vágva, a klip csillagos
+// háttere nélkül. A panelen belül, a sáv alatt belső alpanelben
+// futnak a lépések a terv állapotaival (kész = zöld pipa,
+// aktuális = magenta gyűrű + valós részletező sor, következő =
+// szürke kör), a panel alatt pedig a terv zárósorai („Kérjük,
+// várj...", CREATE · CONNECT · INSPIRE). A képernyő háttere a
+// terv sötét, visszafogott világa. Az intróvideó
+// megjelenítéséhez ez a kör nem nyúl.
 const BG = '#070B19';
 const INTRO_VIDEO = require('../assets/intro/vorqi-patcher-intro.mp4');
+
+// Az aktuális lépés jelzője a terv szerint: magenta RÉSZGYŰRŰ
+// (nem teli kör), lassan forogva — a terv álló részgyűrűje így
+// élő folyamatjelzésként működik, külön pörgettyű nélkül.
+function ActiveStepRing() {
+  const spin = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const anim = Animated.loop(
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 1600,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [spin]);
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  // r=8,5 → kerület ≈ 53,4; a vonal 75%-a látszik, 25% a rés.
+  return (
+    <Animated.View style={{ width: 20, height: 20, marginTop: 1, transform: [{ rotate }] }}>
+      <Svg width={20} height={20} viewBox="0 0 20 20">
+        <Circle
+          cx={10}
+          cy={10}
+          r={8.5}
+          stroke="#F044C8"
+          strokeWidth={2}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray="40 13.4"
+        />
+      </Svg>
+    </Animated.View>
+  );
+}
 
 export default function VorqynePatcherScreen() {
   const { height } = useWindowDimensions();
@@ -152,7 +195,6 @@ export default function VorqynePatcherScreen() {
 
   const screenOpacity = fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const videoHeight = Math.round(height * 0.44);
-  const activeStep = PATCHER_STEPS[state?.stepIndex ?? 0];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: BG }}>
@@ -172,77 +214,141 @@ export default function VorqynePatcherScreen() {
           />
         </View>
 
-        <View style={{ flex: 1 }}>
-          <Image
-            source={patcherBackdropArtwork as any}
-            resizeMode="cover"
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-          />
-          <View
-            style={{
-              flex: 1,
-              paddingHorizontal: 26,
-              paddingTop: 10,
-              paddingBottom: Math.max(insets.bottom, 16) + 8,
-            }}
-          >
-          <Text style={{ color: '#D8CCE8', fontSize: 12.5, textAlign: 'center' }}>
-            {phase === 'error' ? 'A frissítés elakadt' : activeStep?.label || 'Indítás...'}
-          </Text>
+        <View
+          style={{
+            flex: 1,
+            paddingHorizontal: 18,
+            paddingTop: 12,
+            paddingBottom: Math.max(insets.bottom, 16) + 8,
+          }}
+        >
+          <PatcherPanel>
+            <Text
+              style={{
+                color: '#3BD9F5',
+                fontSize: 16,
+                fontWeight: '900',
+                letterSpacing: 1.2,
+                textAlign: 'center',
+              }}
+            >
+              BETÖLTÉS & FRISSÍTÉS
+            </Text>
+            <Text
+              style={{ color: '#A79BC4', fontSize: 11, textAlign: 'center', marginTop: 5 }}
+            >
+              Alkalmazás ellenőrzése és fájlok letöltése...
+            </Text>
 
-          <View style={{ marginTop: 14 }}>
-            <PatcherBarVideo
-              percent={percent}
-              onFinaleSettled={() => setFinaleSettled(true)}
-            />
-          </View>
+            <View style={{ marginTop: 14 }}>
+              <PatcherBarVideo
+                percent={percent}
+                onFinaleSettled={() => setFinaleSettled(true)}
+              />
+            </View>
 
-          <View style={{ marginTop: 22, gap: 10 }}>
-            {PATCHER_STEPS.map((step, i) => {
-              const status = state?.statuses?.[i] ?? 'pending';
-              const done = status === 'done';
-              const active = status === 'active';
-              const failed = status === 'error';
-              return (
-                <View key={step.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View
-                    style={{
-                      width: 21,
-                      height: 21,
-                      borderRadius: 11,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: done ? '#E92ABF' : 'transparent',
-                      borderWidth: done ? 0 : 1.5,
-                      borderColor: failed ? '#F87171' : active ? '#F044C8' : '#8B7AA8',
-                    }}
-                  >
-                    {done ? (
-                      <Ionicons name="checkmark" size={13} color="white" />
-                    ) : failed ? (
-                      <Ionicons name="close" size={12} color="#F87171" />
-                    ) : active ? (
-                      <ActivityIndicator size="small" color="#F044C8" />
-                    ) : null}
-                  </View>
-                  <Text
-                    style={{
-                      color: done || active ? '#F7F1FF' : '#C4B8D6',
-                      fontSize: 12,
-                      fontWeight: active ? '800' : '500',
-                    }}
-                  >
-                    {step.label}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+            <View style={{ marginTop: 14, position: 'relative' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: 'rgba(126,147,184,0.55)',
+                  backgroundColor: 'rgba(11,22,44,0.85)',
+                  borderRadius: 12,
+                  paddingVertical: 14,
+                  paddingHorizontal: 13,
+                  gap: 12,
+                }}
+              >
+                {PATCHER_STEPS.map((step, i) => {
+                  const status = state?.statuses?.[i] ?? 'pending';
+                  const done = status === 'done';
+                  const active = status === 'active';
+                  const failed = status === 'error';
+                  const detail = patcherStepDetail(step.key, status, {
+                    downloadRatio: state?.downloadRatio ?? null,
+                  });
+                  return (
+                    <View
+                      key={step.key}
+                      style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}
+                    >
+                      {active ? (
+                        <ActiveStepRing />
+                      ) : (
+                        <View
+                          style={{
+                            width: 20,
+                            height: 20,
+                            borderRadius: 10,
+                            marginTop: 1,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderWidth: 1.6,
+                            borderColor: done ? '#2FD574' : failed ? '#F87171' : '#66738C',
+                          }}
+                        >
+                          {done ? (
+                            <Ionicons name="checkmark" size={12} color="#2FD574" />
+                          ) : failed ? (
+                            <Ionicons name="close" size={11} color="#F87171" />
+                          ) : null}
+                        </View>
+                      )}
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={{
+                            color: done || active || failed ? '#F5F0FF' : '#98A0B5',
+                            fontSize: 13,
+                            fontWeight: active ? '700' : '500',
+                          }}
+                        >
+                          {step.label}
+                        </Text>
+                        {detail ? (
+                          <Text style={{ color: '#A79BC4', fontSize: 10.5, marginTop: 3 }}>
+                            {detail}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: -1,
+                  left: -1,
+                  width: 14,
+                  height: 14,
+                  borderTopWidth: 2,
+                  borderLeftWidth: 2,
+                  borderColor: 'rgba(110,170,215,0.85)',
+                  borderTopLeftRadius: 12,
+                }}
+              />
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  bottom: -1,
+                  right: -1,
+                  width: 14,
+                  height: 14,
+                  borderBottomWidth: 2,
+                  borderRightWidth: 2,
+                  borderColor: 'rgba(196,110,205,0.85)',
+                  borderBottomRightRadius: 12,
+                }}
+              />
+            </View>
+          </PatcherPanel>
 
-          {phase === 'error' && (
+          {phase === 'error' ? (
             <View
               style={{
-                marginTop: 24,
+                marginTop: 14,
                 backgroundColor: '#150A24',
                 borderRadius: 18,
                 padding: 16,
@@ -287,6 +393,12 @@ export default function VorqynePatcherScreen() {
                 </Pressable>
               )}
             </View>
+          ) : (
+            <Text
+              style={{ color: '#A79BC4', fontSize: 11, textAlign: 'center', marginTop: 14 }}
+            >
+              Kérjük, várj... Frissítések letöltése és ellenőrzése...
+            </Text>
           )}
 
           <Text
@@ -295,12 +407,11 @@ export default function VorqynePatcherScreen() {
               fontSize: 8,
               letterSpacing: 2,
               textAlign: 'center',
-              marginTop: 'auto',
+              marginTop: 10,
             }}
           >
             CREATE · CONNECT · INSPIRE
           </Text>
-          </View>
         </View>
       </Animated.View>
     </SafeAreaView>

@@ -10,9 +10,11 @@ import {
   PATCHER_COMPLETE_FADE_MS,
   PATCHER_MIN_DURATION_MS,
   PATCHER_INTRO_BASE_VOLUME,
+  PATCHER_BAR_HEAD_SEC,
   PATCHER_BAR_FINALE_SEC,
   PATCHER_BAR_VIDEO_DURATION_SEC,
   patcherBarTimeForPercent,
+  patcherStepDetail,
   patcherStepRange,
   patcherKnownDownloadPercent,
   patcherUnknownDownloadPercent,
@@ -241,18 +243,25 @@ test('patcher runner: ha a folyamat már túlhaladt a minimumon, a launch nem ad
 });
 
 test('patcher sávréteg: a valós % a klip töltési szakaszára képeződik, a számláló a valóságot követi', () => {
-  // A mellékelt asset: 8,75 mp, ebből az utolsó 1 mp a záróeffekt.
+  // A mellékelt asset Ákos vágása: 10,03 mp; a számláló ~1 mp-ig
+  // 0%-on áll (fej), a 100%-ot ~8,9 mp-nél éri el, az utolsó
+  // ~1,1 mp a záróeffekt (képkockánként kimérve).
   const D = PATCHER_BAR_VIDEO_DURATION_SEC;
-  assert.equal(D, 8.75);
-  assert.equal(PATCHER_BAR_FINALE_SEC, 1.0);
-  assert.equal(patcherBarTimeForPercent(0, D), 0);
-  // 50% → a töltési szakasz fele (a klip égetett számlálója itt ~50%).
-  assert.equal(patcherBarTimeForPercent(50, D), (D - PATCHER_BAR_FINALE_SEC) / 2);
+  assert.equal(D, 10.03);
+  assert.equal(PATCHER_BAR_HEAD_SEC, 1.0);
+  assert.equal(PATCHER_BAR_FINALE_SEC, 1.1);
+  // 0% → a fej vége: a számláló itt indul, és 0%-ot mutat.
+  assert.equal(patcherBarTimeForPercent(0, D), PATCHER_BAR_HEAD_SEC);
+  // 50% → a töltési szakasz fele (a klip égetett számlálója itt ~52%).
+  assert.equal(
+    patcherBarTimeForPercent(50, D),
+    PATCHER_BAR_HEAD_SEC + (D - PATCHER_BAR_FINALE_SEC - PATCHER_BAR_HEAD_SEC) / 2,
+  );
   // 100% → a záróeffekt kezdete, nem a fájl vége.
   assert.equal(patcherBarTimeForPercent(100, D), D - PATCHER_BAR_FINALE_SEC);
   // Vágás kívülről jövő értékekre.
   assert.equal(patcherBarTimeForPercent(140, D), D - PATCHER_BAR_FINALE_SEC);
-  assert.equal(patcherBarTimeForPercent(-5, D), 0);
+  assert.equal(patcherBarTimeForPercent(-5, D), PATCHER_BAR_HEAD_SEC);
   assert.equal(patcherBarTimeForPercent(50, 0), 0);
   // Monoton: növekvő %-hoz sosem csökkenő pozíció tartozik.
   let prev = -1;
@@ -283,21 +292,83 @@ test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-ki
   assert.match(bar, /playToEnd/); // a záróeffekt lejátszása a belépés kapuja
 });
 
-test('patcher háttér: az alsó szakasz a sávklip világából készült lemezt kap, a sáv élei featherrel olvadnak bele', () => {
-  // A háttérlemez beágyazott WebP data URI (nincs külön bináris
-  // asset), és a képernyő az alsó szakasz háttereként használja.
-  const artwork = read('./components/PatcherBackdropArtwork.ts');
-  assert.match(artwork, /patcherBackdropArtwork/);
-  assert.match(artwork, /data:image\/webp;base64,/);
+test('patcher panel: az alsó szakasz a terv szerinti keretezett panel, háttérlemez és feather nélkül', () => {
+  // A korábbi csillagos háttérlemez megszűnt: a sáv a keretezett
+  // panel belső eleme, nem lebegő blokk egy hátteren.
+  assert.equal(existsSync(new URL('./components/PatcherBackdropArtwork.ts', import.meta.url)), false);
   const screen = read('./components/VorqynePatcherScreen.tsx');
-  assert.match(screen, /PatcherBackdropArtwork/);
-  assert.match(screen, /patcherBackdropArtwork/);
-  // A sávvideó élein gradient-feather fut a klip hátterének
-  // átlagos színéből — a téglalap határa nem maradhat lépcsős.
+  assert.doesNotMatch(screen, /PatcherBackdropArtwork/);
+  assert.doesNotMatch(screen, /patcherBackdropArtwork/);
+  // A panel és a terv rögzített szövegei:
+  assert.match(screen, /PatcherPanel/);
+  assert.match(screen, /BETÖLTÉS & FRISSÍTÉS/);
+  assert.match(screen, /Alkalmazás ellenőrzése és fájlok letöltése\.\.\./);
+  assert.match(screen, /Kérjük, várj\.\.\. Frissítések letöltése és ellenőrzése\.\.\./);
+  assert.match(screen, /CREATE · CONNECT · INSPIRE/);
+  // A lépések a terv állapotaival: kész = zöld pipa, aktuális =
+  // magenta gyűrű + részletsor, következő = szürke kör.
+  assert.match(screen, /#2FD574/);
+  assert.match(screen, /#F044C8/);
+  assert.match(screen, /#66738C/);
+  assert.match(screen, /patcherStepDetail/);
+  // A panelkeret SVG, lecsapott sarkokkal és színátmenetes vonallal.
+  const panel = read('./components/PatcherPanel.tsx');
+  assert.match(panel, /react-native-svg/);
+  assert.match(panel, /patcherPanelStroke/);
+  assert.match(panel, /rgba\(10,14,34,0\.88\)/);
+  // A sávvideón nincs feather: az asset a sáv keretére szorosan
+  // vágott, a téglalap-határ kérdése ezzel szűnik meg.
   const bar = read('./components/PatcherBarVideo.tsx');
-  assert.match(bar, /LinearGradient/);
-  assert.match(bar, /FEATHER_COLOR = '#070B11'/);
-  assert.match(bar, /FEATHER_SIZE/);
+  assert.doesNotMatch(bar, /FEATHER/);
+  assert.doesNotMatch(bar, /LinearGradient/);
+  assert.match(bar, /PATCHER_BAR_ASPECT = 1140 \/ 230/);
+});
+
+test('patcher lépésfeliratok: a terv szövegei, a fázistartományok változatlanok', () => {
+  assert.deepEqual(PATCHER_STEPS.map((s) => s.label), [
+    'Kapcsolat ellenőrzése',
+    'Legújabb verzió keresése',
+    'Frissítés letöltése (ha szükséges)',
+    'Alkalmazás indítása',
+  ]);
+});
+
+test('patcher részletsor: csak aktív lépéshez, csak valós adattal, kitalált szám nélkül', () => {
+  // Nem aktív lépés sosem kap részletsort.
+  assert.equal(patcherStepDetail('download', 'done', { downloadRatio: 0.5 }), null);
+  assert.equal(patcherStepDetail('download', 'pending', { downloadRatio: 0.5 }), null);
+  assert.equal(patcherStepDetail('connection', 'done', {}), null);
+  // Általános folyamatban-szövegek, szám nélkül:
+  assert.equal(patcherStepDetail('connection', 'active', {}), 'Kapcsolódás a szerverhez...');
+  assert.equal(patcherStepDetail('version', 'active', {}), 'Legújabb verzió keresése...');
+  assert.equal(patcherStepDetail('launch', 'active', {}), 'Alkalmazás indítása...');
+  assert.equal(patcherStepDetail('download', 'active', {}), 'Letöltés folyamatban...');
+  assert.equal(patcherStepDetail('download', 'active', { downloadRatio: null }), 'Letöltés folyamatban...');
+  // Valós aránnyal a letöltés sora a valós százalékot mutatja —
+  // MB-érték sosem, mert bájtszámot a folyamat nem ismer.
+  assert.equal(patcherStepDetail('download', 'active', { downloadRatio: 0.56 }), 'Letöltés folyamatban... 56%');
+  assert.equal(patcherStepDetail('download', 'active', { downloadRatio: 1 }), 'Letöltés folyamatban... 100%');
+  assert.doesNotMatch(patcherStepDetail('download', 'active', { downloadRatio: 0.56 }), /MB/);
+});
+
+test('patcher futtató: a letöltési arány valós callback-értékként jut el az állapotba', async () => {
+  const states = [];
+  const { deps } = instantDeps({
+    checkUpdate: async () => ({ isAvailable: true }),
+    downloadUpdate: async (onProgress) => {
+      onProgress(0.25, 1);
+      onProgress(0.75, 1);
+      return { isNew: true };
+    },
+    now: pastClock(),
+  });
+  await runPatcher(deps, (s) => states.push(s));
+  const ratios = states.map((s) => s.downloadRatio).filter((r) => typeof r === 'number');
+  // Az első jelentett arány a callback első értéke, a 0.75 is
+  // megjelenik, és sosem szerepel más, kitalált érték.
+  assert.equal(ratios[0], 0.25);
+  assert.ok(ratios.includes(0.75));
+  assert.ok(ratios.every((r) => r === 0.25 || r === 0.75));
 });
 
 test('patcher bekötés: az intró asset megvan, a képernyő hanggal és duckOthers fókusszal játszik', () => {
