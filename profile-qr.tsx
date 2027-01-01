@@ -21,7 +21,6 @@ import ProfileQrCard, {
   PROFILE_QR_EXPORT_HEIGHT,
   QR_TOUCH_ZONES,
 } from '@/components/ProfileQrCard';
-import { qrTemplateImage } from '@/components/QrTemplateImage';
 import { buildProfileLink } from '@/lib/profileQr';
 
 // Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
@@ -59,16 +58,16 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 // ikonsor hat ikonja, MEGOSZTÁS, LINK MÁSOLÁSA) átlátszó érintési
 // felületek kerülnek (QR_TOUCH_ZONES a ProfileQrCardból).
 // TELJES KÉPERNYŐ (Ákos, 2027-01-01): a kártya korábban fekete sávok
-// között, középen ült. Most a képernyő EGÉSZÉT a sablon saját
-// artworkje tölti ki: a háttérben ugyanaz a kép fut végig fektetve
-// (cover), elmosva és enyhén sötétítve, előtte pedig a komplett,
-// éles sablon áll teljes szélességben — így sehol nincs fekete sáv,
-// semmi nem lóg túl felül vagy alul, és a sablon tartalma (feliratok,
-// QR, ikonsor, gombok) vágás nélkül, torzítás nélkül marad egészben.
-// (A sablon 3:4-es képaránya magasabb képernyőn élesben nem töltené
-// ki a teljes magasságot vágás vagy nyújtás nélkül — a vágás a
-// feliratokat/QR-t sértené, a nyújtás a QR-t olvashatatlanná tenné,
-// ezért a kitöltést maga az artwork adja, elmosott folytatásként.)
+// között, középen ült, majd egy körben elmosott artwork-folytatás
+// töltötte ki körülötte a felületet — Ákos szerint az sem volt jó
+// („valami még mindig nem jó"). A végleges megoldás: maga a sablon
+// készült el MAGAS, telefonarányú változatban (1536×3328, 9:19,5 —
+// lásd QrTemplateImage): az űr/csíkháló-háttér a kép saját anyagával
+// hosszabbodott meg az elemcsoportok között, minden eredeti elem
+// változatlanul. A képernyőn ez a magas sablon tölti ki PONTOSAN a
+// teljes felületet: nincs fekete sáv, nincs elmosott sáv, semmi nem
+// lóg túl felül vagy alul, és a sablon tartalma (feliratok, QR,
+// ikonsor, gombok) vágás és torzítás nélkül marad egészben.
 // KÜLSŐ APPOK (Ákos, 2027-01-01): az ikonsor ikonjai a SAJÁT
 // alkalmazásukat nyitják, nem mind a rendszer-megosztót:
 //   - Messenger: fb-messenger://share — a Messenger „küldés"
@@ -91,7 +90,7 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 // nem képernyőelemként.
 // A kép exportja a kártya SVG-jéből készül PNG-be (react-native-svg
 // toDataURL, natív modul nélkül), a sablon EREDETI felbontásán
-// (1536×2048 — Ákos kérése: ne legyen pixeles), fájlba írva
+// (1536×3328 — Ákos kérése: ne legyen pixeles), fájlba írva
 // (expo-file-system legacy) kerül a megosztólapra; ha a képút bármely
 // lépése nem elérhető, a megosztás szövegként megy a deep linkkel.
 export default function ProfileQr() {
@@ -116,12 +115,16 @@ export default function ProfileQr() {
 
   const link = useMemo(() => buildProfileLink(Linking.createURL, userId), [userId]);
   const shareMessage = `Csatlakozz hozzám a VORQYNE-on: ${username}\n${link}`;
-  // A komplett sablon (1080×1440) férjen el egészben a felületen.
-  const cardWidth = Math.min(
-    windowWidth,
-    Math.floor((windowHeight * PROFILE_QR_CARD_WIDTH) / PROFILE_QR_CARD_HEIGHT),
+  // A komplett, MAGAS sablon (1080×2340) pontosan töltse ki a teljes
+  // felületet: a méretezés a képernyő szélességéhez ÉS magasságához
+  // is igazodik (cover) — a telefonarányú sablon az S23 képernyőjén
+  // pontosan, túlnyúlás és sávok nélkül fér el.
+  const cardScale = Math.max(
+    windowWidth / PROFILE_QR_CARD_WIDTH,
+    windowHeight / PROFILE_QR_CARD_HEIGHT,
   );
-  const cardHeight = Math.round((cardWidth * PROFILE_QR_CARD_HEIGHT) / PROFILE_QR_CARD_WIDTH);
+  const cardWidth = Math.ceil(PROFILE_QR_CARD_WIDTH * cardScale);
+  const cardHeight = Math.ceil(PROFILE_QR_CARD_HEIGHT * cardScale);
   const zoneScale = cardWidth / PROFILE_QR_CARD_WIDTH;
 
   // Ha a navigációs paraméterekből hiányzik a valódi @név vagy a
@@ -170,7 +173,7 @@ export default function ProfileQr() {
       try {
         node.toDataURL(
           (base64: string) => resolve(base64 || null),
-          // Éles export: a sablon EREDETI felbontásán (1536×2048),
+          // Éles export: a sablon EREDETI felbontásán (1536×3328),
           // lebutítás nélkül — a kép így nagyban sem pixeles.
           { width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT },
         );
@@ -295,27 +298,9 @@ export default function ProfileQr() {
         justifyContent: 'center',
       }}
     >
-      {/* Teljes képernyős háttér: a sablon saját artworkje fedi az
-          egész felületet (cover, elmosva, enyhén sötétítve), hogy
-          sehol ne maradjon fekete sáv — az éles, komplett sablon
-          előtte áll, vágás és torzítás nélkül. */}
-      <Image
-        source={{ uri: qrTemplateImage.uri }}
-        resizeMode="cover"
-        blurRadius={22}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
-      />
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(7,11,25,0.38)',
-        }}
-      />
+      {/* A felület maga a komplett, magas sablon: külön háttér nincs
+          (sem fekete, sem elmosott sáv) — a kártya pontosan kitölti
+          a képernyőt. */}
       {!userId ? (
         <TouchableOpacity
           onPress={() => router.push('/login')}

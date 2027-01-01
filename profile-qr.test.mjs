@@ -84,13 +84,14 @@ test('a képernyő a saját profil deep linkjét építi Linking.createURL-lel',
 test('a kártya Ákos sablonja: az artwork a háttér, rárenderelve a valódi profilkép, @név és QR', () => {
   const card = read('./components/ProfileQrCard.tsx');
   // A háttér maga Ákos javított sablonjának artworkje, előkészített
-  // modulként: a KOMPLETT sablon vágás nélkül (1080×1440), csak a
-  // helykitöltő névfelirat kitisztítva.
+  // modulként: a KOMPLETT sablon vágás nélkül, MAGAS telefonarányban
+  // (1080×2340), csak a helykitöltő névfelirat kitisztítva és a
+  // fejhallgató-ikon törölve.
   assert.ok(existsSync(new URL('./components/QrTemplateImage.ts', import.meta.url)));
   const tpl = read('./components/QrTemplateImage.ts');
   assert.match(tpl, /data:image\/jpeg;base64,/);
   assert.match(card, /PROFILE_QR_CARD_WIDTH = 1080/);
-  assert.match(card, /PROFILE_QR_CARD_HEIGHT = 1440/);
+  assert.match(card, /PROFILE_QR_CARD_HEIGHT = 2340/);
   assert.match(card, /import \{ qrTemplateImage \} from '\.\/QrTemplateImage'/);
   assert.match(card, /href=\{qrTemplateImage\.uri\}/);
   // A valódi profilkép körbe vágva a sablon körébe, a valódi @név a
@@ -166,30 +167,34 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   // A LINK MÁSOLÁSA a profil deep linkjét másolja vágólapra (védett hívásokkal).
   assert.match(screen, /expo-clipboard/);
   assert.match(screen, /Clipboard\.setString\(link\)/);
-  // Az export a sablon EREDETI felbontásán készül (1536×2048), nem
-  // a kártya 1080×1440-es koordinátaméretén — így nem pixeles.
+  // Az export a sablon EREDETI felbontásán készül (1536×3328), nem
+  // a kártya 1080×2340-es koordinátaméretén — így nem pixeles.
   assert.match(screen, /width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT/);
   assert.match(card, /PROFILE_QR_EXPORT_WIDTH = 1536/);
-  assert.match(card, /PROFILE_QR_EXPORT_HEIGHT = 2048/);
+  assert.match(card, /PROFILE_QR_EXPORT_HEIGHT = 3328/);
 });
 
-test('teljes képernyő: a sablon artworkje fedi az egész felületet, fekete sáv nélkül', () => {
+test('teljes képernyő: maga a magas sablon tölti ki a felületet, sávok nélkül', () => {
   const screen = read('./profile-qr.tsx');
-  // A háttér maga a sablon képe: teljes felületre fektetve (cover),
-  // elmosva — így a magasabb képernyőkön sem marad fekete sáv fent
-  // vagy lent, és semmi nem lóg túl a képernyőn.
-  assert.match(screen, /import \{ qrTemplateImage \} from '@\/components\/QrTemplateImage'/);
-  assert.match(screen, /source=\{\{ uri: qrTemplateImage\.uri \}\}/);
-  assert.match(screen, /resizeMode="cover"/);
-  assert.match(screen, /blurRadius=\{22\}/);
-  assert.match(screen, /position: 'absolute', left: 0, top: 0, right: 0, bottom: 0/);
-  // Az éles kártya továbbra is EGÉSZBEN fér el a felületen (a méretezés
-  // a képernyő szélességéhez ÉS magasságához is igazodik), tehát a
-  // sablon tartalma, feliratai és a QR nem vágódnak le és nem torzulnak.
-  assert.match(screen, /Math\.min\(\s*windowWidth,\s*Math\.floor\(\(windowHeight \* PROFILE_QR_CARD_WIDTH\) \/ PROFILE_QR_CARD_HEIGHT\),\s*\)/);
+  const card = read('./components/ProfileQrCard.tsx');
+  // Nincs külön háttérkép és nincs elmosott folytatás: a korábbi
+  // blur-háttér teljesen kikerült (Ákos: „valami még mindig nem jó").
+  assert.doesNotMatch(screen, /blurRadius/);
+  assert.doesNotMatch(screen, /qrTemplateImage/);
+  assert.doesNotMatch(screen, /resizeMode="cover"/);
+  // A kártya MAGAS, telefonarányú (1080×2340 = 9:19,5), és a
+  // méretezés a képernyő szélességéhez ÉS magasságához is igazodik
+  // (cover), így a sablon pontosan kitölti a teljes felületet —
+  // fekete sáv és túlnyúlás nélkül, a tartalom vágása/torzítása
+  // nélkül (a sablon aránya egyezik a telefonéval).
+  assert.match(card, /PROFILE_QR_CARD_WIDTH = 1080/);
+  assert.match(card, /PROFILE_QR_CARD_HEIGHT = 2340/);
+  assert.match(screen, /Math\.max\(\s*windowWidth \/ PROFILE_QR_CARD_WIDTH,\s*windowHeight \/ PROFILE_QR_CARD_HEIGHT,\s*\)/);
+  assert.match(screen, /Math\.ceil\(PROFILE_QR_CARD_WIDTH \* cardScale\)/);
+  assert.match(screen, /Math\.ceil\(PROFILE_QR_CARD_HEIGHT \* cardScale\)/);
 });
 
-test('a beágyazott sablon az eredeti 1536×2048 felbontású, nem lebutított', () => {
+test('a beágyazott sablon az eredeti 1536×3328 felbontású, nem lebutított', () => {
   const tpl = read('./components/QrTemplateImage.ts');
   const b64 = tpl.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
   assert.ok(b64, 'a sablon JPEG data-URI-ként ágyazódik be');
@@ -213,7 +218,7 @@ test('a beágyazott sablon az eredeti 1536×2048 felbontású, nem lebutított',
     }
     i += 2 + buf.readUInt16BE(i + 2);
   }
-  assert.deepEqual(size, { width: 1536, height: 2048 });
+  assert.deepEqual(size, { width: 1536, height: 3328 });
 });
 
 test('az ikonsor ikonjai a saját alkalmazásukat nyitják, tartalékkal', () => {
@@ -247,12 +252,13 @@ test('látható „‹ Vissza" felirat a kártya bal felső sarkában, a sablon 
   // A felirat mérete és helye Ákos mintájáról (13660) pixelre mérve:
   // kisebb, visszafogott betű (36, 700), a logótól tisztán elkülönülve
   // (a minta 1536×2048-as doboza x 62–257 / y 61–109, a logó csúcsa
-  // x≈283 / y≈165 → kártyában a felirat jobb széle ≈181, a logóé
-  // (199, 116); átfedés nincs).
-  assert.match(card, /BACK_LABEL = \{ chevronX: 44, textX: 82, baseline: 77, fontSize: 36 \}/);
+  // x≈283 / y≈165; a MAGAS sablonban a fejléc 90 sablonpixellel
+  // lejjebb ül → kártyában az alapvonal 140, a felirat jobb széle
+  // ≈181, a logó csúcsa (199, 179); átfedés nincs).
+  assert.match(card, /BACK_LABEL = \{ chevronX: 44, textX: 82, baseline: 140, fontSize: 36 \}/);
   assert.match(card, /fontWeight="700"/);
   // A 'back' érintési zóna a felirat fölött van és lefedi azt.
-  assert.match(card, /key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 235, h: 100/);
+  assert.match(card, /key: 'back', label: 'Vissza', action: 'back', x: 0, y: 80, w: 235, h: 115/);
 });
 
 test('a nyers profillink szövegként sehol nem jelenik meg a képernyőn', () => {

@@ -41,52 +41,58 @@ import { qrTemplateImage } from './QrTemplateImage';
 // A kártya egyetlen SVG: a képernyőn látott kép és a megosztott PNG
 // (toDataURL export) pontosan ugyanaz.
 export const PROFILE_QR_CARD_WIDTH = 1080;
-export const PROFILE_QR_CARD_HEIGHT = 1440;
+export const PROFILE_QR_CARD_HEIGHT = 2340;
 
 // Az export (a megosztott PNG) a sablon EREDETI felbontásán készül
 // (Ákos kérése, 2027-01-01: ha pixeles, javítsunk rajta — ne butítsuk
-// le): a kártya SVG-je 1536×2048-as méretben renderelődik ki, így a
-// beágyazott artwork (QrTemplateImage, szintén 1536×2048) és a vektoros
+// le): a kártya SVG-je 1536×3328-as méretben renderelődik ki, így a
+// beágyazott artwork (QrTemplateImage, szintén 1536×3328) és a vektoros
 // elemek (QR, @név, Vissza felirat) is élesen kerülnek a képbe.
 export const PROFILE_QR_EXPORT_WIDTH = 1536;
-export const PROFILE_QR_EXPORT_HEIGHT = 2048;
+export const PROFILE_QR_EXPORT_HEIGHT = 3328;
 
-// A sablon-geometria az 1080×1440-es artwork koordinátáiban (az eredeti
-// 1536×2048-as sablonból mért arányokkal, skála 0,703125):
-// - avatárkör középpontja (407, 715) / 1536-széles sablon → (286, 503);
+// A sablon-geometria az 1080×2340-es artwork koordinátáiban (az eredeti
+// 1536×3328-as sablonból mért arányokkal, skála 0,703125). A magas
+// sablonban az elemcsoportok az eredeti sablonhoz képest függőlegesen
+// eltolódnak, mert a háttér az elemcsoportok között kapott több teret
+// (az eltolódások a sablonkészítéskor rögzített sávhatárokból
+// számoltak, az elemek maguk pixelre változatlanok):
+// - avatárkör középpontja (407, 1533) / 1536-széles sablon → (286, 1078);
 //   a kör belső, képpel tölthető sugara 112 → 79.
-// - a @név a sávban x=556-tól indul → 391; alapvonala ~712 → 501.
-// - a QR-keret belsejének középpontja (771, 1168) → (542, 821); a fehér
+// - a @név a sávban x=556-tól indul → 391; alapvonala ~1526 → 1073.
+// - a QR-keret belsejének középpontja (771, 2148) → (542, 1510); a fehér
 //   panel 470×470-es sablonméretben → 330×330, a QR-felület 300×300.
-const AV = { cx: 286, cy: 503, r: 79 };
-const NAME = { x: 391, baseline: 498 };
+const AV = { cx: 286, cy: 1078, r: 79 };
+const NAME = { x: 391, baseline: 1073 };
 // Látható „‹ Vissza" felirat a bal felső sarokban, Ákos sablonképének
 // (13660_22_99ks.jpg) stílusában: világos cián, neon fénnyel. A mintán
 // PIXELRE MÉRT helye (1536×2048): a felirat doboza x 62–257,
 // y 61–109 (chevron x 62–89, a szó x 116–257, betűmagasság ~38);
 // a szárnyas V logó bal csúcsa x≈283, y≈165 — a felirat tehát a
-// logótól jobbra és lefelé is tisztán elkülönül. Kártyakoordinátákban
-// (skala 0,703125): chevron x=44, szó x=82, alapvonal=77, a felirat
-// jobb széle ≈181, a logó csúcsa (199, 116) — függőlegesen ~39,
-// vízszintesen ~18 egység a távolság, átfedés nélkül. Ákos kérte
-// (2027-01-01), hogy a felirat KISEBB, visszafogottabb legyen: a
-// betűméret ezért a mintabeli arányhoz igazított 36 (nem 50), a
-// betűvastagság 700. A felirat a kártya része (a megosztott PNG-ben
-// is látszik), és a 'back' érintési zóna pontosan fölötte van —
-// maga a felirat a vissza-gomb.
-const BACK_LABEL = { chevronX: 44, textX: 82, baseline: 77, fontSize: 36 };
-const PANEL = { x: 377, y: 656, size: 330, radius: 16 };
+// logótól jobbra és lefelé is tisztán elkülönül. A MAGAS sablonban a
+// fejléc az eredetihez képest 90 sablonpixellel lejjebb ül (a felső
+// űrsáv nőtt), ezért kártyakoordinátákban (skala 0,703125): chevron
+// x=44, szó x=82, alapvonal=140, a felirat jobb széle ≈181, a logó
+// csúcsa (199, 179) — az elkülönülés változatlan, átfedés nélkül.
+// Ákos kérte (2027-01-01), hogy a felirat KISEBB, visszafogottabb
+// legyen: a betűméret ezért a mintabeli arányhoz igazított 36
+// (nem 50), a betűvastagság 700. A felirat a kártya része (a
+// megosztott PNG-ben is látszik), és a 'back' érintési zóna
+// pontosan fölötte van — maga a felirat a vissza-gomb.
+const BACK_LABEL = { chevronX: 44, textX: 82, baseline: 140, fontSize: 36 };
+const PANEL = { x: 377, y: 1345, size: 330, radius: 16 };
 const QR_AREA = 300;
 
 // Átlátszó érintési felületek a sablon SAJÁT elemei fölött (a kártya
-// 1080×1440-es koordinátáiban, a sablonból mérve) — a képernyő ezeket
-// teszi a komplett kép fölé, külön kezelőelemek nélkül:
+// 1080×2340-es koordinátáiban, a magas sablonból mérve) — a képernyő
+// ezeket teszi a komplett kép fölé, külön kezelőelemek nélkül:
 // - back: a bal felső sarok, a kártyára renderelt látható „‹ Vissza"
-//   felirat fölött (a felirat maga a vissza-gomb);
+//   felirat fölött (a felirat maga a vissza-gomb; a magas sablonban
+//   a felirat kártyában y ≈ 106–140 között ül);
 // - az ikonsor hat ikonja (középpontjaik sablonban x = 457, 580, 705,
-//   832, 957, 1082; y ≈ 1770 → kártyában y ≈ 1245);
-// - a MEGOSZTÁS gomb (sablonban x 284–751, y 1851–1955) és a
-//   LINK MÁSOLÁSA gomb (sablonban x 783–1247, y 1851–1955).
+//   832, 957, 1082; y ≈ 3050 → kártyában y ≈ 2145);
+// - a MEGOSZTÁS gomb (sablonban x 284–751, y 3131–3235) és a
+//   LINK MÁSOLÁSA gomb (sablonban x 783–1247, y 3131–3235).
 // Ákos kérése (2027-01-01): az ikonsor ikonjai NE mind a
 // rendszer-megosztót nyissák — mindegyik a SAJÁT alkalmazását nyissa
 // meg (Messenger, Facebook, Instagram, TikTok, WhatsApp külön-külön),
@@ -112,15 +118,15 @@ export type QrTouchZone = {
   h: number;
 };
 export const QR_TOUCH_ZONES: QrTouchZone[] = [
-  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 0, w: 235, h: 100 },
-  { key: 'messenger', label: 'Messenger', action: 'messenger', x: 271, y: 1188, w: 100, h: 115 },
-  { key: 'facebook', label: 'Facebook', action: 'facebook', x: 358, y: 1188, w: 100, h: 115 },
-  { key: 'instagram', label: 'Instagram', action: 'instagram', x: 446, y: 1188, w: 100, h: 115 },
-  { key: 'tiktok', label: 'TikTok', action: 'tiktok', x: 535, y: 1188, w: 100, h: 115 },
-  { key: 'whatsapp', label: 'WhatsApp', action: 'whatsapp', x: 623, y: 1188, w: 100, h: 115 },
-  { key: 'shareIcon', label: 'Megosztás', action: 'share', x: 711, y: 1188, w: 100, h: 115 },
-  { key: 'shareMain', label: 'MEGOSZTÁS', action: 'share', x: 192, y: 1292, w: 344, h: 90 },
-  { key: 'copy', label: 'LINK MÁSOLÁSA', action: 'copy', x: 544, y: 1292, w: 342, h: 90 },
+  { key: 'back', label: 'Vissza', action: 'back', x: 0, y: 80, w: 235, h: 115 },
+  { key: 'messenger', label: 'Messenger', action: 'messenger', x: 271, y: 2088, w: 100, h: 115 },
+  { key: 'facebook', label: 'Facebook', action: 'facebook', x: 358, y: 2088, w: 100, h: 115 },
+  { key: 'instagram', label: 'Instagram', action: 'instagram', x: 446, y: 2088, w: 100, h: 115 },
+  { key: 'tiktok', label: 'TikTok', action: 'tiktok', x: 535, y: 2088, w: 100, h: 115 },
+  { key: 'whatsapp', label: 'WhatsApp', action: 'whatsapp', x: 623, y: 2088, w: 100, h: 115 },
+  { key: 'shareIcon', label: 'Megosztás', action: 'share', x: 711, y: 2088, w: 100, h: 115 },
+  { key: 'shareMain', label: 'MEGOSZTÁS', action: 'share', x: 192, y: 2192, w: 344, h: 90 },
+  { key: 'copy', label: 'LINK MÁSOLÁSA', action: 'copy', x: 544, y: 2192, w: 342, h: 90 },
 ];
 
 type ProfileQrCardProps = {
