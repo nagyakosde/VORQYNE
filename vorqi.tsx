@@ -48,7 +48,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { answerFromSharedKnowledge, VORQI_SHARED_KNOWLEDGE_KEY } from '@/lib/vorqiSharedKnowledge';
 // @ts-ignore — memória tisztítása nyilvános szűréshez
 import { sanitizeVorqiMemory } from '@/lib/vorqiMemory';
-import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply, answerFromKnowledgeBoxes, conversationReply, clearConversationState } from '@/lib/vorqiBrain';
+import { routeIntent, retrieveKnowledge, commandReplyForPlane, isInternalTopic, userInternalTopicReply, isIdentityQuestion, userIdentityReply, answerFromKnowledgeBoxes, conversationReply, clearConversationState, guardRepetitionLoop } from '@/lib/vorqiBrain';
 import { vorqiRespondingReleaseDelayMs } from '@/lib/vorqiReactions';
 import { VORQI_APPROVED_KNOWLEDGE } from '@/lib/vorqiSelfLearn';
 
@@ -236,7 +236,20 @@ export default function VorqiScreen() {
     return unsubscribe;
   }, [apply]);
 
-  const nativeMessages = snap?.messages ?? [];
+  const rawNativeMessages = snap?.messages ?? [];
+  // Natív modellválaszok megjelenítés előtti ismétlés-szűrése (Ákos S23,
+  // 2027-01-01): a kis modell szóismétlési hurokba eshet („történetet,
+  // történetet, …”), amit a natív mondat-/sorszintű szűrés nem fog meg.
+  // A guardRepetitionLoop a hurkot levágja vagy biztonságos lezárásra
+  // cseréli, így hurkolódó szöveg sosem jut a felületre. A helyi,
+  // ellenőrzött válaszokat nem érinti, csak a natív üzeneteket.
+  const nativeMessages = useMemo(
+    () =>
+      rawNativeMessages.map((message) =>
+        message.role === 'assistant' ? { ...message, text: guardRepetitionLoop(message.text) } : message,
+      ),
+    [rawNativeMessages],
+  );
   const messages = useMemo(() => {
     if (localMessages.length === 0) return nativeMessages;
     const merged: { role: string; text: string }[] = [];

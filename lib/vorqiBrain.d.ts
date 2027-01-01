@@ -37,5 +37,7 @@ export function clearConversationState(): any;
 export const CONVERSATION_EVAL_CASES: readonly any[];
 export function runConversationEval(): any;
 export function identityGuard(raw: string, candidate?: string, retry?: number): any;
+export const LOOP_FALLBACK_REPLY: string;
+export function guardRepetitionLoop(raw: string): string;
 export const IDENTITY_EVAL_CASES: readonly any[];
 export function runIdentityEval(): any;

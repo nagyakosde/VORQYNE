@@ -388,6 +388,17 @@ const FAQ = [
     ],
   },
   {
+    // „Webshop” gyors parancs: a kínálatra kérdez, nem a rendelés menetére.
+    match: (text: string, words: string[]) =>
+      hasAny(words, ['webshop', 'webaruhaz', 'bolt']) &&
+      hasAny(words, ['kinalatat', 'kinalat', 'kinalata', 'valasztek', 'valasztekat', 'termekek', 'termekeket']),
+    answers: [
+      'A VORQYNE webshopban VORQYNE- és VORQI-mintás termékeket találsz: pólókat, kapucnis pulóvereket, bögréket és sapkákat, sőt gyerekruhákat is. A termékeket már meg tudod nézni, de az éles rendelés és fizetés még nem érhető el — amint elindul, az appban jelezzük.',
+      'A webshop kínálatában VORQYNE- és VORQI-mintás pólók, kapucnis pulóverek, bögrék, sapkák és gyerekruhák vannak. Nézelődni már tudsz, éles rendelés és fizetés még nem érhető el.',
+      'Ezeket találod a VORQYNE webshopban: pólókat, kapucnis pulóvereket, bögréket, sapkákat és gyerekruhákat, VORQYNE- és VORQI-mintával. Rendelni és fizetni még nem lehet, amint elindul, az appban jelezzük.',
+    ],
+  },
+  {
     match: (text: string, words: string[]) =>
       hasAny(words, ['webshop', 'rendelni', 'rendeles', 'rendelhetek', 'rendel', 'vasarolni', 'bolt', 'termek']) &&
       hasAny(words, ['hogy', 'hogyan', 'tudok', 'lehet', 'mikor', 'mennyibe', 'rendelhetek']),
@@ -425,6 +436,35 @@ const FAQ = [
       'Az app felülete és a köszönésem 32 európai nyelven elérhető, a nyelvet a VORQI képernyő jobb felső sarkában, a földgömb ikonnal tudod váltani. Szabad beszélgetésben nyelvenként eltérhet a minőségem, ezen még dolgozunk. 🌍',
       '32 európai nyelv közül választhatsz a jobb felső földgömb ikonnal: a felület és a köszönés minden nyelven megy, a szabad válasz minősége nyelvenként még nem egyforma. 🌍',
       'A felület 32 európai nyelven használható, váltani a jobb felső földgömb ikonnal tudsz. Őszintén: emberi szintű beszélgetés még nem minden nyelven egyformán erős nálam. 🌍',
+    ],
+  },
+  {
+    // „Trend ötletek” gyors parancs és változatai. Ellenőrzött válasz jár:
+    // élő közösségi adatot VORQI nem lát, ezért számot/trendet nem talál
+    // ki — bevált, tényszerű alkotói formátumokat ad. (Ákos S23,
+    // 2027-01-01: a modell erre értelmetlen, sablonos listát generált.)
+    // A „trend” illeszkedés pontos szóra megy, hogy a „trendi” típusú
+    // beszélgetést ne lopja el.
+    match: (text: string, words: string[]) =>
+      words.includes('videotrend') ||
+      words.includes('videotrendek') ||
+      hasPhrase(text, ['trend otletek', 'video trend']) ||
+      (words.includes('trend') &&
+        ['otlet', 'otletet', 'otleteket', 'otletek'].some((w) => words.includes(w))),
+    answers: [
+      'Persze! Élő közösségi adatokat nem látok, ezért kész számokat nem ígérek, de ezek a formátumok szoktak jól működni rövid videóknál:\n1. Erős kezdés – az első két másodpercben derüljön ki, miről szól a videó\n2. Előtte–utána – mutasd meg a kiinduló állapotot és a kész eredményt\n3. Kérdés a nézőkhöz – egy egyszerű kérdés, amire kommentben lehet válaszolni\nBármelyiket választod, tegyél rá feliratot: sokan hang nélkül néznek videót.',
+      'Mutatok három bevált formátumot — élő trendadatot nem látok, ezért számokat nem találok ki:\n1. Erős kezdés – az első két másodpercben derüljön ki, miről szól a videó\n2. Előtte–utána – mutasd meg a kiinduló állapotot és a kész eredményt\n3. Kérdés a nézőkhöz – egy egyszerű kérdés, amire kommentben lehet válaszolni\nA saját stílusod és a felirat sokat számít: sokan hang nélkül görgetnek.',
+      'Három ötlet, ami rövid videóban jól szokott működni:\n1. Erős kezdés – az első két másodpercben derüljön ki, miről szól a videó\n2. Előtte–utána – mutasd meg a kiinduló állapotot és a kész eredményt\n3. Kérdés a nézőkhöz – egy egyszerű kérdés, amire kommentben lehet válaszolni\nÉlő közösségi számokat nem látok, ezért ezek nem garantált trendek, hanem bevált formátumok — a többit a stílusod adja.',
+    ],
+  },
+  {
+    // Lista-elemekre koppintva a felület „Mesélj bővebben erről: …”
+    // üzenetet küld. Erre is ellenőrzött, tényszerű alkotói tanács jár,
+    // nem a modell szabad generálása (az ismétlődési hurokba esett).
+    match: (text: string, words: string[]) => hasPhrase(text, ['meselj bovebben errol', 'meselj bovebben', 'bovebben errol']),
+    answers: [
+      'Így tudod kibontani az ötletet videóvá:\n1. Kezdd a legerősebb pillanattal, ne a felvezetéssel\n2. Egy videó, egy gondolat — ne zsúfolj bele több témát\n3. Tegyél rá feliratot, mert sokan hang nélkül görgetnek\n4. A végén kérdezz vissza a nézőktől, attól indulnak be a kommentek\nHa leírod, melyik részét készítenéd el, segítek a szövegében is.',
+      'Így lesz belőle kész videó:\n1. Az első pillanat legyen a legerősebb, ne a felvezetés\n2. Maradj egy gondolatnál, ne zsúfolj bele több témát\n3. Feliratot tegyél rá, sokan hang nélkül néznek videót\n4. A végén kérdezz vissza a nézőktől, hogy legyen komment\nÍrd le, melyik rész érdekel legjobban, és segítek megfogalmazni.',
     ],
   },
 ];
