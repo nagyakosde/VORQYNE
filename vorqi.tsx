@@ -23,6 +23,7 @@ import * as Updates from 'expo-updates';
 import { C } from '@/lib/theme';
 import { KeyboardSafeView, useKeyboardHeight } from '@/components/KeyboardSafeView';
 import { VorqiAvatarView, VorqiWaveView } from '@/components/VorqiAvatar';
+import { VorqiReactionAvatar } from '@/components/VorqiReactionAvatar';
 import { Ionicons } from '@expo/vector-icons';
 import { PrimaryNav } from '@/components/PrimaryNav';
 import { AuroraBackdrop } from '@/components/AuroraBackdrop';
@@ -488,7 +489,12 @@ export default function VorqiScreen() {
         {/* Kompakt fejléc chat-nézetben (Gemini videó-elemzés): üzenetváltás a képernyő legalább fele */}
         <View style={{ alignItems: 'center', marginTop: keyboardHeight > 0 || messages.length > 0 ? 2 : 10, flexShrink: 1 }}>
           {messages.length === 0 && keyboardHeight === 0 ? <Wordmark small /> : null}
-          <VorqiAvatarView state={snap?.avatarState ?? 'idle'} size={keyboardHeight > 0 ? 48 : messages.length > 0 ? 64 : 120} />
+          <VorqiReactionAvatar
+            userTyping={input.trim().length > 0}
+            responding={generating}
+            activitySignal={messages.length}
+            size={keyboardHeight > 0 ? 48 : messages.length > 0 ? 64 : 120}
+          />
           <Text style={{ color: '#9D4EDD', fontSize: messages.length > 0 || keyboardHeight > 0 ? 20 : 28, fontWeight: '900', letterSpacing: 2, marginTop: 4 }}>VOR<Text style={{ color: '#22D3EE' }}>QI</Text></Text>
           {messages.length === 0 ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 2 }}>{`VORQI v2 • Alkotói asszisztens • VORQYNE ${Constants.expoConfig?.version ?? '0.4.15'}`}</Text> : null}
           <Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}><Text style={{ color: '#22C55E', fontWeight: '900' }}>● </Text>{`Online • ${avatarStatus}`}</Text>
