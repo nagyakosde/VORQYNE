@@ -21,35 +21,45 @@ import ProfileQrCard, {
   PROFILE_QR_EXPORT_HEIGHT,
   QR_TOUCH_ZONES,
 } from '@/components/ProfileQrCard';
-import { buildProfileLink, exportCardPngWithTimeout } from '@/lib/profileQr';
+import { buildProfileLink, exportCardPngWithTimeout, profileWebShareUrl } from '@/lib/profileQr';
 
 // Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
 // az ikonsor minden ikonja az adott alkalmazásban való megosztást
-// célozza, ahol az ismerősök közül lehet választani. Közvetlen deep
-// linket csak a WhatsApp ad, amely az app-sémás profillinket is
-// hibátlanul átveszi. A Messenger és a Facebook megosztója csak
-// http(s) linket fogad el: nyilvános webes profiloldal híján az
-// app-sémás profillink a Messengernél „Hiba történt" üzenetet ad,
-// a Facebooknál pedig nyers szövegként kerül egy új bejegyzés
-// szerkesztőjébe (Ákos képernyővideóval bizonyította, 2027-01-01) —
-// ezért ez a két app is a rendszer-megosztó útra esik, ahol célként
-// választhatók, és a kártyakép a meghívószöveggel hiba nélkül
-// átmegy. Ugyanez a helyzet az Instagrammal és a TikTokkal, amelyek
-// nem adnak nyilvános üzenet-deep-linket. Amint lesz nyilvános
-// webes profiloldal, a Messenger- és a Facebook-megosztás
-// közvetlen deep linkre visszakapcsolható (a link paraméter akkor
-// újra használatba kerül).
+// célozza, ahol az ismerősök közül lehet választani. A WhatsApp az
+// előre kitöltött üzenetet viszi (benne a webes profillinkkel).
+// A Messenger és a Facebook megosztója csak http(s) linket fogad
+// el: az app-sémás profillink a Messengernél „Hiba történt"
+// üzenetet adott, a Facebooknál pedig nyers szövegként került egy
+// új bejegyzés szerkesztőjébe (Ákos képernyővideóval bizonyította,
+// 2027-01-01). A nyilvános webes profiloldal elkészültével (Ákos
+// jóváhagyta, 2027-01-01: GitHub Pages, vorqyne-link — az oldal a
+// nevet kiírja, a gombja deep linkkel nyitja a profilt az appban)
+// a két app közvetlen megosztása visszakapcsolva: a Messenger a
+// fb-messenger://share, a Facebook a sharer felületét nyitja,
+// mindkettő a WEBES profillinkkel. Az Instagram és a TikTok
+// továbbra sem ad nyilvános üzenet-deep-linket, ezért azok az
+// ikonok a rendszer-megosztóra esnek, ahol célként választhatók,
+// és a kártyakép a meghívószöveggel hiba nélkül átmegy.
 type AppShareKind = 'messenger' | 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
 
-function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): string | null {
+function appShareUrl(kind: AppShareKind, webLink: string, shareMessage: string): string | null {
   switch (kind) {
     case 'whatsapp':
       // A WhatsApp névjegy-/csevegésválasztója, előre kitöltött szöveggel.
       return `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
+    case 'messenger':
+      // A Messenger megosztója a webes profillinket veszi át: a
+      // címzettválasztó a saját felületén nyílik meg.
+      if (!webLink) return null;
+      return `fb-messenger://share?link=${encodeURIComponent(webLink)}`;
+    case 'facebook':
+      // A Facebook megosztófelülete (sharer) a webes profillinkkel.
+      if (!webLink) return null;
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(webLink)}`;
     default:
-      // Messenger, Facebook, Instagram, TikTok: nincs olyan
-      // nyilvános deep linkjük, amely az app-sémás profillinket
-      // hibátlanul átvenné — a rendszer-megosztó a működő út.
+      // Instagram, TikTok: nincs olyan nyilvános deep linkjük,
+      // amely a profillinket hibátlanul átvenné — a rendszer-
+      // megosztó a működő út.
       return null;
   }
 }
@@ -74,21 +84,23 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 // teljes felületet: nincs fekete sáv, nincs elmosott sáv, semmi nem
 // lóg túl felül vagy alul, és a sablon tartalma (feliratok, QR,
 // ikonsor, gombok) vágás és torzítás nélkül marad egészben.
-// KÜLSŐ APPOK (Ákos, 2027-01-01; javítás ugyanaznap, Ákos
-// képernyővideója alapján): az ikonsor ikonjai az adott
-// alkalmazásban való megosztást célozzák:
+// KÜLSŐ APPOK (Ákos, 2027-01-01; javítások ugyanaznap, Ákos
+// képernyővideója és jóváhagyása alapján): az ikonsor ikonjai az
+// adott alkalmazásban való megosztást célozzák. A megosztott link
+// a nyilvános WEBES profillink (lib/profileQr: profileWebShareUrl
+// — a GitHub Pages-en futó profiloldal, amely a nevet kiírja, és
+// a gombja deep linkkel nyitja a profilt az appban), mert a
+// Messenger és a Facebook megosztója csak http(s) linket fogad el:
 //   - WhatsApp: whatsapp://send — a WhatsApp névjegyválasztója,
-//     előre kitöltött szöveggel és a profillinkkel (bizonyítottan
-//     működik);
-//   - Messenger és Facebook: a megosztójuk csak http(s) linket
-//     fogad el, ezért a közvetlen útjuk megszűnt: a Messenger az
-//     app-sémás profillinkkel „Hiba történt" üzenetet adott, a
-//     Facebook pedig nyers szövegként tette egy új bejegyzés
-//     szerkesztőjébe. Mindkét ikon a rendszer-megosztót nyitja a
-//     kész kártyaképpel (ott a Messenger és a Facebook célként
-//     választható, a kép és a meghívószöveg hiba nélkül átmegy).
-//     Amint lesz nyilvános webes profiloldal, a közvetlen
-//     megosztásuk visszakapcsolható;
+//     előre kitöltött szöveggel és a webes profillinkkel
+//     (bizonyítottan működik);
+//   - Messenger: fb-messenger://share a webes profillinkkel — a
+//     Messenger saját címzettválasztója nyílik meg. (Az app-sémás
+//     deep linkkel korábban „Hiba történt" üzenetet adott, ezért
+//     megy most a webes linkkel.);
+//   - Facebook: a sharer felület a webes profillinkkel — a
+//     Facebook saját megosztója nyílik meg. (A deep link korábban
+//     nyers szövegként került egy új bejegyzés szerkesztőjébe.);
 //   - Instagram és TikTok: ezekhez az appok nem adnak nyilvános,
 //     linket/képet átvivő üzenet-deep-linket, ezért az ikon a
 //     rendszer-megosztót nyitja a kész kártyaképpel (ott az adott app
@@ -96,17 +108,19 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 //     alkalmazás nincs telepítve vagy a deep link nem nyílik meg.
 //   - a megosztás-nyíl ikon és a MEGOSZTÁS gomb: rendszer-megosztás a
 //     kész kártyaképpel;
-//   - LINK MÁSOLÁSA: a profil egyedi deep linkje a vágólapra;
+//   - LINK MÁSOLÁSA: a profil webes linkje a vágólapra (mindenhol
+//     használható; a QR-kód tartalma továbbra is a deep link);
 //   - Vissza: visszalépés.
 // A nyers profillink szövegként SEHOL nem jelenik meg a képernyőn
-// (Ákos kérése): csak a QR tartalmaként és a másolás funkcióban él.
+// (Ákos kérése): a deep link csak a QR tartalmaként él, a webes
+// link pedig csak a megosztásokban és a másolás funkcióban.
 // A visszajelzések (másolva, hiba) ToastAndroid üzenetben jönnek,
 // nem képernyőelemként.
 // A kép exportja a kártya SVG-jéből készül PNG-be (react-native-svg
 // toDataURL, natív modul nélkül), a sablon EREDETI felbontásán
 // (1536×3328 — Ákos kérése: ne legyen pixeles), fájlba írva
 // (expo-file-system legacy) kerül a megosztólapra; ha a képút bármely
-// lépése nem elérhető, a megosztás szövegként megy a deep linkkel.
+// lépése nem elérhető, a megosztás szövegként megy a webes linkkel.
 // EXPORT-IDŐKORLÁT (javítás, 2027-01-01, Ákos hibajelzése alapján):
 // a toDataURL visszahívása a készüléken elakadhat; időkorlát nélkül
 // a megosztás busy zára örökre bent ragadt, és a négy app-ikon
@@ -144,7 +158,11 @@ export default function ProfileQr() {
   const cardExportBrokenRef = useRef(false);
 
   const link = useMemo(() => buildProfileLink(Linking.createURL, userId), [userId]);
-  const shareMessage = `Csatlakozz hozzám a VORQYNE-on: ${username}\n${link}`;
+  // A külső megosztások és a másolás linkje a nyilvános webes
+  // profillink (a Messenger/Facebook csak http(s) linket fogad el);
+  // a QR-kód tartalma továbbra is a fenti deep link.
+  const webLink = useMemo(() => profileWebShareUrl(userId, username), [userId, username]);
+  const shareMessage = `Csatlakozz hozzám a VORQYNE-on: ${username}\n${webLink}`;
   // A komplett, MAGAS sablon (1080×2340) pontosan töltse ki a teljes
   // felületet: a méretezés a képernyő szélességéhez ÉS magasságához
   // is igazodik (cover) — a telefonarányú sablon az S23 képernyőjén
@@ -252,16 +270,16 @@ export default function ProfileQr() {
     }
   }
 
-  // Az ikonsor alkalmazás-ikonjai közül közvetlen deep linkkel csak
-  // a WhatsApp nyílik a saját névjegyválasztójába; a többi appnál
-  // (Messenger, Facebook, Instagram, TikTok) az appShareUrl null-t
-  // ad, így egyből a rendszer-megosztó jön a kész kártyaképpel —
-  // lásd a KÜLSŐ APPOK leírást a fájl tetején. Ha a WhatsApp nincs
-  // telepítve és a deep link megnyitása hibát ad, tartalékként
-  // szintén a rendszer-megosztó jön.
+  // Az ikonsor alkalmazás-ikonjai közül a WhatsApp, a Messenger és
+  // a Facebook közvetlen úton nyílik a saját felületére (a Messenger
+  // és a Facebook a WEBES profillinkkel — lásd a KÜLSŐ APPOK
+  // leírást a fájl tetején); az Instagramnál és a TikToknál az
+  // appShareUrl null-t ad, így egyből a rendszer-megosztó jön a
+  // kész kártyaképpel. Ha egy app nincs telepítve és a közvetlen
+  // megnyitás hibát ad, tartalékként szintén a rendszer-megosztó jön.
   async function openAppShare(kind: AppShareKind) {
     if (busy || !userId) return;
-    const url = appShareUrl(kind, link, shareMessage);
+    const url = appShareUrl(kind, webLink, shareMessage);
     if (url) {
       try {
         await Linking.openURL(url);
@@ -274,16 +292,19 @@ export default function ProfileQr() {
   }
 
   async function copyLink() {
-    if (!link) return;
+    if (!webLink) return;
     try {
       // Elsődlegesen az expo-clipboard (ha egy későbbi buildben elérhető),
       // egyébként a React Native magban lévő Clipboard — mindkettő
       // védelemmel, hogy hiányzó natív modulnál se omoljon össze.
+      // A másolt link a WEBES profillink: mindenhol megnyitható, és
+      // az oldal gombja az appban nyitja a profilt. (A QR-kód
+      // tartalma ettől függetlenül a deep link marad.)
       let copied = false;
       try {
         const EC: any = require('expo-clipboard');
         if (EC && typeof EC.setStringAsync === 'function') {
-          await EC.setStringAsync(link);
+          await EC.setStringAsync(webLink);
           copied = true;
         }
       } catch {
@@ -292,7 +313,7 @@ export default function ProfileQr() {
       if (!copied) {
         const RN: any = require('react-native');
         if (RN.Clipboard && typeof RN.Clipboard.setString === 'function') {
-          RN.Clipboard.setString(link);
+          RN.Clipboard.setString(webLink);
           copied = true;
         }
       }

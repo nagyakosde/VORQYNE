@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
   buildProfileLink,
+  profileWebShareUrl,
   getQrMatrix,
   qrModulesToPath,
   qrGridSize,
@@ -33,6 +34,38 @@ test('userId nélkül nincs link (nincs általános app-link tartalék)', () => 
   assert.equal(buildProfileLink(fakeCreateUrl, ''), '');
   assert.equal(buildProfileLink(fakeCreateUrl, null), '');
   assert.equal(getQrMatrix(''), null);
+});
+
+// WEBES PROFILLINK (Ákos jóváhagyása, 2027-01-01): a külső
+// megosztások (Messenger, Facebook, WhatsApp) és a LINK MÁSOLÁSA a
+// nyilvános webes profiloldal címét viszik, mert a Messenger és a
+// Facebook megosztója csak http(s) linket fogad el. Az oldal
+// (GitHub Pages, vorqyne-link) a nevet kiírja, a gombja deep
+// linkkel nyitja a profilt az appban. A QR-kód tartalma továbbra
+// is a deep link.
+
+test('a webes profillink a GitHub Pages profiloldalra mutat, u és n paraméterrel', () => {
+  assert.equal(
+    profileWebShareUrl('72503b92-115b-4491-bd15-08f3aaa40ea5', 'VORQYNE'),
+    'https://nagyakosde.github.io/vorqyne-link/?u=72503b92-115b-4491-bd15-08f3aaa40ea5&n=VORQYNE',
+  );
+});
+
+test('a webes profillink a @ jelet leveszi a név elejéről, és kódolja a paramétereket', () => {
+  assert.equal(
+    profileWebShareUrl('a b&c', '@Nagy Ákos'),
+    'https://nagyakosde.github.io/vorqyne-link/?u=a%20b%26c&n=Nagy%20%C3%81kos',
+  );
+  // @ nélküli név változatlanul kerül be.
+  assert.equal(
+    profileWebShareUrl('abc-123', 'akos'),
+    'https://nagyakosde.github.io/vorqyne-link/?u=abc-123&n=akos',
+  );
+});
+
+test('userId nélkül nincs webes profillink sem', () => {
+  assert.equal(profileWebShareUrl('', 'VORQYNE'), '');
+  assert.equal(profileWebShareUrl(null, 'VORQYNE'), '');
 });
 
 test('a QR-mátrix a deep linkből készül, érvényes szerkezettel', () => {
@@ -144,10 +177,12 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   // az ikonsor hat ikonja, MEGOSZTÁS és LINK MÁSOLÁSA. Ákos kérése
   // (2027-01-01): az ikonsor ikonjai az adott alkalmazásban való
   // megosztást célozzák, ezért mindegyik ikon a saját akciónevét
-  // viseli és az openAppShare útra köt (onnan csak a WhatsApp megy
-  // közvetlen deep linkre, a többi a rendszer-megosztóra esik —
-  // lásd az appShareUrl tesztet lejjebb); a megosztás-nyíl és a
-  // MEGOSZTÁS gomb egyből a rendszer-megosztóra megy.
+  // viseli és az openAppShare útra köt (onnan a WhatsApp, a
+  // Messenger és a Facebook közvetlen úton megy — a Messenger és
+  // a Facebook a webes profillinkkel —, az Instagram és a TikTok
+  // a rendszer-megosztóra esik — lásd az appShareUrl tesztet
+  // lejjebb); a megosztás-nyíl és a MEGOSZTÁS gomb egyből a
+  // rendszer-megosztóra megy.
   assert.match(card, /export const QR_TOUCH_ZONES/);
   const zones = [
     ['back', 'back'],
@@ -174,9 +209,12 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   assert.match(screen, /router\.back\(\)/);
   assert.match(screen, /void shareImage\(\)/);
   assert.match(screen, /void copyLink\(\)/);
-  // A LINK MÁSOLÁSA a profil deep linkjét másolja vágólapra (védett hívásokkal).
+  // A LINK MÁSOLÁSA a profil WEBES linkjét másolja vágólapra
+  // (védett hívásokkal) — az mindenhol megnyitható; a QR-kód
+  // tartalma marad a deep link.
   assert.match(screen, /expo-clipboard/);
-  assert.match(screen, /Clipboard\.setString\(link\)/);
+  assert.match(screen, /setStringAsync\(webLink\)/);
+  assert.match(screen, /Clipboard\.setString\(webLink\)/);
   // Az export a sablon EREDETI felbontásán készül (1536×3328), nem
   // a kártya 1080×2340-es koordinátaméretén — így nem pixeles.
   assert.match(screen, /width: PROFILE_QR_EXPORT_WIDTH, height: PROFILE_QR_EXPORT_HEIGHT/);
@@ -231,26 +269,34 @@ test('a beágyazott sablon az eredeti 1536×3328 felbontású, nem lebutított',
   assert.deepEqual(size, { width: 1536, height: 3328 });
 });
 
-test('az ikonsor ikonjai közül csak a WhatsApp nyílik közvetlen deep linkkel, a többi a rendszer-megosztóra esik', () => {
+test('az ikonsor ikonjai: WhatsApp, Messenger és Facebook közvetlen úton a webes profillinkkel, Instagram/TikTok a rendszer-megosztóra', () => {
   const screen = read('./profile-qr.tsx');
-  // Közvetlen deep link: csak a WhatsApp névjegyválasztója, amely az
-  // app-sémás profillinket is hibátlanul átveszi.
+  // A képernyő a webes profillinket építi a lib segédjével, és a
+  // megosztási üzenet (meghívószöveg + @név) a webes linket viszi
+  // a deep link helyett.
+  assert.match(screen, /profileWebShareUrl\(userId, username\)/);
+  assert.match(screen, /const shareMessage = `Csatlakozz hozzám a VORQYNE-on: \$\{username\}\\n\$\{webLink\}`/);
+  // WhatsApp: a névjegyválasztó, előre kitöltött üzenettel (benne
+  // a webes profillink).
   assert.match(screen, /whatsapp:\/\/send\?text=/);
-  // A Messenger és a Facebook közvetlen megosztója TILOS: a
-  // megosztójuk csak http(s) linket fogad el, az app-sémás
-  // profillinkkel a Messenger „Hiba történt" üzenetet ad, a Facebook
-  // pedig nyers szöveges bejegyzést készít (Ákos videója,
-  // 2027-01-01). Nyilvános webes profiloldal nélkül ezért ezek is a
-  // rendszer-megosztóra esnek, ahol célként választhatók.
-  assert.doesNotMatch(screen, /fb-messenger:\/\/share/);
-  assert.doesNotMatch(screen, /facebook\.com\/sharer/);
+  // Messenger és Facebook: közvetlen megosztás, de a WEBES
+  // profillinkkel — a megosztójuk csak http(s) linket fogad el, az
+  // app-sémás deep linkkel a Messenger „Hiba történt" üzenetet
+  // adott, a Facebook pedig nyers szöveges bejegyzést készített
+  // (Ákos videója, 2027-01-01). A nyilvános webes profiloldal
+  // (GitHub Pages, vorqyne-link) elkészültével a közvetlen útjuk
+  // visszakapcsolva.
+  assert.match(screen, /fb-messenger:\/\/share\?link=\$\{encodeURIComponent\(webLink\)\}/);
+  assert.match(screen, /facebook\.com\/sharer\/sharer\.php\?u=\$\{encodeURIComponent\(webLink\)\}/);
+  // Az appShareUrl a webes linket kapja, nem a deep linket.
+  assert.match(screen, /appShareUrl\(kind, webLink, shareMessage\)/);
   // A megnyitás Linking.openURL-lel történik, a zónák az openAppShare
   // útra kötnek.
   assert.match(screen, /async function openAppShare/);
   assert.match(screen, /Linking\.openURL\(url\)/);
   assert.match(screen, /void openAppShare\(action\)/);
-  // Ha nincs deep link (Messenger, Facebook, Instagram, TikTok),
-  // vagy az app nem érhető el, a rendszer-megosztó jön a kártyaképpel.
+  // Ha nincs közvetlen út (Instagram, TikTok), vagy az app nem
+  // érhető el, a rendszer-megosztó jön a kártyaképpel.
   const openFn = screen.slice(screen.indexOf('async function openAppShare'));
   assert.match(openFn, /void shareImage\(\)/);
 });
@@ -395,7 +441,8 @@ test('megosztás: a képernyő a sikertelen exportot a munkamenetre megjegyzi, a
   // A shareImage a busy zárat a finally ágban minden úton visszaállítja.
   const shareFn = screen.slice(screen.indexOf('async function shareImage'));
   assert.match(shareFn, /finally \{\s*setBusy\(false\)/);
-  // A WhatsApp közvetlen útja és a másolás változatlan.
+  // A WhatsApp közvetlen útja változatlan szerkezetű, a másolás a
+  // webes profillinket viszi (lásd a webes profillink teszteket).
   assert.match(screen, /whatsapp:\/\/send\?text=/);
   assert.match(screen, /void copyLink\(\)/);
 });
