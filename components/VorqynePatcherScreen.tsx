@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -21,6 +21,7 @@ import {
   patcherFadeVolume,
 } from '../lib/patcher';
 import { useRealPatcherRunner } from './useRealPatcherRunner';
+import PatcherBarVideo from './PatcherBarVideo';
 
 // VorqynePatcherScreen — valós idejű frissítő-töltőképernyő
 // (előkészítő ág: feature/native-share; Ákos kérése és a Geminivel
@@ -34,10 +35,15 @@ import { useRealPatcherRunner } from './useRealPatcherRunner';
 // kerül, csak heroBottomFade átmenet az alsó rész felé. Alatta a
 // sáv a tényleges frissítési folyamatot követi 0→100%-ig
 // (useRealPatcherRunner + lib/patcher): a százalék sosem lép
-// vissza, a shimmer 100%-nál leáll, 100% után 320 ms fade-out,
-// majd navigálás — friss letöltött csomagnál reloadAsync, egyébként
-// session esetén a fő shellre (/home), session nélkül a belépési
-// folyamatra (/welcome). Az app felülete csak ezután jelenik meg.
+// vissza. A sáv rétege a Gemini-féle kész animáció
+// (PatcherBarVideo): nem szabadon fut, a pozícióját a valós
+// százalék vezérli, a videóba égetett számláló a sáv jobb oldali
+// rekeszében mutatja a valós haladást — külön %-kijelzés nincs.
+// 100%-nál a réteg a klip záróeffektjét játssza le, utána 320 ms
+// fade-out és navigálás — friss letöltött csomagnál reloadAsync,
+// egyébként session esetén a fő shellre (/home), session nélkül a
+// belépési folyamatra (/welcome). Az app felülete csak ezután
+// jelenik meg.
 const BG = '#070B19';
 const INTRO_VIDEO = require('../assets/intro/vorqi-patcher-intro.mp4');
 
@@ -48,12 +54,14 @@ export default function VorqynePatcherScreen() {
 
   const percent = state?.percent ?? 0;
   const phase = state?.phase ?? 'running';
-  const displayPercent = Math.round(percent);
 
-  const barAnim = useRef(new Animated.Value(0)).current;
-  const shimmerAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const finishingRef = useRef(false);
+  // A sáv záróeffektjének lejátszása a belépés kapuja: a runner
+  // kész eredménye csak akkor indítja a kilépő fade-et, ha a
+  // PatcherBarVideo jelezte, hogy a záróeffekt lement (vagy a
+  // saját időkorlátja feloldotta a várakozást).
+  const [finaleSettled, setFinaleSettled] = useState(false);
 
   const player = useVideoPlayer(INTRO_VIDEO as any, (instance) => {
     instance.loop = true;
@@ -85,29 +93,6 @@ export default function VorqynePatcherScreen() {
     };
   }, [player]);
 
-  // A sáv a nyers float százalékot kapja, 180 ms-os simítással.
-  useEffect(() => {
-    Animated.timing(barAnim, {
-      toValue: percent,
-      duration: 180,
-      useNativeDriver: false,
-    }).start();
-  }, [barAnim, percent]);
-
-  // Shimmer fénycsík: csak futás közben és 100% alatt.
-  useEffect(() => {
-    if (phase !== 'running' || percent >= 100) {
-      shimmerAnim.stopAnimation();
-      shimmerAnim.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.timing(shimmerAnim, { toValue: 1, duration: 1400, useNativeDriver: false }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [phase, percent >= 100, shimmerAnim]);
-
   // Kilépés: kép + hang együtt halványul 320 ms alatt, a lejátszás
   // leáll (a hangfókusz is elengedődik), utána történik a navigálás.
   const finish = useCallback(
@@ -132,6 +117,9 @@ export default function VorqynePatcherScreen() {
 
   useEffect(() => {
     if (!result || result.outcome !== 'done') return;
+    // Előbb a sáv záróeffektje: a belépés csak annak lejátszása
+    // (vagy a réteg időkorlátos feloldása) után indul.
+    if (!finaleSettled) return;
     finish(() => {
       if (result.updateDownloaded) {
         void Updates.reloadAsync().catch(() => {
@@ -141,14 +129,17 @@ export default function VorqynePatcherScreen() {
         router.replace(result.hasSession ? '/home' : '/welcome');
       }
     });
-  }, [result, finish]);
+  }, [result, finaleSettled, finish]);
 
   const enterOffline = useCallback(() => {
     finish(() => router.replace('/home'));
   }, [finish]);
 
-  const barWidth = barAnim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
-  const shimmerX = shimmerAnim.interpolate({ inputRange: [0, 1], outputRange: [-90, 320] });
+  const handleRetry = useCallback(() => {
+    setFinaleSettled(false);
+    retry();
+  }, [retry]);
+
   const screenOpacity = fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const videoHeight = Math.round(height * 0.44);
   const activeStep = PATCHER_STEPS[state?.stepIndex ?? 0];
@@ -179,50 +170,15 @@ export default function VorqynePatcherScreen() {
             paddingBottom: Math.max(insets.bottom, 16) + 8,
           }}
         >
-          <Text style={{ color: '#FBF8FF', fontSize: 34, fontWeight: '900', textAlign: 'center' }}>
-            {displayPercent}%
-          </Text>
-          <Text style={{ color: '#D8CCE8', fontSize: 12.5, textAlign: 'center', marginTop: 2 }}>
+          <Text style={{ color: '#D8CCE8', fontSize: 12.5, textAlign: 'center' }}>
             {phase === 'error' ? 'A frissítés elakadt' : activeStep?.label || 'Indítás...'}
           </Text>
 
-          <View
-            style={{
-              height: 10,
-              borderRadius: 5,
-              backgroundColor: '#1B1430',
-              marginTop: 18,
-              overflow: 'hidden',
-            }}
-          >
-            <Animated.View
-              style={{ height: '100%', width: barWidth, borderRadius: 5, overflow: 'hidden' }}
-            >
-              <LinearGradient
-                colors={['#22D3EE', '#EC4899']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{ flex: 1 }}
-              />
-              {phase === 'running' && percent < 100 && (
-                <Animated.View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    bottom: 0,
-                    width: 90,
-                    transform: [{ translateX: shimmerX }],
-                  }}
-                >
-                  <LinearGradient
-                    colors={['transparent', 'rgba(255,255,255,0.35)', 'transparent']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={{ flex: 1 }}
-                  />
-                </Animated.View>
-              )}
-            </Animated.View>
+          <View style={{ marginTop: 14 }}>
+            <PatcherBarVideo
+              percent={percent}
+              onFinaleSettled={() => setFinaleSettled(true)}
+            />
           </View>
 
           <View style={{ marginTop: 22, gap: 10 }}>
@@ -286,7 +242,7 @@ export default function VorqynePatcherScreen() {
                 lépünk be csendben.
               </Text>
               <Pressable
-                onPress={retry}
+                onPress={handleRetry}
                 style={{
                   marginTop: 13,
                   backgroundColor: '#E92ABF',

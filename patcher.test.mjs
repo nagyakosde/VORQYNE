@@ -10,6 +10,9 @@ import {
   PATCHER_COMPLETE_FADE_MS,
   PATCHER_MIN_DURATION_MS,
   PATCHER_INTRO_BASE_VOLUME,
+  PATCHER_BAR_FINALE_SEC,
+  PATCHER_BAR_VIDEO_DURATION_SEC,
+  patcherBarTimeForPercent,
   patcherStepRange,
   patcherKnownDownloadPercent,
   patcherUnknownDownloadPercent,
@@ -235,6 +238,49 @@ test('patcher runner: ha a folyamat már túlhaladt a minimumon, a launch nem ad
   assert.equal(result.outcome, 'done');
   const totalDelay = delays.reduce((a, b) => a + b, 0);
   assert.ok(totalDelay < PATCHER_MIN_DURATION_MS, `összes késleltetés: ${totalDelay}`);
+});
+
+test('patcher sávréteg: a valós % a klip töltési szakaszára képeződik, a számláló a valóságot követi', () => {
+  // A mellékelt asset: 8,75 mp, ebből az utolsó 1 mp a záróeffekt.
+  const D = PATCHER_BAR_VIDEO_DURATION_SEC;
+  assert.equal(D, 8.75);
+  assert.equal(PATCHER_BAR_FINALE_SEC, 1.0);
+  assert.equal(patcherBarTimeForPercent(0, D), 0);
+  // 50% → a töltési szakasz fele (a klip égetett számlálója itt ~50%).
+  assert.equal(patcherBarTimeForPercent(50, D), (D - PATCHER_BAR_FINALE_SEC) / 2);
+  // 100% → a záróeffekt kezdete, nem a fájl vége.
+  assert.equal(patcherBarTimeForPercent(100, D), D - PATCHER_BAR_FINALE_SEC);
+  // Vágás kívülről jövő értékekre.
+  assert.equal(patcherBarTimeForPercent(140, D), D - PATCHER_BAR_FINALE_SEC);
+  assert.equal(patcherBarTimeForPercent(-5, D), 0);
+  assert.equal(patcherBarTimeForPercent(50, 0), 0);
+  // Monoton: növekvő %-hoz sosem csökkenő pozíció tartozik.
+  let prev = -1;
+  for (let p = 0; p <= 100; p += 2.5) {
+    const t = patcherBarTimeForPercent(p, D);
+    assert.ok(t >= prev, `pozíció visszaugrott ${p}%-nál`);
+    prev = t;
+  }
+  // Ismeretlen/rövidebb hossz esetén is a záróeffekt-szakasz marad le.
+  assert.equal(patcherBarTimeForPercent(100, 5), 5 - PATCHER_BAR_FINALE_SEC);
+});
+
+test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-kijelzés, a réteg néma', () => {
+  assert.ok(existsSync(new URL('./assets/intro/vorqyne-patcher-bar.mp4', import.meta.url)));
+  const screen = read('./components/VorqynePatcherScreen.tsx');
+  assert.match(screen, /PatcherBarVideo/);
+  // A régi kód-rajzolt sáv és a duplikált nagy %-kijelzés megszűnt:
+  // a % csak a videóba égetett számlálóban, a sáv rekeszében látszik.
+  assert.doesNotMatch(screen, /displayPercent/);
+  assert.doesNotMatch(screen, /shimmerAnim/);
+  assert.doesNotMatch(screen, /barAnim/);
+  const bar = read('./components/PatcherBarVideo.tsx');
+  assert.match(bar, /vorqyne-patcher-bar\.mp4/);
+  assert.match(bar, /instance\.muted = true/); // a réteg néma, az intró hangja az egyetlen forrás
+  assert.match(bar, /instance\.loop = false/); // nem szabadon futó lejátszás
+  assert.match(bar, /patcherBarTimeForPercent/); // a pozíciót a valós % vezérli
+  assert.match(bar, /currentTime/); // keresés a célpozícióra
+  assert.match(bar, /playToEnd/); // a záróeffekt lejátszása a belépés kapuja
 });
 
 test('patcher bekötés: az intró asset megvan, a képernyő hanggal és duckOthers fókusszal játszik', () => {

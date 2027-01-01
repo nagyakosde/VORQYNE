@@ -15,6 +15,10 @@ export declare const PATCHER_COMPLETE_FADE_MS: number;
 export declare const PATCHER_MIN_DURATION_MS: number;
 export declare const PATCHER_INTRO_BASE_VOLUME: number;
 export declare const PATCHER_TICK_MS: number;
+export declare const PATCHER_BAR_FINALE_SEC: number;
+export declare const PATCHER_BAR_VIDEO_DURATION_SEC: number;
+
+export declare function patcherBarTimeForPercent(percent: number, durationSec: number): number;
 
 export declare function patcherStepRange(key: string): PatcherStep | null;
 export declare function patcherKnownDownloadPercent(ratio: number): number;
