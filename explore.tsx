@@ -18,6 +18,7 @@ import { exploreCreatorsArtwork, exploreHashtagArtwork, exploreShopArtwork, expl
 import { gamesBannerArtwork } from '@/components/GamesArtwork';
 import { loadVorqiSettings } from '@/lib/vorqi';
 import { VorqiAvatarView } from '@/components/VorqiAvatar';
+import { VorqiBookAvatar } from '@/components/VorqiBookAvatar';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { PullRefreshScrollView, usePullRefresh } from '@/components/PullRefresh';
@@ -205,7 +206,7 @@ export default function Explore() { const insets=useSafeAreaInsets();
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color:'#FFFFFF', fontSize: 14, fontWeight: '800' }}>{tr("Beszélgetés indítása")}</Text>
                 </LinearGradient>
               </View>
-              <VorqiAvatarView state="listening" size={128} />
+              <VorqiBookAvatar size={128} />
             </LinearGradient>
           </TouchableOpacity>
         )}

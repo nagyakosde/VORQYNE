@@ -19,3 +19,18 @@ export const VORQI_REACTION_CLIPS: Record<string, string> = {
   yawn: `${VORQI_REACTION_STORAGE_BASE}/vorqi-asitas.mp4`,
   pingpong: `${VORQI_REACTION_STORAGE_BASE}/vorqi-pingpong.mp4`,
 };
+
+/**
+ * Könyvet lapozgató klip (chat 'reading' állapot + Felfedezés-kártya).
+ *
+ * Ez az egy klip NEM a Storage-ból jön: a post-media bucket RLS-e a
+ * klienskulccsal nem enged feltöltést (403), ezért Ákos feladatának
+ * tartalék ága szerint app-assetként csomagoljuk (H.264, yuv420p,
+ * néma, 720×720). A fájl középre igazított, enyhén nagyított kivágás:
+ * a klip saját neon gyűrűje a kör alakú keret széléhez ér, a világos
+ * külső háttér a körmaszkon kívül esik — ahogy a jóváhagyott
+ * Felfedezés-előnézeten is készült (2027-01-01).
+ */
+export const VORQI_BOOK_CLIP_STATE = 'reading';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+export const VORQI_BOOK_CLIP_ASSET: number = require('../assets/vorqi/vorqi-konyv-lapozas.mp4');

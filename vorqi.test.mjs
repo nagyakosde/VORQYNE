@@ -77,7 +77,9 @@ test('Felfedezés VORQI Gemini kártya cián kerettel, AI címmel és avatarral'
   assert.match(banner, /AI •/);
   assert.match(banner, /VORQI AI segéd/);
   assert.match(banner, /Beszélgetés indítása/);
-  assert.match(banner, /VorqiAvatarView/);
+  // 2027-01-01: a kártyán az álló avatárt a könyvet lapozgató animált
+  // avatár váltotta (Ákos jóváhagyott előnézete alapján).
+  assert.match(banner, /VorqiBookAvatar/);
   assert.match(banner, /borderColor: 'rgba\(34,211,238,0\.75\)'/);
 });
 

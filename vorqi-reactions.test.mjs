@@ -143,6 +143,82 @@ test('avatár: a klipek a helyi gyorsítótárból játszódnak, távoli tartal�
   assert.match(cache, /cachedUris\.get\(state\) \?\? VORQI_REACTION_CLIPS\[state\]/);
 });
 
+// --- Könyvet lapozgató klip az üresjárati rotációban (Ákos, 2027-01-01)
+// A 'reading' állapot az ásítás mellé kerül: felváltva jönnek, a gépelés
+// az olvasást is azonnal megszakítja, a küldés/gépelés szabálya érintetlen.
+
+test('olvasás: gépelés indulásakor azonnal megszakad, mint az ásítás', () => {
+  assert.equal(nextVorqiReaction(S.READING, E.TYPING_START), S.LISTENING);
+});
+
+test('olvasás: válasz indulásakor gépelő reakció jön (nem kerül a küldés és a gépelés közé)', () => {
+  assert.equal(nextVorqiReaction(S.READING, E.RESPONSE_START), S.RESPONDING);
+});
+
+test('olvasás: a klip végén vissza alapállásba, az időzítő olvasás közben nem hat', () => {
+  assert.equal(nextVorqiReaction(S.READING, E.CLIP_ENDED), S.IDLE);
+  assert.equal(nextVorqiReaction(S.READING, E.IDLE_TIMEOUT), S.READING);
+  assert.equal(nextVorqiReaction(S.READING, E.TYPING_STOP), S.READING);
+});
+
+test('olvasás: egyszer játszott klip, nem hurkolt állapot', () => {
+  assert.equal(isLoopingReaction(S.READING), false);
+});
+
+test('üresjárati rotáció: az ásítás és az olvasás ciklusonként váltja egymást', () => {
+  // Az első ciklus a korábbi viselkedés szerint az ásítás.
+  assert.equal(nextVorqiReaction(S.IDLE, E.IDLE_TIMEOUT, 0), S.YAWN);
+  assert.equal(nextVorqiReaction(S.IDLE, E.IDLE_TIMEOUT, 1), S.READING);
+  assert.equal(nextVorqiReaction(S.IDLE, E.IDLE_TIMEOUT, 2), S.YAWN);
+  assert.equal(nextVorqiReaction(S.IDLE, E.IDLE_TIMEOUT, 3), S.READING);
+  // Paraméter nélkül is az ásítás az alapértelmezett első viselkedés.
+  assert.equal(nextVorqiReaction(S.IDLE, E.IDLE_TIMEOUT), S.YAWN);
+});
+
+test('gép: rotációs forgatókönyv — ásítás-lánc után olvasás jön, gépelés megszakítja', () => {
+  const m = createVorqiReactionMachine(() => {});
+  assert.equal(m.state, S.ENTER);
+  m.dispatch(E.CLIP_ENDED);
+  assert.equal(m.state, S.IDLE);
+  m.dispatch(E.IDLE_TIMEOUT); // 1. ciklus: ásítás
+  assert.equal(m.state, S.YAWN);
+  m.dispatch(E.CLIP_ENDED);
+  assert.equal(m.state, S.PINGPONG);
+  m.dispatch(E.CLIP_ENDED);
+  assert.equal(m.state, S.IDLE);
+  m.dispatch(E.IDLE_TIMEOUT); // 2. ciklus: olvasás
+  assert.equal(m.state, S.READING);
+  m.dispatch(E.TYPING_START); // gépelés: azonnal figyel
+  assert.equal(m.state, S.LISTENING);
+  m.dispatch(E.TYPING_STOP);
+  assert.equal(m.state, S.IDLE);
+  m.dispatch(E.IDLE_TIMEOUT); // 3. ciklus: újra ásítás
+  assert.equal(m.state, S.YAWN);
+});
+
+test('könyves klip bekötése: asset-forrás a regiszterben, feloldás a cache-ben', () => {
+  const clips = read('./components/VorqiReactionClips.ts');
+  assert.match(clips, /VORQI_BOOK_CLIP_STATE = 'reading'/);
+  assert.match(clips, /VORQI_BOOK_CLIP_ASSET: number = require\('\.\.\/assets\/vorqi\/vorqi-konyv-lapozas\.mp4'\)/);
+  const cache = read('./components/VorqiReactionClipCache.ts');
+  assert.match(cache, /if \(state === VORQI_BOOK_CLIP_STATE\) return VORQI_BOOK_CLIP_ASSET;/);
+  // A könyves klip nem kerül a Storage-letöltési körbe.
+  assert.doesNotMatch(clips, /reading: `\$\{VORQI_REACTION_STORAGE_BASE\}/);
+});
+
+test('Felfedezés-kártya: a könyves animált avatár van a kártyán, readyToPlay kapuval', () => {
+  const explore = read('./explore.tsx');
+  assert.match(explore, /<VorqiBookAvatar size=\{128\} \/>/);
+  const book = read('./components/VorqiBookAvatar.tsx');
+  // A videó csak readyToPlay után tűnik át az álló képre (nincs fekete villanás).
+  assert.match(book, /status === 'readyToPlay'/);
+  const readyAt = book.indexOf("status === 'readyToPlay'");
+  const fadeAt = book.indexOf('Animated.timing(opacity');
+  assert.ok(readyAt > -1 && fadeAt > readyAt, 'a readyToPlay kapu megelőzi az áttűnést');
+  assert.match(book, /p\.muted = true/);
+  assert.match(book, /p\.loop = true/);
+});
+
 test('vorqi.tsx: a responding kiváltója a felhasználói művelet, nem a generating jelző', () => {
   const screen = read('./vorqi.tsx');
   // A vezérlés a minimum-idős segédfüggvényre épül.

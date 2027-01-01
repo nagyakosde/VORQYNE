@@ -104,7 +104,7 @@ test('Videóhiba-javítás: Felfedezés kereső/szűrő rés, avatar, ikonok, VO
   assert.match(s, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.72\}[^>]*>CREATE/);
   assert.doesNotMatch(s, /12,4E néző/);
   assert.match(s, /flexDirection: 'row', alignItems: 'center', padding: 14, gap: 8/);
-  assert.match(s, /VorqiAvatarView state="listening" size=\{128\}/);
+  assert.match(s, /VorqiBookAvatar size=\{128\}/);
   assert.doesNotMatch(s, /maxWidth: 210/);
 });
 

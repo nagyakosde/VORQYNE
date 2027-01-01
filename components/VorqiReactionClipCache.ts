@@ -17,7 +17,11 @@
  * függősége); a legacy felület ugyanaz a használati minta, mint a
  * profile-qr.tsx-ben.
  */
-import { VORQI_REACTION_CLIPS } from './VorqiReactionClips';
+import {
+  VORQI_BOOK_CLIP_ASSET,
+  VORQI_BOOK_CLIP_STATE,
+  VORQI_REACTION_CLIPS,
+} from './VorqiReactionClips';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const FS: any = require('expo-file-system/legacy');
@@ -34,9 +38,11 @@ function cacheFileName(remoteUrl: string): string {
 
 /**
  * A lejátszandó forrás egy állapothoz: a helyi gyorsítótáras fájl,
- * ha már letöltődött, különben a távoli URL.
+ * ha már letöltődött, különben a távoli URL. A könyves klip ('reading')
+ * kivétel: az appba csomagolt asset a forrása, nem a Storage.
  */
-export function resolveVorqiReactionClipSource(state: string): string {
+export function resolveVorqiReactionClipSource(state: string): string | number {
+  if (state === VORQI_BOOK_CLIP_STATE) return VORQI_BOOK_CLIP_ASSET;
   return cachedUris.get(state) ?? VORQI_REACTION_CLIPS[state];
 }
 
