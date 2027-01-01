@@ -135,9 +135,12 @@ test('a képernyő egyetlen komplett kép: a sablon elemeire átlátszó érint�
   assert.doesNotMatch(screen, /@expo\/vector-icons/);
   // Az érintési zónák a kártyában, a sablon mért pozícióin: Vissza,
   // az ikonsor hat ikonja, MEGOSZTÁS és LINK MÁSOLÁSA. Ákos kérése
-  // (2027-01-01): az ikonsor ikonjai a SAJÁT alkalmazásukat nyissák,
-  // ezért mindegyik ikon a saját akciónevét viseli; csak a
-  // megosztás-nyíl és a MEGOSZTÁS gomb megy a rendszer-megosztóra.
+  // (2027-01-01): az ikonsor ikonjai az adott alkalmazásban való
+  // megosztást célozzák, ezért mindegyik ikon a saját akciónevét
+  // viseli és az openAppShare útra köt (onnan csak a WhatsApp megy
+  // közvetlen deep linkre, a többi a rendszer-megosztóra esik —
+  // lásd az appShareUrl tesztet lejjebb); a megosztás-nyíl és a
+  // MEGOSZTÁS gomb egyből a rendszer-megosztóra megy.
   assert.match(card, /export const QR_TOUCH_ZONES/);
   const zones = [
     ['back', 'back'],
@@ -221,20 +224,26 @@ test('a beágyazott sablon az eredeti 1536×3328 felbontású, nem lebutított',
   assert.deepEqual(size, { width: 1536, height: 3328 });
 });
 
-test('az ikonsor ikonjai a saját alkalmazásukat nyitják, tartalékkal', () => {
+test('az ikonsor ikonjai közül csak a WhatsApp nyílik közvetlen deep linkkel, a többi a rendszer-megosztóra esik', () => {
   const screen = read('./profile-qr.tsx');
-  // Alkalmazásonkénti deep linkek: Messenger küldés-felület,
-  // WhatsApp névjegyválasztó, Facebook megosztási felület.
-  assert.match(screen, /fb-messenger:\/\/share\?link=/);
+  // Közvetlen deep link: csak a WhatsApp névjegyválasztója, amely az
+  // app-sémás profillinket is hibátlanul átveszi.
   assert.match(screen, /whatsapp:\/\/send\?text=/);
-  assert.match(screen, /facebook\.com\/sharer\/sharer\.php\?u=/);
+  // A Messenger és a Facebook közvetlen megosztója TILOS: a
+  // megosztójuk csak http(s) linket fogad el, az app-sémás
+  // profillinkkel a Messenger „Hiba történt" üzenetet ad, a Facebook
+  // pedig nyers szöveges bejegyzést készít (Ákos videója,
+  // 2027-01-01). Nyilvános webes profiloldal nélkül ezért ezek is a
+  // rendszer-megosztóra esnek, ahol célként választhatók.
+  assert.doesNotMatch(screen, /fb-messenger:\/\/share/);
+  assert.doesNotMatch(screen, /facebook\.com\/sharer/);
   // A megnyitás Linking.openURL-lel történik, a zónák az openAppShare
   // útra kötnek.
   assert.match(screen, /async function openAppShare/);
   assert.match(screen, /Linking\.openURL\(url\)/);
   assert.match(screen, /void openAppShare\(action\)/);
-  // Tartalék: ha az app nem érhető el (vagy nincs deep linkje, mint az
-  // Instagramnak és a TikToknak), a rendszer-megosztó jön a kártyaképpel.
+  // Ha nincs deep link (Messenger, Facebook, Instagram, TikTok),
+  // vagy az app nem érhető el, a rendszer-megosztó jön a kártyaképpel.
   const openFn = screen.slice(screen.indexOf('async function openAppShare'));
   assert.match(openFn, /void shareImage\(\)/);
 });

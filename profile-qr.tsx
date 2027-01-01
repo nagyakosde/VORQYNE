@@ -24,26 +24,32 @@ import ProfileQrCard, {
 import { buildProfileLink } from '@/lib/profileQr';
 
 // Alkalmazásonkénti megosztási útvonalak (Ákos kérése, 2027-01-01):
-// az ikonsor minden ikonja a saját alkalmazásának üzenet/megosztási
-// felületét nyitja, ahol az ismerősök közül lehet választani. Ahol az
-// app nyilvános deep linket ad, azt használjuk; ahol nem (Instagram,
-// TikTok), vagy ha az app nincs telepítve / a link nem nyílik meg, a
-// tartalék a rendszer-megosztó a kész kártyaképpel.
+// az ikonsor minden ikonja az adott alkalmazásban való megosztást
+// célozza, ahol az ismerősök közül lehet választani. Közvetlen deep
+// linket csak a WhatsApp ad, amely az app-sémás profillinket is
+// hibátlanul átveszi. A Messenger és a Facebook megosztója csak
+// http(s) linket fogad el: nyilvános webes profiloldal híján az
+// app-sémás profillink a Messengernél „Hiba történt" üzenetet ad,
+// a Facebooknál pedig nyers szövegként kerül egy új bejegyzés
+// szerkesztőjébe (Ákos képernyővideóval bizonyította, 2027-01-01) —
+// ezért ez a két app is a rendszer-megosztó útra esik, ahol célként
+// választhatók, és a kártyakép a meghívószöveggel hiba nélkül
+// átmegy. Ugyanez a helyzet az Instagrammal és a TikTokkal, amelyek
+// nem adnak nyilvános üzenet-deep-linket. Amint lesz nyilvános
+// webes profiloldal, a Messenger- és a Facebook-megosztás
+// közvetlen deep linkre visszakapcsolható (a link paraméter akkor
+// újra használatba kerül).
 type AppShareKind = 'messenger' | 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
 
 function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): string | null {
   switch (kind) {
-    case 'messenger':
-      // A Messenger „küldés" felülete (ismerős-választó), a profillinkkel.
-      return `fb-messenger://share?link=${encodeURIComponent(link)}`;
     case 'whatsapp':
       // A WhatsApp névjegy-/csevegésválasztója, előre kitöltött szöveggel.
       return `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
-    case 'facebook':
-      // A Facebook megosztási felülete a profillinkkel.
-      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
     default:
-      // Instagram, TikTok: nincs nyilvános üzenet-deep-linkjük.
+      // Messenger, Facebook, Instagram, TikTok: nincs olyan
+      // nyilvános deep linkjük, amely az app-sémás profillinket
+      // hibátlanul átvenné — a rendszer-megosztó a működő út.
       return null;
   }
 }
@@ -68,13 +74,21 @@ function appShareUrl(kind: AppShareKind, link: string, shareMessage: string): st
 // teljes felületet: nincs fekete sáv, nincs elmosott sáv, semmi nem
 // lóg túl felül vagy alul, és a sablon tartalma (feliratok, QR,
 // ikonsor, gombok) vágás és torzítás nélkül marad egészben.
-// KÜLSŐ APPOK (Ákos, 2027-01-01): az ikonsor ikonjai a SAJÁT
-// alkalmazásukat nyitják, nem mind a rendszer-megosztót:
-//   - Messenger: fb-messenger://share — a Messenger „küldés"
-//     felülete, ahol az ismerősök közül választhat, a profillinkkel;
+// KÜLSŐ APPOK (Ákos, 2027-01-01; javítás ugyanaznap, Ákos
+// képernyővideója alapján): az ikonsor ikonjai az adott
+// alkalmazásban való megosztást célozzák:
 //   - WhatsApp: whatsapp://send — a WhatsApp névjegyválasztója,
-//     előre kitöltött szöveggel és a profillinkkel;
-//   - Facebook: a facebook.com/sharer megosztási felülete a linkkel;
+//     előre kitöltött szöveggel és a profillinkkel (bizonyítottan
+//     működik);
+//   - Messenger és Facebook: a megosztójuk csak http(s) linket
+//     fogad el, ezért a közvetlen útjuk megszűnt: a Messenger az
+//     app-sémás profillinkkel „Hiba történt" üzenetet adott, a
+//     Facebook pedig nyers szövegként tette egy új bejegyzés
+//     szerkesztőjébe. Mindkét ikon a rendszer-megosztót nyitja a
+//     kész kártyaképpel (ott a Messenger és a Facebook célként
+//     választható, a kép és a meghívószöveg hiba nélkül átmegy).
+//     Amint lesz nyilvános webes profiloldal, a közvetlen
+//     megosztásuk visszakapcsolható;
 //   - Instagram és TikTok: ezekhez az appok nem adnak nyilvános,
 //     linket/képet átvivő üzenet-deep-linket, ezért az ikon a
 //     rendszer-megosztót nyitja a kész kártyaképpel (ott az adott app
@@ -217,10 +231,13 @@ export default function ProfileQr() {
     }
   }
 
-  // Az ikonsor alkalmazás-ikonjai: a SAJÁT app üzenet/megosztási
-  // felületét nyitják (ismerős-választóval), nem a rendszer-megosztót.
-  // Ha az app nincs telepítve, vagy a deep link megnyitása hibát ad,
-  // tartalékként a rendszer-megosztó jön a kész kártyaképpel.
+  // Az ikonsor alkalmazás-ikonjai közül közvetlen deep linkkel csak
+  // a WhatsApp nyílik a saját névjegyválasztójába; a többi appnál
+  // (Messenger, Facebook, Instagram, TikTok) az appShareUrl null-t
+  // ad, így egyből a rendszer-megosztó jön a kész kártyaképpel —
+  // lásd a KÜLSŐ APPOK leírást a fájl tetején. Ha a WhatsApp nincs
+  // telepítve és a deep link megnyitása hibát ad, tartalékként
+  // szintén a rendszer-megosztó jön.
   async function openAppShare(kind: AppShareKind) {
     if (busy || !userId) return;
     const url = appShareUrl(kind, link, shareMessage);
