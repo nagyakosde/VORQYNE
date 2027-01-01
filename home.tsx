@@ -21,6 +21,7 @@ import { loadWellbeing } from '@/lib/wellbeing';
 import { loadAgeBand, isMinor } from '@/lib/ageAssurance';
 import { loadOwnerVideoStates, ownerVideoByIndex, type OwnerProfile, type OwnerVideoState } from '@/lib/ownerVideos';
 import { formatProfileHandle } from '@/lib/profileName';
+import { displayAvatarUri } from '@/lib/avatarIdentity';
 import { OwnerBadge } from '@/components/OwnerBadge';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { LevelBadge } from '@/components/LevelBadge';
@@ -91,6 +92,7 @@ export default function Home() {
     setLiked(false);
     setSaved(false);
     setFollowing(false);
+    setAuthorAvatar(null);
     (async () => {
       try {
         const { data: auth } = await supabase.auth.getSession();
@@ -144,7 +146,7 @@ export default function Home() {
 
         const { data: profile } = await supabase.from('profiles').select('username,display_name,avatar_url,role')
           .eq('id', selected.user_id).maybeSingle();
-        if (active) setAuthorName(formatProfileHandle(profile)); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner'); setAuthorRole((profile as any)?.role || null);
+        if (active) setAuthorName(formatProfileHandle(profile)); setAuthorAvatar(displayAvatarUri(profile as any)); setAuthorVerified((profile as any)?.role==='owner'); setAuthorRole((profile as any)?.role || null);
 
         if (uid) {
           const [{ data: existingLike }, { data: relation }, { count }, { data: existingBookmark }] = await Promise.all([
@@ -232,13 +234,14 @@ export default function Home() {
       setFollowing(false);
       setLikeCount(0);
       setAuthorName('@VORQYNE alkotó');
+      setAuthorAvatar(null);
       setAuthorRole(null); setAuthorVerified(false); setCommentCount(null);
       void (async () => {
         const [{ data: profile }, { count }] = await Promise.all([
           supabase.from('profiles').select('username,display_name,avatar_url,role').eq('id', nextPost.user_id).maybeSingle(),
           supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', nextPost.id),
         ]);
-        setAuthorName(formatProfileHandle(profile)); setAuthorAvatar((profile as any)?.avatar_url||null); setAuthorVerified((profile as any)?.role==='owner'); setAuthorRole((profile as any)?.role || null);
+        setAuthorName(formatProfileHandle(profile)); setAuthorAvatar(displayAvatarUri(profile as any)); setAuthorVerified((profile as any)?.role==='owner'); setAuthorRole((profile as any)?.role || null);
         setLikeCount(count ?? 0);
         if (currentUserId && currentUserId !== nextPost.user_id) {
           const { data: relation } = await supabase.from('follows').select('follower_id').eq('follower_id', currentUserId).eq('following_id', nextPost.user_id).maybeSingle();
@@ -354,7 +357,7 @@ export default function Home() {
         </View>
       </View>
       <VideoActionRail
-        avatarUri={post?authorAvatar:ownerProfile?.avatar_url}
+        avatarUri={post?authorAvatar:displayAvatarUri(ownerProfile)}
         authorName={post?(postMovieIndex!==null?(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile)):authorName):(ownerVideoStates[movieIndex]?.author||formatProfileHandle(ownerProfile))}
         authorId={post?.user_id||ownerProfile?.id}
         verified={post?authorVerified:true}

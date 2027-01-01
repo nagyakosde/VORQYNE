@@ -31,7 +31,9 @@ test('feed, videók, felfedezés, profilok és komment ugyanazt a szerzőt haszn
   const stats = read('stats.tsx');
 
   assert.match(home, /ownerVideoByIndex\(movieIndex\)\.title/);
-  assert.match(home, /ownerProfile\?\.avatar_url/);
+  // 2027-01-01 villogás-javítás: a feed az owner profiljából veszi az avatart,
+  // de a közös displayAvatarUri szabállyal (owner esetén sosem a régi fotó).
+  assert.match(home, /displayAvatarUri\(ownerProfile\)/);
   assert.match(home, /ownerProfile\?\.id/);
   assert.doesNotMatch(home, /ownAvatar/);
 
