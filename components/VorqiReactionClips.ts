@@ -16,9 +16,6 @@ export const VORQI_REACTION_CLIPS: Record<string, string> = {
   idle: `${VORQI_REACTION_STORAGE_BASE}/vorqi-alapallas.mp4`,
   listening: `${VORQI_REACTION_STORAGE_BASE}/vorqi-figyeles.mp4`,
   responding: `${VORQI_REACTION_STORAGE_BASE}/vorqi-valaszolas.mp4`,
-  // IDEIGLENES: a tiszta ásítás klip újragenerálása folyamatban;
-  // addig az alapállás klip megy az ásítás helyén is. Ha kész,
-  // csak ez az egy sor cserélendő a vorqi-asitas.mp4 URL-re.
-  yawn: `${VORQI_REACTION_STORAGE_BASE}/vorqi-alapallas.mp4`,
+  yawn: `${VORQI_REACTION_STORAGE_BASE}/vorqi-asitas.mp4`,
   pingpong: `${VORQI_REACTION_STORAGE_BASE}/vorqi-pingpong.mp4`,
 };
