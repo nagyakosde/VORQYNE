@@ -4,6 +4,8 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   PATCHER_BAR_VIDEO_DURATION_SEC,
+  patcherBarFollowerInit,
+  patcherBarFollowerStep,
   patcherBarTimeForPercent,
 } from '../lib/patcher';
 
@@ -11,19 +13,32 @@ import {
 // (Ákos kész animációja, 2027-01-01; a korábbi kód-rajzolt
 // gradiens sávot és a külön nagy %-kijelzést váltja).
 //
-// A réteg NEM szabadon fut: a lejátszó szünetel, és a pozícióját a
-// patcher VALÓS százaléka vezérli (lib/patcher
-// patcherBarTimeForPercent): a valós % a klip töltési szakaszára
-// képeződik le, ezért a videóba égetett számláló — amely a klip
-// saját töltésével együtt mozog — a valós haladást mutatja, a %
-// csak a sáv jobb oldali rekeszében látszik. A klip eleji statikus
-// 0%-os fej az assetből ki van vágva, és a leképezés a záróeffekt
-// előtti pontig tart, így a számláló sehol nem tér el érezhetően a
-// valós értéktől. 100%-nál a réteg a záróeffektet (a klip végét)
-// játssza le, és csak utána jelzi a képernyőnek, hogy beléphet az
-// appba (onFinaleSettled) — hibás vagy elakadt lejátszónál egy
+// A réteg NEM szabadon fut: a patcher VALÓS százalékát követi
+// (lib/patcher patcherBarTimeForPercent): a valós % a klip
+// töltési szakaszára képeződik le, ezért a videóba égetett
+// számláló — amely a klip saját töltésével együtt mozog — a
+// valós haladást mutatja, a % csak a sáv jobb oldali rekeszében
+// látszik. A leképezés a záróeffekt előtti pontig tart, így a
+// számláló sehol nem tér el érezhetően a valós értéktől.
+// 100%-nál a réteg a záróeffektet (a klip végét) játssza le, és
+// csak utána jelzi a képernyőnek, hogy beléphet az appba
+// (onFinaleSettled) — hibás vagy elakadt lejátszónál egy
 // kemény időkorlát akkor is továbbengedi a belépést, a patcher
 // sosem tartja vissza a felhasználót.
+//
+// Követés (2027-01-01 esti javítás): a korábbi, szüneteltetett
+// lejátszóval dolgozó seek-léptetés a keresések késése miatt
+// akadozott (Ákos: „Nagyon akad a betöltő sáv"). A lejátszó most
+// folyamatosan játszik, és a sebességét a lib/patcher
+// sebesség-vezérelt követője (patcherBarFollowerStep) igazítja a
+// valós haladás és a klippozíció eltéréséhez: lemaradásnál
+// gyorsít, előreszaladásnál lassít (akár nagyon lassú kúszásra,
+// nagyobb előnyben megállva vár), a sebesség simítva változik.
+// Seek csak korrekció: nagy lemaradásnál (fázisugrás,
+// lejátszó-akadás) előre, új futás indulásakor a célra — a
+// követés közben a pozíció sosem ugrik vissza. Amíg nincs valós
+// haladás, a klip a fej statikus szakaszán várakozik; a töltési
+// szakasz végét 100% előtt sosem lépi át.
 //
 // Illeszkedés: az asset Ákos saját vágásából gépi precíziós
 // vágással készült (1128×222): a sáv keretének fényes élét
@@ -46,13 +61,11 @@ import {
 // állandói ehhez a változathoz kimértek (lib/patcher:
 // HEAD/FINALE).
 //
-// Simaság: a nyers % egy 50 ms-os hajtóval, exponenciálisan
-// közelítve jut el a lejátszóhoz, és keresés csak akkor történik,
-// ha a célpozíció legalább egy képkockányit (1/24 mp) mozdult — a
-// gyakori %-frissítés nem akadoztat, a monoton % miatt a pozíció
-// sosem ugrik vissza. A réteg némán fut (az asset hangsáv nélkül
-// készült, a lejátszó is némított): az egyetlen hangforrás az
-// intró saját hangja marad.
+// Simaság: az 50 ms-os hajtó a követő szabályozót futtatja — a
+// lejátszó sebességét állítja (csak érdemi változásnál), seeket
+// csak a szabályozó korrekciós küszöbei felett kér. A réteg
+// némán fut (az asset hangsáv nélkül készült, a lejátszó is
+// némított): az egyetlen hangforrás az intró saját hangja marad.
 const BAR_VIDEO = require('../assets/intro/vorqyne-patcher-bar.mp4');
 
 const styles = StyleSheet.create({
@@ -75,7 +88,6 @@ const EDGE_FADE_SOLID = 'rgba(10,14,34,0.88)';
 const EDGE_FADE_CLEAR = 'rgba(10,14,34,0)';
 
 const DRIVER_TICK_MS = 50;
-const SEEK_EPSILON_SEC = 1 / 24;
 const FINALE_CAP_MS = 1600;
 // A panel kitöltésével egyező tónus a videó betöltődése előtti
 // pillanatra (a réteg readyToPlay után amúgy is áttűnik).
@@ -90,8 +102,10 @@ export default function PatcherBarVideo({
 }) {
   const opacity = useRef(new Animated.Value(0)).current;
   const targetRef = useRef(0);
-  const displayedRef = useRef(0);
-  const lastSeekRef = useRef(0);
+  const followerRef = useRef(patcherBarFollowerInit());
+  const lastTickRef = useRef<number | null>(null);
+  const appliedRateRef = useRef(0);
+  const prevPercentRef = useRef(0);
   const readyRef = useRef(false);
   const failedRef = useRef(false);
   const finalePendingRef = useRef(false);
@@ -133,6 +147,8 @@ export default function PatcherBarVideo({
     finaleStartedRef.current = true;
     try {
       player.currentTime = patcherBarTimeForPercent(100, durationSec());
+      player.playbackRate = 1; // a záróeffekt mindig eredeti tempóban fut
+      appliedRateRef.current = 1;
       player.play();
     } catch {
       settle();
@@ -189,30 +205,71 @@ export default function PatcherBarVideo({
         clearTimeout(capTimerRef.current);
         capTimerRef.current = null;
       }
+      // Nagy %-visszaesés = új futás (újrapróbálkozás): a követő
+      // friss állapotból indul, a korrekciós seek a célra viszi.
+      if (prevPercentRef.current - percent > 5) {
+        followerRef.current = patcherBarFollowerInit();
+        appliedRateRef.current = 0;
+      }
     }
+    prevPercentRef.current = percent;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [percent]);
 
-  // A pozícióhajtó: simított közelítés + képkocka-küszöbös keresés.
+  // A sebességhajtó: a követő szabályozó döntéseit alkalmazza —
+  // korrekciós seeket csak küszöb felett, egyébként a lejátszási
+  // sebességet igazítja (és tartásnál megállítja a lejátszót).
   useEffect(() => {
     const id = setInterval(() => {
       if (finalePendingRef.current || finaleStartedRef.current) return;
       if (!readyRef.current || failedRef.current) return;
-      const target = targetRef.current;
-      let displayed = displayedRef.current;
-      if (target < displayed - 0.5) {
-        // Új futás (újrapróbálás): a sáv az elejéről indul.
-        displayed = target;
-      } else {
-        displayed += (target - displayed) * 0.45;
-        if (Math.abs(target - displayed) < 0.08) displayed = target;
+      const nowMs = Date.now();
+      const dtSec =
+        lastTickRef.current == null
+          ? DRIVER_TICK_MS / 1000
+          : (nowMs - lastTickRef.current) / 1000;
+      lastTickRef.current = nowMs;
+      let positionSec = 0;
+      try {
+        const ct = player.currentTime;
+        positionSec =
+          typeof ct === 'number' && Number.isFinite(ct) ? ct : 0;
+      } catch {
+        return; // a következő ütem újrapróbálja
       }
-      displayedRef.current = displayed;
-      const t = patcherBarTimeForPercent(displayed, durationSec());
-      if (Math.abs(t - lastSeekRef.current) >= SEEK_EPSILON_SEC) {
-        lastSeekRef.current = t;
+      const dur = durationSec();
+      const out = patcherBarFollowerStep(followerRef.current, {
+        positionSec,
+        targetSec: patcherBarTimeForPercent(targetRef.current, dur),
+        fillEndSec: patcherBarTimeForPercent(100, dur),
+        dtSec,
+      });
+      followerRef.current = out.state;
+      if (out.seekTo != null) {
         try {
-          player.currentTime = t;
+          player.currentTime = out.seekTo;
+        } catch {
+          /* a következő ütem újrapróbálja */
+        }
+      }
+      if (out.hold) {
+        try {
+          player.pause();
+        } catch {
+          /* a következő ütem újrapróbálja */
+        }
+        appliedRateRef.current = 0;
+      } else {
+        if (Math.abs(out.rate - appliedRateRef.current) > 0.01) {
+          try {
+            player.playbackRate = out.rate;
+          } catch {
+            /* a következő ütem újrapróbálja */
+          }
+          appliedRateRef.current = out.rate;
+        }
+        try {
+          player.play();
         } catch {
           /* a következő ütem újrapróbálja */
         }

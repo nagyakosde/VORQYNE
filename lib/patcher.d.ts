@@ -20,6 +20,41 @@ export declare const PATCHER_BAR_FINALE_SEC: number;
 export declare const PATCHER_BAR_VIDEO_DURATION_SEC: number;
 
 export declare function patcherBarTimeForPercent(percent: number, durationSec: number): number;
+
+export declare const PATCHER_BAR_RATE_MIN: number;
+export declare const PATCHER_BAR_RATE_ULTRA_MIN: number;
+export declare const PATCHER_BAR_RATE_MAX: number;
+export declare const PATCHER_BAR_SEEK_AHEAD_SEC: number;
+export declare const PATCHER_BAR_SEEK_BACK_SEC: number;
+export declare const PATCHER_BAR_AHEAD_HOLD_SEC: number;
+export declare const PATCHER_BAR_CONVERGE_TAU_SEC: number;
+export declare const PATCHER_BAR_RATE_TAU_SEC: number;
+
+export interface PatcherBarFollowerState {
+  rate: number;
+  targetVel: number;
+  lastTargetSec: number | null;
+}
+
+export interface PatcherBarFollowerInput {
+  positionSec: number;
+  targetSec: number;
+  fillEndSec: number;
+  dtSec: number;
+}
+
+export interface PatcherBarFollowerOutput {
+  rate: number;
+  seekTo: number | null;
+  hold: boolean;
+  state: PatcherBarFollowerState;
+}
+
+export declare function patcherBarFollowerInit(): PatcherBarFollowerState;
+export declare function patcherBarFollowerStep(
+  state: PatcherBarFollowerState,
+  input: PatcherBarFollowerInput,
+): PatcherBarFollowerOutput;
 export declare function patcherStepDetail(
   stepKey: string,
   status: string,

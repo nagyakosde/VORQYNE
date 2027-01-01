@@ -13,7 +13,15 @@ import {
   PATCHER_BAR_HEAD_SEC,
   PATCHER_BAR_FINALE_SEC,
   PATCHER_BAR_VIDEO_DURATION_SEC,
+  PATCHER_BAR_RATE_MIN,
+  PATCHER_BAR_RATE_ULTRA_MIN,
+  PATCHER_BAR_RATE_MAX,
+  PATCHER_BAR_SEEK_AHEAD_SEC,
+  PATCHER_BAR_SEEK_BACK_SEC,
+  PATCHER_BAR_AHEAD_HOLD_SEC,
   patcherBarTimeForPercent,
+  patcherBarFollowerInit,
+  patcherBarFollowerStep,
   patcherStepDetail,
   patcherStepRange,
   patcherKnownDownloadPercent,
@@ -274,6 +282,169 @@ test('patcher sávréteg: a valós % a klip töltési szakaszára képeződik, a
   assert.equal(patcherBarTimeForPercent(100, 5), 5 - PATCHER_BAR_FINALE_SEC);
 });
 
+// Szimulált lejátszó a sebesség-vezérelt követéshez: a pozíció a
+// szabályozó által visszaadott sebességgel halad, tartásnál áll,
+// seeknél a kért pozícióra ugrik — ahogy a komponens az
+// expo-video lejátszót kezeli.
+function simulateBarFollower(percentAt, seconds, dt = 0.05) {
+  const D = PATCHER_BAR_VIDEO_DURATION_SEC;
+  const fillEnd = patcherBarTimeForPercent(100, D);
+  let state = patcherBarFollowerInit();
+  let position = 0;
+  const samples = [];
+  const steps = Math.round(seconds / dt);
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i * dt;
+    const percent = percentAt(t);
+    const target = patcherBarTimeForPercent(percent, D);
+    const before = position;
+    const out = patcherBarFollowerStep(state, {
+      positionSec: position,
+      targetSec: target,
+      fillEndSec: fillEnd,
+      dtSec: dt,
+    });
+    state = out.state;
+    if (out.seekTo != null) position = out.seekTo;
+    else if (!out.hold) position += out.rate * dt;
+    samples.push({
+      t, percent, target, before, position,
+      rate: out.rate, hold: out.hold, seekTo: out.seekTo,
+      drift: target - position,
+    });
+  }
+  return { samples, fillEnd };
+}
+
+function assertBarInvariants(samples, fillEnd) {
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = samples[i];
+    // A pozíció monoton nő: sosem ugrik vissza.
+    if (i > 0) assert.ok(s.position >= samples[i - 1].position - 1e-9, `pozíció visszaugrott t=${s.t}`);
+    // Visszafelé seek a követés közben sosem történik.
+    if (s.seekTo != null) assert.ok(s.seekTo >= s.before - 1e-9, `visszafelé seek t=${s.t}`);
+    // A sebesség mindig a sávban van, és 0 csak tartásnál lehet.
+    assert.ok(s.rate >= 0 && s.rate <= PATCHER_BAR_RATE_MAX + 1e-9, `rate sávon kívül t=${s.t}: ${s.rate}`);
+    if (!s.hold) assert.ok(s.rate > 0, `rate 0 tartás nélkül t=${s.t}`);
+    // A pozíció a záróeffekt-szakaszba sosem fut bele 100% előtt.
+    assert.ok(s.position <= fillEnd + 0.1, `pozíció túl a töltési szakaszon t=${s.t}: ${s.position}`);
+  }
+}
+
+test('patcher sávkövetés: a szabályozó állandói értelmes sávban vannak', () => {
+  assert.ok(PATCHER_BAR_RATE_MIN > 0);
+  assert.ok(PATCHER_BAR_RATE_ULTRA_MIN > 0 && PATCHER_BAR_RATE_ULTRA_MIN < PATCHER_BAR_RATE_MIN);
+  assert.ok(PATCHER_BAR_RATE_MAX > 1);
+  assert.ok(PATCHER_BAR_SEEK_AHEAD_SEC > 0 && PATCHER_BAR_SEEK_AHEAD_SEC < PATCHER_BAR_SEEK_BACK_SEC);
+  assert.ok(PATCHER_BAR_AHEAD_HOLD_SEC > 0 && PATCHER_BAR_AHEAD_HOLD_SEC < PATCHER_BAR_SEEK_BACK_SEC);
+});
+
+test('patcher sávkövetés: amíg nincs valós haladás, a klip a fej statikus szakaszán várakozik', () => {
+  const { samples } = simulateBarFollower(() => 0, 3);
+  for (const s of samples) {
+    assert.equal(s.position, PATCHER_BAR_HEAD_SEC); // a fej végén áll, nem szalad előre
+    assert.equal(s.hold, true);
+    assert.equal(s.rate, 0);
+  }
+  // Csak az első ütem pozicionál seekkel, utána egy sem.
+  assert.equal(samples.filter((s) => s.seekTo != null).length, 1);
+});
+
+test('patcher sávkövetés: egyenletes töltésnél monoton, korlátos eltéréssel, sima sebességgel', () => {
+  const { samples, fillEnd } = simulateBarFollower((t) => Math.min(100, (t / 12) * 100), 12);
+  assertBarInvariants(samples, fillEnd);
+  // A kezdeti ráállás után az eltérés végig szűk sávban marad.
+  for (const s of samples) {
+    if (s.t >= 2) assert.ok(Math.abs(s.drift) < 1.0, `eltérés t=${s.t}: ${s.drift}`);
+  }
+  // Seek csak az induló pozicionálás (és legfeljebb egy korrekció).
+  assert.ok(samples.filter((s) => s.seekTo != null).length <= 2);
+  // A sebesség ütemenként csak finoman változik (nincs rángatás),
+  // a seek-ütemeket és a végállapot-tartást kivéve.
+  for (let i = 1; i < samples.length; i += 1) {
+    if (samples[i].seekTo != null || samples[i].hold) continue;
+    assert.ok(
+      Math.abs(samples[i].rate - samples[i - 1].rate) <= 0.3,
+      `sebességugrás t=${samples[i].t}: ${samples[i - 1].rate} → ${samples[i].rate}`,
+    );
+  }
+  // 100%-nál a pozíció a záróeffekt kezdeténél áll: az effekt
+  // gyakorlatilag seek nélkül indulhat.
+  const last = samples[samples.length - 1];
+  assert.equal(last.percent, 100);
+  assert.ok(Math.abs(last.position - fillEnd) < 0.4, `zárópozíció: ${last.position} vs ${fillEnd}`);
+});
+
+test('patcher sávkövetés: ugráló töltésnél is monoton és korlátos az eltérés', () => {
+  const percentAt = (t) => (t < 1 ? 0 : t < 4 ? 45 : t < 6 ? 80 : 100);
+  const { samples, fillEnd } = simulateBarFollower(percentAt, 8);
+  assertBarInvariants(samples, fillEnd);
+  for (const s of samples) {
+    assert.ok(Math.abs(s.drift) < 1.6, `eltérés t=${s.t}: ${s.drift}`);
+    // A 45%-os várakozás alatt a klip nem szalad érezhetően előre:
+    // a számláló legfeljebb pár tizedmásodpercnyi klipidővel jár elöl.
+    if (s.t >= 2 && s.t < 4) {
+      assert.ok(s.position - s.target <= 0.35, `előreszaladás t=${s.t}: ${s.position - s.target}`);
+      assert.ok(s.position >= s.target - 0.05, `lemaradás t=${s.t}: ${s.drift}`);
+    }
+  }
+  const last = samples[samples.length - 1];
+  assert.ok(Math.abs(last.position - fillEnd) < 0.4, `zárópozíció: ${last.position} vs ${fillEnd}`);
+});
+
+test('patcher sávkövetés: megálló töltésnél a klip a célhoz simul, nem fut el', () => {
+  const percentAt = (t) => (t < 3 ? (t / 3) * 30 : 30);
+  const { samples, fillEnd } = simulateBarFollower(percentAt, 10);
+  assertBarInvariants(samples, fillEnd);
+  const target30 = patcherBarTimeForPercent(30, PATCHER_BAR_VIDEO_DURATION_SEC);
+  for (const s of samples) {
+    if (s.t >= 6) {
+      // Hosszú megállás alatt is a cél közelében marad: nem
+      // kúszik el a záróeffekt felé, és nem marad le.
+      assert.ok(Math.abs(s.drift) <= 0.55, `eltérés t=${s.t}: ${s.drift}`);
+      assert.ok(s.position < fillEnd - 1.5, `pozíció elszaladt: ${s.position}`);
+      assert.ok(Math.abs(s.position - target30) <= 0.55);
+    }
+  }
+});
+
+test('patcher sávkövetés: korrekciós seek csak nagy lemaradásnál előre, új futásnál a célra', () => {
+  const D = PATCHER_BAR_VIDEO_DURATION_SEC;
+  const fillEnd = patcherBarTimeForPercent(100, D);
+  const step = (state, positionSec, targetSec) =>
+    patcherBarFollowerStep(state, { positionSec, targetSec, fillEndSec: fillEnd, dtSec: 0.05 });
+
+  // Nagy lemaradás: egyszeri előre-seek a célra, utána játszás.
+  const lag = step(patcherBarFollowerInit(), PATCHER_BAR_HEAD_SEC, PATCHER_BAR_HEAD_SEC + 2.0);
+  assert.equal(lag.seekTo, PATCHER_BAR_HEAD_SEC + 2.0);
+  assert.equal(lag.hold, false);
+  assert.ok(lag.rate >= 1);
+
+  // Új futás: a cél messze a pozíció mögé ugrott — seek a célra,
+  // a sebesség-becslés nullázódik.
+  const restart = step(patcherBarFollowerInit(), 5.0, PATCHER_BAR_HEAD_SEC);
+  assert.equal(restart.seekTo, PATCHER_BAR_HEAD_SEC);
+  assert.equal(restart.state.targetVel, 0);
+
+  // Mérsékelt előny: nincs visszafelé seek, a klip megállva vár.
+  const ahead = step(patcherBarFollowerInit(), 5.0, 4.0);
+  assert.equal(ahead.seekTo, null);
+  assert.equal(ahead.hold, true);
+  assert.equal(ahead.rate, 0);
+
+  // Enyhe előny: nagyon lassú kúszás, de nem teljes megállás.
+  const slight = step(patcherBarFollowerInit(), 4.25, 4.0);
+  assert.equal(slight.seekTo, null);
+  assert.equal(slight.hold, false);
+  assert.ok(slight.rate > 0 && slight.rate <= PATCHER_BAR_RATE_ULTRA_MIN + 1e-9, `rate: ${slight.rate}`);
+
+  // A töltési szakasz végén 100% előtt: tartás, a záróeffekt
+  // nem indulhat el korán.
+  const atEnd = step(patcherBarFollowerInit(), fillEnd, fillEnd - 0.4);
+  assert.equal(atEnd.seekTo, null);
+  assert.equal(atEnd.hold, true);
+});
+
 test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-kijelzés, a réteg néma', () => {
   assert.ok(existsSync(new URL('./assets/intro/vorqyne-patcher-bar.mp4', import.meta.url)));
   const screen = read('./components/VorqynePatcherScreen.tsx');
@@ -290,6 +461,12 @@ test('patcher sávréteg bekötés: Gemini-animáció a sáv, nincs külön %-ki
   assert.match(bar, /patcherBarTimeForPercent/); // a pozíciót a valós % vezérli
   assert.match(bar, /currentTime/); // keresés a célpozícióra
   assert.match(bar, /playToEnd/); // a záróeffekt lejátszása a belépés kapuja
+  // Sebesség-vezérelt követés (a seek-léptetés akadozott): a
+  // lejátszó folyamatosan játszik, a sebességét a követő
+  // szabályozó állítja; seek csak korrekcióként marad.
+  assert.match(bar, /patcherBarFollowerStep/);
+  assert.match(bar, /patcherBarFollowerInit/);
+  assert.match(bar, /playbackRate/);
 });
 
 test('patcher panel: az alsó szakasz a terv szerinti keretezett panel, háttérlemez nélkül, keskeny biztonsági élhalványítással', () => {
